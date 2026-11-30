@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 10 · Quantum hardware — the zoo of real qubits</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --a0:#5bc8f5; --a1:#ff7fb2; --prob:#ffc94d; --ph:#c39bff;
+    --cls:#ffa06e; --ent:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--prob); cursor:pointer}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 9px; text-align:center}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  td.l{text-align:left}
+  .tablewrap{overflow-x:auto}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:38ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ent)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Quantum</b>&nbsp;hub</a>
+  <a href="stage09-error-correction.html">←&nbsp;Stage&nbsp;9</a>
+  <a href="#ch1"><b>1</b>&nbsp;The zoo</a>
+  <a href="#ch2"><b>2</b>&nbsp;Coherence</a>
+  <a href="#ch3"><b>3</b>&nbsp;Fidelity</a>
+  <a href="#recap">Recap</a>
+  <a href="stage11-programming.html">Stage&nbsp;11&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Quantum computing path · stage 10 of 13</div>
+  <h1>Hardware:<br>where do qubits actually live?</h1>
+  <p class="sub">A qubit is any 2-level quantum system you can <b>control, couple and read</b>
+  — before the environment peeks (stage 4's decoherence). The main defense: make the qubit's
+  energy gap huge compared to thermal kicks. That's why the field's mascot is a
+  <b>giant golden fridge</b>.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>The temperature ladder — why 15 millikelvin?</h3><span class="credit">a qubit must be colder than its own energy gap</span></div>
+    <canvas id="heroCan" aria-label="Logarithmic temperature ladder from room temperature down to fifteen millikelvin, marking liquid nitrogen, liquid helium, deep space, and the qubit's energy gap around 240 millikelvin" role="img"></canvas>
+    <p class="caption">A 5 GHz superconducting qubit's energy gap equals a temperature of
+    hf/k_B ≈ <b>240 mK</b> (computed live above). Any warmer and thermal noise flips it at
+    random. Dilution refrigerators hold <b>15 mK — 16× colder than the gap, and colder than
+    deep space (2.7 K)</b>. Trapped ions cheat: their gap is optical (~10⁵ K equivalent), so
+    the vacuum does the shielding instead of the fridge.</p>
+  </div>
+</header>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker">Chapter 1 · the seven contenders</div>
+  <h2>One requirement, seven answers</h2>
+  <p class="lead">Numbers are rough 2025-era orders of magnitude — the point is the
+  <b>trade-off pattern</b>: fast qubits forget fast, long-lived qubits are slow or hard to
+  wire up.</p>
+  <div class="tablewrap"><table>
+    <tr><th>platform</th><th>the qubit is…</th><th>coherence</th><th>2-qubit gate</th><th>flagbearers</th><th class="l">character</th></tr>
+    <tr><td><b>superconducting</b></td><td>current in a Josephson circuit</td><td>~100 µs</td><td>~50 ns, 99.5–99.9%</td><td>Google, IBM</td><td class="l">fast &amp; printable like chips; needs the big fridge; neighbors-only coupling</td></tr>
+    <tr><td><b>trapped ions</b></td><td>electron level of a floating ion</td><td>minutes!</td><td>~100 µs, 99.9%</td><td>IonQ, Quantinuum</td><td class="l">best fidelities, all-to-all coupling; slow gates, hard to scale past ~100</td></tr>
+    <tr><td><b>neutral atoms</b></td><td>atom held by laser tweezers</td><td>seconds</td><td>~1 µs (Rydberg)</td><td>QuEra, Pasqal</td><td class="l">thousands of atoms, rearrangeable geometry; readout still maturing</td></tr>
+    <tr><td><b>photonic</b></td><td>a photon's path/polarization</td><td>n/a (flies!)</td><td>probabilistic</td><td>PsiQuantum, Xanadu</td><td class="l">room temperature, natural networking; two-photon gates only succeed sometimes</td></tr>
+    <tr><td><b>spin (silicon)</b></td><td>electron/nucleus spin in Si</td><td>~ms</td><td>99%+ (improving)</td><td>Intel, Diraq</td><td class="l">rides the trillion-dollar chip industry; tiny (100 nm); wiring is the puzzle</td></tr>
+    <tr><td><b>NV centers</b></td><td>defect spin in diamond</td><td>~ms (room T!)</td><td>slow</td><td>labs, sensors</td><td class="l">works at room temperature — star of quantum sensing (stage 13) more than computing</td></tr>
+    <tr><td><b>topological</b></td><td>Majorana quasiparticle pairs</td><td>(in principle) huge</td><td>braiding</td><td>Microsoft</td><td class="l">error-protection built into physics itself; still proving the qubit exists</td></tr>
+  </table></div>
+  <div class="cards">
+    <div class="card"><div class="big">🏁</div><h3>No winner yet</h3>
+      <p>Every platform is missing at least one of: speed, fidelity, count, connectivity. Stage 9's threshold is the referee.</p></div>
+    <div class="card"><div class="big">🧊</div><h3>Control is the real cost</h3>
+      <p>Each superconducting qubit needs microwave lines through the fridge. 1M qubits ≠ 1M cables — cryo-electronics is its own race.</p></div>
+    <div class="card"><div class="big">📉</div><h3>Noise sources</h3>
+      <p>Thermal photons, stray EM fields, material defects ("TLS"), cosmic rays(!), control-pulse miscalibration — stage 5's channels, with faces.</p></div>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker">Chapter 2 · coherence time — T₁ and T₂</div>
+  <h2>How long does a qubit remember?</h2>
+  <p class="lead">Two clocks, always quoted: <b>T₁</b> (energy relaxation — |1⟩ decays to
+  |0⟩) and <b>T₂</b> (dephasing — the phase blurs; T₂ ≤ 2T₁). Slide time and watch both
+  decays.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The two decays (superconducting-ish: T₁ = 100 µs, T₂ = 70 µs)</h3><span class="credit">P₁(t) = e^(−t/T₁) · coherence ∝ e^(−t/T₂)</span></div>
+    <canvas id="cohCan" aria-label="Two exponential decay curves for energy relaxation and phase coherence versus time, with a marker showing the current time and a shrinking Bloch arrow inset" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">time t <input type="range" id="cohT" min="0" max="300" step="2" value="60"><output id="cohTO">60 µs</output></span>
+    </div>
+    <div class="readout" id="cohRead"></div>
+    <p class="caption">The number that actually matters is the <b>ratio</b>: coherence time ÷
+    gate time = how many moves you get before the board melts. Superconducting: 100 µs / 50 ns
+    = <b>~2000 moves</b>. Ions: 60 s / 100 µs = <b>~600,000 moves</b> (but each move is 2000×
+    slower in wall-clock). Error correction (stage 9) runs its repair cycle well inside
+    either budget — that's the whole design constraint.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker">Chapter 3 · gate fidelity — the compounding tax</div>
+  <h2>99% is failing; 99.9% is barely passing</h2>
+  <p class="lead">Fidelity (stage 5's F) compounds like interest: after N gates, roughly
+  F^N of your runs are still clean. Slide the circuit length.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Survival probability vs circuit length</h3><span class="credit">F^N — the tyranny of the exponent</span></div>
+    <canvas id="fidCan" aria-label="Decay curves of clean-run probability versus number of gates for fidelities 99 percent, 99.9 percent and 99.99 percent, with the half-life of each marked" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">circuit length N <input type="range" id="fidN" min="10" max="5000" step="10" value="1000"><output id="fidNO">1000</output></span>
+    </div>
+    <div class="readout" id="fidRead"></div>
+    <p class="caption">Half-life of a computation: N½ = ln2/(1−F) ≈ <b>69 gates at 99%</b>,
+    <b>693 at 99.9%</b>, <b>6931 at 99.99%</b>. Useful algorithms need 10⁶–10¹² gates — no
+    achievable F closes that gap raw. This chart is stage 9's threshold theorem, felt from
+    the other side: <b>fidelity buys you distance below threshold; error correction does the
+    rest.</b></p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Whatever the platform, you'll never touch it directly — you'll send it
+    circuits over the cloud, in Python. Time to actually <b>run something</b>.</p>
+    <p style="margin-top:14px"><a href="stage11-programming.html" style="color:var(--ent)">Stage 11: quantum programming →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>A qubit needs kT ≪ hf</b>: 5 GHz gap → 240 mK → the 15 mK fridge. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>Seven platforms, one trade-off triangle</b>: speed vs memory vs scale. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>T₁ = energy decay, T₂ = phase blur</b>; what counts is coherence ÷ gate time. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Fidelity compounds</b>: N½ = ln2/(1−F) ≈ 693 gates at 99.9%. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 10 topics)</span></h3>
+  <p class="caption">Covered: <b>superconducting</b> · <b>trapped ions</b> · <b>neutral
+  atoms</b> · <b>photonic</b> · <b>spin qubits</b> · <b>topological</b> · <b>NV centers</b> ·
+  <b>coherence time</b> · <b>gate fidelity</b> · <b>noise sources</b>. Left for the journals:
+  how a Josephson junction actually makes a two-level system (needs stage 4's anharmonic
+  oscillator math), and readout physics (dispersive measurement).</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">quantum hub</a></span>
+    <span class="pill"><a href="stage09-error-correction.html" style="color:var(--dim)">← stage 9</a> · <a href="stage11-programming.html" style="color:var(--dim)">stage 11 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Quantum computing path · stage 10 · built 2026-07-12.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {a0:'#5bc8f5', a1:'#ff7fb2', prob:'#ffc94d', ph:'#c39bff', cls:'#ffa06e',
+  ent:'#7ee0a3', err:'#ff6b6b', slate:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+const sup = n => String(n).split('').map(d => d==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('');
+
+/* ============ HERO: temperature ladder ============ */
+fig('heroCan', 0.36, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  // vertical log ladder from 1e-2 K to 1e3 K, drawn horizontally
+  const x0 = o.w*0.1, x1 = o.w*0.92, cy = o.h*0.55;
+  const X = lgK => x0 + (lgK - (-2))/(2.5 - (-2))*(x1-x0);
+  lineAt(ctx, x0, cy, x1, cy, COL.axis, 1.6);
+  for(const lg of [-2,-1,0,1,2]){
+    lineAt(ctx, X(lg), cy-5, X(lg), cy+5, COL.axis, 1);
+    text(ctx, (lg<0? '10'+sup(lg) : lg===0? '1' : '10'+sup(lg)) + ' K', X(lg), cy+18, COL.dim, 10.5, 'center');
+  }
+  // computed: T of 5 GHz gap = h f / kB
+  const hP = 6.62607e-34, kB = 1.380649e-23;
+  const Tgap = hP*5e9/kB;  // ≈ 0.2399 K
+  const marks = [
+    {T:300, lbl:'room (300 K)', col:COL.err, dy:-26},
+    {T:77, lbl:'liquid N₂', col:COL.cls, dy:-58},
+    {T:4.2, lbl:'liquid He', col:COL.a0, dy:-26},
+    {T:2.7, lbl:'deep space', col:COL.slate, dy:-58},
+    {T:Tgap, lbl:'5 GHz qubit gap: ' + Math.round(Tgap*1000) + ' mK', col:COL.prob, dy:-26},
+    {T:0.015, lbl:'dilution fridge: 15 mK', col:COL.ent, dy:-58}
+  ];
+  for(const m of marks){
+    const x = X(Math.log10(m.T));
+    lineAt(ctx, x, cy, x, cy + m.dy + 10, m.col, 1.4, [3,3]);
+    dot(ctx, x, cy, 4.5, m.col);
+    text(ctx, m.lbl, x, cy + m.dy, m.col, 11, 'center', true);
+  }
+  text(ctx, '← colder', x0, o.h*0.9, COL.dim, 11, 'left');
+  text(ctx, 'the qubit must sit FAR left of its own gap', o.w*0.52, o.h*0.9, COL.prob, 11.5, 'center', true);
+});
+
+/* ============ CH2: coherence ============ */
+const T1 = 100, T2 = 70; // µs
+const cohFig = fig('cohCan', 0.46, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const t = +$('cohT').value;
+  const pl = 52, pr = o.w*0.26, pt = 18, pb = 32;
+  const tMax = 300;
+  const X = tt => pl + tt/tMax*(o.w-pl-pr);
+  const Y = v => pt + (1-v)*(o.h-pt-pb);
+  lineAt(ctx, pl, Y(0), o.w-pr, Y(0), COL.axis, 1);
+  lineAt(ctx, pl, pt, pl, Y(0), COL.axis, 1);
+  for(const tt of [100,200,300]) text(ctx, tt+' µs', X(tt), o.h-pb+13, COL.dim, 10.5, 'center');
+  text(ctx, '1.0', pl-6, Y(1), COL.dim, 10, 'right');
+  text(ctx, '0.5', pl-6, Y(0.5), COL.dim, 10, 'right');
+  lineAt(ctx, pl, Y(0.5), o.w-pr, Y(0.5), COL.grid, 1, [4,4]);
+  // curves
+  function curve(f, col){
+    ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.beginPath();
+    for(let tt=0; tt<=tMax; tt+=2){
+      const x = X(tt), y = Y(f(tt));
+      if(tt===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+  curve(tt => Math.exp(-tt/T1), COL.a1);
+  curve(tt => Math.exp(-tt/T2), COL.ph);
+  text(ctx, 'T₁ decay: P(still |1⟩)', X(190), Y(Math.exp(-190/T1))+16, COL.a1, 11.5, 'left', true);
+  text(ctx, 'T₂ decay: phase memory', X(90), Y(Math.exp(-90/T2))-14, COL.ph, 11.5, 'left', true);
+  lineAt(ctx, X(t), pt, X(t), Y(0), COL.ghost, 1.2, [4,4]);
+  dot(ctx, X(t), Y(Math.exp(-t/T1)), 5, COL.a1);
+  dot(ctx, X(t), Y(Math.exp(-t/T2)), 5, COL.ph);
+  // inset shrinking arrow
+  const bx = o.w - pr/2, by = o.h*0.42, bR = Math.min(o.h*0.24, pr*0.32);
+  ctx.strokeStyle = 'rgba(200,215,255,.3)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(bx, by, bR, 0, TAU); ctx.stroke();
+  const rr = Math.exp(-t/T2);
+  lineAt(ctx, bx, by, bx + bR*rr*0.71, by - bR*rr*0.71, COL.prob, 2.6);
+  dot(ctx, bx + bR*rr*0.71, by - bR*rr*0.71, 4, COL.prob);
+  text(ctx, 'the arrow, shrinking', bx, by + bR + 14, COL.dim, 10.5, 'center');
+  $('cohRead').innerHTML = 't = <b>' + t + ' µs</b>: energy survives with P = e^(−t/T₁) = <b>' +
+    fmt(Math.exp(-t/T1),3) + '</b>, phase survives with <b>' + fmt(Math.exp(-t/T2),3) +
+    '</b>. At 50 ns per gate, ' + t + ' µs = <b>' + Math.round(t*1000/50) + ' gates</b> of budget.';
+});
+$('cohT').addEventListener('input', () => { $('cohTO').value = $('cohT').value + ' µs'; cohFig.draw(); });
+
+/* ============ CH3: fidelity compounding ============ */
+const fidFig = fig('fidCan', 0.46, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const N = +$('fidN').value;
+  const pl = 52, pr = 18, pt = 18, pb = 32;
+  const Nmax = 5000;
+  const X = n => pl + n/Nmax*(o.w-pl-pr);
+  const Y = v => pt + (1-v)*(o.h-pt-pb);
+  lineAt(ctx, pl, Y(0), o.w-pr, Y(0), COL.axis, 1);
+  lineAt(ctx, pl, pt, pl, Y(0), COL.axis, 1);
+  for(const n of [1000,3000,5000]) text(ctx, n+'', X(n), o.h-pb+13, COL.dim, 10.5, 'center');
+  text(ctx, 'gates →', o.w-pr, o.h-pb+13, COL.dim, 10.5, 'right');
+  lineAt(ctx, pl, Y(0.5), o.w-pr, Y(0.5), COL.grid, 1, [4,4]);
+  text(ctx, '50%', pl-6, Y(0.5), COL.dim, 10, 'right');
+  const FS = [{F:0.99, col:COL.err, lbl:'99%', at:300}, {F:0.999, col:COL.prob, lbl:'99.9%', at:1500}, {F:0.9999, col:COL.ent, lbl:'99.99%', at:4150}];
+  for(const S of FS){
+    ctx.strokeStyle = S.col; ctx.lineWidth = 2.3; ctx.beginPath();
+    for(let n=0; n<=Nmax; n+=10){
+      const x = X(n), y = Y(Math.pow(S.F, n));
+      if(n===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    const half = Math.log(2)/(1-S.F);
+    if(half < Nmax){
+      lineAt(ctx, X(half), Y(0.5)-8, X(half), Y(0.5)+8, S.col, 1.6);
+      text(ctx, '½ at ' + Math.round(half), X(half)+5, Y(0.5)+16, S.col, 10, 'left');
+    }
+    text(ctx, 'F = ' + S.lbl, X(S.at), Y(Math.pow(S.F, S.at))-11, S.col, 11.5, 'center', true);
+  }
+  lineAt(ctx, X(N), pt, X(N), Y(0), COL.ghost, 1.2, [4,4]);
+  $('fidRead').innerHTML = 'N = <b>' + N + '</b> gates → clean-run probability: 99%: <b>' +
+    (Math.pow(0.99,N) < 1e-4 ? '≈0' : fmt(Math.pow(0.99,N),4)) + '</b> · 99.9%: <b>' +
+    fmt(Math.pow(0.999,N),4) + '</b> · 99.99%: <b>' + fmt(Math.pow(0.9999,N),4) + '</b>';
+});
+$('fidN').addEventListener('input', () => { $('fidNO').value = $('fidN').value; fidFig.draw(); });
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

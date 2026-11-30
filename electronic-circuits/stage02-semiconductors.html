@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 2 · Semiconductor physics — why silicon can say no</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --volt:#ffc94d; --curr:#5bc8f5; --ptype:#ffa06e; --ntype:#8fa3c8;
+    --sig:#ff7fb2; --imp:#c39bff; --pwr:#7ee0a3;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  .kicker .swatch{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:baseline}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  em.m{font-family:var(--serif); font-style:italic}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media (max-width:740px){ .duo{grid-template-columns:1fr} }
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--sig); cursor:pointer}
+  input[type=range].t-v{accent-color:var(--volt)} input[type=range].t-i{accent-color:var(--curr)}
+  input[type=range].t-p{accent-color:var(--ptype)} input[type=range].t-z{accent-color:var(--imp)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .formula{font-family:var(--serif); font-size:clamp(19px,3vw,25px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .formula sup{font-size:.62em} .formula sub{font-size:.62em}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-v{color:var(--volt)} .c-i{color:var(--curr)} .c-p{color:var(--ptype)}
+  .c-n{color:var(--ntype)} .c-s{color:var(--sig)} .c-z{color:var(--imp)} .c-w{color:var(--pwr)}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  .tablewrap{overflow-x:auto}
+  .decoder{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:22px}
+  .decoder h3{font-family:var(--serif); font-weight:400; font-size:22px}
+  .decoder .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 22px; margin-top:12px}
+  @media (max-width:740px){ .decoder .grid{grid-template-columns:1fr} }
+  .decoder .row{font-size:13.5px; color:var(--dim); border-left:2px solid var(--line); padding-left:12px}
+  .decoder .row b{color:var(--text); font-family:var(--serif)}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:36ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--pwr)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
+  .legend span::before{content:"●"; margin-right:6px}
+  .lg-p::before{color:var(--ptype)} .lg-n::before{color:var(--ntype)} .lg-v::before{color:var(--volt)}
+  .lg-i::before{color:var(--curr)} .lg-z::before{color:var(--imp)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Circuits</b>&nbsp;hub</a>
+  <a href="stage01-circuit-theory.html">←&nbsp;Stage&nbsp;1</a>
+  <a href="#why">Why care</a>
+  <a href="#warmup">Warm-up</a>
+  <a href="#ch1"><b>1</b>&nbsp;Doping</a>
+  <a href="#ch2"><b>2</b>&nbsp;Drift/diffusion</a>
+  <a href="#ch3"><b>3</b>&nbsp;PN junction</a>
+  <a href="#recap">Recap</a>
+  <a href="stage03-diodes.html">Stage&nbsp;3&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Electronic circuits path · stage 2 of 15 · 📚 in your course syllabus</div>
+  <h1>Semiconductors:<br>why silicon can say no</h1>
+  <p class="sub">Metals always conduct; glass never does. Silicon sits exactly in between — a
+  conductor <b>with an on/off switch</b>. This page: where its rare charge carriers come from, the two
+  ways they move, and the junction that becomes every device in stages 3–7.</p>
+  <div class="legend" aria-hidden="true">
+    <span class="lg-n">electron (free −)</span><span class="lg-p">hole (missing bond, acts +)</span>
+    <span class="lg-v">energy</span><span class="lg-i">current</span>
+  </div>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>Play: pure silicon making its own carriers</h3>
+    <span class="credit">thermal generation &amp; recombination, live</span></div>
+  <canvas id="heroCan" aria-label="A silicon crystal lattice where heat occasionally knocks an electron free, leaving a hole; the pair wanders and recombines" role="img"></canvas>
+  <div class="controls">
+    <span class="ctl">temperature <input type="range" class="t-p" id="hT" min="0" max="2" step="0.05" value="1"><output id="hTO">300 K</output></span>
+    <button class="play" id="hPlay" type="button">⏸ pause</button>
+  </div>
+  <div class="readout" id="hRead"></div>
+  <p class="caption">Each grey dot is a silicon atom holding 4 bonds. Heat occasionally snaps one:
+  a free <b class="c-n">electron</b> wanders off, leaving a <b class="c-p">hole</b> — a missing bond that
+  neighboring electrons hop into, so the hole wanders too, like a bubble. In pure silicon only
+  <b>1 atom in a trillion</b> is broken at room temperature — barely a conductor at all. Slide the
+  temperature and watch the population (and stage 3's leakage current) grow.</p>
+</div>
+
+<div class="figure">
+  <div class="fighead"><h3>The real crystal — drag it</h3>
+    <span class="credit">diamond cubic, in 3D · the shape flat grids can't show</span></div>
+  <canvas id="latt3dCan" aria-label="A rotatable three-dimensional silicon crystal: the diamond-cubic lattice with tetrahedral bonds, optionally showing one dopant atom and its carrier" role="img" style="cursor:grab; touch-action:none"></canvas>
+  <div class="controls">
+    <span class="ctl">crystal:
+      <label style="cursor:pointer"><input type="radio" name="l3Mode" value="pure" checked> pure silicon</label>
+      <label style="cursor:pointer"><input type="radio" name="l3Mode" value="n"> N-doped (phosphorus)</label>
+      <label style="cursor:pointer"><input type="radio" name="l3Mode" value="p"> P-doped (boron)</label></span>
+    <button class="play" id="l3Spin" type="button">⏸ spin</button>
+  </div>
+  <p class="caption">The flat grids on this page are a convenience — real silicon is <b>diamond
+  cubic</b>: every atom bonds to 4 neighbors arranged as a <b>tetrahedron</b>, a shape that doesn't
+  exist in 2D. <b>Drag the crystal to rotate it.</b> Then switch the doping and find the intruder:
+  a <b class="c-n">phosphorus</b> atom sits in an ordinary lattice site with its 5th electron
+  loosely orbiting — one drag of the crystal shows it belongs to the whole lattice, not to one atom.
+  A <b class="c-p">boron</b> atom bonds happily to 3 neighbors and leaves the 4th bond dangling —
+  that dangling bond is the hole. Same geometry either way: one atom in a million is the entire
+  difference between sand and a CPU.</p>
+</div>
+
+<section id="why">
+  <div class="kicker">Why this is everywhere</div>
+  <h2>Four things that are secretly this page</h2>
+  <div class="cards">
+    <div class="card"><div class="big">💻</div><h3>Every chip on Earth</h3>
+      <p>~10¹¹ transistors ship per second, all made of this page's doped silicon. The rest of this path is built on it.</p></div>
+    <div class="card"><div class="big">☀️</div><h3>Solar panels</h3>
+      <p>Chapter 3's junction, run backwards: light snaps bonds, the built-in field sweeps the pairs apart — current from photons.</p></div>
+    <div class="card"><div class="big">🌡️</div><h3>Thermistors &amp; sensors</h3>
+      <p>The hero figure IS a thermometer: carrier count doubles every ~8 °C in silicon. Chips measure their own temperature this way.</p></div>
+    <div class="card"><div class="big">💡</div><h3>LED colors</h3>
+      <p>When an electron falls back into a hole it can emit one photon of band-gap energy: E = hf. Bigger gap = bluer light — the QED page's E = hf, sold at hardware stores.</p></div>
+  </div>
+</section>
+
+<section id="warmup">
+  <div class="kicker"><span class="swatch" style="background:var(--volt)"></span>Warm-up · the one thing to know first</div>
+  <h2>Energy bands: a parking garage for electrons</h2>
+  <p class="lead">In a crystal, electron energies bunch into <b>bands</b>. The lower floor
+  (valence band) is where bonded electrons live; the upper floor (conduction band) is where they can
+  move freely. What separates materials is the <b>gap</b> between floors.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Conductor · semiconductor · insulator</h3><span class="credit">the gap decides everything</span></div>
+    <canvas id="bandCan" aria-label="Three band diagrams: metal with overlapping bands, silicon with a small 1.12 electron-volt gap, and an insulator with a huge gap" role="img"></canvas>
+    <div class="fnote"><span>metal: floors overlap — always conducting</span>
+      <span>silicon: 1.12 eV gap — jumpable with heat, light or doping</span>
+      <span>glass: ~9 eV — nothing jumps, ever</span></div>
+    <p class="caption">Silicon's magic is a gap that's <b>just right</b>: big enough that pure silicon
+    barely conducts, small enough that we can inject carriers at will. Everything in stages 3–13 is
+    engineering done inside that 1.12 eV.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker"><span class="swatch" style="background:var(--ptype)"></span>Chapter 1 · doping</div>
+  <h2>One atom in a million changes everything</h2>
+  <p class="lead">Swap a few silicon atoms (4 bonding electrons) for phosphorus (5) or boron (3).
+  Phosphorus donates a spare <b class="c-n">electron</b> → <b>N-type</b>. Boron arrives one short,
+  creating a <b class="c-p">hole</b> → <b>P-type</b>. Tiny dose, ~10⁶× more conductive.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Salt the crystal</h3><span class="credit">donors &amp; acceptors</span></div>
+    <canvas id="dopeCan" aria-label="A silicon lattice with a few dopant atoms, each contributing a free electron for N-type or a hole for P-type" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">doping:
+        <label style="cursor:pointer"><input type="radio" name="dMode" value="n" checked> N-type (phosphorus)</label>
+        <label style="cursor:pointer"><input type="radio" name="dMode" value="p"> P-type (boron)</label></span>
+      <span class="ctl">dose <input type="range" class="t-p" id="dDose" min="1" max="8" step="1" value="4"><output id="dDoseO">4</output></span>
+    </div>
+    <div class="readout" id="dRead"></div>
+    <div class="formula">n · p = n<sub>i</sub>² &nbsp;<span style="font-size:.7em; color:var(--dim)">(the see-saw law)</span></div>
+    <div class="fnote"><span>add electrons → holes get even rarer, and vice versa</span>
+      <span>majority carriers do the work; minority carriers cause the mischief (stage 3 leakage)</span></div>
+    <p class="caption">Note what doping <b>doesn't</b> do: the crystal stays electrically neutral
+    (every donor electron leaves behind a fixed <b>+ ion</b>, drawn as a small square). Those stuck ions
+    seem boring now — they become the star of chapter 3.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker"><span class="swatch" style="background:var(--curr)"></span>Chapter 2 · drift &amp; diffusion</div>
+  <h2>Carriers move for two reasons — push, or crowding</h2>
+  <p class="lead"><b>Drift</b>: an E field pushes carriers (v = µE — mobility µ is the "slipperiness").
+  <b>Diffusion</b>: crowded carriers spread out, field or no field — same physics as your stochastic
+  page's random walkers!</p>
+  <div class="figure">
+    <div class="fighead"><h3>Push vs crowding, side by side</h3><span class="credit">the two currents of every device equation</span></div>
+    <div class="duo">
+      <div><canvas id="drCan" aria-label="Carriers in an electric field drifting steadily while jittering randomly" role="img"></canvas></div>
+      <div><canvas id="dfCan" aria-label="A clump of carriers spreading out by pure random walk with no field applied" role="img"></canvas></div>
+    </div>
+    <div class="controls">
+      <span class="ctl">E field (drift) <input type="range" class="t-v" id="drE" min="0" max="3" step="0.1" value="1.2"><output id="drEO">1.2</output></span>
+      <button class="play" id="drPlay" type="button">⏸ pause</button>
+      <button class="play" id="dfDrop" type="button">💧 drop a new clump</button>
+    </div>
+    <p class="caption">Left: same random jitter, plus a steady lean — that lean is <b>drift current</b>,
+    and it's why stage 1's resistors obey Ohm. Right: no field at all, yet the clump spreads and a net
+    flow exists while the crowding lasts — <b>diffusion current</b>. The PN junction below runs on the
+    tug-of-war between exactly these two.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker"><span class="swatch" style="background:var(--imp)"></span>Chapter 3 · the PN junction</div>
+  <h2>Touch P to N and a one-way valve builds itself</h2>
+  <p class="lead">At the joint, N's electrons diffuse into P and vanish into holes — leaving behind a
+  stripe of <b>fixed ions</b> with no carriers at all: the <b>depletion region</b>. Its built-in field
+  pushes back on diffusion until the two exactly balance.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The junction settling itself</h3><span class="credit">diffusion vs the built-in field · V_bi ≈ 0.7 V in silicon</span></div>
+    <canvas id="pnCan" aria-label="A P region and N region meeting: carriers near the junction cross and annihilate, leaving a depletion stripe of fixed ions with a built-in field" role="img"></canvas>
+    <div class="controls">
+      <button class="play" id="pnPlay" type="button">⏸ pause</button>
+      <button class="play" id="pnReset" type="button">↺ rejoin the crystals</button>
+    </div>
+    <div class="readout" id="pnRead"></div>
+    <div class="fnote"><span>depletion region: no carriers, only stuck ions — an insulating stripe</span>
+      <span>its field points N → P: a hill carriers must climb</span>
+      <span>balance height: V_bi ≈ 0.7 V — <b>the famous 0.7</b> you'll meet in every diode formula</span></div>
+    <p class="caption">Watch the first moments: crossing, vanishing, and the <b class="c-z">purple
+    stripe</b> growing until traffic stops. The junction is now a <b>valve</b>: push carriers toward the
+    stripe (forward bias) and it thins — flood! Pull them away (reverse) and it widens — silence. That
+    asymmetry is the entire next stage.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">A crystal that conducts on request, and a junction that prefers one direction.
+    Put a battery across it and you get electronics' first component: <b>the diode</b>.</p>
+    <p style="margin-top:14px"><a href="stage03-diodes.html" style="color:var(--pwr)">Stage 3: diodes →</a></p>
+  </div>
+
+  <div class="decoder">
+    <h3>Jargon decoder — different costumes, one idea</h3>
+    <div class="grid">
+      <div class="row"><b>Hole</b> — a missing bond electron. Moves like a real + particle (it's the bubble, not the water). Half of every current in P material.</div>
+      <div class="row"><b>Majority / minority</b> — the doped-in carrier vs the thermally-made rare one. N-type: electrons majority, holes minority.</div>
+      <div class="row"><b>n, p, n_i</b> — electron, hole, and intrinsic concentrations. Silicon: n_i ≈ 10¹⁰ /cm³ vs 5×10²² atoms/cm³ — one broken bond per trillion.</div>
+      <div class="row"><b>Donor / acceptor</b> — 5-electron dopants (P, As) donate electrons; 3-electron ones (B) accept them (= make holes).</div>
+      <div class="row"><b>Mobility µ</b> — drift speed per unit field. Electrons ~3× more mobile than holes in Si — why fast circuits prefer N-channel (stage 5).</div>
+      <div class="row"><b>Fermi level</b> — the "water line" of electron energies; doping moves it up (N) or down (P). You'll meet it in every textbook band diagram.</div>
+      <div class="row"><b>Carrier lifetime</b> — average time before an electron falls back into a hole. Sets how fast diodes can switch off (stage 3).</div>
+      <div class="row"><b>Band gap E_g</b> — the energy to snap one bond: Si 1.12 eV, Ge 0.66, GaN 3.4 (blue LEDs). The one number that picks the material.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>Bands and the gap</b>: metals overlap, insulators yawn, silicon's 1.12 eV is jumpable on demand. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
+    <li><b>Pure silicon barely conducts</b> — one thermal electron-hole pair per trillion atoms, doubling every ~8 °C. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>Doping = carriers on demand</b>: phosphorus → N (spare electrons), boron → P (holes); np = n_i² see-saws. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Two currents</b>: drift (field-pushed, v = µE) and diffusion (crowd-driven random walk). (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>The PN junction self-builds a valve</b>: depletion stripe + built-in ~0.7 V hill where drift and diffusion stalemate. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 2 + your course's "semiconductor device physics")</span></h3>
+  <p class="caption">Covered: <b>energy bands</b> · <b>conductors/insulators/semiconductors</b> ·
+  <b>intrinsic/extrinsic</b> · <b>doping</b> · <b>drift &amp; diffusion currents</b> · <b>mobility</b>
+  and <b>carrier lifetime</b> (decoder) · <b>PN junction</b> at equilibrium. Left for the books:
+  Fermi–Dirac statistics, the depletion-width formula W(V), and band-diagram bending — your course will
+  draw those; the pictures here are what they mean.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">circuits hub</a></span>
+    <span class="pill"><a href="stage01-circuit-theory.html" style="color:var(--dim)">← stage 1</a> · <a href="stage03-diodes.html" style="color:var(--dim)">stage 3 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Electronic circuits path · stage 2 · built 2026-07-12.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
+  z:'#c39bff', w:'#7ee0a3', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function arrow(ctx, x0, y0, x1, y1, color, width){
+  lineAt(ctx, x0, y0, x1, y1, color, width || 2);
+  const ang = Math.atan2(y1 - y0, x1 - x0), L = Math.min(9, 3 + (width || 2) * 2);
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - L * Math.cos(ang - 0.44), y1 - L * Math.sin(ang - 0.44));
+  ctx.lineTo(x1 - L * Math.cos(ang + 0.44), y1 - L * Math.sin(ang + 0.44));
+  ctx.closePath(); ctx.fill();
+}
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+const anims = [];
+let lastT = null;
+function loop(ts){
+  if(lastT !== null){
+    const dt = Math.min(0.05, (ts - lastT) / 1000);
+    for(const a of anims) if(a.playing){ a.t += dt; if(a.step) a.step(dt); a.o.draw(); }
+  }
+  lastT = ts; requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function mkAnim(o, btnId, stepFn){
+  const a = {o, playing: !reduced, t: 0, step: stepFn};
+  const b = $(btnId);
+  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
+  upd(); anims.push(a); return a;
+}
+function latticeDots(ctx, x0, y0, x1, y1, step){
+  for(let x = x0 + step / 2; x < x1; x += step)
+    for(let y = y0 + step / 2; y < y1; y += step)
+      dot(ctx, x, y, 2.6, 'rgba(154,167,196,.30)');
+}
+
+/* ================= HERO — intrinsic generation ================= */
+let hPairs = [];   // {ex,ey,hx,hy,life}
+function hStep(dt){
+  const T = +$('hT').value;                  // 0..2 (relative)
+  const rate = 0.4 + T * T * 2.2;
+  if(Math.random() < dt * rate && hPairs.length < 26){
+    const x = 0.1 + Math.random() * 0.8, y = 0.15 + Math.random() * 0.7;
+    hPairs.push({ex: x, ey: y, hx: x, hy: y, life: 3 + Math.random() * 4});
+  }
+  for(const p of hPairs){
+    p.life -= dt;
+    p.ex += (Math.random() - 0.5) * 0.02; p.ey += (Math.random() - 0.5) * 0.02;
+    p.hx += (Math.random() - 0.5) * 0.008; p.hy += (Math.random() - 0.5) * 0.008;
+    for(const k of ['ex', 'hx']) p[k] = Math.max(0.03, Math.min(0.97, p[k]));
+    for(const k of ['ey', 'hy']) p[k] = Math.max(0.06, Math.min(0.94, p[k]));
+  }
+  hPairs = hPairs.filter(p => p.life > 0);
+}
+const heroFig = fig('heroCan', 0.46, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  latticeDots(ctx, 8, 8, o.w - 8, o.h - 8, 30);
+  for(const p of hPairs){
+    dot(ctx, p.ex * o.w, p.ey * o.h, 4, COL.n);
+    ctx.strokeStyle = COL.p; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(p.hx * o.w, p.hy * o.h, 5, 0, TAU); ctx.stroke();
+  }
+  text(ctx, '● free electron', o.w - 14, 18, COL.n, 11.5, 'right');
+  text(ctx, '○ hole', o.w - 14, 34, COL.p, 11.5, 'right');
+  const T = +$('hT').value;
+  $('hRead').innerHTML = 'carrier pairs right now: <b>' + hPairs.length +
+    '</b> · in real Si at 300 K: n_i ≈ <b>10¹⁰ per cm³</b> — one broken bond per <b>~5×10¹²</b> atoms · population ~doubles every 8 °C';
+});
+const heroAnim = mkAnim(heroFig, 'hPlay', hStep);
+$('hT').addEventListener('input', () => { $('hTO').value = Math.round(250 + 100 * +$('hT').value) + ' K'; });
+
+/* ================= WARM-UP — bands ================= */
+fig('bandCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const pw = o.w / 3;
+  const names = ['metal', 'silicon', 'insulator'];
+  const gaps = [-0.12, 0.16, 0.44];                 // relative gap (negative = overlap)
+  for(let k = 0; k < 3; k++){
+    const cx = pw * k + pw / 2, bw2 = pw * 0.56;
+    const topY = o.h * 0.16, botY = o.h * 0.82;
+    const midY = o.h * 0.5;
+    const gap = gaps[k] * o.h;
+    // conduction band (upper)
+    ctx.fillStyle = 'rgba(91,200,245,.18)';
+    ctx.fillRect(cx - bw2 / 2, topY, bw2, midY - gap / 2 - topY);
+    // valence band (lower)
+    ctx.fillStyle = 'rgba(255,160,110,.20)';
+    ctx.fillRect(cx - bw2 / 2, midY + gap / 2, bw2, botY - midY - gap / 2);
+    text(ctx, names[k], cx, botY + 14, k === 1 ? COL.text : COL.dim, 12.5, 'center', k === 1);
+    if(k === 0) text(ctx, 'bands overlap', cx, midY, COL.w, 11, 'center', true);
+    if(k === 1){
+      text(ctx, 'gap 1.12 eV', cx, midY, COL.v, 11.5, 'center', true);
+      // a jumping electron
+      dot(ctx, cx + bw2 * 0.28, midY + gap / 2 + 12, 4, COL.n);
+      arrow(ctx, cx + bw2 * 0.28, midY + gap / 2 + 6, cx + bw2 * 0.28, midY - gap / 2 - 6, COL.n, 1.6);
+    }
+    if(k === 2) text(ctx, 'gap ~9 eV', cx, midY, COL.dim, 11.5, 'center');
+    text(ctx, 'conduction band (free to move)', cx, topY - 8, COL.i, 10, 'center');
+    text(ctx, 'valence band (bonded)', cx, botY + 28, COL.p, 10, 'center');
+  }
+});
+
+/* ================= CH1 — doping ================= */
+const dopeFig = fig('dopeCan', 0.46, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const mode = document.querySelector('input[name=dMode]:checked').value;
+  const dose = +$('dDose').value;
+  latticeDots(ctx, 8, 8, o.w - 8, o.h - 8, 30);
+  // deterministic dopant positions
+  const pos = [];
+  for(let k = 0; k < dose; k++){
+    const gx = (k * 0.37 + 0.13) % 0.9 + 0.05, gy = (k * 0.61 + 0.21) % 0.72 + 0.12;
+    pos.push([gx * o.w, gy * o.h]);
+  }
+  for(const [x, y] of pos){
+    // fixed ion (square)
+    ctx.fillStyle = mode === 'n' ? 'rgba(143,163,200,.9)' : 'rgba(255,160,110,.9)';
+    ctx.fillRect(x - 5, y - 5, 10, 10);
+    text(ctx, mode === 'n' ? '+' : '−', x, y + 0.5, '#0c1322', 11, 'center', true);
+    // mobile carrier nearby
+    const mx = x + 22, my = y - 14;
+    if(mode === 'n') dot(ctx, mx, my, 4, COL.n);
+    else { ctx.strokeStyle = COL.p; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(mx, my, 5, 0, TAU); ctx.stroke(); }
+  }
+  text(ctx, mode === 'n' ? 'phosphorus: fixed + ion, free electron ●' : 'boron: fixed − ion, mobile hole ○',
+    12, 16, mode === 'n' ? COL.n : COL.p, 11.5, 'left', true);
+  const carriers = mode === 'n' ? 'electrons' : 'holes';
+  $('dRead').innerHTML = '<b>' + (mode === 'n' ? 'N-type' : 'P-type') + '</b> · majority: <b>' + carriers +
+    '</b> (one per dopant atom — billions of times more than heat could make) · minority: ' +
+    (mode === 'n' ? 'holes' : 'electrons') + ', now rarer than ever (np = n_i²)';
+});
+for(const el of document.querySelectorAll('input[name=dMode]')) el.addEventListener('change', () => dopeFig.draw());
+$('dDose').addEventListener('input', () => { $('dDoseO').value = $('dDose').value; dopeFig.draw(); });
+
+/* ================= CH2 — drift vs diffusion ================= */
+let drP = [], dfP = [];
+function drInit(){ drP = []; for(let i = 0; i < 26; i++) drP.push({x: Math.random(), y: 0.1 + Math.random() * 0.8}); }
+function dfInit(){ dfP = []; for(let i = 0; i < 40; i++) dfP.push({x: 0.5 + (Math.random() - 0.5) * 0.06, y: 0.5 + (Math.random() - 0.5) * 0.3}); }
+drInit(); dfInit();
+function drStep(dt){
+  const E = +$('drE').value;
+  for(const p of drP){
+    p.x += dt * (0.06 * E) + (Math.random() - 0.5) * 0.016;
+    p.y += (Math.random() - 0.5) * 0.016;
+    if(p.x > 1) p.x -= 1;
+    p.y = Math.max(0.08, Math.min(0.92, p.y));
+  }
+  for(const p of dfP){
+    p.x += (Math.random() - 0.5) * 0.02;
+    p.y += (Math.random() - 0.5) * 0.02;
+    p.x = Math.max(0.03, Math.min(0.97, p.x));
+    p.y = Math.max(0.08, Math.min(0.92, p.y));
+  }
+}
+const drFig = fig('drCan', 0.62, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const E = +$('drE').value;
+  for(let k = 0; k < 4; k++) arrow(ctx, 20, o.h * (0.2 + 0.2 * k), 20 + 26 + E * 10, o.h * (0.2 + 0.2 * k), 'rgba(255,201,77,.4)', 1.4);
+  text(ctx, 'E field →', 22, 14, COL.v, 11);
+  for(const p of drP) dot(ctx, p.x * o.w, p.y * o.h, 3.4, COL.n);
+  text(ctx, 'DRIFT: jitter + a steady lean', o.w / 2, o.h - 14, COL.i, 12, 'center', true);
+});
+const dfFig = fig('dfCan', 0.62, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  text(ctx, 'no field at all', 22, 14, COL.dim, 11);
+  for(const p of dfP) dot(ctx, p.x * o.w, p.y * o.h, 3.4, COL.p);
+  text(ctx, 'DIFFUSION: crowding unwinds itself', o.w / 2, o.h - 14, COL.p, 12, 'center', true);
+});
+const drAnim = mkAnim(drFig, 'drPlay', dt => { drStep(dt); dfFig.draw(); });
+$('drE').addEventListener('input', () => { $('drEO').value = fmt(+$('drE').value, 1); drFig.draw(); });
+$('dfDrop').addEventListener('click', () => { dfInit(); dfFig.draw(); });
+
+/* ================= CH3 — PN junction ================= */
+let pnE = [], pnH = [], pnW = 0.04, pnDead = 0;   // depletion half-width (fraction)
+function pnInit(){
+  pnE = []; pnH = []; pnW = 0.02; pnDead = 0;
+  for(let i = 0; i < 22; i++) pnE.push({x: 0.52 + Math.random() * 0.44, y: 0.14 + Math.random() * 0.66});
+  for(let i = 0; i < 22; i++) pnH.push({x: 0.04 + Math.random() * 0.44, y: 0.14 + Math.random() * 0.66});
+}
+pnInit();
+function pnStep(dt){
+  const target = 0.10;
+  for(const p of pnE){
+    p.x += (Math.random() - 0.5) * 0.014 - dt * 0.01 * (pnW < target ? 1 : 0) * (p.x < 0.62 ? 1 : 0.2);
+    p.y += (Math.random() - 0.5) * 0.014;
+    p.x = Math.max(0.5 + pnW, Math.min(0.97, p.x));
+    p.y = Math.max(0.14, Math.min(0.8, p.y));
+  }
+  for(const p of pnH){
+    p.x += (Math.random() - 0.5) * 0.014 + dt * 0.01 * (pnW < target ? 1 : 0) * (p.x > 0.38 ? 1 : 0.2);
+    p.y += (Math.random() - 0.5) * 0.014;
+    p.x = Math.max(0.03, Math.min(0.5 - pnW, p.x));
+    p.y = Math.max(0.14, Math.min(0.8, p.y));
+  }
+  if(pnW < target){ pnW += dt * 0.012; pnDead += dt * 3; }
+}
+const pnFig = fig('pnCan', 0.46, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const midX = o.w * 0.5, wpx = pnW * o.w;
+  const top = o.h * 0.08, bot = o.h * 0.86;
+  // regions
+  ctx.fillStyle = 'rgba(255,160,110,.08)'; ctx.fillRect(8, top, midX - wpx - 8, bot - top);
+  ctx.fillStyle = 'rgba(143,163,200,.08)'; ctx.fillRect(midX + wpx, top, o.w - midX - wpx - 8, bot - top);
+  // depletion stripe
+  ctx.fillStyle = 'rgba(195,155,255,.22)';
+  ctx.fillRect(midX - wpx, top, 2 * wpx, bot - top);
+  // fixed ions inside stripe
+  const nio = Math.max(1, Math.floor(pnW / 0.017));
+  for(let r = 0; r < 4; r++){
+    const y = top + (bot - top) * (r + 0.5) / 4;
+    for(let k = 0; k < nio; k++){
+      const xn = midX + wpx * (k + 0.5) / nio * 0.9;
+      const xp = midX - wpx * (k + 0.5) / nio * 0.9;
+      ctx.fillStyle = 'rgba(143,163,200,.8)'; ctx.fillRect(xn - 4, y - 4, 8, 8);
+      text(ctx, '+', xn, y + 0.5, '#0c1322', 9, 'center', true);
+      ctx.fillStyle = 'rgba(255,160,110,.8)'; ctx.fillRect(xp - 4, y - 4, 8, 8);
+      text(ctx, '−', xp, y + 0.5, '#0c1322', 9, 'center', true);
+    }
+  }
+  // carriers
+  for(const p of pnH){ ctx.strokeStyle = COL.p; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(p.x * o.w, p.y * o.h, 4.5, 0, TAU); ctx.stroke(); }
+  for(const p of pnE) dot(ctx, p.x * o.w, p.y * o.h, 3.6, COL.n);
+  // built-in field arrow
+  arrow(ctx, midX + wpx * 0.7, o.h * 0.94, midX - wpx * 0.7, o.h * 0.94, COL.v, 2);
+  text(ctx, 'built-in field', midX, o.h * 0.94 - 12, COL.v, 10.5, 'center');
+  text(ctx, 'P (holes ○)', 16, top + 12, COL.p, 12, 'left', true);
+  text(ctx, 'N (electrons ●)', o.w - 16, top + 12, COL.n, 12, 'right', true);
+  text(ctx, 'depletion region', midX, top - 0 + 12, COL.z, 11, 'center', true);
+  $('pnRead').innerHTML = 'depletion width: <b>' + fmt(pnW * 2 * 100, 0) +
+    '</b> (arb.) · carriers annihilated at the joint: fixed ions left behind · balance ⇒ built-in barrier V_bi ≈ <b>0.7 V</b>';
+});
+const pnAnim = mkAnim(pnFig, 'pnPlay', pnStep);
+$('pnReset').addEventListener('click', () => { pnInit(); pnFig.draw(); });
+
+/* ================= 3D LATTICE — diamond cubic, rotatable ================= */
+const L3 = {yaw: -0.55, pitch: 0.42, spin: !reduced, drag: null, t: 0};
+const l3Atoms = [], l3Bonds = [];
+let l3C = [0, 0, 0], l3R = 1, l3Dope = 0, l3DangBond = -1;
+(function(){
+  const N = 2, seen = new Set();
+  const fcc = [[0, 0, 0], [0.5, 0.5, 0], [0.5, 0, 0.5], [0, 0.5, 0.5]];
+  for(let i = 0; i < N; i++) for(let j = 0; j < N; j++) for(let k = 0; k < N; k++)
+    for(const f of fcc) for(const b of [0, 0.25]){
+      const p = [i + f[0] + b, j + f[1] + b, k + f[2] + b];
+      const key = p.map(v => Math.round(v * 1000)).join(',');
+      if(!seen.has(key)){ seen.add(key); l3Atoms.push(p); }
+    }
+  // bonds join atoms exactly a·√3/4 apart (tetrahedral nearest neighbors)
+  for(let a = 0; a < l3Atoms.length; a++) for(let b = a + 1; b < l3Atoms.length; b++){
+    const dx = l3Atoms[a][0] - l3Atoms[b][0], dy = l3Atoms[a][1] - l3Atoms[b][1],
+          dz = l3Atoms[a][2] - l3Atoms[b][2];
+    if(Math.abs(dx * dx + dy * dy + dz * dz - 3 / 16) < 1e-3) l3Bonds.push([a, b]);
+  }
+  // center + radius for normalization
+  for(const p of l3Atoms) for(let d = 0; d < 3; d++) l3C[d] += p[d] / l3Atoms.length;
+  for(const p of l3Atoms){
+    const r = Math.hypot(p[0] - l3C[0], p[1] - l3C[1], p[2] - l3C[2]);
+    if(r > l3R) l3R = r;
+  }
+  // dopant: the 4-bonded atom nearest the center
+  let best = 1e9;
+  const deg = l3Atoms.map(() => 0);
+  for(const [a, b] of l3Bonds){ deg[a]++; deg[b]++; }
+  l3Atoms.forEach((p, idx) => {
+    if(deg[idx] < 4) return;
+    const r = Math.hypot(p[0] - l3C[0], p[1] - l3C[1], p[2] - l3C[2]);
+    if(r < best){ best = r; l3Dope = idx; }
+  });
+  l3DangBond = l3Bonds.findIndex(bd => bd[0] === l3Dope || bd[1] === l3Dope);
+})();
+function l3Proj(o, p){
+  const cy = Math.cos(L3.yaw), sy = Math.sin(L3.yaw);
+  const cp = Math.cos(L3.pitch), sp = Math.sin(L3.pitch);
+  const x = (p[0] - l3C[0]) / l3R, y = -(p[1] - l3C[1]) / l3R, z = (p[2] - l3C[2]) / l3R;
+  const x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
+  const y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+  const f = 3.4 / (3.4 - z2), s = Math.min(o.w, o.h) * 0.56;
+  return {x: o.w / 2 + x1 * s * f, y: o.h / 2 + y1 * s * f, z: z2, f};
+}
+const l3Fig = fig('latt3dCan', 0.56, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const mode = document.querySelector('input[name=l3Mode]:checked').value;
+  const P = l3Atoms.map(p => l3Proj(o, p));
+  // bonds, far → near
+  const order = l3Bonds.map((bd, i) => ({i, z: (P[bd[0]].z + P[bd[1]].z) / 2}))
+    .sort((u, v) => u.z - v.z);
+  for(const {i} of order){
+    const [a, b] = l3Bonds[i];
+    const depth = (P[a].z + P[b].z) / 2;                 // -1 far … +1 near
+    const dangling = (mode === 'p' && i === l3DangBond);
+    ctx.strokeStyle = dangling ? COL.p : 'rgba(154,167,196,' + (0.14 + 0.20 * (depth + 1) / 2) + ')';
+    ctx.lineWidth = dangling ? 2 : 1.1 + 0.7 * (depth + 1) / 2;
+    ctx.setLineDash(dangling ? [4, 4] : []);
+    ctx.beginPath(); ctx.moveTo(P[a].x, P[a].y); ctx.lineTo(P[b].x, P[b].y); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  // atoms, far → near
+  const aOrder = P.map((p, i) => ({i, z: p.z})).sort((u, v) => u.z - v.z);
+  for(const {i} of aOrder){
+    const p = P[i], depth = (p.z + 1) / 2;
+    const isD = (mode !== 'pure' && i === l3Dope);
+    const r = (isD ? 6.5 : 4.2) * (0.7 + 0.5 * depth);
+    dot(ctx, p.x, p.y, r, isD ? (mode === 'n' ? COL.n : COL.p)
+      : 'rgba(154,167,196,' + (0.35 + 0.5 * depth) + ')');
+    if(isD) text(ctx, mode === 'n' ? 'P' : 'B', p.x, p.y + 0.5, '#0c1322', 9.5, 'center', true);
+  }
+  // the dopant's carrier
+  if(mode === 'n'){
+    const c = l3Atoms[l3Dope], rr = 0.42, t = L3.t * 1.4;
+    const e = l3Proj(o, [c[0] + rr * Math.cos(t), c[1] + rr * 0.5 * Math.sin(t * 1.3),
+                         c[2] + rr * Math.sin(t)]);
+    dot(ctx, e.x, e.y, 4 * (0.7 + 0.5 * (e.z + 1) / 2), COL.n);
+    text(ctx, 'the 5th electron — barely held', o.w / 2, o.h - 14, COL.n, 11.5, 'center', true);
+  } else if(mode === 'p'){
+    const [a, b] = l3Bonds[l3DangBond];
+    const m = l3Atoms[a].map((v, d) => (v + l3Atoms[b][d]) / 2);
+    const h = l3Proj(o, m), pulse = 5 + 1.4 * Math.sin(L3.t * 3);
+    ctx.strokeStyle = COL.p; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(h.x, h.y, pulse, 0, TAU); ctx.stroke();
+    text(ctx, 'the dangling bond — a hole waiting to be filled', o.w / 2, o.h - 14, COL.p, 11.5, 'center', true);
+  } else {
+    text(ctx, 'every atom: 4 bonds, tetrahedral', o.w / 2, o.h - 14, COL.dim, 11.5, 'center');
+  }
+  text(ctx, '↻ drag to rotate', o.w - 14, 18, COL.dim, 11, 'right');
+});
+anims.push({o: l3Fig, playing: !reduced, t: 0,
+  step: dt => { L3.t += dt; if(L3.spin && !L3.drag) L3.yaw += dt * 0.25; }});
+$('l3Spin').addEventListener('click', function(){
+  L3.spin = !L3.spin; this.textContent = L3.spin ? '⏸ spin' : '▶ spin';
+});
+l3Fig.c.addEventListener('pointerdown', e => {
+  L3.drag = {x: e.clientX, y: e.clientY};
+  l3Fig.c.setPointerCapture(e.pointerId); l3Fig.c.style.cursor = 'grabbing';
+});
+l3Fig.c.addEventListener('pointermove', e => {
+  if(!L3.drag) return;
+  L3.yaw += (e.clientX - L3.drag.x) * 0.008;
+  L3.pitch = Math.max(-1.45, Math.min(1.45, L3.pitch + (e.clientY - L3.drag.y) * 0.008));
+  L3.drag = {x: e.clientX, y: e.clientY}; l3Fig.draw();
+});
+l3Fig.c.addEventListener('pointerup', () => { L3.drag = null; l3Fig.c.style.cursor = 'grab'; });
+for(const el of document.querySelectorAll('input[name=l3Mode]'))
+  el.addEventListener('change', () => l3Fig.draw());
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

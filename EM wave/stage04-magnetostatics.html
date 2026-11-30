@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 4 · Magnetostatics — moving charges make a second field</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --efield:#ffc94d; --bfield:#5bc8f5; --plus:#ffa06e; --minus:#8fa3c8;
+    --flow:#7ee0a3; --med:#c39bff; --force:#ff7fb2;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  .kicker .swatch{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:baseline}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  em.m{font-family:var(--serif); font-style:italic}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media (max-width:740px){ .duo{grid-template-columns:1fr} }
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--force); cursor:pointer}
+  input[type=range].t-e{accent-color:var(--efield)} input[type=range].t-b{accent-color:var(--bfield)}
+  input[type=range].t-flow{accent-color:var(--flow)} input[type=range].t-med{accent-color:var(--med)}
+  input[type=range].t-plus{accent-color:var(--plus)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .formula{font-family:var(--serif); font-size:clamp(19px,3vw,25px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .formula sup{font-size:.62em} .formula sub{font-size:.62em}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-e{color:var(--efield)} .c-b{color:var(--bfield)} .c-plus{color:var(--plus)}
+  .c-minus{color:var(--minus)} .c-flow{color:var(--flow)} .c-med{color:var(--med)} .c-force{color:var(--force)}
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  .tablewrap{overflow-x:auto}
+  .decoder{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:22px}
+  .decoder h3{font-family:var(--serif); font-weight:400; font-size:22px}
+  .decoder .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 22px; margin-top:12px}
+  @media (max-width:740px){ .decoder .grid{grid-template-columns:1fr} }
+  .decoder .row{font-size:13.5px; color:var(--dim); border-left:2px solid var(--line); padding-left:12px}
+  .decoder .row b{color:var(--text); font-family:var(--serif)}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:36ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--flow)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
+  .legend span::before{content:"●"; margin-right:6px}
+  .lg-e::before{color:var(--efield)} .lg-b::before{color:var(--bfield)} .lg-plus::before{color:var(--plus)}
+  .lg-minus::before{color:var(--minus)} .lg-flow::before{color:var(--flow)} .lg-med::before{color:var(--med)}
+  .lg-force::before{color:var(--force)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>EM</b>&nbsp;hub</a>
+  <a href="stage03-electrostatics.html">←&nbsp;Stage&nbsp;3</a>
+  <a href="#why">Why care</a>
+  <a href="#warmup">Warm-up</a>
+  <a href="#ch1"><b>1</b>&nbsp;Wire field</a>
+  <a href="#ch2"><b>2</b>&nbsp;Ampère</a>
+  <a href="#ch3"><b>3</b>&nbsp;Wire force</a>
+  <a href="#ch4"><b>4</b>&nbsp;Solenoid</a>
+  <a href="#recap">Recap</a>
+  <a href="stage05-maxwell.html">Stage&nbsp;5&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">EM wave path · stage 4 of 13</div>
+  <h1>Magnetostatics:<br>moving charges make a second field</h1>
+  <p class="sub">Set charges in motion and a new field appears: <b class="c-b">B</b>. It never pushes or
+  pulls along itself — it only <b>deflects sideways</b>, it has no start or end points, and it wraps in
+  circles around currents. Meet electricity's strange twin.</p>
+  <div class="legend" aria-hidden="true">
+    <span class="lg-b">magnetic field B</span><span class="lg-plus">current I</span>
+    <span class="lg-force">force F</span><span class="lg-flow">velocity v</span>
+    <span class="lg-e">electric field E (guest)</span>
+  </div>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>Play: the Lorentz force turns motion into circles</h3>
+    <span class="credit">an electron in a uniform B field</span></div>
+  <canvas id="heroCan" aria-label="A charged particle tracing a circle in a uniform magnetic field pointing out of the screen" role="img"></canvas>
+  <div class="controls">
+    <span class="ctl">speed v <input type="range" class="t-flow" id="hV" min="0.5" max="5" step="0.1" value="2"><output id="hVO">2.0</output> ×10⁶ m/s</span>
+    <span class="ctl">field B <input type="range" class="t-b" id="hB" min="0.2" max="2" step="0.05" value="1"><output id="hBO">1.00</output> mT</span>
+    <button class="play" id="hPlay" type="button">⏸ pause</button>
+  </div>
+  <div class="readout" id="hRead"></div>
+  <div class="formula">F = q&thinsp;<span class="c-flow">v</span> × <span class="c-b">B</span></div>
+  <div class="fnote"><span>force ⊥ velocity, always → it can only steer, never speed up</span>
+    <span>steering at constant speed = a circle</span></div>
+  <p class="caption">The <b class="c-b">cyan dots</b> mean B points <b>out of the screen</b> at every point.
+  The <b class="c-force">pink</b> arrow is the Lorentz force — always at right angles to
+  <b class="c-flow">v</b>, so the electron curls. Faster particle → bigger circle; stronger field →
+  tighter circle. But watch the readout: the <b>lap time doesn't depend on v</b> — that free gift runs
+  every cyclotron and mass spectrometer. (Animation slowed ~10⁷×.)</p>
+</div>
+
+<section id="why">
+  <div class="kicker">Why this is everywhere</div>
+  <h2>Three things that are secretly this page</h2>
+  <div class="cards">
+    <div class="card"><div class="big">🔄</div><h3>Every electric motor</h3>
+      <p>Current in a field feels F = IL×B (chapter 3's force on wires, bent into a loop). Your fan, EV, hard drive spindle — all Lorentz.</p></div>
+    <div class="card"><div class="big">🧲</div><h3>MRI machines</h3>
+      <p>A superconducting solenoid (chapter 4) at ~1.5–3 T — 1000× a fridge magnet — lines up protons in your body so radio waves can interrogate them.</p></div>
+    <div class="card"><div class="big">🔊</div><h3>Speakers &amp; mics</h3>
+      <p>A coil in a magnet gap: current wiggles → force wiggles → sound. Run backwards it's a microphone. Same one equation.</p></div>
+  </div>
+</section>
+
+<section id="warmup">
+  <div class="kicker"><span class="swatch" style="background:var(--force)"></span>Warm-up · the one thing to know first</div>
+  <h2>The cross product: force at right angles</h2>
+  <p class="lead">Everything magnetic hides one operation: <b>v × B</b> — an arrow perpendicular to both,
+  sized by how perpendicular they are. Point your right hand's fingers along v, curl toward B: thumb = force
+  (flip it for negative charge).</p>
+  <div class="figure">
+    <div class="fighead"><h3>Steer v, watch F follow at 90°</h3><span class="credit">right-hand rule, live</span></div>
+    <canvas id="wCan" aria-label="A velocity arrow you can rotate, with the magnetic force arrow staying at right angles to it" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">direction of v <input type="range" class="t-flow" id="wA" min="0" max="360" step="1" value="35"><output id="wAO">35°</output></span>
+      <span class="ctl">charge:
+        <label style="cursor:pointer"><input type="radio" name="wQ" value="1" checked> + (proton)</label>
+        <label style="cursor:pointer"><input type="radio" name="wQ" value="-1"> − (electron)</label></span>
+    </div>
+    <p class="caption">B points out of the screen (<b class="c-b">dots</b>). Whatever direction
+    <b class="c-flow">v</b> takes, <b class="c-force">F</b> stays locked at 90° — rotated left for +q,
+    right for −q. A force that only ever steers: that's why magnetic fields do <b>no work</b>.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker"><span class="swatch" style="background:var(--bfield)"></span>Chapter 1 · Biot–Savart</div>
+  <h2>A current wraps space in circles</h2>
+  <p class="lead">Where does B come from? Currents. A straight wire's field has no beginning and no end —
+  it <b>circles the wire</b>, weakening as 1/r (not 1/r²: the wire is infinitely long, not a point).</p>
+  <div class="figure">
+    <div class="fighead"><h3>The wire, end-on</h3><span class="credit">Biot &amp; Savart (1820) · B = μ₀I/2πr</span></div>
+    <canvas id="bsCan" aria-label="Concentric magnetic field circles around a wire seen end-on, with a probe measuring the field strength" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">current I <input type="range" class="t-plus" id="bsI" min="0.2" max="10" step="0.1" value="1"><output id="bsIO">1.0 A</output></span>
+      <span class="ctl">probe distance r <input type="range" class="t-b" id="bsR" min="0.5" max="4" step="0.05" value="1"><output id="bsRO">1.0 cm</output></span>
+    </div>
+    <div class="readout" id="bsRead"></div>
+    <div class="fnote"><span>⊙ = current toward you</span><span>circles follow the right hand: thumb = I, fingers = B</span>
+      <span>1 A at 1 cm → 20 µT, about half Earth's field</span></div>
+    <p class="caption">Compare with stage 3's warm-up: charge → arrows radiate <b>outward</b>; current →
+    circles <b>wrap around</b>. Sources vs swirls. That geometric split (divergence vs curl) becomes the
+    whole structure of Maxwell's equations next stage.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker"><span class="swatch" style="background:var(--flow)"></span>Chapter 2 · Ampère's law</div>
+  <h2>Walk a loop, add up B — you've counted the current through it</h2>
+  <p class="lead">Gauss counted charge with a closed <b>bag</b>; Ampère counts current with a closed
+  <b>loop</b>: walk around it summing the field along your path (<b class="c-flow">circulation</b>).
+  The answer is always μ₀ × the current threading the loop.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The circulation meter</h3><span class="credit">computed by actually integrating B·dl around the loop</span></div>
+    <canvas id="amCan" aria-label="Two wires and a circular loop whose radius and position you control, with a live circulation meter" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">loop radius R <input type="range" class="t-flow" id="amR" min="0.3" max="1.5" step="0.02" value="0.8"><output id="amRO">0.80</output></span>
+      <span class="ctl">loop center x <input type="range" class="t-med" id="amX" min="-1.5" max="1.5" step="0.02" value="-0.6"><output id="amXO">−0.60</output></span>
+    </div>
+    <div class="readout" id="amRead"></div>
+    <div class="formula">∮ <span class="c-b">B</span>·dl = μ₀ I<sub>enc</sub></div>
+    <div class="tablewrap"><table aria-label="Numerically integrated circulation for several loop radii around the left wire">
+      <tr><th>loop radius R (around left wire)</th><td>0.4</td><td>0.8</td><td>1.1</td></tr>
+      <tr><th>∮B·dl (numerical)</th><td id="amT1">·</td><td id="amT2">·</td><td id="amT3">·</td></tr>
+    </table></div>
+    <p class="caption">Left wire carries <b class="c-plus">+2 A toward you</b> (⊙), right wire
+    <b class="c-minus">−1 A away</b> (⊗). Slide the loop: enclose only the left wire → meter reads μ₀·2;
+    both wires → μ₀·(2−1); neither → zero, always, no matter the size. Same bookkeeping magic as Gauss —
+    and Maxwell equation #4 in waiting.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker"><span class="swatch" style="background:var(--force)"></span>Chapter 3 · currents feel currents</div>
+  <h2>Parallel wires: the force that defined the ampere</h2>
+  <p class="lead">Wire 1 makes circles of B; wire 2 sits in them carrying current → F = IL×B.
+  Same direction: <b>attract</b>. Opposite: <b>repel</b>.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Two wires negotiating</h3><span class="credit">F/L = μ₀I₁I₂ / 2πd</span></div>
+    <canvas id="fwCan" aria-label="Two parallel wires end-on with force arrows that attract for parallel currents and repel for antiparallel" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">I₂ <input type="range" class="t-plus" id="fwI" min="-3" max="3" step="0.1" value="2"><output id="fwIO">+2.0 A</output></span>
+      <span class="ctl">separation d <input type="range" class="t-med" id="fwD" min="0.5" max="3" step="0.05" value="1"><output id="fwDO">1.0 cm</output></span>
+    </div>
+    <div class="readout" id="fwRead"></div>
+    <p class="caption">Counter-intuitive but true: <b>like currents attract</b> (unlike like charges!).
+    Until 2019 the ampere was <i>defined</i> by this force: 1 A = the current giving 2×10⁻⁷ N per meter
+    at d = 1 m. Slide I₂ negative and feel the repulsion.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker"><span class="swatch" style="background:var(--bfield)"></span>Chapter 4 · solenoid &amp; inductance</div>
+  <h2>Coil the wire — bottle the field</h2>
+  <p class="lead">Wrap the wire into a long coil and all those circles add up <b>inside</b>, cancel
+  <b>outside</b>: a uniform B in a tube. The magnetic twin of stage 3's capacitor — and it hoards flux the
+  way a capacitor hoards charge: that's <b>inductance</b>.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Inside a solenoid</h3><span class="credit">B = μ₀ n I · L = μ₀n²·(volume)</span></div>
+    <canvas id="solCan" aria-label="Cross-section of a solenoid: current dots on top, crosses on bottom, uniform field arrows inside" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">turn density n <input type="range" class="t-plus" id="solN" min="200" max="2000" step="50" value="1000"><output id="solNO">1000</output> /m</span>
+      <span class="ctl">current I <input type="range" class="t-plus" id="solI" min="0.2" max="5" step="0.1" value="1"><output id="solIO">1.0 A</output></span>
+    </div>
+    <div class="readout" id="solRead"></div>
+    <div class="fnote"><span>uniform inside, ~zero outside — the capacitor's twin</span>
+      <span>MRI: superconducting solenoid, thousands of amp-turns</span></div>
+    <p class="caption">Each ⊙/⊗ pair is one turn of wire seen edge-on. Density of <b class="c-b">cyan</b>
+    arrows = field strength — it doesn't care where you are inside, only about n·I. The readout also shows
+    the coil's <b>inductance L</b>: how much flux it stores per ampere. Capacitor : charge :: inductor : flux —
+    keep that symmetry; it becomes LC oscillation and, eventually, the wave.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Charges → <span class="c-e">E</span> that radiates. Currents → <span class="c-b">B</span>
+    that circles. Both frozen in time. Stage 5 asks the fatal question: <b>what if the fields change?</b></p>
+    <p style="margin-top:14px"><a href="stage05-maxwell.html" style="color:var(--bfield)">Stage 5: Maxwell's equations →</a></p>
+  </div>
+
+  <div class="decoder">
+    <h3>Jargon decoder — different costumes, one idea</h3>
+    <div class="grid">
+      <div class="row"><b>B</b> — measured in tesla (T); 1 T is huge. Earth ≈ 50 µT, fridge magnet ≈ 5 mT, MRI ≈ 1.5–3 T.</div>
+      <div class="row"><b>⊙ and ⊗</b> — arrow toward you (dot = tip) and away (cross = feathers). How 3D lives on paper.</div>
+      <div class="row"><b>H vs B</b> — H is B with the material's contribution bookkept out (B = μ₀(H+M)). Engineers meet H in magnetic circuits.</div>
+      <div class="row"><b>Vector potential A</b> — a field whose swirl is B (B = ∇×A). Feels like bookkeeping now; becomes physical in stage 13 (QED).</div>
+      <div class="row"><b>Right-hand rules</b> — one rule, three costumes: thumb I / fingers B (wires); fingers v→B / thumb F (forces); curl fingers with I / thumb B (loops).</div>
+      <div class="row"><b>μ₀</b> — 4π×10⁻⁷ T·m/A, vacuum's magnetic constant; partner of ε₀. Their product hides c (stage 6!).</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>F = qv×B steers, never speeds</b>: circles, with a lap time independent of v — the cyclotron's free gift. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>Currents wrap space in B circles</b>, falling off as 1/r around a wire. Sources radiate; currents swirl. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Ampère: circulation around a loop = μ₀I through it</b> — Gauss's trick with a loop instead of a bag, verified numerically above. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Like currents attract</b> — F/L = μ₀I₁I₂/2πd, the old definition of the ampere. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>A solenoid bottles B</b> (B = μ₀nI) and hoards flux per ampere: inductance, the capacitor's twin. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 4 topics)</span></h3>
+  <p class="caption">Covered: <b>Lorentz force</b> (hero, warm-up) · <b>magnetic field</b> ·
+  <b>Biot–Savart</b> (ch. 1) · <b>Ampère's law</b> (ch. 2) · <b>inductance</b> (ch. 4) ·
+  <b>vector potential</b> at decoder depth. Left for the books: Biot–Savart as an integral for arbitrary
+  wire shapes, magnetic dipoles and materials (para/ferro), and A done properly.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">EM wave hub</a></span>
+    <span class="pill"><a href="stage03-electrostatics.html" style="color:var(--dim)">← stage 3</a> · <a href="stage05-maxwell.html" style="color:var(--dim)">stage 5 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">EM wave path · stage 4 · built 2026-07-11 · all displayed numbers computed live.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {e:'#ffc94d', b:'#5bc8f5', plus:'#ffa06e', minus:'#8fa3c8', flow:'#7ee0a3',
+  med:'#c39bff', force:'#ff7fb2', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function arrow(ctx, x0, y0, x1, y1, color, width){
+  lineAt(ctx, x0, y0, x1, y1, color, width || 2);
+  const ang = Math.atan2(y1 - y0, x1 - x0), L = Math.min(9, 3 + (width || 2) * 2);
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - L * Math.cos(ang - 0.44), y1 - L * Math.sin(ang - 0.44));
+  ctx.lineTo(x1 - L * Math.cos(ang + 0.44), y1 - L * Math.sin(ang + 0.44));
+  ctx.closePath(); ctx.fill();
+}
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+function outDot(ctx, x, y, r, col){ // current toward viewer ⊙
+  ctx.strokeStyle = col; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
+  dot(ctx, x, y, r * 0.32, col);
+}
+function inCross(ctx, x, y, r, col){ // current away ⊗
+  ctx.strokeStyle = col; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
+  const s = r * 0.6;
+  lineAt(ctx, x - s, y - s, x + s, y + s, col, 1.6);
+  lineAt(ctx, x - s, y + s, x + s, y - s, col, 1.6);
+}
+function bDotsGrid(ctx, w, h, step){ // B out of screen everywhere
+  for(let x = step / 2; x < w; x += step)
+    for(let y = step / 2; y < h; y += step){
+      ctx.globalAlpha = 0.35; outDot(ctx, x, y, 3.2, COL.b); ctx.globalAlpha = 1;
+    }
+}
+/* animation driver */
+const anims = [];
+let lastT = null;
+function loop(ts){
+  if(lastT !== null){
+    const dt = Math.min(0.05, (ts - lastT) / 1000);
+    for(const a of anims) if(a.playing){ a.t += dt; a.o.draw(); }
+  }
+  lastT = ts; requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function mkAnim(o, btnId){
+  const a = {o, playing: !reduced, t: 0};
+  const b = $(btnId);
+  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
+  upd(); anims.push(a); return a;
+}
+
+/* ================= HERO — cyclotron motion ================= */
+const ME = 9.109e-31, QE = 1.602e-19;
+const heroFig = fig('heroCan', 0.5, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  bDotsGrid(ctx, o.w, o.h, 44);
+  const v6 = +$('hV').value, BmT = +$('hB').value;
+  const rReal = ME * v6 * 1e6 / (QE * BmT * 1e-3);         // meters
+  const Treal = TAU * ME / (QE * BmT * 1e-3);               // seconds
+  const fMHz = 1 / Treal / 1e6;
+  // drawing: radius px proportional to real radius; 30 mm world width
+  const sc = o.w / 0.05;                                     // 5 cm across
+  const R = rReal * sc;
+  const cx = o.w / 2, cy = o.h / 2;
+  ctx.strokeStyle = 'rgba(255,201,77,.35)'; ctx.lineWidth = 1.2; ctx.setLineDash([5, 5]);
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  const ang = -heroAnim.t * (2.2 * BmT);                      // display speed ∝ B (lap time ∝ 1/B)
+  const px = cx + R * Math.cos(ang), py = cy + R * Math.sin(ang);
+  // velocity tangent, force inward
+  const vx = -Math.sin(ang), vy = Math.cos(ang);
+  arrow(ctx, px, py, px - vx * 40 * v6 / 2.5, py - vy * 40 * v6 / 2.5, COL.flow, 2.2);
+  arrow(ctx, px, py, px + (cx - px) * 0.35, py + (cy - py) * 0.35, COL.force, 2.2);
+  dot(ctx, px, py, 6, COL.minus);
+  text(ctx, '−', px, py + 0.5, '#0c1322', 10, 'center', true);
+  text(ctx, 'v', px - vx * 46 * v6 / 2.5, py - vy * 46 * v6 / 2.5 - 10, COL.flow, 12.5, 'center', true);
+  text(ctx, 'F', px + (cx - px) * 0.42, py + (cy - py) * 0.42 - 10, COL.force, 12.5, 'center', true);
+  text(ctx, 'B out of screen (dots)', 12, 14, COL.b, 11.5);
+  $('hRead').innerHTML = 'electron, v = <b>' + fmt(v6, 1) + '×10⁶ m/s</b>, B = <b>' + fmt(BmT, 2) +
+    ' mT</b> → radius r = mv/qB = <b>' + fmt(rReal * 1000, 1) + ' mm</b> · lap frequency f = qB/2πm = <b>' +
+    fmt(fMHz, 1) + ' MHz</b> (no v in that formula!)';
+});
+const heroAnim = mkAnim(heroFig, 'hPlay');
+$('hV').addEventListener('input', () => { $('hVO').value = fmt(+$('hV').value, 1); heroFig.draw(); });
+$('hB').addEventListener('input', () => { $('hBO').value = fmt(+$('hB').value, 2); heroFig.draw(); });
+
+/* ================= WARM-UP — cross product ================= */
+const wFig = fig('wCan', 0.46, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  bDotsGrid(ctx, o.w, o.h, 44);
+  const a = +$('wA').value * Math.PI / 180;
+  const q = +document.querySelector('input[name=wQ]:checked').value;
+  const cx = o.w / 2, cy = o.h / 2, L = Math.min(o.w, o.h) * 0.3;
+  const vx = Math.cos(a), vy = -Math.sin(a);
+  // F = q v × B(out): v×ẑ? B = +z toward viewer; v×B = (vy*Bz, -vx*Bz, 0) with screen y down care:
+  // world: x right, y up; B = +z(out). v×B = (v_y*B, -v_x*B). For q>0: F = q(v×B).
+  const wy = Math.sin(a); // world vy
+  const fxW = wy * 1, fyW = -Math.cos(a) * 1;   // v×B in world coords
+  const fx = q * fxW, fy = q * fyW;
+  arrow(ctx, cx, cy, cx + vx * L, cy + vy * L, COL.flow, 2.6);
+  arrow(ctx, cx, cy, cx + fx * L * 0.8, cy - fy * L * 0.8, COL.force, 2.6);
+  dot(ctx, cx, cy, 7, q > 0 ? COL.plus : COL.minus);
+  text(ctx, q > 0 ? '+' : '−', cx, cy + 0.5, '#0c1322', 11, 'center', true);
+  text(ctx, 'v', cx + vx * (L + 16), cy + vy * (L + 16), COL.flow, 13, 'center', true);
+  text(ctx, 'F = qv×B', cx + fx * (L * 0.8 + 6) , cy - fy * (L * 0.8 + 6) - 12, COL.force, 12.5, 'center', true);
+  text(ctx, 'B out of screen', 12, 14, COL.b, 11.5);
+  text(ctx, 'F ⊥ v, always — 90° locked', 12, o.h - 14, COL.dim, 11.5);
+});
+$('wA').addEventListener('input', () => { $('wAO').value = $('wA').value + '°'; wFig.draw(); });
+for(const el of document.querySelectorAll('input[name=wQ]')) el.addEventListener('change', () => wFig.draw());
+
+/* ================= CH1 — wire field ================= */
+const MU0 = 4 * Math.PI * 1e-7;
+const bsFig = fig('bsCan', 0.5, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const I = +$('bsI').value, rcm = +$('bsR').value;
+  const cx = o.w / 2, cy = o.h / 2;
+  const sc = Math.min(o.w, o.h * 2) / 10;  // 1 cm = sc px, show ~5cm
+  for(let rc = 0.5; rc <= 4.6; rc += 0.5){
+    const alpha = Math.min(0.9, 0.12 + 0.35 * I / (rc));
+    ctx.strokeStyle = 'rgba(91,200,245,' + alpha + ')';
+    ctx.lineWidth = Math.min(3, 0.7 + 0.5 * I / rc);
+    ctx.beginPath(); ctx.arc(cx, cy, rc * sc, 0, TAU); ctx.stroke();
+    // direction arrowhead on each circle (counterclockwise for I out of page)
+    const aa = -0.6;
+    const ax = cx + rc * sc * Math.cos(aa), ay = cy + rc * sc * Math.sin(aa);
+    arrow(ctx, ax + Math.sin(aa) * 1, ay - Math.cos(aa) * 1, ax + Math.sin(aa) * 8, ay - Math.cos(aa) * 8,
+      'rgba(91,200,245,' + Math.min(1, alpha + 0.2) + ')', 1.4);
+  }
+  outDot(ctx, cx, cy, 9, COL.plus);
+  text(ctx, 'I toward you', cx, cy + 24, COL.plus, 11.5, 'center');
+  // probe
+  const px = cx + rcm * sc;
+  dot(ctx, px, cy, 5, COL.e);
+  lineAt(ctx, cx, cy, px, cy, 'rgba(255,201,77,.4)', 1, [3, 4]);
+  const BuT = MU0 * I / (2 * Math.PI * (rcm / 100)) * 1e6;
+  text(ctx, 'probe', px, cy - 14, COL.e, 11, 'center');
+  $('bsRead').innerHTML = 'B at r = <b>' + fmt(rcm, 2) + ' cm</b> with I = <b>' + fmt(I, 1) +
+    ' A</b>: B = μ₀I/2πr = <b>' + fmt(BuT, 1) + ' µT</b> · (Earth ≈ 50 µT)';
+});
+$('bsI').addEventListener('input', () => { $('bsIO').value = fmt(+$('bsI').value, 1) + ' A'; bsFig.draw(); });
+$('bsR').addEventListener('input', () => { $('bsRO').value = fmt(+$('bsR').value, 1) + ' cm'; bsFig.draw(); });
+
+/* ================= CH2 — Ampère circulation meter ================= */
+const AM_WIRES = [{x:-0.6, y:0, I:2}, {x:0.6, y:0, I:-1}];   // A, out/in of page
+function bAt(x, y){ // 2D field of the wires (arb units ∝ µ0/2π)
+  let bx = 0, by = 0;
+  for(const w of AM_WIRES){
+    const dx = x - w.x, dy = y - w.y, r2 = dx * dx + dy * dy;
+    if(r2 < 1e-6) continue;
+    bx += w.I * (-dy) / r2; by += w.I * dx / r2;
+  }
+  return [bx, by];
+}
+function circNumeric(R, x0){
+  const N = 720; let s = 0;
+  for(let i = 0; i < N; i++){
+    const a = TAU * (i + 0.5) / N;
+    const x = x0 + R * Math.cos(a), y = R * Math.sin(a);
+    const [bx, by] = bAt(x, y);
+    const tx = -Math.sin(a), ty = Math.cos(a);
+    s += (bx * tx + by * ty) * (TAU * R / N);
+  }
+  return s / TAU; // ÷2π so result = ΣI_enc  (since field defined as I/r units)
+}
+function amTable(){
+  const ids = ['amT1', 'amT2', 'amT3'], Rs = [0.4, 0.8, 1.1];
+  for(let i = 0; i < 3; i++){
+    const c = circNumeric(Rs[i], -0.6);
+    $(ids[i]).textContent = 'μ₀ × ' + fmt(c, 2) + ' A';
+  }
+}
+const amFig = fig('amCan', 0.5, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const R = +$('amR').value, x0 = +$('amX').value;
+  const sc = o.w / 4.6;
+  const X = x => o.w / 2 + x * sc, Y = y => o.h / 2 - y * sc;
+  // faint field circles around each wire
+  for(const w of AM_WIRES){
+    for(let rc = 0.3; rc < 1.6; rc += 0.32){
+      ctx.strokeStyle = 'rgba(91,200,245,.16)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(X(w.x), Y(w.y), rc * sc, 0, TAU); ctx.stroke();
+    }
+  }
+  outDot(ctx, X(-0.6), Y(0), 9, COL.plus); text(ctx, '+2 A ⊙', X(-0.6), Y(0) + 22, COL.plus, 11.5, 'center');
+  inCross(ctx, X(0.6), Y(0), 9, COL.minus); text(ctx, '−1 A ⊗', X(0.6), Y(0) + 22, COL.minus, 11.5, 'center');
+  // loop
+  ctx.strokeStyle = COL.flow; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.arc(X(x0), Y(0), R * sc, 0, TAU); ctx.stroke();
+  const aa = 0.8;
+  arrow(ctx, X(x0) + R * sc * Math.cos(aa), Y(0) - R * sc * Math.sin(aa),
+    X(x0) + R * sc * Math.cos(aa) - Math.sin(aa) * 10, Y(0) - R * sc * Math.sin(aa) - Math.cos(aa) * 10, COL.flow, 1.8);
+  text(ctx, 'walk the loop', X(x0), Y(0) - R * sc - 10, COL.flow, 11.5, 'center', true);
+  const c = circNumeric(R, x0);
+  let enc = 0;
+  for(const w of AM_WIRES) if(Math.hypot(x0 - w.x, 0 - w.y) < R) enc += w.I;
+  $('amRead').innerHTML = 'circulation ∮B·dl (numerical) = μ₀ × <b>' + fmt(c, 2) +
+    ' A</b> · currents actually enclosed: <b>' + fmt(enc, 0) + ' A</b> — Ampère nails it';
+});
+$('amR').addEventListener('input', () => { $('amRO').value = fmt(+$('amR').value, 2); amFig.draw(); });
+$('amX').addEventListener('input', () => { $('amXO').value = fmt(+$('amX').value, 2); amFig.draw(); });
+
+/* ================= CH3 — force between wires ================= */
+const fwFig = fig('fwCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const I2 = +$('fwI').value, dcm = +$('fwD').value;
+  const cx = o.w / 2, cy = o.h / 2;
+  const sc = o.w * 0.16 / 1;              // 1 cm = 16% width
+  const x1 = cx - dcm * sc / 2, x2 = cx + dcm * sc / 2;
+  // field circles of wire 1
+  for(let rc = 0.4; rc < 3.2; rc += 0.45){
+    ctx.strokeStyle = 'rgba(91,200,245,.14)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x1, cy, rc * sc, 0, TAU); ctx.stroke();
+  }
+  outDot(ctx, x1, cy, 9, COL.plus);
+  text(ctx, 'I₁ = +2 A', x1, cy + 24, COL.plus, 11.5, 'center');
+  if(I2 >= 0) outDot(ctx, x2, cy, 9, COL.plus); else inCross(ctx, x2, cy, 9, COL.minus);
+  text(ctx, 'I₂ = ' + (I2 >= 0 ? '+' : '−') + fmt(Math.abs(I2), 1) + ' A', x2, cy + 24, I2 >= 0 ? COL.plus : COL.minus, 11.5, 'center');
+  const FperL = MU0 * 2 * Math.abs(I2) / (2 * Math.PI * (dcm / 100)) * 1e6; // µN/m, |I1|=2
+  const attract = I2 > 0;
+  const fl = Math.min(70, 10 + FperL * 0.6);
+  if(Math.abs(I2) > 0.05){
+    arrow(ctx, x1, cy - 40, x1 + (attract ? fl : -fl), cy - 40, COL.force, 2.4);
+    arrow(ctx, x2, cy - 40, x2 + (attract ? -fl : fl), cy - 40, COL.force, 2.4);
+    text(ctx, attract ? 'attract' : 'repel', cx, cy - 54, COL.force, 12.5, 'center', true);
+  }
+  $('fwRead').innerHTML = 'F/L = μ₀I₁I₂/2πd = <b>' + fmt(FperL, 1) + ' µN per meter</b> · ' +
+    (attract ? 'same direction → <b>pull together</b>' : Math.abs(I2) > 0.05 ? 'opposite directions → <b>push apart</b>' : 'no current, no force');
+});
+$('fwI').addEventListener('input', () => { const v = +$('fwI').value; $('fwIO').value = (v>=0?'+':'−') + fmt(Math.abs(v),1) + ' A'; fwFig.draw(); });
+$('fwD').addEventListener('input', () => { $('fwDO').value = fmt(+$('fwD').value, 1) + ' cm'; fwFig.draw(); });
+
+/* ================= CH4 — solenoid ================= */
+const solFig = fig('solCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const n = +$('solN').value, I = +$('solI').value;
+  const cx = o.w / 2, cy = o.h / 2;
+  const sw = Math.min(o.w * 0.7, 520), sh = Math.min(o.h * 0.42, 120);
+  const turns = Math.round(n / 100);         // visual turns shown
+  for(let i = 0; i < turns; i++){
+    const tx = cx - sw / 2 + sw * (i + 0.5) / turns;
+    outDot(ctx, tx, cy - sh / 2 - 14, 7, COL.plus);
+    inCross(ctx, tx, cy + sh / 2 + 14, 7, COL.plus);
+  }
+  ctx.strokeStyle = 'rgba(255,160,110,.3)';
+  ctx.strokeRect(cx - sw / 2 - 10, cy - sh / 2 - 26, sw + 20, sh + 52);
+  // uniform field arrows inside, count ∝ B
+  const B_mT = MU0 * n * I * 1000;
+  const nA = Math.max(2, Math.min(7, Math.round(B_mT * 2.2)));
+  for(let j = 0; j < nA; j++){
+    const ay = cy - sh / 2 + sh * (j + 0.5) / nA;
+    arrow(ctx, cx - sw / 2 + 8, ay, cx + sw / 2 - 8, ay, COL.b, 1.9);
+  }
+  text(ctx, 'B', cx + sw / 2 + 16, cy, COL.b, 13, 'center', true);
+  text(ctx, 'current ⊙ over the top, ⊗ under the bottom = one coil seen edge-on', cx, cy + sh / 2 + 38, COL.dim, 11, 'center');
+  text(ctx, '≈ 0 outside', cx, cy - sh / 2 - 38, COL.dim, 11, 'center');
+  const L_uH = MU0 * n * n * 1e-4 * 0.1 * 1e6;   // A=1cm², l=10cm
+  $('solRead').innerHTML = 'B inside = μ₀nI = <b>' + fmt(B_mT, 2) + ' mT</b> · a 10 cm coil of area 1 cm² at this n: L = μ₀n²Aℓ = <b>' +
+    fmt(L_uH, 1) + ' µH</b> · flux stored per ampere';
+});
+$('solN').addEventListener('input', () => { $('solNO').value = $('solN').value; solFig.draw(); });
+$('solI').addEventListener('input', () => { $('solIO').value = fmt(+$('solI').value, 1) + ' A'; solFig.draw(); });
+
+amTable();
+sizeAll();
+})();
+</script>
+</body>
+</html>

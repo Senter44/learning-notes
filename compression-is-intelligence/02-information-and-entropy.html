@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Information &amp; Entropy — Compression is Intelligence 2/5</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1420;--bg2:#111a29;--panel:#162132;--panel2:#1b2a42;
+  --line:#26375280;--text:#e8edf4;--muted:#9fb0c3;--faint:#6b7c92;
+  --c-prob:#58a6ff;--c-info:#f0b429;--c-p:#2dd4a7;--c-q:#b388ff;--c-bad:#ff6b6b;
+  --radius:14px;--maxw:960px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;
+}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55;font-size:16.5px}
+main{max-width:var(--maxw);margin:0 auto;padding:0 20px 80px}
+h1,h2,h3{line-height:1.15;letter-spacing:-.01em}
+p{color:var(--muted);max-width:64ch}
+strong{color:var(--text)}
+code{font-family:var(--mono);font-size:.92em;background:#ffffff12;padding:.1em .35em;border-radius:5px}
+a{color:var(--c-prob)}
+
+/* sticky series nav */
+.nav{position:sticky;top:0;z-index:50;background:#0d1420ee;backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line)}
+.nav-inner{max-width:var(--maxw);margin:0 auto;padding:10px 20px;display:flex;
+  gap:6px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-brand{font-weight:700;font-size:.86rem;color:var(--text);margin-right:8px;text-decoration:none}
+.nav a.pill{font-size:.8rem;color:var(--muted);text-decoration:none;padding:5px 11px;
+  border-radius:999px;border:1px solid transparent;flex:0 0 auto}
+.nav a.pill:hover{color:var(--text);border-color:var(--line)}
+.nav a.pill.here{color:var(--text);background:var(--panel2);border-color:var(--line)}
+
+/* hero */
+.hero{padding:56px 0 20px}
+.hero .kicker{font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--c-info)}
+.hero h1{font-size:clamp(1.9rem,5.5vw,3.1rem);margin:10px 0 12px}
+.hero .lede{font-size:1.06rem}
+
+/* chapters */
+.chapter{margin-top:64px}
+.ch-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.ch-num{font-family:var(--mono);font-weight:700;color:var(--c-info);font-size:.95rem;
+  border:1px solid var(--line);border-radius:8px;padding:2px 9px;background:var(--panel)}
+.chapter h2{font-size:clamp(1.35rem,3.4vw,1.8rem)}
+
+/* figure card — every diagram lives in one */
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;margin:18px 0}
+.fig .cap{font-size:.85rem;color:var(--faint);margin-top:10px}
+.fig svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--font)}
+
+/* EXAMPLE callout — the series' signature element. Use often. */
+.example{background:linear-gradient(180deg,#f0b42912,transparent 65%),var(--panel);
+  border:1px solid #f0b42940;border-left:4px solid var(--c-info);
+  border-radius:var(--radius);padding:16px 18px;margin:18px 0}
+.example .tag{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--c-info)}
+.example p{margin-top:6px}
+
+/* PLAY (interactive) card */
+.playground{background:linear-gradient(180deg,#b388ff10,transparent 60%),var(--panel);
+  border:1px solid #b388ff40;border-left:4px solid var(--c-q);
+  border-radius:var(--radius);padding:16px 18px;margin:18px 0}
+.playground .tag{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--c-q)}
+
+/* jargon decoder */
+.decoder{background:var(--panel);border:1px dashed var(--line);border-radius:var(--radius);
+  padding:16px 18px;margin:18px 0}
+.decoder .tag{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--c-p)}
+
+/* tables */
+table.data{border-collapse:collapse;width:100%;font-size:.92rem;margin:10px 0}
+table.data th{color:var(--faint);font-weight:600;text-align:left;font-size:.8rem;
+  letter-spacing:.06em;text-transform:uppercase}
+table.data th,table.data td{padding:8px 10px;border-bottom:1px solid var(--line)}
+table.data td{color:var(--muted)}
+table.data td:first-child{color:var(--text)}
+.num{font-family:var(--mono)}
+
+/* controls */
+.btn{font:inherit;font-size:.88rem;font-weight:600;color:var(--text);background:var(--panel2);
+  border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+.btn:hover{border-color:var(--c-prob)}
+.btn:focus-visible,input:focus-visible{outline:2px solid var(--c-prob);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--c-q)}
+.readout{font-family:var(--mono);font-size:.95rem;color:var(--text)}
+
+/* prev/next footer */
+.pager{display:flex;gap:12px;justify-content:space-between;margin-top:80px;flex-wrap:wrap}
+.pager a{flex:1 1 220px;text-decoration:none;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:14px 16px;color:var(--text)}
+.pager a:hover{border-color:var(--c-prob)}
+.pager .dir{font-size:.72rem;letter-spacing:.12em;color:var(--faint);text-transform:uppercase}
+.pager .to{display:block;margin-top:4px;font-weight:700}
+.pager a.next{text-align:right}
+
+@media(max-width:520px){
+  body{font-size:15.5px}
+  .fig,.example,.playground,.decoder{padding:14px}
+  .hero{padding:40px 0 12px}
+}
+
+/* ===== page-specific styles ===== */
+.scrollfig{overflow-x:auto}
+.scrollfig svg{min-width:560px}
+.scrollfig.sm svg{min-width:500px}
+/* dark scrollbars for overflow areas */
+.scrollfig,.sum-line,.guess-rows,.tablewrap{scrollbar-color:#33496b #111a29}
+.scrollfig::-webkit-scrollbar,.sum-line::-webkit-scrollbar,.guess-rows::-webkit-scrollbar,.tablewrap::-webkit-scrollbar{height:9px}
+.scrollfig::-webkit-scrollbar-track,.sum-line::-webkit-scrollbar-track,.guess-rows::-webkit-scrollbar-track,.tablewrap::-webkit-scrollbar-track{background:#111a29;border-radius:5px}
+.scrollfig::-webkit-scrollbar-thumb,.sum-line::-webkit-scrollbar-thumb,.guess-rows::-webkit-scrollbar-thumb,.tablewrap::-webkit-scrollbar-thumb{background:#33496b;border-radius:5px}
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.controls label{font-size:.85rem;color:var(--muted);flex:0 0 auto}
+.controls input[type=range]{flex:1 1 180px;width:auto}
+.formula{font-family:var(--mono);font-size:1.02rem;color:var(--text);background:var(--panel2);
+  border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:inline-block;margin:6px 8px 6px 0}
+.formula .hl{color:var(--c-info)}
+.pies{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:8px}
+.pie-card{flex:0 0 158px;text-align:center;background:var(--bg2);border:1px solid var(--line);
+  border-radius:10px;padding:10px 8px}
+.pie-card .pc-name{font-size:.82rem;color:var(--text);font-weight:600;margin-top:4px}
+.pie-card .pc-num{font-size:.8rem;color:var(--muted);margin-top:2px}
+.pie-card .pc-note{font-size:.75rem;color:var(--faint);margin-top:2px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.8rem;color:var(--muted);margin-top:10px}
+.legend .chip{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chip.hatch{background:repeating-linear-gradient(45deg,#6b7c92 0 2px,transparent 2px 5px);border:1px solid var(--line)}
+.sliderrow{display:flex;align-items:center;gap:10px;margin:6px 0}
+.sliderrow .sym{font-family:var(--mono);font-weight:700;color:var(--text);width:1.4em;flex:0 0 auto}
+.sliderrow input[type=range]{flex:1;width:auto}
+.sliderrow .pv{font-family:var(--mono);font-size:.85rem;color:var(--muted);width:76px;text-align:right;flex:0 0 auto}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.bigread{font-size:1.15rem;font-family:var(--mono);margin:12px 0 6px;color:var(--muted)}
+.bigread b{color:var(--c-info);font-size:1.45rem}
+.duo{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.duo>div{flex:1 1 300px;min-width:0}
+.storygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+.story{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.story .n{color:var(--c-info);font-weight:800;font-size:.72rem;letter-spacing:.12em}
+.story h3{font-size:.98rem;margin:6px 0 4px}
+.story p{font-size:.88rem}
+.guess-rows{font-family:var(--mono);font-size:1.05rem;line-height:2.1;overflow-x:auto;white-space:nowrap}
+.guess-rows .gl{color:var(--faint);font-size:.72rem;font-family:var(--font);display:inline-block;width:104px;letter-spacing:.03em}
+.guess-rows .keep{color:var(--c-info);font-weight:700}
+.guess-rows .dash{color:var(--faint)}
+.sum-line{font-family:var(--mono);font-size:.88rem;color:var(--text);overflow-x:auto;white-space:nowrap;margin-top:10px}
+.note-red{color:var(--c-bad)}
+.halv-msg{font-family:var(--mono);font-size:.9rem;color:var(--text);margin-top:6px}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="nav-inner">
+  <a class="nav-brand" href="index.html">Compression&nbsp;is&nbsp;Intelligence</a>
+  <a class="pill" href="01-the-compression-game.html">1 · Codes</a>
+  <a class="pill here" href="02-information-and-entropy.html">2 · Entropy</a>
+  <a class="pill" href="03-cross-entropy.html">3 · Cross-Entropy</a>
+  <a class="pill" href="04-training-llms.html">4 · LLM Training</a>
+  <a class="pill" href="05-kl-divergence-big-picture.html">5 · KL &amp; Big Picture</a>
+</div></nav>
+
+<main>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="kicker">Compression is Intelligence · Part 2 of 5</div>
+  <h1>Information &amp; Entropy</h1>
+  <p class="lede"><strong>Every message has a weight you cannot shrink.</strong>
+  This page finds that weight: first for one event (<em>information</em>),
+  then on average per symbol (<em>entropy</em>).</p>
+
+  <div class="fig">
+    <svg viewBox="0 0 600 290" role="img" aria-label="Curve of information, minus log base 2 of p, against probability p. A movable dot marks the current p.">
+      <!-- horizontal gridlines: bits 1..7 -->
+      <g stroke="#26375260">
+        <line x1="52" y1="212.9" x2="580" y2="212.9"/><line x1="52" y1="180.7" x2="580" y2="180.7"/>
+        <line x1="52" y1="148.6" x2="580" y2="148.6"/><line x1="52" y1="116.4" x2="580" y2="116.4"/>
+        <line x1="52" y1="84.3"  x2="580" y2="84.3"/> <line x1="52" y1="52.1"  x2="580" y2="52.1"/>
+        <line x1="52" y1="20"    x2="580" y2="20"/>
+      </g>
+      <g font-size="14" fill="#6b7c92" text-anchor="end">
+        <text x="44" y="217">1</text><text x="44" y="185">2</text><text x="44" y="153">3</text>
+        <text x="44" y="120">4</text><text x="44" y="88">5</text><text x="44" y="56">6</text><text x="44" y="24">7</text>
+      </g>
+      <!-- axes -->
+      <line x1="52" y1="245" x2="580" y2="245" stroke="#6b7c92" stroke-width="1.5"/>
+      <line x1="52" y1="245" x2="52" y2="16" stroke="#6b7c92" stroke-width="1.5"/>
+      <g font-size="14" fill="#6b7c92" text-anchor="middle">
+        <text x="52" y="264">0</text><text x="184" y="264">0.25</text><text x="316" y="264">0.5</text>
+        <text x="448" y="264">0.75</text><text x="580" y="264">1</text>
+      </g>
+      <text x="316" y="285" font-size="15" fill="#58a6ff" text-anchor="middle">probability p (blue = chance)</text>
+      <text x="17" y="132" font-size="15" fill="#f0b429" text-anchor="middle" transform="rotate(-90 17 132)">information −log₂ p (bits)</text>
+      <!-- curve + marker (JS) -->
+      <path id="heroCurve" d="" fill="none" stroke="#f0b429" stroke-width="3"/>
+      <line id="heroGX" x1="0" y1="0" x2="0" y2="0" stroke="#f0b42966" stroke-dasharray="4 4"/>
+      <line id="heroGY" x1="0" y1="0" x2="0" y2="0" stroke="#f0b42966" stroke-dasharray="4 4"/>
+      <circle id="heroDot" cx="0" cy="0" r="6.5" fill="#f0b429" stroke="#0d1420" stroke-width="2"/>
+      <text id="heroLbl" x="0" y="0" font-size="16" font-weight="600" fill="#e8edf4"></text>
+    </svg>
+    <div class="controls">
+      <label for="heroP">drag p:</label>
+      <input type="range" id="heroP" min="1" max="100" step="0.5" value="12.5"
+        aria-label="Probability p, from 1 percent to 100 percent">
+      <span class="readout" id="heroRead"></span>
+    </div>
+    <svg id="halv" viewBox="0 0 600 96" role="img" aria-label="A bar being cut in half repeatedly until the piece left has size p"></svg>
+    <div class="halv-msg" id="halvMsg"></div>
+    <div class="cap">Read <code>−log₂ p</code> as a question: <strong>how many times must you halve
+    everything until only p is left?</strong> Rare events survive many halvings — so they carry many bits.</div>
+  </div>
+</header>
+
+<!-- ============ CH 1 ============ -->
+<section class="chapter" id="ch1">
+  <div class="ch-head"><span class="ch-num">1</span><h2>Refresher: a distribution is a bar that sums to 1</h2></div>
+  <p>From page 1: our moon robot takes four moves. Every symbol takes a slice of the bar;
+  the slices always total 100%.</p>
+  <div class="fig">
+    <svg viewBox="0 0 620 118" role="img" aria-label="Stacked bar: up one half, down one quarter, left one eighth, right one eighth">
+      <rect x="20"    y="30" width="290" height="44" fill="#58a6ff" opacity="0.95"/>
+      <rect x="310"   y="30" width="145" height="44" fill="#58a6ff" opacity="0.72"/>
+      <rect x="455"   y="30" width="72.5" height="44" fill="#58a6ff" opacity="0.52"/>
+      <rect x="527.5" y="30" width="72.5" height="44" fill="#58a6ff" opacity="0.38"/>
+      <g font-size="17" font-weight="700" fill="#0d1420" text-anchor="middle">
+        <text x="165" y="58">↑ ½</text><text x="382.5" y="58">↓ ¼</text>
+      </g>
+      <g font-size="15" font-weight="700" fill="#e8edf4" text-anchor="middle">
+        <text x="491.2" y="57">← ⅛</text><text x="563.7" y="57">→ ⅛</text>
+      </g>
+      <g font-size="13" fill="#6b7c92">
+        <text x="20" y="94">0%</text><text x="600" y="94" text-anchor="end">100%</text>
+      </g>
+      <text x="310" y="94" font-size="13" fill="#58a6ff" text-anchor="middle">blue = probability</text>
+    </svg>
+    <div class="cap">The clever code from page 1 (↑=0, ↓=10, ←=110, →=111) averaged
+    <span class="num">1.75</span> bits per move. This page proves nothing can beat that.</div>
+  </div>
+</section>
+
+<!-- ============ CH 2 ============ -->
+<section class="chapter" id="ch2">
+  <div class="ch-head"><span class="ch-num">2</span><h2>A perfect code looks like random noise</h2></div>
+  <p>Student 3's big idea: random noise cannot be compressed.
+  So a <strong>perfect</strong> code must output bits that look exactly like coin flips.
+  Check the clever code — it really does:</p>
+
+  <div class="fig">
+    <div class="scrollfig sm">
+    <svg viewBox="0 0 640 292" role="img" aria-label="Decision tree: each bit of the clever code is a 50/50 coin flip">
+      <text x="300" y="18" font-size="13" fill="#6b7c92" text-anchor="middle">the robot reads bits one at a time</text>
+      <!-- edges -->
+      <g stroke="#3b5273" stroke-width="1.6">
+        <line x1="300" y1="46" x2="146" y2="98"/><line x1="300" y1="46" x2="440" y2="98"/>
+        <line x1="440" y1="122" x2="322" y2="168"/><line x1="440" y1="122" x2="550" y2="168"/>
+        <line x1="550" y1="192" x2="462" y2="238"/><line x1="550" y1="192" x2="592" y2="238"/>
+      </g>
+      <!-- edge labels (blue = chance) -->
+      <g font-size="12.5" fill="#58a6ff" font-weight="600">
+        <text x="196" y="66" text-anchor="end">bit 0 · chance ½</text>
+        <text x="388" y="66">bit 1 · chance ½</text>
+        <text x="366" y="140" text-anchor="end">0 · ½</text>
+        <text x="512" y="140">1 · ½</text>
+        <text x="496" y="212" text-anchor="end">0 · ½</text>
+        <text x="584" y="212">1 · ½</text>
+      </g>
+      <!-- internal nodes -->
+      <circle cx="300" cy="40" r="6" fill="#9fb0c3"/>
+      <circle cx="440" cy="110" r="6" fill="#9fb0c3"/>
+      <circle cx="550" cy="180" r="6" fill="#9fb0c3"/>
+      <text x="456" y="106" font-size="11" fill="#6b7c92">keep reading</text>
+      <text x="566" y="176" font-size="11" fill="#6b7c92">keep reading</text>
+      <!-- leaves -->
+      <g>
+        <rect x="86" y="98" width="120" height="34" rx="8" fill="#f0b42922" stroke="#f0b429"/>
+        <text x="146" y="120" font-size="14" fill="#e8edf4" text-anchor="middle">↑ up · done</text>
+        <rect x="258" y="168" width="128" height="34" rx="8" fill="#f0b42922" stroke="#f0b429"/>
+        <text x="322" y="190" font-size="14" fill="#e8edf4" text-anchor="middle">↓ down · done</text>
+        <rect x="400" y="238" width="122" height="34" rx="8" fill="#f0b42922" stroke="#f0b429"/>
+        <text x="461" y="260" font-size="14" fill="#e8edf4" text-anchor="middle">← left · done</text>
+        <rect x="532" y="238" width="104" height="34" rx="8" fill="#f0b42922" stroke="#f0b429"/>
+        <text x="584" y="260" font-size="13" fill="#e8edf4" text-anchor="middle">→ right · done</text>
+      </g>
+    </svg>
+    </div>
+    <div class="cap">First bit is <code>0</code> exactly when the move is ↑ — probability ½.
+    If it was <code>1</code>, the next bit is <code>0</code> exactly when ↓ — again ½.
+    Every bit is a fair coin flip → the output is indistinguishable from random noise.</div>
+  </div>
+
+  <p>And why can't noise be compressed? Put 2ⁿ equally likely messages on one layer
+  of the codeword diagram, then try to give one of them a shorter word:</p>
+
+  <div class="fig">
+    <div class="scrollfig">
+      <svg id="layerSvg" viewBox="0 0 640 240" role="img" aria-label="Layer diagram of all binary codewords. Toggling shows how shortening one codeword forces two others to get longer."></svg>
+    </div>
+    <div class="legend">
+      <span><span class="chip" style="background:#58a6ff"></span>message (3 bits)</span>
+      <span><span class="chip" style="background:#2dd4a7"></span>moved down — 2 bits, saved 1</span>
+      <span><span class="chip" style="background:#ff6b6b"></span>bumped up — 4 bits, pays 1 extra</span>
+      <span><span class="chip hatch"></span>blocked by the prefix rule</span>
+    </div>
+    <div class="controls">
+      <button class="btn" id="layerBtn" aria-pressed="false">Try it: save a bit on one message</button>
+      <span class="readout" id="layerRead"></span>
+    </div>
+    <div class="cap">Push the rug down here, it pops up worse over there:
+    saving 1 bit on one message costs 2 bits elsewhere. Equal probabilities → equal lengths is already perfect.</div>
+  </div>
+
+  <div class="example">
+    <span class="tag">EXAMPLE — the same code, in the wrong world</span>
+    <p>Imagine the four robot moves become <strong>equally likely</strong> (¼ each).
+    Naive 2-bit code: average <span class="num">2.00</span> bits.
+    Now try page 1's clever code {0, 10, 110, 111}:</p>
+    <p><code>(1 + 2 + 3 + 3) ÷ 4 = 2.25 bits</code> — <strong class="note-red">worse!</strong></p>
+    <p>The code that <em>won</em> on page 1 <em>loses</em> here, because its short word bets on ↑ being
+    common — and that bet is now wrong. <strong>A code is only as good as the world it assumes.</strong>
+    Keep this thought for page 3.</p>
+  </div>
+</section>
+
+<!-- ============ CH 3 ============ -->
+<section class="chapter" id="ch3">
+  <div class="ch-head"><span class="ch-num">3</span><h2>Information: −log₂ p — discovered, not decreed</h2></div>
+  <p>Flip the noise argument around. In a perfect code, a message that gets an
+  <strong>n-bit word</strong> must have probability <strong>1/2ⁿ</strong>. Solve for n:</p>
+  <div>
+    <span class="formula">p = 1/2ⁿ &nbsp;⟺&nbsp; <span class="hl">n = −log₂ p</span></span>
+  </div>
+  <p>Shannon named this the <strong>information</strong> of an event:
+  the number of bits it deserves in a perfect code.</p>
+
+  <div class="decoder">
+    <span class="tag">JARGON DECODER</span>
+    <p><code>−log₂ p</code> &nbsp;=&nbsp; <code>log₂ (1/p)</code> &nbsp;=&nbsp;
+    <strong>"how many halvings to get down to p"</strong> — three costumes, one idea.
+    (3Blue1Brown's wish: it should be called <code>log base ½ of p</code>. Nobody does. He would.)</p>
+  </div>
+
+  <div class="fig">
+    <div class="pies" id="pies"></div>
+    <div class="cap">Squeeze the blue pie slice (probability) → the amber bar (information) pumps taller.
+    Certain news weighs nothing; rare news is heavy. Rare = newsworthy.</div>
+  </div>
+</section>
+
+<!-- ============ CH 4 ============ -->
+<section class="chapter" id="ch4">
+  <div class="ch-head"><span class="ch-num">4</span><h2>Fractional bits are real — language proves it</h2></div>
+  <p>Letters of English are not powers of 2, so their information comes in
+  <strong>fractions of a bit</strong>. Here is "THE CAT", letter by letter:</p>
+
+  <div class="fig">
+    <div class="scrollfig">
+      <svg id="catSvg" viewBox="0 0 640 300" role="img" aria-label="For each letter of THE CAT, an amber bar shows its information in bits and a blue bar its probability"></svg>
+    </div>
+    <div class="sum-line" id="catSum"></div>
+    <div class="cap">Illustrative probabilities from a small language model (each letter's chance depends on
+    the letters before it). A real algorithm — part 3 of the video series — compresses the whole phrase
+    to within 1–2 bits of this sum.</div>
+  </div>
+
+  <div class="example">
+    <span class="tag">EXAMPLE — why the bits simply add up</span>
+    <p>The chance of the <em>whole</em> phrase is the <strong>product</strong> of the per-letter chances:</p>
+    <p><code>0.17 × 0.32 × 0.48 × 0.61 × 0.06 × 0.29 × 0.24 ≈ 0.0000665</code> — about <strong>1 in 15,000</strong>.</p>
+    <p>Logs turn multiplication into <strong>addition</strong>:
+    <code>−log₂(0.0000665…) ≈ 13.88 bits</code> — exactly the sum of the seven bars.
+    Whole message = sum of its parts. That is why the log is the right ruler.</p>
+  </div>
+</section>
+
+<!-- ============ CH 5 ============ -->
+<section class="chapter" id="ch5">
+  <div class="ch-head"><span class="ch-num">5</span><h2>Entropy: the average information per symbol</h2></div>
+  <p>Now average the information over a whole distribution. That average is <strong>entropy</strong>:</p>
+  <div><span class="formula">H &nbsp;=&nbsp; Σ pᵢ · <span class="hl">(−log₂ pᵢ)</span></span></div>
+  <p>Picture it: each symbol is a rectangle — <strong>width = probability</strong> (blue axis),
+  <strong>height = information</strong> (amber axis). <strong>Entropy is the total area.</strong></p>
+
+  <div class="playground">
+    <span class="tag">PLAY — slide the weights, watch the area</span>
+    <div class="presets">
+      <button class="btn" id="btnRobot">Robot ½ ¼ ⅛ ⅛</button>
+      <button class="btn" id="btnUniform">Uniform ¼ ¼ ¼ ¼</button>
+      <button class="btn" id="btnLop">Lopsided .85 .05 .05 .05</button>
+    </div>
+    <div class="sliderrow"><span class="sym">A</span><input type="range" id="pgS0" min="1" max="100" value="40" aria-label="Weight of symbol A"><span class="pv" id="pgR0"></span></div>
+    <div class="sliderrow"><span class="sym">B</span><input type="range" id="pgS1" min="1" max="100" value="20" aria-label="Weight of symbol B"><span class="pv" id="pgR1"></span></div>
+    <div class="sliderrow"><span class="sym">C</span><input type="range" id="pgS2" min="1" max="100" value="10" aria-label="Weight of symbol C"><span class="pv" id="pgR2"></span></div>
+    <div class="sliderrow"><span class="sym">D</span><input type="range" id="pgS3" min="1" max="100" value="10" aria-label="Weight of symbol D"><span class="pv" id="pgR3"></span></div>
+    <div class="bigread">H = <b id="pgH">?</b> bits/symbol &nbsp;<span style="font-size:.85rem">= total amber area</span></div>
+    <div class="duo">
+      <div>
+        <svg id="pgSvg" viewBox="0 0 600 332" role="img" aria-label="Bars whose width is probability and height is information; entropy is the total area"></svg>
+      </div>
+      <div class="tablewrap" style="overflow-x:auto">
+        <table class="data">
+          <thead><tr><th>sym</th><th>p</th><th>−log₂ p</th><th>p·(−log₂ p)</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td class="num" id="pgP0"></td><td class="num" id="pgI0"></td><td class="num" id="pgX0"></td></tr>
+            <tr><td>B</td><td class="num" id="pgP1"></td><td class="num" id="pgI1"></td><td class="num" id="pgX1"></td></tr>
+            <tr><td>C</td><td class="num" id="pgP2"></td><td class="num" id="pgI2"></td><td class="num" id="pgX2"></td></tr>
+            <tr><td>D</td><td class="num" id="pgP3"></td><td class="num" id="pgI3"></td><td class="num" id="pgX3"></td></tr>
+            <tr><td><strong>total</strong></td><td class="num" id="pgPT"></td><td></td><td class="num" id="pgHT" style="color:var(--c-info)"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p style="font-size:.88rem">Notice: even spread → high H. One symbol dominating → low H.
+    Slide two weights near zero (like removing symbols) → H falls toward 1 bit. Fewer live choices, less uncertainty.</p>
+  </div>
+
+  <div class="example">
+    <span class="tag">EXAMPLE — the robot, checked by hand</span>
+    <p><code>H = ½·1 + ¼·2 + ⅛·3 + ⅛·3</code> = <code>0.5 + 0.5 + 0.375 + 0.375</code> = <strong>1.75 bits</strong></p>
+    <p>Exactly page 1's clever-code average. That code wasn't just good — it was
+    <strong>perfect</strong>: every codeword length equals its symbol's information.</p>
+  </div>
+</section>
+
+<!-- ============ CH 6 ============ -->
+<section class="chapter" id="ch6">
+  <div class="ch-head"><span class="ch-num">6</span><h2>Shannon's noiseless coding theorem: the floor is real</h2></div>
+  <p>In plain words: <strong>no code can average fewer than H bits per symbol</strong> —
+  and you can always get as close to H as you like. (Shannon, 1948.)</p>
+  <div class="fig">
+    <svg viewBox="0 0 560 224" role="img" aria-label="Bar chart: naive code 2.00 bits, clever code 1.75 bits, floor line at H equals 1.75">
+      <text x="280" y="18" font-size="15" fill="#6b7c92" text-anchor="middle">average bits per symbol (amber = bits)</text>
+      <text x="20" y="52" font-size="15.5" fill="#e8edf4">Naive: 2 bits each</text>
+      <rect x="20" y="62" width="400" height="26" fill="#f0b429" opacity="0.85"/>
+      <text x="428" y="80" font-size="15.5" fill="#f0b429" font-weight="700">2.00</text>
+      <text x="20" y="126" font-size="15.5" fill="#e8edf4">Clever code (page 1)</text>
+      <rect x="20" y="136" width="350" height="26" fill="#f0b429"/>
+      <text x="378" y="154" font-size="15.5" fill="#f0b429" font-weight="700">1.75</text>
+      <line x1="370" y1="34" x2="370" y2="176" stroke="#ff6b6b" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="370" y="196" font-size="15" fill="#ff6b6b" text-anchor="middle" font-weight="700">the floor: H = 1.75 bits</text>
+      <text x="370" y="214" font-size="13" fill="#9fb0c3" text-anchor="middle">no code can go below this line</text>
+    </svg>
+    <div class="cap">The clever code lands <em>exactly</em> on the floor because the robot's probabilities
+    are clean powers of 2. For messy probabilities you can't hit H exactly — but you can get arbitrarily close.</div>
+  </div>
+</section>
+
+<!-- ============ CH 7 ============ -->
+<section class="chapter" id="ch7">
+  <div class="ch-head"><span class="ch-num">7</span><h2>The entropy of English: Shannon's human experiment</h2></div>
+  <p>What is H for English? No formula gives the probabilities of language.
+  So around 1950, Shannon probed the best language model available: a human — his wife, Betty.</p>
+
+  <div class="storygrid">
+    <div class="story"><span class="n">STEP 1 · THE GAME</span>
+      <h3>Guess the next letter</h3>
+      <p>Shannon shows Betty a book text. She guesses each next letter.
+      Right guess → he writes a dash. Wrong → he writes the true letter.</p></div>
+    <div class="story"><span class="n">STEP 2 · THE TRICK</span>
+      <h3>Same information, fewer letters</h3>
+      <p>An identical "copy" of Betty, given only the dashed text, could replay the game and
+      rebuild the original perfectly. So the reduced text holds the <strong>same information</strong>.</p></div>
+    <div class="story"><span class="n">STEP 3 · THE REFINEMENT</span>
+      <h3>Count the guesses</h3>
+      <p>In his paper <em>Prediction and Entropy of Printed English</em> (1951) he asked more people and
+      recorded <strong>how many guesses</strong> each letter took — turning guesses into probabilities.</p></div>
+    <div class="story"><span class="n">THE POINT</span>
+      <h3>A brain as a black box</h3>
+      <p>To measure how compressible language is, Shannon had to probe an
+      <strong>intelligent predictor</strong> he could not open — a mind.</p></div>
+  </div>
+
+  <div class="fig">
+    <div class="guess-rows">
+      <div><span class="gl">book text</span> T&nbsp;H&nbsp;E&nbsp;␣&nbsp;C&nbsp;A&nbsp;T&nbsp;␣&nbsp;S&nbsp;A&nbsp;T</div>
+      <div><span class="gl">Shannon writes</span> <span class="keep">T</span>&nbsp;<span class="dash">—</span>&nbsp;<span class="dash">—</span>&nbsp;<span class="dash">—</span>&nbsp;<span class="keep">C</span>&nbsp;<span class="dash">—</span>&nbsp;<span class="dash">—</span>&nbsp;<span class="dash">—</span>&nbsp;<span class="keep">S</span>&nbsp;<span class="dash">—</span>&nbsp;<span class="dash">—</span></div>
+    </div>
+    <div class="cap"><span class="keep" style="color:var(--c-info);font-weight:700">letter</span> = she missed it (real information to send) ·
+    <span style="color:var(--faint)">—</span> = she guessed it (predictable, nearly free).
+    Illustration of the method — not her real answers.</div>
+  </div>
+
+  <div class="fig">
+    <svg viewBox="0 0 560 250" role="img" aria-label="Bits per character of English: ASCII 8, letter frequencies about 4, a mind with context about 1">
+      <text x="280" y="18" font-size="15" fill="#6b7c92" text-anchor="middle">bits per character of English text</text>
+      <text x="20" y="52" font-size="15.5" fill="#e8edf4">ASCII — one byte per letter</text>
+      <rect x="20" y="62" width="400" height="24" fill="#f0b429" opacity="0.55"/>
+      <text x="428" y="80" font-size="15.5" fill="#f0b429" font-weight="700">8 bits</text>
+      <text x="20" y="124" font-size="15.5" fill="#e8edf4">Clever letter frequencies</text>
+      <rect x="20" y="134" width="200" height="24" fill="#f0b429" opacity="0.8"/>
+      <text x="228" y="152" font-size="15.5" fill="#f0b429" font-weight="700">~4 bits</text>
+      <text x="20" y="196" font-size="15.5" fill="#e8edf4">A human mind, 100 letters of context</text>
+      <rect x="20" y="206" width="50" height="24" fill="#f0b429"/>
+      <text x="78" y="224" font-size="15.5" fill="#f0b429" font-weight="700">~1 bit</text>
+    </svg>
+    <div class="cap">With ~100 letters of context, Shannon estimated English at
+    <strong>≈ 1 bit per character</strong> — one yes/no answer per letter.
+    The better the predictor, the lower the floor it reveals.</div>
+  </div>
+
+  <p><strong>In the 2020s we stopped interrogating black boxes and started building them.</strong>
+  What happens when the model's probabilities are <em>wrong</em>? That number has a name — next page.</p>
+</section>
+
+<!-- ============ RECAP ============ -->
+<section class="chapter" id="recap">
+  <div class="ch-head"><span class="ch-num">★</span><h2>Recap — one picture</h2></div>
+  <div class="fig">
+    <div class="scrollfig">
+    <svg viewBox="0 0 660 190" role="img" aria-label="Three panels: information as pie to bar, entropy as area, and the floor theorem">
+      <!-- panel 1: pie -> bar -->
+      <text x="100" y="16" font-size="11" fill="#6b7c92" text-anchor="middle">ONE EVENT</text>
+      <circle cx="52" cy="82" r="32" fill="#1b2a42" stroke="#263752"/>
+      <path d="M52,82 L52,50 A32,32 0 0 1 74.6,59.4 Z" fill="#58a6ff"/>
+      <text x="52" y="132" font-size="12" fill="#58a6ff" text-anchor="middle">p = ⅛</text>
+      <rect x="120" y="48" width="26" height="66" fill="#f0b429"/>
+      <text x="133" y="40" font-size="12.5" fill="#f0b429" text-anchor="middle" font-weight="700">3 bits</text>
+      <text x="133" y="132" font-size="12" fill="#f0b429" text-anchor="middle">−log₂ p</text>
+      <text x="100" y="168" font-size="12.5" fill="#e8edf4" text-anchor="middle">rare → heavy</text>
+      <!-- panel 2: area diagram (robot) -->
+      <text x="330" y="16" font-size="11" fill="#6b7c92" text-anchor="middle">ONE DISTRIBUTION</text>
+      <g fill="#f0b42933" stroke="#f0b429">
+        <rect x="245" y="100" width="85"    height="30"/>
+        <rect x="330" y="70"  width="42.5"  height="60"/>
+        <rect x="372.5" y="40" width="21.25" height="90"/>
+        <rect x="393.75" y="40" width="21.25" height="90"/>
+      </g>
+      <rect x="245" y="134" width="170" height="8" fill="#58a6ff" opacity="0.8"/>
+      <text x="245" y="156" font-size="12" fill="#58a6ff">widths = p</text>
+      <text x="415" y="156" font-size="12" fill="#f0b429" text-anchor="end">heights = bits</text>
+      <text x="330" y="174" font-size="12.5" fill="#e8edf4" text-anchor="middle">entropy H = total area = 1.75</text>
+      <!-- panel 3: floor -->
+      <text x="560" y="16" font-size="11" fill="#6b7c92" text-anchor="middle">THE LAW</text>
+      <rect x="470" y="52" width="120" height="18" fill="#f0b429" opacity="0.55"/>
+      <rect x="470" y="88" width="105" height="18" fill="#f0b429"/>
+      <text x="596" y="66" font-size="11.5" fill="#f0b429">2.00</text>
+      <text x="581" y="102" font-size="11.5" fill="#f0b429">1.75</text>
+      <line x1="575" y1="40" x2="575" y2="126" stroke="#ff6b6b" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="560" y="144" font-size="12" fill="#ff6b6b" text-anchor="middle">floor = H</text>
+      <text x="560" y="168" font-size="12.5" fill="#e8edf4" text-anchor="middle">no code beats H</text>
+    </svg>
+    </div>
+  </div>
+  <ul style="color:var(--muted);margin:12px 0 0 22px;line-height:1.9">
+    <li>One event: information = <code>−log₂ p</code> bits. Rare → heavy.</li>
+    <li>One distribution: entropy <code>H = Σ p·(−log₂ p)</code> = the area of the bars diagram.</li>
+    <li>The floor is real: no code averages below H, and great codes touch it.</li>
+  </ul>
+  <div class="decoder">
+    <span class="tag">HONEST FINE PRINT — LEFT OUT ON PURPOSE</span>
+    <p>· In real language each letter's distribution depends on context; the honest average over whole
+    messages is called the <strong>entropy rate</strong> — same question, harder bookkeeping.</p>
+    <p>· Continuous distributions need their own version of entropy.</p>
+    <p>· And the big one: what does a code cost when it assumes the <strong>wrong</strong> distribution?
+    That is <strong>cross-entropy</strong> — the entire next page.</p>
+  </div>
+</section>
+
+<nav class="pager">
+  <a href="01-the-compression-game.html"><span class="dir">← Previous</span><span class="to">1 · The Compression Game</span></a>
+  <a class="next" href="03-cross-entropy.html"><span class="dir">Next →</span><span class="to">3 · But What Is Cross-Entropy?</span></a>
+</nav>
+
+</main>
+
+<script>
+'use strict';
+(function(){
+  var f2 = function(x){ return x.toFixed(2); };
+
+  /* ============ HERO: curve + halvings ============ */
+  (function(){
+    var PX0=52, PX1=580, PY0=245, BITMAX=7, PH=225;
+    var px = function(p){ return PX0 + p*(PX1-PX0); };
+    var py = function(b){ return PY0 - Math.min(b,BITMAX)/BITMAX*PH; };
+    var d='';
+    for(var p=0.01; p<=1.0001; p+=0.005){
+      var x=px(Math.min(p,1)), y=py(-Math.log2(Math.min(p,1)));
+      d += (d?'L':'M') + x.toFixed(1) + ',' + y.toFixed(1);
+    }
+    document.getElementById('heroCurve').setAttribute('d', d);
+
+    var slider=document.getElementById('heroP'),
+        dot=document.getElementById('heroDot'),
+        gx=document.getElementById('heroGX'), gy=document.getElementById('heroGY'),
+        lbl=document.getElementById('heroLbl'),
+        read=document.getElementById('heroRead'),
+        halv=document.getElementById('halv'),
+        halvMsg=document.getElementById('halvMsg');
+
+    function renderHalvings(pr){
+      var x0=20, w=560, y=26, h=26;
+      var bits=-Math.log2(pr), whole=Math.floor(bits+1e-9), frac=bits-whole;
+      var s='<rect x="'+x0+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#1b2a42" stroke="#263752"/>';
+      var pw=w*pr;
+      s+='<rect x="'+x0+'" y="'+y+'" width="'+pw.toFixed(1)+'" height="'+h+'" fill="#f0b429" opacity="0.9"/>';
+      s+='<text x="'+(x0+w)+'" y="'+(y-9)+'" font-size="14" fill="#6b7c92" text-anchor="end">whole bar = all possibilities</text>';
+      var fr=['½','¼','⅛','¹⁄₁₆','¹⁄₃₂','¹⁄₆₄','¹⁄₁₂₈'];
+      var prevX=x0+w;
+      for(var k=1;k<=Math.min(whole,7);k++){
+        var cx=x0+w*Math.pow(0.5,k);
+        s+='<line x1="'+cx.toFixed(1)+'" y1="'+(y-6)+'" x2="'+cx.toFixed(1)+'" y2="'+(y+h+6)+'" stroke="#f0b429" stroke-dasharray="3 3"/>';
+        if(prevX-cx>30 && cx>x0+215){
+          s+='<text x="'+cx.toFixed(1)+'" y="'+(y-9)+'" font-size="14" fill="#f0b429" text-anchor="middle">cut '+k+' → '+fr[k-1]+'</text>';
+        } else if(prevX-cx>26){
+          s+='<text x="'+cx.toFixed(1)+'" y="'+(y-9)+'" font-size="13" fill="#f0b429" text-anchor="middle">'+fr[k-1]+'</text>';
+        }
+        prevX=cx;
+      }
+      var plab='p = '+(+pr.toFixed(3));
+      if(pw>=76){
+        s+='<text x="'+(x0+pw/2).toFixed(1)+'" y="'+(y+h/2+4.5)+'" font-size="14" font-weight="700" fill="#0d1420" text-anchor="middle">'+plab+'</text>';
+      } else {
+        s+='<text x="'+x0+'" y="'+(y+h+21)+'" font-size="14" fill="#f0b429">'+plab+' ↖</text>';
+      }
+      halv.innerHTML=s;
+      var msg;
+      if(whole===0){
+        msg = bits<0.02 ? 'p = 1: no halvings needed — a certain message carries 0 bits.'
+                        : 'only '+f2(bits)+' of one halving → '+f2(bits)+' bits.';
+      } else if(frac<0.005){
+        msg = whole+' halving'+(whole>1?'s':'')+' land exactly on p → '+f2(bits)+' bits.';
+      } else {
+        msg = whole+' halving'+(whole>1?'s':'')+', then '+f2(frac)+' of one more → '+f2(bits)+' bits.';
+      }
+      halvMsg.textContent = msg;
+    }
+
+    function update(){
+      var pr=(+slider.value)/100;
+      var bits=-Math.log2(pr);
+      var X=px(pr), Y=py(bits);
+      dot.setAttribute('cx',X); dot.setAttribute('cy',Y);
+      gx.setAttribute('x1',X); gx.setAttribute('y1',Y); gx.setAttribute('x2',X); gx.setAttribute('y2',PY0);
+      gy.setAttribute('x1',PX0); gy.setAttribute('y1',Y); gy.setAttribute('x2',X); gy.setAttribute('y2',Y);
+      lbl.textContent='p = '+(+pr.toFixed(3))+' → '+f2(bits)+' bits';
+      if(pr>0.52){ lbl.setAttribute('text-anchor','end'); lbl.setAttribute('x',X-12); }
+      else { lbl.setAttribute('text-anchor','start'); lbl.setAttribute('x',X+12); }
+      lbl.setAttribute('y', Math.max(Y-12, 16));
+      read.textContent='p = '+(+pr.toFixed(3))+' → −log₂ p = '+f2(bits)+' bits';
+      renderHalvings(pr);
+    }
+    slider.addEventListener('input', update);
+    update();
+  })();
+
+  /* ============ CH2: layer diagram ============ */
+  (function(){
+    var svg=document.getElementById('layerSvg'),
+        btn=document.getElementById('layerBtn'),
+        read=document.getElementById('layerRead');
+    var saved=false;
+
+    function render(){
+      var X0=16, W=560, bh=38;
+      var Ls=[{b:1,y:190,n:2},{b:2,y:140,n:4},{b:3,y:90,n:8},{b:4,y:40,n:16}];
+      var s='<defs><pattern id="hb" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+           +'<line x1="0" y1="0" x2="0" y2="7" stroke="#6b7c92" stroke-width="1.4" opacity="0.6"/></pattern></defs>';
+      s+='<text x="'+X0+'" y="26" font-size="12" fill="#6b7c92">▲ higher layer = longer codeword = worse</text>';
+      for(var li=0; li<Ls.length; li++){
+        var L=Ls[li], sw=W/L.n;
+        for(var i=0;i<L.n;i++){
+          var x=X0+i*sw;
+          var code=i.toString(2);
+          while(code.length<L.b) code='0'+code;
+          var fill='#111a29', label=null, sub=null, lfill='#6b7c92';
+          if(!saved){
+            if(L.b===3){ fill='#58a6ff'; label=code; lfill='#0d1420'; }
+            else if(L.b<3){ label=code; }
+          } else {
+            if(L.b===2 && code==='00'){ fill='#2dd4a7'; label='00'; sub='saved 1'; lfill='#0d1420'; }
+            else if(L.b===3 && (code==='000'||code==='001'||code==='111')){ fill='url(#hb)'; label=code; lfill='#9fb0c3'; }
+            else if(L.b===3){ fill='#58a6ff'; label=code; lfill='#0d1420'; }
+            else if(L.b===4 && (code==='1110'||code==='1111')){ fill='#ff6b6b'; label=code; sub='+1 bit'; lfill='#0d1420'; }
+            else if(L.b===2){ label=code; }
+            else if(L.b===1){ label=code; }
+          }
+          s+='<rect x="'+(x+1).toFixed(1)+'" y="'+L.y+'" width="'+(sw-2).toFixed(1)+'" height="'+bh+'" rx="5" fill="'+fill+'" stroke="#26375280"/>';
+          if(label){
+            var fs = L.b===4?9:(L.b===3?11.5:13);
+            var cy = sub? L.y+17 : L.y+24;
+            s+='<text x="'+(x+sw/2).toFixed(1)+'" y="'+cy+'" text-anchor="middle" font-size="'+fs+'" font-weight="700" fill="'+lfill+'" font-family="Consolas,Menlo,monospace">'+label+'</text>';
+            if(sub) s+='<text x="'+(x+sw/2).toFixed(1)+'" y="'+(L.y+31)+'" text-anchor="middle" font-size="'+(L.b===4?7.5:9.5)+'" fill="'+lfill+'">'+sub+'</text>';
+          }
+        }
+        s+='<text x="'+(X0+W+8)+'" y="'+(L.y+24)+'" font-size="11.5" fill="#9fb0c3">'+L.b+' bit'+(L.b>1?'s':'')+'</text>';
+      }
+      svg.innerHTML=s;
+      if(saved){
+        read.innerHTML='avg = (1×2 + 5×3 + 2×4) ÷ 8 = 25 ÷ 8 = <b class="note-red">3.125 bits</b> — worse';
+        btn.textContent='Put it back';
+        btn.setAttribute('aria-pressed','true');
+      } else {
+        read.innerHTML='avg = 8 × 3 ÷ 8 = <b>3.00 bits</b> per message';
+        btn.textContent='Try it: save a bit on one message';
+        btn.setAttribute('aria-pressed','false');
+      }
+    }
+    btn.addEventListener('click', function(){ saved=!saved; render(); });
+    render();
+  })();
+
+  /* ============ CH3: pies (pie -> bar) ============ */
+  (function(){
+    function slicePath(cx,cy,r,frac){
+      var a=-Math.PI/2, b=a+frac*2*Math.PI;
+      var x1=cx+r*Math.cos(a), y1=cy+r*Math.sin(a);
+      var x2=cx+r*Math.cos(b), y2=cy+r*Math.sin(b);
+      var large=frac>0.5?1:0;
+      return 'M'+cx+','+cy+' L'+x1.toFixed(2)+','+y1.toFixed(2)
+        +' A'+r+','+r+' 0 '+large+' 1 '+x2.toFixed(2)+','+y2.toFixed(2)+' Z';
+    }
+    var data=[
+      {name:'"The sun rose today"', p:0.999, pd:'p ≈ 1',     note:'zero surprise, zero news'},
+      {name:'Fair coin: heads',     p:0.5,   pd:'p = ½',     note:'the unit of surprise'},
+      {name:'8-sided die shows 5',  p:0.125, pd:'p = ⅛',     note:'3 halvings: 8→4→2→1'},
+      {name:'"Rain in the desert"', p:0.001, pd:'p = 0.001', note:'rare = newsworthy'}
+    ];
+    var box=document.getElementById('pies');
+    for(var i=0;i<data.length;i++){
+      var d=data[i];
+      var bits=-Math.log2(d.p);
+      var bl = bits<0.01 ? '≈ 0 bits' : f2(bits)+' bits';
+      var h=Math.max(2, bits/10*62);
+      var card=document.createElement('div');
+      card.className='pie-card';
+      card.innerHTML =
+        '<svg viewBox="0 0 140 130" role="img" aria-label="'+d.name+': probability '+d.pd+', information '+bl+'">'
+        +'<circle cx="42" cy="58" r="30" fill="#1b2a42" stroke="#263752"/>'
+        +'<path d="'+slicePath(42,58,30,d.p)+'" fill="#58a6ff" stroke="#58a6ff" stroke-width="1"/>'
+        +'<text x="42" y="106" text-anchor="middle" font-size="11" fill="#58a6ff">chance p</text>'
+        +'<line x1="88" y1="92" x2="132" y2="92" stroke="#6b7c92"/>'
+        +'<rect x="97" y="'+(92-h).toFixed(1)+'" width="26" height="'+h.toFixed(1)+'" fill="#f0b429"/>'
+        +'<text x="110" y="'+(92-h-6).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#f0b429">'+(bits<0.01?'≈0':f2(bits))+'</text>'
+        +'<text x="110" y="106" text-anchor="middle" font-size="11" fill="#f0b429">bits</text>'
+        +'</svg>'
+        +'<div class="pc-name">'+d.name+'</div>'
+        +'<div class="pc-num num">'+d.pd+' → '+bl+'</div>'
+        +'<div class="pc-note">'+d.note+'</div>';
+      box.appendChild(card);
+    }
+  })();
+
+  /* ============ CH4: THE CAT ============ */
+  (function(){
+    var data=[['T',0.17],['H',0.32],['E',0.48],['␣',0.61],['C',0.06],['A',0.29],['T',0.24]];
+    var svg=document.getElementById('catSvg');
+    var base=200, perBit=34, colW=82, left=58;
+    var s='<text x="330" y="20" font-size="12" fill="#6b7c92" text-anchor="middle">illustrative probabilities from a small language model</text>';
+    // y axis
+    s+='<line x1="52" y1="'+base+'" x2="52" y2="58" stroke="#6b7c92"/>';
+    for(var b=1;b<=4;b++){
+      var yy=base-b*perBit;
+      s+='<line x1="48" y1="'+yy+'" x2="52" y2="'+yy+'" stroke="#6b7c92"/>';
+      s+='<text x="44" y="'+(yy+4)+'" font-size="12" fill="#6b7c92" text-anchor="end">'+b+'</text>';
+    }
+    s+='<text x="18" y="130" font-size="12" fill="#f0b429" text-anchor="middle" transform="rotate(-90 18 130)">bits −log₂ p</text>';
+    s+='<line x1="52" y1="'+base+'" x2="628" y2="'+base+'" stroke="#6b7c92"/>';
+    var parts=[], total=0;
+    for(var i=0;i<data.length;i++){
+      var ch=data[i][0], p=data[i][1];
+      var info=-Math.log2(p);
+      var infR=+info.toFixed(2);
+      parts.push(infR.toFixed(2)); total+=infR;
+      var cx=left+colW*i+40;
+      var h=info*perBit, by=base-h;
+      s+='<rect x="'+(cx-21)+'" y="'+by.toFixed(1)+'" width="42" height="'+h.toFixed(1)+'" fill="#f0b42933" stroke="#f0b429" stroke-width="1.5"/>';
+      s+='<text x="'+cx+'" y="'+(by-8).toFixed(1)+'" font-size="13" font-weight="700" fill="#f0b429" text-anchor="middle">'+infR.toFixed(2)+'</text>';
+      s+='<text x="'+cx+'" y="232" font-size="22" font-weight="700" fill="#e8edf4" text-anchor="middle">'+ch+'</text>';
+      var pw=p*70;
+      s+='<rect x="'+(cx-pw/2).toFixed(1)+'" y="246" width="'+pw.toFixed(1)+'" height="9" fill="#58a6ff"/>';
+      s+='<text x="'+cx+'" y="273" font-size="11" fill="#58a6ff" text-anchor="middle">p='+String(p).replace('0.','.')+'</text>';
+    }
+    s+='<text x="628" y="292" font-size="11.5" fill="#6b7c92" text-anchor="end">blue width = probability · amber height = information</text>';
+    svg.innerHTML=s;
+    document.getElementById('catSum').textContent =
+      parts.join(' + ')+' = '+total.toFixed(2)+' bits for “THE CAT”';
+  })();
+
+  /* ============ CH5: entropy playground ============ */
+  (function(){
+    var sliders=[0,1,2,3].map(function(i){ return document.getElementById('pgS'+i); });
+    var rows=[0,1,2,3].map(function(i){ return {
+      pv:document.getElementById('pgR'+i),
+      p:document.getElementById('pgP'+i),
+      inf:document.getElementById('pgI'+i),
+      x:document.getElementById('pgX'+i)
+    };});
+    var svg=document.getElementById('pgSvg'),
+        bigH=document.getElementById('pgH'),
+        tP=document.getElementById('pgPT'),
+        tH=document.getElementById('pgHT');
+    var SYM=['A','B','C','D'];
+
+    function update(){
+      var w=sliders.map(function(s){ return +s.value; });
+      var S=w.reduce(function(a,b){ return a+b; },0);
+      var ps=w.map(function(v){ return v/S; });
+      var infos=ps.map(function(p){ return -Math.log2(p); });
+      var H=0;
+      for(var i=0;i<4;i++) H+=ps[i]*infos[i];
+
+      for(var i=0;i<4;i++){
+        rows[i].pv.textContent='p = '+ps[i].toFixed(3);
+        rows[i].p.textContent=ps[i].toFixed(3);
+        rows[i].inf.textContent=infos[i].toFixed(2);
+        rows[i].x.textContent=(ps[i]*infos[i]).toFixed(3);
+      }
+      tP.textContent='1.000';
+      tH.textContent=H.toFixed(3);
+      bigH.textContent=H.toFixed(2);
+
+      // area diagram
+      var PX0=56, PW=470, PY0=262, PHt=210;
+      var maxI=Math.max.apply(null,infos);
+      var ymax = maxI+0.4<=4 ? 4 : (maxI+0.4<=6 ? 6 : 9);
+      var s='';
+      for(var b=1;b<=ymax;b++){
+        var gy=PY0-b/ymax*PHt;
+        s+='<line x1="'+PX0+'" y1="'+gy.toFixed(1)+'" x2="'+(PX0+PW)+'" y2="'+gy.toFixed(1)+'" stroke="#26375260"/>';
+        s+='<text x="'+(PX0-8)+'" y="'+(gy+4).toFixed(1)+'" font-size="13" fill="#6b7c92" text-anchor="end">'+b+'</text>';
+      }
+      s+='<line x1="'+PX0+'" y1="'+PY0+'" x2="'+(PX0+PW)+'" y2="'+PY0+'" stroke="#6b7c92" stroke-width="1.5"/>';
+      s+='<line x1="'+PX0+'" y1="'+PY0+'" x2="'+PX0+'" y2="40" stroke="#6b7c92" stroke-width="1.5"/>';
+      s+='<text x="16" y="150" font-size="14" fill="#f0b429" text-anchor="middle" transform="rotate(-90 16 150)">height: −log₂ p (bits)</text>';
+      var cum=0;
+      for(var i=0;i<4;i++){
+        var bx=PX0+cum*PW, bw=ps[i]*PW;
+        var bh=infos[i]/ymax*PHt, by=PY0-bh;
+        s+='<rect x="'+bx.toFixed(1)+'" y="'+by.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+'" fill="#f0b42933" stroke="#f0b429" stroke-width="1.5"/>';
+        if(bw>=40) s+='<text x="'+(bx+bw/2).toFixed(1)+'" y="'+(by-6).toFixed(1)+'" font-size="13.5" fill="#f0b429" text-anchor="middle">'+infos[i].toFixed(2)+'</text>';
+        // blue strip
+        s+='<rect x="'+(bx+0.5).toFixed(1)+'" y="'+(PY0+10)+'" width="'+Math.max(bw-1,0.5).toFixed(1)+'" height="14" fill="#58a6ff"/>';
+        var pct=ps[i]*100;
+        var pctLab=(Math.abs(pct-Math.round(pct))<0.05 ? pct.toFixed(0) : pct.toFixed(1))+'%';
+        if(bw>=52) s+='<text x="'+(bx+bw/2).toFixed(1)+'" y="'+(PY0+21)+'" font-size="11" font-weight="700" fill="#0d1420" text-anchor="middle">'+pctLab+'</text>';
+        if(bw>=18) s+='<text x="'+(bx+bw/2).toFixed(1)+'" y="'+(PY0+44)+'" font-size="15" font-weight="700" fill="#e8edf4" text-anchor="middle">'+SYM[i]+'</text>';
+        cum+=ps[i];
+      }
+      s+='<text x="'+(PX0+PW/2)+'" y="'+(PY0+66)+'" font-size="14" fill="#58a6ff" text-anchor="middle">width: probability p — widths sum to 1</text>';
+      svg.innerHTML=s;
+    }
+
+    for(var i=0;i<4;i++) sliders[i].addEventListener('input', update);
+    function preset(vals){
+      return function(){
+        for(var i=0;i<4;i++) sliders[i].value=vals[i];
+        update();
+      };
+    }
+    document.getElementById('btnRobot').addEventListener('click', preset([40,20,10,10]));
+    document.getElementById('btnUniform').addEventListener('click', preset([25,25,25,25]));
+    document.getElementById('btnLop').addEventListener('click', preset([85,5,5,5]));
+    update();
+  })();
+
+})();
+</script>
+</body>
+</html>

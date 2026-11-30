@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 13 · Research frontier — crypto, networks, sensing</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --a0:#5bc8f5; --a1:#ff7fb2; --prob:#ffc94d; --ph:#c39bff;
+    --cls:#ffa06e; --ent:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--prob); cursor:pointer}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  button.play.evil{border-color:rgba(255,107,107,.5); color:var(--err)}
+  button.play.evil.on{background:rgba(255,107,107,.2); font-weight:600}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:42ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ent)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Quantum</b>&nbsp;hub</a>
+  <a href="stage12-advanced.html">←&nbsp;Stage&nbsp;12</a>
+  <a href="#ch1"><b>1</b>&nbsp;Cryptography</a>
+  <a href="#ch2"><b>2</b>&nbsp;Networks</a>
+  <a href="#ch3"><b>3</b>&nbsp;Sensing</a>
+  <a href="#ch4"><b>4</b>&nbsp;Topological</a>
+  <a href="#recap">Path recap</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Quantum computing path · stage 13 of 13 · the frontier</div>
+  <h1>Research topics:<br>where the field is fighting now</h1>
+  <p class="sub">Last stage. Five active battlegrounds — each one is a career, and each uses
+  everything you built in stages 1–12. The first one you can <b>play</b>: catch an
+  eavesdropper with physics.</p>
+
+  <div class="cards">
+    <div class="card"><div class="big">🛡️</div><h3>Fault-tolerant QC</h3>
+      <p>Stage 9 at scale: first logical qubits demonstrated (2023–25); the race is now logical gate DEPTH. The single biggest fight in the field.</p></div>
+    <div class="card"><div class="big">🕸️</div><h3>Distributed QC</h3>
+      <p>Can't fit a million qubits in one fridge? Wire fridges together with entanglement (chapter 2) and compute across them.</p></div>
+    <div class="card"><div class="big">⏱️</div><h3>Sensing &amp; metrology</h3>
+      <p>Entanglement as a measuring instrument — already shipping (atomic clocks, gravimeters, MRI-like NV magnetometers).</p></div>
+  </div>
+</header>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker">Chapter 1 · quantum cryptography — BB84</div>
+  <h2>A key that screams when touched</h2>
+  <p class="lead">Alice sends Bob photons polarized in random bases (+ or ×). Bob measures in
+  random bases too; they keep only the rounds where bases matched (the "sifted key"). An
+  eavesdropper <b>must measure to copy</b> (no-cloning!) — and measuring in the wrong basis
+  scrambles the photon. <b>Toggle Eve and watch the error rate betray her.</b></p>
+  <div class="figure">
+    <div class="fighead"><h3>BB84 key exchange — 24 photons per run</h3><span class="credit">Bennett &amp; Brassard 1984 · no-cloning as a burglar alarm</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="bbRun">▶ run an exchange</button>
+      <button class="play evil" id="bbEve">Eve: OFF</button>
+    </div>
+    <canvas id="bbCan" aria-label="Rows showing Alice's bits and bases, Bob's bases and results; matched-basis rounds form the key, and with the eavesdropper enabled some matched rounds disagree, shown in red" role="img"></canvas>
+    <div class="readout" id="bbRead"></div>
+    <p class="caption">Without Eve, matched-basis bits agree essentially always. With Eve
+    intercepting every photon, <b>25% of the sifted key disagrees</b> (she guesses the wrong
+    basis half the time, and a wrong-basis measurement re-randomizes the bit half the time:
+    ½ × ½). Alice and Bob sacrifice a few bits to check the error rate — high errors = spy
+    detected = throw the key away, no harm done. <b>Security by physics, not by math</b> —
+    which matters because stage 8's Shor eats the math kind (RSA). Post-quantum classical
+    ciphers are the other, cheaper response.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker">Chapter 2 · quantum networking</div>
+  <h2>Stretching entanglement across a country</h2>
+  <p class="lead">Photons die in fiber (~50% per 10–15 km), and you <b>can't amplify a
+  qubit</b> (no-cloning again). The fix: <b>repeaters</b> that build entanglement link by
+  link, then splice links by <b>entanglement swapping</b> — a Bell measurement in the middle
+  entangles the two ends that never met.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Entanglement swapping — the repeater's one weird trick</h3><span class="credit">the backbone of a future "quantum internet"</span></div>
+    <canvas id="nwCan" aria-label="Diagram: two short entangled pairs meet at a middle station; a Bell measurement there leaves the two far ends entangled with each other" role="img"></canvas>
+    <p class="caption">Once two parties share a Bell pair, they can run BB84-grade
+    cryptography, <b>teleport</b> qubit states (the pair + 2 classical bits move any qubit —
+    that's the actual protocol name), or link quantum computers into one (distributed QC).
+    Status: metro-scale networks exist (Delft, Boston, Hefei); satellite links (Micius, 2017)
+    did 1200 km. Memory lifetime at the repeater nodes is the bottleneck.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker">Chapter 3 · quantum sensing &amp; metrology</div>
+  <h2>Entanglement as a better ruler</h2>
+  <p class="lead">Measure a phase with N independent probes: precision improves as 1/√N
+  (stage 1's statistics — the "standard quantum limit"). Entangle the N probes: 1/N — the
+  <b>Heisenberg limit</b>. Slide N and read the gap.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Standard quantum limit vs Heisenberg limit</h3><span class="credit">Δφ ~ 1/√N vs 1/N, log-log</span></div>
+    <canvas id="mtCan" aria-label="Log-log plot of measurement precision versus number of probes: the entangled Heisenberg line falls twice as steeply as the classical square-root line" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">probes N <input type="range" id="mtN" min="1" max="60" step="1" value="30"><output id="mtNO">10³·⁰</output></span>
+    </div>
+    <div class="readout" id="mtRead"></div>
+    <p class="caption">This is quantum tech you can already buy: optical atomic clocks
+    (10⁻¹⁸ precision — they can measure the height difference of 1 cm via general
+    relativity!), NV-diamond magnetometers imaging single neurons' fields, and LIGO squeezing
+    light below shot noise to hear black holes better.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker">Chapter 4 · topological quantum computation</div>
+  <h2>Qubits made of knots</h2>
+  <p class="lead">Every platform in stage 10 fights noise with shielding and stage 9's codes.
+  The topological dream: encode the qubit in a <b>global, knotted property</b> of exotic
+  quasiparticles (anyons) that no local poke can untie. Compute by <b>braiding</b> them.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Braiding worldlines — the gate IS the knot</h3><span class="credit">drag the slider to braid</span></div>
+    <canvas id="tpCan" aria-label="Worldlines of anyons moving through time, exchanging positions to form a braid; the braid pattern encodes the quantum gate" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">time <input type="range" id="tpT" min="0" max="100" step="1" value="55"><output id="tpTO">0.55</output></span>
+    </div>
+    <p class="caption">The result of the computation depends only on the braid's <b>topology</b>
+    — wiggle the strands all you like, the knot (and the answer) is unchanged. That's
+    error-correction built into spacetime. The catch: the right anyons (Majorana modes) are
+    devilishly hard to even prove exist — Microsoft has bet its whole quantum program on it.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Stage 1's bits → stage 4's arrow → stage 6's rotations → stage 8's
+    interference choreography → stage 9's armor → this frontier.
+    <b>You now hold the whole map.</b></p>
+    <p style="margin-top:14px"><a href="index.html" style="color:var(--ent)">← back to the hub · the path is complete</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap · the whole path</div>
+  <h2>The 13-stage story, in one breath</h2>
+  <ul class="clean">
+    <li><b>1–3</b>: bits &amp; gates; waves that add and cancel; the experiments that broke classical physics.</li>
+    <li><b>4</b> ⭐: a qubit is an arrow — superposition, phase, Born rule, entanglement, decoherence.</li>
+    <li><b>5–7</b>: weighing quantum information; gates as rotations; circuits as sheet music.</li>
+    <li><b>8</b>: algorithms = interference choreography — Deutsch, Grover, QFT, Shor.</li>
+    <li><b>9–10</b>: errors crushed by parity votes below threshold; seven hardware species in fridges.</li>
+    <li><b>11–12</b>: Qiskit in Python; hybrid VQE/QAOA loops for the noisy meantime.</li>
+    <li><b>13</b>: keys that scream, entanglement across countries, rulers at the Heisenberg limit, qubits made of knots.</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 13 topics)</span></h3>
+  <p class="caption">Covered: <b>fault-tolerant QC</b> (hero card + stage 9) · <b>topological
+  QC</b> · <b>quantum networking</b> · <b>quantum cryptography</b> · <b>quantum sensing /
+  metrology</b> · <b>distributed QC</b> (hero card + ch. 2). Where to go deep:
+  <b>Nielsen &amp; Chuang</b> (the bible — stages 4–9 formalized), <b>Preskill's lecture
+  notes</b> (free, phenomenal), <b>IBM Quantum Learning</b> (hands-on, free hardware), and
+  Griffiths/Shankar for the stage-4 mathematics.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">quantum hub</a></span>
+    <span class="pill"><a href="stage12-advanced.html" style="color:var(--dim)">← stage 12</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Quantum computing path · stage 13 · built 2026-07-12.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {a0:'#5bc8f5', a1:'#ff7fb2', prob:'#ffc94d', ph:'#c39bff', cls:'#ffa06e',
+  ent:'#7ee0a3', err:'#ff6b6b', slate:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+let seed = 20260712;
+function rnd(){ seed = (seed*1664525 + 1013904223) >>> 0; return seed/4294967296; }
+
+/* ============ CH1: BB84 ============ */
+const NP = 24;
+let eveOn = false;
+let bbData = null;
+function bb84(){
+  const rows = [];
+  for(let i=0;i<NP;i++){
+    const aBit = rnd()<0.5 ? 0 : 1;
+    const aBase = rnd()<0.5 ? '+' : '×';
+    let bit = aBit, base = aBase;
+    if(eveOn){
+      const eBase = rnd()<0.5 ? '+' : '×';
+      if(eBase !== base){ bit = rnd()<0.5 ? 0 : 1; base = eBase; }
+      // Eve resends in her basis
+    }
+    const bBase = rnd()<0.5 ? '+' : '×';
+    let bBit;
+    if(bBase === base) bBit = bit;
+    else bBit = rnd()<0.5 ? 0 : 1;
+    rows.push({aBit, aBase, bBase, bBit, kept: aBase===bBase});
+  }
+  return rows;
+}
+const bbFig = fig('bbCan', 0.5, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  if(!bbData) bbData = bb84();
+  const x0 = o.w*0.14, x1 = o.w*0.98;
+  const rows = [
+    {y:0.14, lbl:"Alice's bit", get:r=>r.aBit, col:r=>r.aBit? COL.a1 : COL.a0},
+    {y:0.30, lbl:"Alice's basis", get:r=>r.aBase, col:()=>COL.ph},
+    {y:0.46, lbl:"Bob's basis", get:r=>r.bBase, col:()=>COL.ph},
+    {y:0.62, lbl:"Bob's bit", get:r=>r.bBit, col:r=>r.bBit? COL.a1 : COL.a0}
+  ];
+  for(const R of rows){
+    text(ctx, R.lbl, x0-8, o.h*R.y, COL.dim, 11, 'right');
+    bbData.forEach((r,i) => {
+      const x = x0 + (i+0.5)/NP*(x1-x0);
+      const v = R.get(r);
+      ctx.globalAlpha = r.kept ? 1 : 0.32;
+      text(ctx, v+'', x, o.h*R.y, R.col(r), 12.5, 'center', r.kept);
+      ctx.globalAlpha = 1;
+    });
+  }
+  // sifted row
+  text(ctx, 'sifted key', x0-8, o.h*0.82, COL.text, 11, 'right', true);
+  let kept = 0, errs = 0;
+  bbData.forEach((r,i) => {
+    const x = x0 + (i+0.5)/NP*(x1-x0);
+    if(!r.kept){ text(ctx, '·', x, o.h*0.82, COL.faint||COL.dim, 12, 'center'); return; }
+    kept++;
+    const ok = r.aBit === r.bBit;
+    if(!ok) errs++;
+    ctx.fillStyle = ok ? 'rgba(126,224,163,.2)' : 'rgba(255,107,107,.3)';
+    ctx.fillRect(x-9, o.h*0.82-11, 18, 22);
+    text(ctx, r.bBit+'', x, o.h*0.82, ok ? COL.ent : COL.err, 12.5, 'center', true);
+  });
+  text(ctx, 'faded columns = bases differed → thrown away', o.w*0.55, o.h*0.95, COL.dim, 10.5, 'center');
+  const qber = kept ? errs/kept : 0;
+  $('bbRead').innerHTML = 'kept <b>' + kept + '</b>/' + NP + ' matched-basis bits · disagreements: <b>' +
+    errs + '</b> → error rate <b>' + fmt(100*qber,1) + '%</b>. ' +
+    (eveOn ? (qber > 0.12 ? '<b style="color:var(--err)">ALARM — someone touched the photons! (expect ~25%)</b> Discard the key.' :
+      'Eve got lucky on this small sample — run again.') :
+      qber === 0 ? '<b style="color:var(--ent)">clean channel — key is safe to use.</b>' : 'small-sample noise.');
+});
+$('bbRun').addEventListener('click', () => { bbData = bb84(); bbFig.draw(); });
+$('bbEve').addEventListener('click', () => {
+  eveOn = !eveOn;
+  const b = $('bbEve');
+  b.textContent = 'Eve: ' + (eveOn?'ON — intercepting!':'OFF');
+  b.classList.toggle('on', eveOn);
+  bbData = bb84(); bbFig.draw();
+});
+
+/* ============ CH2: swapping ============ */
+fig('nwCan', 0.36, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const cy = o.h*0.42;
+  const ax = o.w*0.1, m1 = o.w*0.38, m2 = o.w*0.62, bx = o.w*0.9;
+  // entangled links (wavy)
+  function link(xa, xb, col){
+    ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath();
+    for(let i=0;i<=60;i++){
+      const x = xa + i/60*(xb-xa);
+      const y = cy + o.h*0.03*Math.sin(i/60*TAU*3);
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+  link(ax, m1, COL.ent); link(m2, bx, COL.ent);
+  // nodes
+  function node(x, lbl, col){
+    dot(ctx, x, cy, 13, col);
+    text(ctx, lbl, x, cy - 26, col, 12.5, 'center', true);
+  }
+  node(ax, 'Alice', COL.a0);
+  node(m1, '', COL.slate); node(m2, '', COL.slate);
+  node(bx, 'Bob', COL.a1);
+  // middle station
+  ctx.strokeStyle = COL.prob; ctx.lineWidth = 2; ctx.setLineDash([5,4]);
+  ctx.strokeRect(m1-24, cy-26, (m2-m1)+48, 52); ctx.setLineDash([]);
+  text(ctx, 'repeater station: Bell measurement on the two middle qubits', (m1+m2)/2, cy+44, COL.prob, 11.5, 'center', true);
+  text(ctx, 'short pair 1', (ax+m1)/2, cy - 22, COL.ent, 10.5, 'center');
+  text(ctx, 'short pair 2', (m2+bx)/2, cy - 22, COL.ent, 10.5, 'center');
+  // result arc
+  ctx.strokeStyle = COL.a1; ctx.lineWidth = 2; ctx.setLineDash([2,5]);
+  ctx.beginPath(); ctx.moveTo(ax, cy+16);
+  ctx.quadraticCurveTo(o.w*0.5, o.h*0.95, bx, cy+16); ctx.stroke(); ctx.setLineDash([]);
+  text(ctx, 'result: Alice ↔ Bob entangled — they never exchanged a photon directly', o.w*0.5, o.h*0.88, COL.a1, 11.5, 'center', true);
+});
+
+/* ============ CH3: metrology ============ */
+const mtFig = fig('mtCan', 0.46, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const lgN = +$('mtN').value/10; // 0.1 .. 6
+  const pl = 62, pr = 18, pt = 18, pb = 34;
+  // x: log10 N in 0..6 ; y: log10 precision 0..-6
+  const X = lg => pl + lg/6*(o.w-pl-pr);
+  const Y = lg => pt + (-lg)/6*(o.h-pt-pb);
+  lineAt(ctx, pl, o.h-pb, o.w-pr, o.h-pb, COL.axis, 1);
+  lineAt(ctx, pl, pt, pl, o.h-pb, COL.axis, 1);
+  const sup = n => String(n).split('').map(d => d==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('');
+  for(const lg of [0,2,4,6]){
+    text(ctx, lg===0?'1':'10'+sup(lg), X(lg), o.h-pb+13, COL.dim, 10.5, 'center');
+    if(lg>0){ lineAt(ctx, pl, Y(-lg), o.w-pr, Y(-lg), COL.grid, 1);
+      text(ctx, '10'+sup(-lg), pl-6, Y(-lg), COL.dim, 10, 'right'); }
+  }
+  text(ctx, 'phase uncertainty Δφ', pl+8, pt+8, COL.dim, 10.5);
+  text(ctx, 'number of probes N', (pl+o.w-pr)/2, o.h-pb+28, COL.dim, 11, 'center');
+  // SQL: Δφ = 1/√N → lg = -lgN/2 ; Heisenberg: -lgN
+  ctx.strokeStyle = COL.slate; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(6), Y(-3)); ctx.stroke();
+  ctx.strokeStyle = COL.ent; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(6), Y(-6)); ctx.stroke();
+  text(ctx, 'independent probes: 1/√N', X(4.4), Y(-4.4/2)-13, COL.slate, 11.5, 'center', true);
+  text(ctx, 'entangled probes: 1/N (Heisenberg)', X(3.6), Y(-3.6)+16, COL.ent, 11.5, 'center', true);
+  // marker
+  lineAt(ctx, X(lgN), pt, X(lgN), o.h-pb, COL.ghost, 1.2, [4,4]);
+  dot(ctx, X(lgN), Y(-lgN/2), 5, COL.slate);
+  dot(ctx, X(lgN), Y(-lgN), 5, COL.ent);
+  const gain = Math.pow(10, lgN/2);
+  $('mtRead').innerHTML = 'N = <b>10' + sup(fmt(lgN,1).replace('.','·')) + '</b> probes → entanglement is <b>√N = ' +
+    (gain>=1000 ? gain.toExponential(1) : fmt(gain,0)) + '×</b> more precise than the classical strategy — or reaches the same precision with N× fewer atoms/photons.';
+});
+$('mtN').addEventListener('input', () => {
+  $('mtNO').value = '10' + (+$('mtN').value/10).toFixed(1).split('').map(ch => ch==='.'?'·':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+ch]||ch).join('');
+  mtFig.draw();
+});
+
+/* ============ CH4: braiding ============ */
+const tpFig = fig('tpCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const t = +$('tpT').value/100;
+  const x0 = o.w*0.1, x1 = o.w*0.9;
+  const lanes = [0.25, 0.5, 0.75].map(f => o.h*f);
+  text(ctx, 'time →', o.w*0.5, o.h*0.94, COL.dim, 11.5, 'center');
+  // braid schedule: swaps (0,1) at u in [0.15,0.4], (1,2) at [0.45,0.7], (0,1) at [0.75,0.95]
+  const swaps = [{a:0,b:1,u0:0.12,u1:0.36},{a:1,b:2,u0:0.44,u1:0.68},{a:0,b:1,u0:0.74,u1:0.96}];
+  function laneOf(strand, u){
+    // returns lane index of strand at progress u, and crossing phase
+    let lane = strand;
+    for(const s of swaps){
+      if(u >= s.u1){ if(lane===s.a) lane = s.b; else if(lane===s.b) lane = s.a; }
+    }
+    return lane;
+  }
+  function yOf(strand, u){
+    let lane = strand, y = null;
+    for(const s of swaps){
+      if(u >= s.u0 && u < s.u1 && (lane===s.a || lane===s.b)){
+        const p = (u - s.u0)/(s.u1 - s.u0);
+        const from = lanes[lane], to = lanes[lane===s.a ? s.b : s.a];
+        return from + (to-from)*(0.5 - 0.5*Math.cos(Math.PI*p));
+      }
+      if(u >= s.u1){ if(lane===s.a) lane = s.b; else if(lane===s.b) lane = s.a; }
+    }
+    return lanes[lane];
+  }
+  const colors = [COL.a0, COL.prob, COL.a1];
+  const uMax = t;
+  for(let s3=0; s3<3; s3++){
+    ctx.strokeStyle = colors[s3]; ctx.lineWidth = 3; ctx.beginPath();
+    for(let i=0;i<=200;i++){
+      const u = i/200*uMax;
+      const x = x0 + u*(x1-x0);
+      const y = yOf(s3, u);
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    // particle at head
+    const hx = x0 + uMax*(x1-x0), hy = yOf(s3, uMax);
+    dot(ctx, hx, hy, 7, colors[s3]);
+  }
+  text(ctx, 'anyons (quasiparticles)', x0, o.h*0.1, COL.dim, 11, 'left');
+  text(ctx, 'each crossing = one gate — only the KNOT matters', o.w*0.5, o.h*0.08, COL.ph, 12, 'center', true);
+});
+$('tpT').addEventListener('input', () => { $('tpTO').value = fmt(+$('tpT').value/100,2); tpFig.draw(); });
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

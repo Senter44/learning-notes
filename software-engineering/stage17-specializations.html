@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 17 · Specializations — pick a direction</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --mem:#5bc8f5; --cpu:#ffc94d; --conc:#ff7fb2; --abs:#c39bff;
+    --net:#ffa06e; --ok:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono:Consolas, Menlo, "Courier New", monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text)}
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:24px; line-height:1; margin-bottom:8px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:12.5px; color:var(--dim); margin-top:5px}
+  .card .uses{font-size:11.5px; color:var(--faint); margin-top:8px; border-top:1px solid var(--line); padding-top:6px}
+  .card .uses b{color:var(--dim)}
+  .gatebtns{display:flex; gap:8px; flex-wrap:wrap}
+  .gatebtns button{background:var(--panel2); color:var(--dim); border:1px solid var(--line);
+      border-radius:8px; padding:6px 14px; font-size:13px; cursor:pointer}
+  .gatebtns button.on{color:var(--ink); background:var(--cpu); border-color:var(--cpu); font-weight:600}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:40ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ok)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  table.jargon{width:100%; border-collapse:collapse; font-size:13px; margin-top:4px}
+  .jargon td{padding:7px 12px 7px 0; border-top:1px solid var(--line); vertical-align:top}
+  .jargon tr:first-child td{border-top:none}
+  .jargon td:first-child{color:var(--text); font-weight:600; white-space:nowrap; padding-right:16px}
+  .jargon td:last-child{color:var(--dim)}
+  .stage-strip{display:flex; flex-wrap:wrap; gap:6px; margin-top:12px}
+  .stage-strip span{font-size:11.5px; color:var(--dim); background:var(--panel2);
+      border:1px solid var(--line); border-radius:7px; padding:4px 8px; flex:0 0 auto}
+  .stage-strip span b{color:var(--ok); font-weight:600}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>SWE</b>&nbsp;hub</a>
+  <a href="stage16-languages.html">←&nbsp;Stage&nbsp;16</a>
+  <a href="#ch1"><b>1</b>&nbsp;The map</a>
+  <a href="#ch2"><b>2</b>&nbsp;The paths</a>
+  <a href="#ch3"><b>3</b>&nbsp;How to choose</a>
+  <a href="#recap">Recap</a>
+  <a href="stage18-professional.html">Stage&nbsp;18&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Software engineering path · stage 17 of 18</div>
+  <h1>Specialize:<br>the foundation was the point</h1>
+  <p class="sub">Stages 0–16 built one <b>shared base</b>, and every specialty below stands
+  on it. Now you pick one area to go deep in. Click a specialization to see what it adds on
+  top of what you already know.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>The T-shaped engineer — broad base, deep spike</h3><span class="credit">click a spike to explore it</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <div class="gatebtns" id="spBtns" role="group" aria-label="choose a specialization"></div>
+    </div>
+    <canvas id="spCan" aria-label="A T-shape: a broad horizontal bar of shared fundamentals with a deep vertical spike for the selected specialization, listing what it adds on top of the base" role="img"></canvas>
+    <div class="readout" id="spRead"></div>
+    <p class="caption">The "<b>T</b>": a wide bar of shared basics plus one deep spike.
+    Deep in one thing, yet able to work with all the others — that mix is what senior
+    jobs reward most.</p>
+  </div>
+</header>
+
+<section id="why">
+  <div class="kicker">Why this page matters</div>
+  <div class="cards">
+    <div class="card"><div class="big">🧭</div><h3>Job posts, decoded</h3>
+      <p>Listings say "backend", "SRE", "ML engineer". This page tells you what each label actually means.</p></div>
+    <div class="card"><div class="big">😌</div><h3>A wrong pick is cheap</h3>
+      <p>Scared of choosing badly? Roughly 80% of every path is the same base — switching later is easy.</p></div>
+    <div class="card"><div class="big">🧱</div><h3>One base, fourteen doors</h3>
+      <p>Everything you built in stages 0–16 powers all fourteen paths. You are not starting over.</p></div>
+    <div class="card"><div class="big">💬</div><h3>The interview question</h3>
+      <p>"Where do you want to grow?" comes up in almost every interview. Leave this page with an answer.</p></div>
+  </div>
+
+  <div class="figure">
+    <div class="fighead"><h3>Jargon decoder</h3><span class="credit">the words job posts use</span></div>
+    <table class="jargon">
+      <tr><td>backend</td><td>the server side — the code users never see</td></tr>
+      <tr><td>frontend</td><td>the browser side — what users see and click</td></tr>
+      <tr><td>full-stack</td><td>both sides, plus the glue between them</td></tr>
+      <tr><td>SRE</td><td>site reliability engineer — keeps systems up and running</td></tr>
+      <tr><td>embedded</td><td>code that runs on small hardware, not on servers</td></tr>
+      <tr><td>T-shaped</td><td>broad base of basics + one deep skill (the theme of this page)</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="refresher">
+  <div class="kicker">Quick refresher · what you already carry</div>
+  <p class="lead">These are the 16 stages you just walked. <b>Every path below stands on
+  them</b> — that's your base.</p>
+  <div class="stage-strip" aria-label="the sixteen foundation stages">
+    <span><b>0</b> how computers work</span>
+    <span><b>1</b> programming</span>
+    <span><b>2</b> data structures</span>
+    <span><b>3</b> algorithms</span>
+    <span><b>5</b> databases</span>
+    <span><b>6</b> networks</span>
+    <span><b>7</b> the web</span>
+    <span><b>8</b> software design</span>
+    <span><b>9</b> git</span>
+    <span><b>10</b> testing</span>
+    <span><b>11</b> devops</span>
+    <span><b>12</b> cloud</span>
+    <span><b>13</b> security</span>
+    <span><b>14</b> system design</span>
+    <span><b>15</b> performance</span>
+    <span><b>16</b> languages</span>
+  </div>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker">Chapter 1 · which stages each path leans on</div>
+  <h2>You've already built most of every path</h2>
+  <p class="lead">Pick a path; the stages it uses most <b>light up</b>. Notice the
+  overlap — most of every path is stuff you already built.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Specialization → the base it stands on</h3><span class="credit">the same base, different emphasis</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <div class="gatebtns" id="mpBtns" role="group" aria-label="choose a path"></div>
+    </div>
+    <canvas id="mpCan" aria-label="A row of base-stage tiles that highlight to show which foundations the chosen specialization relies on most heavily" role="img"></canvas>
+    <div class="readout" id="mpRead"></div>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker">Chapter 2 · the fourteen directions</div>
+  <h2>The map, one card each</h2>
+  <div class="cards">
+    <div class="card"><div class="big">⚙️</div><h3>Backend engineering</h3>
+      <p>The server side: APIs, databases, the rules of the app. The default "software engineer" job.</p>
+      <div class="uses"><b>leans on:</b> stages 5, 6, 8, 14</div></div>
+    <div class="card"><div class="big">🎨</div><h3>Frontend engineering</h3>
+      <p>The browser side: screens, clicks, speed, and works-for-everyone. Where users meet your work.</p>
+      <div class="uses"><b>leans on:</b> stages 7, 15; JS/TS deep</div></div>
+    <div class="card"><div class="big">🔗</div><h3>Full-stack</h3>
+      <p>Both sides plus the glue between them. Great for startups — you do a bit of everything.</p>
+      <div class="uses"><b>leans on:</b> stages 5–8, 14</div></div>
+    <div class="card"><div class="big">📱</div><h3>Mobile</h3>
+      <p>Apps for phones: iOS, Android, or both at once. Touch screens, batteries, app-store rules.</p>
+      <div class="uses"><b>leans on:</b> stages 1, 7; Swift/Kotlin/RN</div></div>
+    <div class="card"><div class="big">🔌</div><h3>Embedded systems</h3>
+      <p>Code on tiny hardware — watches, cars, sensors. Every byte and every tick counts.</p>
+      <div class="uses"><b>leans on:</b> stages 0, 16; C, no GC</div></div>
+    <div class="card"><div class="big">🎮</div><h3>Game development</h3>
+      <p>Real-time worlds: physics, graphics, 60 pictures a second. Speed is the whole culture.</p>
+      <div class="uses"><b>leans on:</b> stages 3, 15; C++/C#</div></div>
+    <div class="card"><div class="big">🤖</div><h3>Machine learning</h3>
+      <p>Teach computers from data: build, train, and run models. Heavy on math, built on this same base.</p>
+      <div class="uses"><b>leans on:</b> stages 3, 15; Python, math</div></div>
+    <div class="card"><div class="big">🏗️</div><h3>Data engineering</h3>
+      <p>Build the pipes that move and clean data at scale, so analysts and ML have something to use.</p>
+      <div class="uses"><b>leans on:</b> stages 5, 14; SQL deep</div></div>
+    <div class="card"><div class="big">♾️</div><h3>DevOps / SRE</h3>
+      <p>Keep systems up and releases smooth. Automate everything; carry the pager when things break.</p>
+      <div class="uses"><b>leans on:</b> stages 11, 12, 14</div></div>
+    <div class="card"><div class="big">☁️</div><h3>Cloud engineering</h3>
+      <p>Build on AWS, Azure, or GCP. Cost, security, and scale are the daily job.</p>
+      <div class="uses"><b>leans on:</b> stages 12, 14, 13</div></div>
+    <div class="card"><div class="big">🛡️</div><h3>Cybersecurity</h3>
+      <p>Attack and defend: find the holes before bad actors do. Thinking like an attacker, as a career.</p>
+      <div class="uses"><b>leans on:</b> stages 13, 6, 0</div></div>
+    <div class="card"><div class="big">⛓️</div><h3>Blockchain</h3>
+      <p>Shared databases that nobody owns (crypto, smart contracts). Niche, and boom-or-bust.</p>
+      <div class="uses"><b>leans on:</b> stages 13, 14; crypto</div></div>
+    <div class="card"><div class="big">📡</div><h3>IoT</h3>
+      <p>Small devices + networks + cloud: fleets of gadgets phoning home with data.</p>
+      <div class="uses"><b>leans on:</b> stages 0, 6, 12</div></div>
+    <div class="card"><div class="big">🦾</div><h3>Robotics</h3>
+      <p>Software that senses and moves in the real world: cameras, motors, split-second control.</p>
+      <div class="uses"><b>leans on:</b> stages 0, 3, 15</div></div>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker">Chapter 3 · how to actually choose</div>
+  <h2>Three honest questions</h2>
+  <p class="lead">Don't chase "what pays most" or "what's hot" — that changes every year
+  and you'll burn out following it. Ask these three questions instead:</p>
+  <div class="cards">
+    <div class="card"><div class="big">💙</div><h3>1 · What problems do you enjoy?</h3>
+      <p>Pixels and feel → frontend. Puzzles and scale → backend. Breaking things → security.
+      The physical world → embedded, robotics.</p></div>
+    <div class="card"><div class="big">🔋</div><h3>2 · What would you tinker with for free?</h3>
+      <p>That's your long-term energy source. It beats a hot job market every time.</p></div>
+    <div class="card"><div class="big">📍</div><h3>3 · What's near you?</h3>
+      <p>Your city's jobs and the people you know open some doors wider than others.</p></div>
+  </div>
+  <div class="figure">
+    <div class="fighead"><h3>The chooser</h3><span class="credit">signal &gt; hype</span></div>
+    <canvas id="chCan" aria-label="Three questions guiding specialization choice: which problems you enjoy, which work you'd do unpaid, and where your local market and network are, converging on a direction" role="img"></canvas>
+    <div class="readout" id="chRead"></div>
+    <p class="caption">If in doubt: <b>most people start backend or full-stack</b> — the
+    most jobs, and the skills carry over everywhere. Go deep later, once you've felt what
+    you like. And <b>you can change your mind</b> — the base never expires.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Picked a direction — or happy to decide later? Both are fine. One thing
+    separates good engineers from great ones in <b>every</b> specialty, and it isn't code:
+    <b>the professional skills</b>.</p>
+    <p style="margin-top:14px"><a href="stage18-professional.html" style="color:var(--ok)">Stage 18: the professional skills →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>The foundation (0–16) is shared</b>; specializations are spikes on top. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>Be T-shaped</b>: broad base + one deep area. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>Every path reuses most of the base</b> — you've already built it. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Choose by enjoyment + energy + local market</b>, not by hype. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>Backend/full-stack is the safe default start</b>; you can pivot later. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 17 topics)</span></h3>
+  <p class="caption">Covered all fourteen: <b>backend · frontend · full-stack · mobile ·
+  embedded · game dev · machine learning · data engineering · DevOps/SRE · cloud ·
+  cybersecurity · blockchain · IoT · robotics</b>. Each one is a whole roadmap of its own —
+  this page is just the map, not the journey. Pick one, go deep, and keep the base warm.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">SWE hub</a></span>
+    <span class="pill"><a href="stage16-languages.html" style="color:var(--dim)">← stage 16</a> · <a href="stage18-professional.html" style="color:var(--dim)">stage 18 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Software engineering path · stage 17 · built 2026-07-12.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {mem:'#5bc8f5', cpu:'#ffc94d', conc:'#ff7fb2', abs:'#c39bff', net:'#ffa06e',
+  ok:'#7ee0a3', err:'#ff6b6b', slate:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300;
+    const asp = (typeof o.aspect === 'function') ? o.aspect(w) : o.aspect;
+    const h = Math.max(120, Math.round(w * asp));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+
+/* ============ HERO: T-shape ============ */
+const SPECS = [
+  {n:'Backend', adds:['message queues & event systems','deep DB tuning & indexing','distributed transactions','service mesh & API gateways'], col:COL.mem},
+  {n:'Frontend', adds:['state management at scale','rendering perf & bundle budgets','deep accessibility (WCAG)','animation & design systems'], col:COL.conc},
+  {n:'DevOps/SRE', adds:['SLOs, error budgets, on-call','advanced K8s & service mesh','chaos engineering','incident command'], col:COL.cpu},
+  {n:'ML', adds:['linear algebra & calculus','model architectures & training','feature/data pipelines','MLOps & evaluation'], col:COL.abs},
+  {n:'Security', adds:['exploit dev & reverse engineering','threat modeling & red teaming','cryptography in depth','forensics & IR'], col:COL.err},
+  {n:'Mobile', adds:['platform SDKs (iOS/Android)','offline-first sync','battery & memory constraints','app-store & release flows'], col:COL.net}
+];
+let spSel = 0;
+const spb = $('spBtns');
+SPECS.forEach((s,i) => {
+  const b = document.createElement('button');
+  b.textContent = s.n;
+  if(i===0) b.classList.add('on');
+  b.addEventListener('click', () => {
+    spSel = i;
+    spb.querySelectorAll('button').forEach((x,j)=>x.classList.toggle('on', j===i));
+    spFig.draw();
+  });
+  spb.appendChild(b);
+});
+const spFig = fig('spCan', w => w < 560 ? 0.82 : 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const s = SPECS[spSel];
+  const narrow = o.w < 560;
+  // broad bar (base)
+  const barY = o.h*(narrow ? 0.10 : 0.24), barH = o.h*(narrow ? 0.11 : 0.14);
+  ctx.fillStyle = 'rgba(143,163,200,.25)';
+  ctx.beginPath(); ctx.roundRect(o.w*0.06, barY, o.w*0.88, barH, 8); ctx.fill();
+  text(ctx, narrow ? 'shared foundation — stages 0–16' : 'shared foundation — stages 0–16 (this whole path)',
+       o.w*0.5, barY+barH/2, COL.text, narrow ? 11 : 12, 'center', true);
+  // spike
+  const spikeX = o.w*0.5, spikeW = o.w*(narrow ? 0.62 : 0.28);
+  const spikeH = o.h*(narrow ? 0.72 : 0.56);
+  ctx.fillStyle = s.col; ctx.globalAlpha = 0.3;
+  ctx.beginPath(); ctx.roundRect(spikeX-spikeW/2, barY+barH, spikeW, spikeH, 8); ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = s.col; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(spikeX-spikeW/2, barY+barH, spikeW, spikeH, 8); ctx.stroke();
+  text(ctx, s.n, spikeX, barY+barH+20, s.col, 14, 'center', true);
+  text(ctx, 'the deep spike adds:', spikeX, barY+barH+40, COL.dim, 10.5, 'center');
+  s.adds.forEach((a,i) => text(ctx, '· ' + a, spikeX, barY+barH+60+i*22, COL.text, narrow ? 10.5 : 11, 'center'));
+  $('spRead').innerHTML = '<b>' + s.n + '</b> = the whole base + one deep spike. About 80% of the base is shared with every other path — that\'s why switching later doesn\'t mean starting over.';
+});
+
+/* ============ CH1: which stages ============ */
+const STAGES = ['0 OS','1 prog','2 DS','3 algo','5 DB','6 net','7 web','8 design','9 git','10 test','11 devops','12 cloud','13 sec','14 sysdes','15 perf','16 lang'];
+const PATHS = {
+  Backend: [4,5,7,13],
+  Frontend: [1,6,14],
+  'DevOps/SRE': [10,11,13],
+  Security: [0,5,12],
+  'Data eng': [4,13],
+  Mobile: [1,6,15]
+};
+let mpSel = 'Backend';
+const mpb = $('mpBtns');
+Object.keys(PATHS).forEach((k,i) => {
+  const b = document.createElement('button');
+  b.textContent = k;
+  if(i===0) b.classList.add('on');
+  b.addEventListener('click', () => {
+    mpSel = k;
+    mpb.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x.textContent===k));
+    mpFig.draw();
+  });
+  mpb.appendChild(b);
+});
+const mpFig = fig('mpCan', w => w < 560 ? 0.68 : 0.32, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const hot = new Set(PATHS[mpSel]);
+  const cols = o.w < 560 ? 4 : 8, rows = STAGES.length/cols;
+  const cw = o.w*0.88/cols, ch = o.h*0.76/rows;
+  STAGES.forEach((s,i) => {
+    const r = Math.floor(i/cols), c = i%cols;
+    const x = o.w*0.06 + c*cw, y = o.h*0.12 + r*ch;
+    const on = hot.has(i);
+    ctx.fillStyle = on ? 'rgba(126,224,163,.3)' : 'rgba(143,163,200,.06)';
+    ctx.strokeStyle = on ? COL.ok : 'rgba(143,163,200,.2)'; ctx.lineWidth = on?2:1;
+    ctx.beginPath(); ctx.roundRect(x+3, y+3, cw-6, ch-6, 6); ctx.fill(); ctx.stroke();
+    text(ctx, s, x+cw/2, y+ch/2, on?COL.text:COL.faint, 11, 'center', on);
+  });
+  $('mpRead').innerHTML = '<b>' + mpSel + '</b> uses the <b style="color:var(--ok)">' + hot.size +
+    ' highlighted</b> stages the most — but it still stands on all 16. You\'re never starting a specialty from zero.';
+});
+
+/* ============ CH3: chooser ============ */
+fig('chCan', w => w < 560 ? 0.58 : 0.36, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const narrow = o.w < 560;
+  const qs = narrow ? [
+    {q:'What problems\ndo you ENJOY?', x:0.17, y:0.26, col:COL.mem},
+    {q:'What would you\ndo UNPAID?', x:0.5, y:0.2, col:COL.ok},
+    {q:'What\'s near you?\n(market+network)', x:0.83, y:0.26, col:COL.cpu}
+  ] : [
+    {q:'What problems do\nyou ENJOY?', x:0.2, y:0.28, col:COL.mem},
+    {q:'What would you do\nUNPAID?', x:0.5, y:0.22, col:COL.ok},
+    {q:'What\'s near you?\n(market + network)', x:0.8, y:0.28, col:COL.cpu}
+  ];
+  const bwh = narrow ? 0.155 : 0.14;           // half box width (fraction of w)
+  const bhh = narrow ? 0.15 : 0.11;            // half box height (fraction of h)
+  const fs = narrow ? 10 : 11.5, lh = narrow ? 13 : 16;
+  qs.forEach(q => {
+    ctx.strokeStyle = q.col; ctx.lineWidth = 2;
+    ctx.fillStyle = 'rgba(255,201,77,.04)';
+    ctx.beginPath(); ctx.roundRect(o.w*(q.x-bwh), o.h*q.y-o.h*bhh, o.w*bwh*2, o.h*bhh*2, 10); ctx.fill(); ctx.stroke();
+    q.q.split('\n').forEach((l,i) => text(ctx, l, o.w*q.x, o.h*q.y-lh/2+2+i*lh, COL.text, fs, 'center', true));
+  });
+  // converge
+  qs.forEach(q => lineAt(ctx, o.w*q.x, o.h*(q.y+bhh)+2, o.w*0.5, o.h*0.72, COL.slate, 1.4, [4,4]));
+  ctx.fillStyle = 'rgba(126,224,163,.15)'; ctx.strokeStyle = COL.ok; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(o.w*0.32, o.h*0.72, o.w*0.36, o.h*0.2, 12); ctx.fill(); ctx.stroke();
+  text(ctx, 'your direction', o.w*0.5, o.h*0.79, COL.ok, 13, 'center', true);
+  text(ctx, '(and it can change later)', o.w*0.5, o.h*0.86, COL.dim, 10.5, 'center');
+  $('chRead').innerHTML = 'Three honest signals — <b>what you enjoy</b>, <b>what you\'d do for free</b>, <b>what\'s nearby</b>. Where they overlap is your best bet. "Pays most" and "trending" are left out on purpose: those fade, these three grow.';
+});
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

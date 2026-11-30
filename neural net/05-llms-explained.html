@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page 5 · Large language models — autocomplete, all the way down</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --act:#5bc8f5; --wt:#ffc94d; --grad:#7ee0a3; --cost:#ff7fb2; --emb:#c39bff; --attn:#ffa06e;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  .kicker .swatch{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:baseline}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media (max-width:740px){ .duo{grid-template-columns:1fr} }
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--act); cursor:pointer}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover, button.play:focus-visible{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .formula{font-family:var(--serif); font-size:clamp(19px,3vw,25px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .formula sup{font-size:.62em} .formula sub{font-size:.62em}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-a{color:var(--act)} .c-w{color:var(--wt)} .c-g{color:var(--grad)}
+  .c-c{color:var(--cost)} .c-e{color:var(--emb)}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  td.hi{color:var(--act); font-weight:600}
+  .tablewrap{overflow-x:auto}
+  .decoder{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:22px}
+  .decoder h3{font-family:var(--serif); font-weight:400; font-size:22px}
+  .decoder .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 22px; margin-top:12px}
+  @media (max-width:740px){ .decoder .grid{grid-template-columns:1fr} }
+  .decoder .row{font-size:13.5px; color:var(--dim); border-left:2px solid var(--line); padding-left:12px}
+  .decoder .row b{color:var(--text); font-family:var(--serif)}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:36ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--grad)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
+  .legend span::before{content:"●"; margin-right:6px}
+  .lg-a::before{color:var(--act)} .lg-w::before{color:var(--wt)}
+  .lg-g::before{color:var(--grad)} .lg-c::before{color:var(--cost)}
+
+  /* sentence chips (chapter 1) */
+  .sent{background:var(--panel2); border:1px solid var(--line); border-radius:9px;
+      padding:12px 14px; font-size:15px; line-height:2.1; margin-bottom:10px}
+  .sent .tok{background:rgba(200,215,255,.07); border-radius:6px; padding:3px 7px; margin-right:5px; white-space:nowrap}
+  .sent .tok.new{background:rgba(91,200,245,.16); color:var(--act); font-weight:600;
+      outline:1px solid rgba(91,200,245,.5)}
+  .sent .tok.stop{color:var(--cost)}
+  .sent .cursor{color:var(--act); animation:blink 1.1s step-end infinite}
+  @keyframes blink{50%{opacity:0}}
+  @media (prefers-reduced-motion: reduce){ .sent .cursor{animation:none} }
+
+  /* phone (warm-up) */
+  .phone{max-width:340px; margin:6px auto; background:var(--panel2); border:1px solid var(--line);
+      border-radius:22px; padding:16px 14px 14px}
+  .phone .ptop{font-size:11px; color:var(--faint); text-align:center; margin-bottom:8px}
+  .phone .ptext{background:var(--ink); border:1px solid var(--line); border-radius:10px;
+      min-height:64px; padding:10px 12px; font-size:15px}
+  .phone .ptext .cursor{color:var(--act); animation:blink 1.1s step-end infinite}
+  .phone .pchips{display:flex; gap:8px; margin-top:10px; justify-content:center; flex-wrap:wrap}
+  .phone .pchips button{flex:1 1 0; min-width:72px; background:var(--panel); color:var(--act);
+      border:1px solid var(--line); border-radius:9px; padding:8px 4px; font-size:14px; cursor:pointer}
+  .phone .pchips button:hover, .phone .pchips button:focus-visible{border-color:var(--act)}
+  .phone .pfoot{text-align:center; margin-top:10px}
+
+  /* training pipeline (chapter 3) */
+  .pipe{display:flex; align-items:stretch; gap:8px; margin-top:6px; flex-wrap:nowrap}
+  .pipe .pnode{flex:1 1 0; background:var(--panel2); border:1px solid var(--line); border-radius:11px;
+      padding:11px 10px; font-size:13px; text-align:center}
+  .pipe .pnode .em{font-size:22px; display:block; margin-bottom:4px}
+  .pipe .pnode span{display:block; font-size:11.5px; color:var(--faint); margin-top:3px}
+  .pipe .pstage{flex:1.35 1 0; border-radius:11px; padding:11px 10px; font-size:12.5px;
+      text-align:center; color:var(--dim)}
+  .pipe .pstage b{display:block; font-size:13px; margin-bottom:3px}
+  .pipe .pstage span{display:block; margin-top:4px; font-size:11.5px}
+  .pipe .pstage.pre{background:rgba(126,224,163,.08); border:1px solid rgba(126,224,163,.35)}
+  .pipe .pstage.pre b{color:var(--grad)}
+  .pipe .pstage.rlhf{background:rgba(255,127,178,.07); border:1px solid rgba(255,127,178,.35)}
+  .pipe .pstage.rlhf b{color:var(--cost)}
+  .pipe .parrow{align-self:center; color:var(--faint); font-size:16px; flex:0 0 auto}
+  .pipe .parrow::before{content:"→"}
+  @media (max-width:740px){
+    .pipe{flex-direction:column}
+    .pipe .parrow{text-align:center}
+    .pipe .parrow::before{content:"↓"}
+  }
+  .phasecard{background:var(--panel2); border:1px solid var(--line); border-radius:11px; padding:13px 14px}
+  .phasecard h4{font-size:13.5px; margin-bottom:8px}
+  .phasecard .ex{font-size:13px; color:var(--dim); line-height:1.7}
+  .phasecard .ex b{color:var(--text)}
+  .sharebar{margin-top:12px; font-size:12px; color:var(--dim)}
+  .sharebar .track{display:flex; height:14px; border-radius:7px; overflow:hidden; margin-top:5px; border:1px solid var(--line)}
+  .sharebar .track i{display:block; height:100%}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Neural nets</b>&nbsp;hub</a>
+  <a href="04-backpropagation-calculus.html">←&nbsp;Page&nbsp;4</a>
+  <a href="#why">Why care</a>
+  <a href="#warmup">Warm-up</a>
+  <a href="#ch1"><b>1</b>&nbsp;Predict</a>
+  <a href="#ch2"><b>2</b>&nbsp;Scale</a>
+  <a href="#ch3"><b>3</b>&nbsp;Training</a>
+  <a href="#ch4"><b>4</b>&nbsp;GPUs</a>
+  <a href="#recap">Recap</a>
+  <a href="06-transformers.html">Page&nbsp;6&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Neural networks path · page 5 of 10 · video: “Large Language Models explained briefly”</div>
+  <h1>Large language models:<br>autocomplete, all the way down</h1>
+  <p class="sub">A chatbot never plans a paragraph. It does one tiny job, over and over:
+  <b>give every possible next word a probability, roll a die, append the winner, repeat.</b>
+  This page: that loop, live — and the three kinds of training that make its guesses so good.</p>
+  <div class="legend" aria-hidden="true">
+    <span class="lg-a">data flowing / probabilities</span><span class="lg-w">parameters (the knobs)</span>
+    <span class="lg-g">learning signal</span><span class="lg-c">cost / “wrong!”</span>
+  </div>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>Watch: a (very) small language model writing</h3>
+    <span class="credit">the whole subject in one loop · real softmax, real dice</span></div>
+  <canvas id="heroCan" aria-label="A sentence grows word by word: the model reads the text so far, assigns a probability to each candidate next word, samples one at random, appends it and repeats" role="img"></canvas>
+  <div class="controls">
+    <button class="play" id="hPlay" type="button">⏸ pause</button>
+    <button class="play" id="hStep" type="button">⏭ one word</button>
+    <button class="play" id="hReset" type="button">↺ restart</button>
+  </div>
+  <p class="caption">This toy model knows ~15 words; ChatGPT-class models score <b>~50,000&nbsp;tokens</b>
+  at every step — but the loop is <b>identical</b>: read&nbsp;→ score&nbsp;→ roll the dice&nbsp;→ append&nbsp;→ repeat.
+  The <b class="c-a">blue bars</b> are real probabilities computed live (chapter&nbsp;1 lets you turn the knobs).
+  The die means the same prompt can give a different answer every run — just like your chatbot.</p>
+</div>
+
+<section id="why">
+  <div class="kicker">Why this is everywhere</div>
+  <h2>Four things that are secretly this page</h2>
+  <div class="cards">
+    <div class="card"><div class="big">💬</div><h3>Every chatbot reply</h3>
+      <p>ChatGPT, Claude, Gemini — each word you watch appear is one pass of the hero loop. There is no other mechanism behind the curtain.</p></div>
+    <div class="card"><div class="big">⌨️</div><h3>Your keyboard already does it</h3>
+      <p>The suggestion strip above your phone keyboard is this exact job with a tiny model. An LLM is autocomplete that read the internet.</p></div>
+    <div class="card"><div class="big">🤥</div><h3>Why it makes things up</h3>
+      <p>The machine must always produce a plausible next word — even when it knows nothing. “Hallucination” is confident sampling, not lying.</p></div>
+    <div class="card"><div class="big">🌡️</div><h3>A knob you can actually set</h3>
+      <p>“Temperature” in AI playgrounds and APIs is literally chapter&nbsp;1’s slider: sharpen the dice for facts, flatten them for brainstorms.</p></div>
+  </div>
+</section>
+
+<section id="warmup">
+  <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Warm-up · one step below the topic</div>
+  <h2>Your phone has been doing this for years</h2>
+  <p class="lead">Type a text message and three guesses appear for the next word. Tap them and let the
+  phone “write”. That guessing machine is a language model — just a <b>tiny</b> one, with the numbers hidden.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Play: write a text using only the suggestions</h3><span class="credit">tap the chips</span></div>
+    <div class="phone">
+      <div class="ptop">Messages · autocomplete</div>
+      <div class="ptext" id="wuText" aria-live="polite"></div>
+      <div class="pchips" id="wuChips" aria-label="Suggested next words"></div>
+      <div class="pfoot"><button class="play" id="wuReset" type="button">↺ start over</button></div>
+    </div>
+    <p class="caption">The phone shows only its <b>top 3</b> guesses and hides the scores. An LLM is the
+    same machine with the scores shown, a vocabulary of ~50,000 tokens, and a vastly bigger brain deciding them.
+    One step up: let it tap its <b>own</b> suggestions — that’s the hero figure.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Chapter 1 · the next-word machine</div>
+  <h2>Score every word, roll a die, repeat</h2>
+  <p class="lead">The model outputs a raw score (a <b>logit</b>) for each candidate word. <b>Softmax</b>
+  turns scores into probabilities: p<sub>i</sub> = e<sup>x<sub>i</sub>/T</sup> / Σ&nbsp;e<sup>x<sub>j</sub>/T</sup>.
+  The <b>temperature T</b> reshapes the dice: low&nbsp;T → always the favorite; high&nbsp;T → wilder choices.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Play: sample the story yourself</h3>
+      <span class="credit">softmax computed live · picture + numbers, same thing</span></div>
+    <div class="sent" id="predSent" aria-live="polite"></div>
+    <canvas id="predCan" aria-label="Horizontal probability bars for each candidate next word, recomputed live from the logits and the temperature slider" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">temperature T <input type="range" id="predT" min="0.2" max="2.5" step="0.05" value="1"><output id="predTO">1.00</output></span>
+      <button class="play" id="predSample" type="button">🎲 sample one word</button>
+      <button class="play" id="predAuto" type="button">▶ auto-write</button>
+      <button class="play" id="predReset" type="button">↺ reset</button>
+    </div>
+    <div class="tablewrap"><table id="predTbl" aria-label="Live softmax table: logit, exponential, probability for each candidate word">
+      <thead><tr><th>candidate word</th><th>logit x <span class="c-w">(from the knobs)</span></th><th>e<sup>x/T</sup></th><th>probability <span class="c-a">p</span></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div class="readout" id="predRead"></div>
+    <p class="caption">Drag <b>T</b> and watch bars and table move together — same softmax, two costumes.
+    At <b>T&nbsp;=&nbsp;0.2</b> the top word takes nearly everything (safe, repetitive). At <b>T&nbsp;=&nbsp;2.5</b>
+    even “moon” gets real chances (creative, risky). The logits are this toy’s <b class="c-w">learned knobs</b>;
+    in a real LLM a giant network computes them fresh for every context. A “.” ends the sentence.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker"><span class="swatch" style="background:var(--wt)"></span>Chapter 2 · the scale of the knobs</div>
+  <h2>The same machine, with 175,000,000,000 knobs</h2>
+  <p class="lead">Every logit comes from <b class="c-w">parameters</b> — the same kind of weights and biases
+  as the digit-reader’s 13,002, tuned the same way: <a href="02-gradient-descent.html" style="color:var(--grad)">gradient descent (page&nbsp;2)</a>.
+  Nobody sets them by hand; they’re distilled from mountains of text.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Parameter counts — careful, the axis is logarithmic</h3>
+      <span class="credit">every gridline step = ×10</span></div>
+    <canvas id="scaleCan" aria-label="Log-scale bar chart comparing parameter counts: this page's toy model, the digit reader network with 13,002, GPT-2 with 1.5 billion, GPT-3 with 175 billion" role="img"></canvas>
+    <div class="readout" id="scaleRead"></div>
+    <p class="caption">The log axis is hiding the violence of these numbers — the readout above undoes it.
+    And the training data matches the machine: GPT-3 read a meaningful slice of the public internet.
+    No human team could ever hand-tune 175&nbsp;billion knobs; only the page-2 loop — nudge, measure, repeat,
+    trillions of times — can.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker"><span class="swatch" style="background:var(--grad)"></span>Chapter 3 · pretraining, then feedback</div>
+  <h2>First it reads the internet. Then humans civilize it.</h2>
+  <p class="lead"><b>Pretraining</b> teaches one skill — predict the next word of real text — and that alone
+  soaks facts, grammar and style into the knobs. <b>RLHF</b> comes after: human raters rank its answers, and
+  the same nudging pushes it toward <b>helpful</b> instead of merely <b>likely</b>.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The assembly line of a chatbot</h3><span class="credit">what each phase changes</span></div>
+    <div class="pipe" aria-label="Pipeline: random knobs, pretraining, base model, human feedback, assistant">
+      <div class="pnode"><span class="em">🎲</span><b>random knobs</b><span>outputs pure gibberish</span></div>
+      <div class="parrow" aria-hidden="true"></div>
+      <div class="pstage pre"><b>1 · PRETRAINING</b>hide the next word of internet text → guess → nudge every knob<span style="color:var(--grad)">≈ all of the compute</span></div>
+      <div class="parrow" aria-hidden="true"></div>
+      <div class="pnode"><span class="em">📖</span><b>base model</b><span>an autocomplete of everything — not yet an assistant</span></div>
+      <div class="parrow" aria-hidden="true"></div>
+      <div class="pstage rlhf"><b>2 · RLHF</b>humans rank its answers → nudge toward the liked ones<span style="color:var(--cost)">a thin final coat</span></div>
+      <div class="parrow" aria-hidden="true"></div>
+      <div class="pnode"><span class="em">🤖</span><b>assistant</b><span>helpful, on-topic, polite</span></div>
+    </div>
+    <div class="duo" style="margin-top:12px">
+      <div class="phasecard">
+        <h4><span class="c-g">Phase 1</span> — one pretraining step</h4>
+        <div class="ex">“The cat sat on the <b>___</b>”<br>
+        model says: <span class="c-a">mat 43%, sofa 19%, …</span><br>
+        real text said: <b>“sofa”</b> → <span class="c-c">surprise = cost</span><br>
+        → <span class="c-g">nudge all knobs</span> so “sofa” scores higher next time.<br>
+        Repeat for ~10¹¹ hidden words. That’s the whole recipe.</div>
+      </div>
+      <div class="phasecard">
+        <h4><span class="c-c">Phase 2</span> — one RLHF step</h4>
+        <div class="ex">“How do I fix a flat tire?”<br>
+        answer A: <i>plausible-sounding rambling</i><br>
+        answer B: <i>clear steps, admits limits</i><br>
+        rater picks <b>B</b> → <span class="c-g">nudge knobs toward B-like answers</span>.<br>
+        Same math as phase 1 — the “right answer” now comes from people.</div>
+      </div>
+    </div>
+    <div class="sharebar">where the compute goes (not to scale — pretraining’s share is ~99%+):
+      <div class="track" aria-hidden="true">
+        <i style="flex:0 0 88%; background:rgba(126,224,163,.5)"></i>
+        <i style="flex:0 0 12%; background:rgba(255,127,178,.5)"></i>
+      </div>
+      <span class="c-g">■ pretraining</span> &nbsp; <span class="c-c">■ RLHF + fine-tuning</span>
+    </div>
+    <p class="caption">Key surprise: the “intelligence” comes almost entirely from <b>phase 1’s dumb game</b>.
+    Predicting the next word of everything forces the knobs to encode grammar, facts, even reasoning patterns —
+    because those are what predict text. Phase 2 doesn’t add knowledge; it <b>steers</b> it.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Chapter 4 · why GPUs</div>
+  <h2>The math is millions of independent multiply-adds</h2>
+  <p class="lead">One layer’s work is a matrix multiply (page&nbsp;1’s <em class="m">Wa&nbsp;+&nbsp;b</em>):
+  every output neuron’s sum is <b>independent of the others</b>. Independent jobs don’t need a genius —
+  they need <b>thousands of hands</b>. That’s a GPU.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Race: one fast worker vs twelve slow ones</h3><span class="credit">computing 12 output neurons of Wa + b</span></div>
+    <canvas id="gpuCan" aria-label="Animated race: a CPU lane completes 12 multiply-add jobs one at a time while a GPU lane completes all 12 simultaneously, finishing about 8 times sooner" role="img"></canvas>
+    <div class="controls">
+      <button class="play" id="gpuPlay" type="button">⏸ pause</button>
+      <button class="play" id="gpuAgain" type="button">↺ race again</button>
+    </div>
+    <div class="readout" id="gpuRead"></div>
+    <p class="caption">Each cell is one neuron’s weighted sum. The CPU worker is <b>faster per job</b> and
+    still loses badly — parallel wins whenever jobs don’t wait on each other. Real models run layers with
+    tens of thousands of neurons over thousands of tokens: GPUs (built to color millions of independent
+    pixels) were accidentally perfect. That’s why training happens on warehouses of them.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Everything a chatbot says is <b>one loop</b> — score every word, roll a die, append —
+    run by <b class="c-w">billions of knobs</b> tuned first on the internet, then by human feedback.
+    Next: the machine that does the scoring — <b>the transformer</b>.</p>
+    <p style="margin-top:14px"><a href="06-transformers.html" style="color:var(--grad)">Page 6: transformers →</a></p>
+  </div>
+
+  <div class="decoder">
+    <h3>Jargon decoder — different costumes, one idea</h3>
+    <div class="grid">
+      <div class="row"><b>Token</b> — the unit the model actually predicts: a word, part of a word, or punctuation. This page said “word” for simplicity; real models use ~50k sub-word tokens.</div>
+      <div class="row"><b>Parameters = weights (+ biases)</b> — the tunable knobs, same species as page 1’s 13,002. “A 175B model” counts exactly these.</div>
+      <div class="row"><b>Logit</b> — a raw score before softmax. Bigger logit = the model likes that word more. Not yet a probability.</div>
+      <div class="row"><b>Softmax</b> — squashes logits into probabilities that are positive and sum to 1: e<sup>x/T</sup>, then divide by the total.</div>
+      <div class="row"><b>Temperature T</b> — divides the logits before softmax. T→0: always the top word (greedy). T high: nearly uniform dice.</div>
+      <div class="row"><b>Sampling</b> — rolling the die on those probabilities. Same prompt, different runs → different answers. (Real systems add tricks: top-k, nucleus.)</div>
+      <div class="row"><b>Pretraining / fine-tuning / RLHF</b> — phase 1 on raw text; then small extra training rounds; RLHF = the human-rater version.</div>
+      <div class="row"><b>Inference</b> — using the trained model (the hero loop). Training = changing knobs; inference = knobs frozen, dice rolling.</div>
+      <div class="row"><b>Context window</b> — how much “text so far” fits in the machine’s view. Forgetfulness in long chats is this limit.</div>
+      <div class="row"><b>Hallucination</b> — fluent output sampled where the knobs hold no real knowledge. A property of the loop, not a bug someone wrote.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>An LLM is a next-word probability machine</b>: score every token, softmax, sample, append, repeat. (<a href="#ch1" style="color:var(--dim)">ch.&nbsp;1</a>)</li>
+    <li><b>Temperature reshapes the dice</b>: p = e<sup>x/T</sup>/Σe<sup>x/T</sup> — low = safe favorite, high = creative chaos. (<a href="#ch1" style="color:var(--dim)">ch.&nbsp;1</a>)</li>
+    <li><b>The knobs are ordinary parameters</b> — just 10 million× more of them than the digit reader, tuned by page-2 gradient descent. (<a href="#ch2" style="color:var(--dim)">ch.&nbsp;2</a>)</li>
+    <li><b>Pretraining gives the knowledge, RLHF gives the manners</b> — predict-the-internet first, human ranking after. (<a href="#ch3" style="color:var(--dim)">ch.&nbsp;3</a>)</li>
+    <li><b>GPUs win because the math is parallel</b>: matrix multiplies are thousands of independent multiply-adds. (<a href="#ch4" style="color:var(--dim)">ch.&nbsp;4</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">What this page left out — and where it lives</h3>
+  <p class="caption">How the scoring machine actually works inside — attention, embeddings, the transformer —
+  is <a href="06-transformers.html" style="color:var(--dim)">page&nbsp;6</a> and
+  <a href="07-attention.html" style="color:var(--dim)">page&nbsp;7</a>. Where the facts physically live in the
+  knobs is page&nbsp;8. Why “predict the next word” is a deep objective (loss = compression, bits per token) is
+  page&nbsp;9. Also simplified here: tokens are sub-words not words, and real samplers use top-k / nucleus
+  tricks, not raw dice.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">neural nets hub</a></span>
+    <span class="pill"><a href="04-backpropagation-calculus.html" style="color:var(--dim)">← page 4</a> · <a href="06-transformers.html" style="color:var(--dim)">page 6 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Neural networks path · page 5 · built 2026-08-18.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {a:'#5bc8f5', w:'#ffc94d', g:'#7ee0a3', c:'#ff7fb2', e:'#c39bff',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', faint:'#6b7896', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => { if(o.w > 0) drawFn(o); };   // never draw an unsized canvas
+  figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300;
+    const asp = (typeof o.aspect === 'function') ? o.aspect(w) : o.aspect;
+    const h = Math.max(120, Math.round(w * asp));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function arrow(ctx, x0, y0, x1, y1, color, width){
+  lineAt(ctx, x0, y0, x1, y1, color, width || 2);
+  const ang = Math.atan2(y1 - y0, x1 - x0), L = Math.min(9, 3 + (width || 2) * 2);
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - L * Math.cos(ang - 0.44), y1 - L * Math.sin(ang - 0.44));
+  ctx.lineTo(x1 - L * Math.cos(ang + 0.44), y1 - L * Math.sin(ang + 0.44));
+  ctx.closePath(); ctx.fill();
+}
+function rr(ctx, x, y, w, h, r){
+  if(!(w > 0) || !(h > 0)){ ctx.beginPath(); ctx.rect(x, y, Math.max(w, 0), Math.max(h, 0)); return; }
+  const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+const anims = [];
+let lastT = null;
+function loop(ts){
+  if(lastT !== null){
+    const dt = Math.min(0.05, (ts - lastT) / 1000);
+    for(const a of anims) if(a.playing){ a.t += dt; if(a.step) a.step(dt); a.o.draw(); }
+  }
+  lastT = ts; requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function mkAnim(o, btnId, stepFn, startPlaying, labels){
+  const lb = labels || ['⏸ pause', '▶ play'];
+  const a = {o, playing: (startPlaying === undefined ? !reduced : startPlaying), t: 0, step: stepFn};
+  const b = $(btnId);
+  a.setPlaying = v => { a.playing = v; b.textContent = v ? lb[0] : lb[1]; if(!v) o.draw(); };
+  b.addEventListener('click', () => a.setPlaying(!a.playing));
+  a.setPlaying(a.playing); anims.push(a); return a;
+}
+
+/* ================= THE TOY LANGUAGE MODEL (shared) ================= */
+const MODEL = {
+  start: ['the', 'cat', 'sat', 'on', 'the'],
+  next: {
+    'the':      [['mat', 2.4], ['sofa', 1.6], ['keyboard', 1.1], ['dog', 0.5], ['moon', -0.4]],
+    'mat':      [['.', 2.0], ['and', 1.7], ['because', 0.4]],
+    'sofa':     [['and', 1.9], ['.', 1.6], ['because', 0.5]],
+    'keyboard': [['and', 1.8], ['.', 1.4], ['because', 0.7]],
+    'dog':      [['and', 1.6], ['.', 1.5], ['because', 0.3]],
+    'moon':     [['.', 1.9], ['and', 1.4], ['somehow', 0.2]],
+    'and':      [['purred', 1.9], ['slept', 1.5], ['dreamed', 1.0], ['waited', 0.2]],
+    'purred':   [['.', 2.1], ['loudly', 1.0], ['softly', 0.8]],
+    'slept':    [['.', 2.0], ['deeply', 0.9], ['there', 0.3]],
+    'dreamed':  [['of', 1.8], ['.', 0.9]],
+    'waited':   [['.', 1.8], ['patiently', 0.6]],
+    'of':       [['fish', 1.9], ['mice', 1.3], ['snow', 0.4]],
+    'because':  [['it', 2.5]],
+    'it':       [['was', 2.5]],
+    'was':      [['cozy', 1.5], ['warm', 1.4], ['soft', 0.7]]
+  },
+  fallback: [['.', 2.5]]
+};
+const MAXLEN = 15;
+function cands(word){ return MODEL.next[word] || MODEL.fallback; }
+function softmax(pairs, T){
+  const z = pairs.map(p => p[1] / T);
+  const m = Math.max.apply(null, z);
+  const ex = z.map(v => Math.exp(v - m));
+  const s = ex.reduce((a, b) => a + b, 0);
+  const out = pairs.map((p, i) => ({w: p[0], logit: p[1], eRaw: Math.exp(p[1] / T), p: ex[i] / s}));
+  out.sort((u, v) => v.p - u.p);
+  return out;
+}
+function sample(dist){
+  let r = Math.random(), acc = 0;
+  for(const d of dist){ acc += d.p; if(r <= acc) return d; }
+  return dist[dist.length - 1];
+}
+function entropyBits(dist){
+  let H = 0;
+  for(const d of dist) if(d.p > 0) H -= d.p * Math.log2(d.p);
+  return H;
+}
+const isStop = w => w === '.';
+function barRows(ctx, dist, x, y, w, h, opt){
+  const n = dist.length, rh = h / n;
+  const lw = opt.labelW, fs = opt.fs, grow = (opt.grow === undefined ? 1 : opt.grow);
+  const span = w - lw - 56;
+  dist.forEach((d, i) => {
+    const yy = y + rh * i + rh / 2;
+    const hi = opt.hi === i;
+    const name = isStop(d.w) ? '“.” stop' : d.w;
+    text(ctx, name, x + lw - 8, yy, hi ? COL.a : COL.text, fs, 'right', hi);
+    const bw = Math.max(2, span * d.p * grow);
+    ctx.fillStyle = hi ? COL.a : 'rgba(91,200,245,.42)';
+    rr(ctx, x + lw, yy - rh * 0.27, bw, rh * 0.54, 3); ctx.fill();
+    if(hi){ ctx.strokeStyle = COL.a; ctx.lineWidth = 1; rr(ctx, x + lw, yy - rh * 0.27, bw, rh * 0.54, 3); ctx.stroke(); }
+    text(ctx, (d.p * 100).toFixed(1) + '%', x + lw + bw + 6, yy, hi ? COL.a : COL.dim, fs - 1, 'left', hi);
+    if(opt.logits) text(ctx, 'x = ' + fmt(d.logit, 1), x + w - 2, yy, COL.w, fs - 1.5, 'right');
+  });
+}
+function drawChips(ctx, words, x0, y0, maxW, fs, hiLast){
+  let x = x0, y = y0; const lh = fs + 13;
+  ctx.font = '600 ' + fs + 'px system-ui, sans-serif';
+  for(let i = 0; i < words.length; i++){
+    const w = words[i];
+    const tw = ctx.measureText(w).width + 12;
+    if(x + tw > x0 + maxW){ x = x0; y += lh; }
+    const isNew = hiLast && i === words.length - 1;
+    ctx.fillStyle = isNew ? 'rgba(91,200,245,.18)' : 'rgba(200,215,255,.06)';
+    rr(ctx, x, y - fs * 0.85, tw, fs * 1.7, 5); ctx.fill();
+    if(isNew){ ctx.strokeStyle = COL.a; ctx.lineWidth = 1; rr(ctx, x, y - fs * 0.85, tw, fs * 1.7, 5); ctx.stroke(); }
+    ctx.font = '600 ' + fs + 'px system-ui, sans-serif';
+    ctx.fillStyle = isStop(w) ? COL.c : (isNew ? COL.a : COL.text);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(w, x + 6, y);
+    x += tw + 6;
+  }
+  return {x, y};
+}
+
+/* ================= HERO — the generation loop ================= */
+const DUR = [1.0, 0.85, 0.6];   // phase durations: score, roll, append
+const hero = {sent: MODEL.start.slice(), dist: null, sampled: 0, phase: 1, pt: 0, done: false, wait: 0};
+function heroCompute(pick){
+  hero.dist = softmax(cands(hero.sent[hero.sent.length - 1]), 1);
+  hero.sampled = pick ? hero.dist.indexOf(sample(hero.dist)) : 0;  // dist sorted desc → 0 = argmax
+}
+heroCompute(false);
+function heroReset(){
+  hero.sent = MODEL.start.slice(); hero.done = false; hero.wait = 0;
+  hero.phase = 0; hero.pt = 0; heroCompute(false);
+}
+function heroAppend(){
+  const w = hero.dist[hero.sampled].w;
+  hero.sent.push(w);
+  if(isStop(w) || hero.sent.length >= MAXLEN){ hero.done = true; hero.wait = 1.8; }
+  else heroCompute(false);
+}
+function heroStep(dt){
+  if(hero.done){
+    hero.wait -= dt;
+    if(hero.wait <= 0) heroReset();
+    return;
+  }
+  hero.pt += dt;
+  if(hero.pt < DUR[hero.phase]) return;
+  hero.pt = 0;
+  if(hero.phase === 0){ hero.sampled = hero.dist.indexOf(sample(hero.dist)); hero.phase = 1; }
+  else if(hero.phase === 1){ hero.phase = 2; }
+  else { heroAppend(); hero.phase = 0; }
+}
+function heroOneWord(){
+  if(hero.done){ heroReset(); heroFig.draw(); return; }
+  hero.sampled = hero.dist.indexOf(sample(hero.dist));
+  heroAppend();
+  hero.phase = 1; hero.pt = 0;
+  heroFig.draw();
+}
+function heroBox(ctx, x, y, w, h, title, sub, color){
+  ctx.fillStyle = 'rgba(255,201,77,.06)';
+  rr(ctx, x, y, w, h, 9); ctx.fill();
+  ctx.strokeStyle = color; ctx.lineWidth = 1.2; rr(ctx, x, y, w, h, 9); ctx.stroke();
+  text(ctx, title, x + w / 2, y + h * 0.34, COL.text, Math.min(13, w * 0.085), 'center', true);
+  text(ctx, sub, x + w / 2, y + h * 0.66, COL.dim, Math.min(11, w * 0.07), 'center');
+}
+const heroFig = fig('heroCan', w => (w < 560 ? 1.02 : 0.5), function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const narrow = o.w < 560;
+  const grow = hero.phase === 0 ? Math.min(1, hero.pt / 0.7) : 1;
+  const hi = hero.phase >= 1 ? hero.sampled : -1;
+  const sampledW = hi >= 0 ? hero.dist[hi].w : '?';
+  const fs = narrow ? 11.5 : 13;
+  text(ctx, '① the text so far (the context)', 14, 14, COL.dim, narrow ? 10.5 : 11.5);
+  const end = drawChips(ctx, hero.sent, 14, narrow ? 38 : 40, o.w - 28, fs, hero.phase === 2 || hero.done);
+  if(!hero.done){
+    ctx.fillStyle = COL.a;
+    ctx.font = '600 ' + fs + 'px system-ui, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    ctx.fillText('▁', end.x + 2, end.y + 2);
+  }
+  if(narrow){
+    heroBox(ctx, o.w * 0.06, o.h * 0.285, o.w * 0.55, o.h * 0.115, 'the model', 'billions of knobs', COL.w);
+    text(ctx, '② reads it, scores every word', o.w * 0.06, o.h * 0.285 - 10, COL.dim, 10);
+    arrow(ctx, o.w * 0.33, o.h * 0.24, o.w * 0.33, o.h * 0.28, COL.a, 1.6);
+    arrow(ctx, o.w * 0.33, o.h * 0.405, o.w * 0.33, o.h * 0.45, COL.a, 1.6);
+    text(ctx, '③ probabilities (softmax)', o.w * 0.06, o.h * 0.475, COL.a, 10, 'left', true);
+    barRows(ctx, hero.dist, 14, o.h * 0.50, o.w - 28, o.h * 0.30, {labelW: 66, fs: 10.5, grow, hi});
+    arrow(ctx, o.w * 0.33, o.h * 0.815, o.w * 0.33, o.h * 0.855, COL.a, 1.6);
+    heroBox(ctx, o.w * 0.06, o.h * 0.87, o.w * 0.5, o.h * 0.10, '🎲 sampled: ' + sampledW, '④ roll the dice', COL.a);
+    ctx.strokeStyle = COL.dim; ctx.lineWidth = 1.3; ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(o.w * 0.58, o.h * 0.92);
+    ctx.quadraticCurveTo(o.w * 0.95, o.h * 0.92, o.w * 0.95, o.h * 0.16);
+    ctx.stroke(); ctx.setLineDash([]);
+    arrow(ctx, o.w * 0.95, o.h * 0.18, o.w * 0.95, o.h * 0.14, COL.dim, 1.3);
+    if(!hero.done) text(ctx, '⑤ append, repeat ↺', o.w * 0.62, o.h * 0.965, COL.dim, 10);
+  } else {
+    const yB = o.h * 0.40, hB = o.h * 0.38;
+    heroBox(ctx, o.w * 0.03, yB + hB * 0.18, o.w * 0.20, hB * 0.55, 'the model', 'billions of knobs', COL.w);
+    barRows(ctx, hero.dist, o.w * 0.30, yB, o.w * 0.40, hB, {labelW: 84, fs: 12, grow, hi});
+    heroBox(ctx, o.w * 0.775, yB + hB * 0.22, o.w * 0.195, hB * 0.5, '🎲 ' + sampledW, 'sampled', COL.a);
+    arrow(ctx, o.w * 0.10, o.h * 0.30, o.w * 0.10, yB + hB * 0.16, COL.a, 1.6);
+    arrow(ctx, o.w * 0.235, yB + hB * 0.45, o.w * 0.285, yB + hB * 0.45, COL.a, 1.6);
+    arrow(ctx, o.w * 0.72, yB + hB * 0.45, o.w * 0.77, yB + hB * 0.45, COL.a, hero.phase >= 1 ? 2.2 : 1.2);
+    ctx.strokeStyle = hero.phase === 2 ? COL.a : COL.dim;
+    ctx.lineWidth = hero.phase === 2 ? 2 : 1.3; ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(o.w * 0.875, yB + hB * 0.18);
+    ctx.quadraticCurveTo(o.w * 0.875, o.h * 0.28, o.w * 0.7, o.h * 0.24);
+    ctx.stroke(); ctx.setLineDash([]);
+    arrow(ctx, o.w * 0.72, o.h * 0.243, o.w * 0.69, o.h * 0.238, hero.phase === 2 ? COL.a : COL.dim, hero.phase === 2 ? 2 : 1.3);
+    text(ctx, '② reads it', o.w * 0.13, yB + hB + 18, COL.dim, 11, 'center');
+    text(ctx, '③ scores every next word (softmax)', o.w * 0.50, yB + hB + 18, COL.a, 11, 'center');
+    text(ctx, '④ rolls the dice', o.w * 0.87, yB + hB + 18, COL.dim, 11, 'center');
+    text(ctx, '⑤ append & repeat', o.w * 0.815, o.h * 0.185, COL.dim, 11, 'center');
+  }
+  if(hero.done) text(ctx, '“.” sampled — sentence done. Starting over…', o.w / 2, narrow ? o.h * 0.975 : o.h * 0.965, COL.c, narrow ? 10.5 : 12, 'center', true);
+});
+mkAnim(heroFig, 'hPlay', heroStep);
+$('hStep').addEventListener('click', heroOneWord);
+$('hReset').addEventListener('click', () => { heroReset(); heroFig.draw(); });
+
+/* ================= WARM-UP — phone autocomplete ================= */
+const WU = {
+  start: ['See', 'you'],
+  next: {
+    'you': ['soon', 'tomorrow', 'later'],
+    'soon': ['!', 'then', 'ok'],
+    'tomorrow': ['!', 'morning', 'at'],
+    'later': ['!', 'today', 'maybe'],
+    'then': ['!', 'friend', 'ok'],
+    'ok': ['!', 'bye', 'then'],
+    'morning': ['!', 'then', 'ok'],
+    'at': ['noon', 'school', 'work'],
+    'noon': ['!', 'then', 'ok'],
+    'school': ['!', 'tomorrow', 'ok'],
+    'work': ['!', 'tomorrow', 'ok'],
+    'today': ['!', 'then', 'ok'],
+    'maybe': ['!', 'tomorrow', 'ok'],
+    'friend': ['!'],
+    'bye': ['!']
+  }
+};
+let wuWords = WU.start.slice(), wuDone = false;
+function wuRender(){
+  const t = $('wuText');
+  t.innerHTML = '';
+  t.appendChild(document.createTextNode(wuWords.join(' ')));
+  if(!wuDone){
+    const c = document.createElement('span');
+    c.className = 'cursor'; c.textContent = '▏';
+    t.appendChild(c);
+  }
+  const chips = $('wuChips');
+  chips.innerHTML = '';
+  const sugg = wuDone ? [] : (WU.next[wuWords[wuWords.length - 1]] || ['!']);
+  for(const s of sugg){
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = s;
+    b.addEventListener('click', () => {
+      wuWords.push(s);
+      if(s === '!' || wuWords.length >= 9) wuDone = true;
+      wuRender();
+    });
+    chips.appendChild(b);
+  }
+  if(wuDone){
+    const d = document.createElement('span');
+    d.style.cssText = 'font-size:12.5px;color:var(--faint)';
+    d.textContent = 'message finished — start over to write a different one';
+    chips.appendChild(d);
+  }
+}
+$('wuReset').addEventListener('click', () => { wuWords = WU.start.slice(); wuDone = false; wuRender(); });
+wuRender();
+
+/* ================= CH1 — sampling playground ================= */
+const pred = {sent: MODEL.start.slice(), dist: null, hi: -1, done: false};
+function predT(){ return +$('predT').value; }
+function predCompute(){ pred.dist = softmax(cands(pred.sent[pred.sent.length - 1]), predT()); }
+predCompute();
+function predRenderSent(){
+  const el = $('predSent');
+  el.innerHTML = '';
+  pred.sent.forEach((w, i) => {
+    const s = document.createElement('span');
+    s.className = 'tok' + (i === pred.sent.length - 1 && i >= MODEL.start.length ? ' new' : '') + (isStop(w) ? ' stop' : '');
+    s.textContent = w;
+    el.appendChild(s);
+  });
+  if(!pred.done){
+    const c = document.createElement('span');
+    c.className = 'cursor'; c.textContent = '▏';
+    el.appendChild(c);
+  }
+}
+function fmtE(v){
+  if(v >= 1000) return Math.round(v).toLocaleString('en-US');
+  return v.toFixed(2);
+}
+function predRenderTable(){
+  const tb = $('predTbl').querySelector('tbody');
+  tb.innerHTML = '';
+  let sumE = 0;
+  for(const d of pred.dist) sumE += d.eRaw;
+  pred.dist.forEach((d, i) => {
+    const tr = document.createElement('tr');
+    const cells = [
+      isStop(d.w) ? '“.” (stop)' : d.w,
+      fmt(d.logit, 1),
+      fmtE(d.eRaw),
+      (d.p * 100).toFixed(1) + '%'
+    ];
+    cells.forEach((cv, k) => {
+      const td = document.createElement('td');
+      td.textContent = cv;
+      if(i === pred.hi) td.className = 'hi';
+      if(k === 1) td.style.color = 'var(--wt)';
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  const tr = document.createElement('tr');
+  ['sum', '—', fmtE(sumE) + ' (the divisor)', '100%'].forEach(cv => {
+    const td = document.createElement('td');
+    td.textContent = cv; td.style.color = 'var(--faint)';
+    tr.appendChild(td);
+  });
+  tb.appendChild(tr);
+}
+function predRenderRead(){
+  const T = predT();
+  const top = pred.dist[0];
+  const H = entropyBits(pred.dist);
+  const topName = isStop(top.w) ? '“.”' : '“' + top.w + '”';
+  $('predRead').innerHTML = 'T = <b>' + fmt(T, 2) + '</b> · top word ' + topName + ' gets <b>' +
+    (top.p * 100).toFixed(1) + '%</b> · spread of the dice: entropy H = <b>' + fmt(H, 2) +
+    ' bits</b> (0 = no choice, ' + fmt(Math.log2(pred.dist.length), 2) + ' = all ' + pred.dist.length + ' equal)' +
+    (pred.done ? ' · <b style="color:var(--cost)">sentence finished — reset to play again</b>' : '');
+}
+const predFig = fig('predCan', w => (w < 560 ? 0.52 : 0.30), function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const narrow = o.w < 560;
+  text(ctx, narrow ? 'p(next word)' : 'p(next word) — bars are the same numbers as the table below', 12, 13, COL.dim, narrow ? 10 : 11);
+  text(ctx, 'logits', o.w - 12, 13, COL.w, narrow ? 10 : 11, 'right');
+  barRows(ctx, pred.dist, 10, 26, o.w - 20, o.h - 36, {labelW: narrow ? 70 : 100, fs: narrow ? 11 : 12.5, hi: pred.hi, logits: true});
+});
+function predAll(){
+  predRenderSent(); predRenderTable(); predRenderRead(); predFig.draw();
+}
+function predDoSample(){
+  if(pred.done) return;
+  const d = sample(pred.dist);
+  pred.sent.push(d.w);
+  if(isStop(d.w) || pred.sent.length >= MAXLEN){ pred.done = true; pred.hi = pred.dist.indexOf(d); }
+  else { predCompute(); pred.hi = -1; }
+  predAll();
+}
+function predDoReset(){
+  pred.sent = MODEL.start.slice(); pred.done = false; pred.hi = -1;
+  predCompute(); predAll();
+}
+$('predT').addEventListener('input', () => {
+  $('predTO').value = fmt(predT(), 2);
+  if(!pred.done) predCompute();
+  else pred.dist = softmax(cands(pred.sent[pred.sent.length - 2] || 'the'), predT());
+  predAll();
+});
+$('predSample').addEventListener('click', predDoSample);
+$('predReset').addEventListener('click', predDoReset);
+let predClock = 0;
+const predAnim = mkAnim(predFig, 'predAuto', function(dt){
+  predClock += dt;
+  if(predClock >= 0.85){
+    predClock = 0;
+    predDoSample();
+    if(pred.done) predAnim.setPlaying(false);
+  }
+}, false, ['⏸ stop', '▶ auto-write']);
+$('predAuto').addEventListener('click', () => { if(predAnim.playing && pred.done) predDoReset(); });
+predAll();
+
+/* ================= CH2 — scale of parameters ================= */
+const toyN = Object.values(MODEL.next).reduce((a, l) => a + l.length, 0);
+const GPT3 = 1.75e11, DIGIT = 13002;
+const SCALE = [
+  ['this page’s toy model', toyN, toyN + ' logits'],
+  ['digit reader (pages 1–4)', DIGIT, '13,002'],
+  ['GPT-2 (2019)', 1.5e9, '1.5 billion'],
+  ['GPT-3 (2020)', GPT3, '175 billion']
+];
+fig('scaleCan', w => (w < 560 ? 0.72 : 0.44), function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const narrow = o.w < 560;
+  const x0 = 14, x1 = o.w - 14, decades = 12;
+  const xOf = n => x0 + (Math.log10(Math.max(n, 1)) / decades) * (x1 - x0);
+  const yTop = 30, yBot = o.h - 34;
+  const tickNames = {0: '1', 3: '1 thousand', 6: '1 million', 9: '1 billion', 12: '1 trillion'};
+  for(let d = 0; d <= decades; d++){
+    const x = x0 + (d / decades) * (x1 - x0);
+    lineAt(ctx, x, yTop - 6, x, yBot + 4, d % 3 === 0 ? COL.axis : COL.grid, 1);
+    if(tickNames[d] !== undefined)
+      text(ctx, tickNames[d], x, yBot + 16, COL.dim, narrow ? 9.5 : 11, d === 0 ? 'left' : (d === decades ? 'right' : 'center'));
+  }
+  text(ctx, 'number of knobs (parameters) — log scale: each gridline is ×10', x0, 12, COL.w, narrow ? 10 : 11.5, 'left', true);
+  const n = SCALE.length, rowH = (yBot - yTop) / n;
+  SCALE.forEach((e, i) => {
+    const y = yTop + rowH * i + rowH * 0.58;
+    const bw = Math.max(3, xOf(e[1]) - x0);
+    ctx.fillStyle = 'rgba(255,201,77,.5)';
+    rr(ctx, x0, y - rowH * 0.17, bw, rowH * 0.34, 3); ctx.fill();
+    ctx.strokeStyle = COL.w; ctx.lineWidth = 1; rr(ctx, x0, y - rowH * 0.17, bw, rowH * 0.34, 3); ctx.stroke();
+    text(ctx, e[0], x0 + 2, y - rowH * 0.34, COL.text, narrow ? 10.5 : 12, 'left', true);
+    const label = e[2];
+    const atEnd = x0 + bw + 8;
+    if(atEnd < x1 - 70) text(ctx, label, atEnd, y, COL.w, narrow ? 10.5 : 12, 'left', true);
+    else text(ctx, label, x0 + bw - 8, y, '#0c1322', narrow ? 10.5 : 12, 'right', true);
+  });
+});
+(function(){
+  const ratio = GPT3 / DIGIT;
+  const tokens = 3e11, wordsPerToken = 0.75, wpm = 250;
+  const words = tokens * wordsPerToken;
+  const years = words / wpm / 60 / 24 / 365.25;
+  $('scaleRead').innerHTML =
+    'Undoing the log axis: GPT-3 has <b>' + Math.round(ratio).toLocaleString('en-US') +
+    '×</b> more knobs than the digit reader (175,000,000,000 ÷ 13,002). ' +
+    'Its training text (~300 billion tokens ≈ ' + (words / 1e9).toFixed(0) +
+    ' billion words) read non-stop at ' + wpm + ' words/min would take a human <b>≈ ' +
+    Math.round(years).toLocaleString('en-US') + ' years</b> (the video quotes 2,600+ assuming a slower reader).';
+})();
+
+/* ================= CH4 — CPU vs GPU race ================= */
+const RACE = {N: 12, cpuPer: 1, gpuPer: 1.5, unit: 0.42, t: 0};
+const cpuTotal = RACE.N * RACE.cpuPer;         // 12 ticks
+const gpuTotal = RACE.gpuPer;                  // 1.5 ticks (all lanes at once)
+function raceTicks(){ return RACE.t / RACE.unit; }
+const gpuFig = fig('gpuCan', w => (w < 560 ? 0.66 : 0.36), function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const narrow = o.w < 560;
+  const ticks = raceTicks();
+  const x0 = narrow ? 12 : 20, x1 = o.w - (narrow ? 12 : 20);
+  const cellW = (x1 - x0 - (RACE.N - 1) * 5) / RACE.N;
+  const rowH = narrow ? 34 : 44;
+  const fs = narrow ? 10 : 11.5;
+  const lanes = [
+    {y: o.h * 0.32, name: narrow ? 'CPU — one fast worker (1 tick/job)' : 'CPU — one worker, fast (1 tick per job)', col: COL.dim,
+     progress: i => Math.max(0, Math.min(1, ticks / RACE.cpuPer - i)), doneAt: cpuTotal},
+    {y: o.h * 0.74, name: narrow ? 'GPU — 12 parallel workers (1.5 ticks/job)' : 'GPU — 12 workers in parallel, each slower (1.5 ticks per job)', col: COL.a,
+     progress: () => Math.max(0, Math.min(1, ticks / RACE.gpuPer)), doneAt: gpuTotal}
+  ];
+  for(const L of lanes){
+    text(ctx, L.name, x0, L.y - rowH * 0.5 - 10, L.col, fs, 'left', true);
+    for(let i = 0; i < RACE.N; i++){
+      const x = x0 + i * (cellW + 5);
+      ctx.fillStyle = 'rgba(200,215,255,.05)';
+      rr(ctx, x, L.y - rowH / 2, cellW, rowH, 4); ctx.fill();
+      ctx.strokeStyle = COL.grid; ctx.lineWidth = 1; rr(ctx, x, L.y - rowH / 2, cellW, rowH, 4); ctx.stroke();
+      const p = L.progress(i);
+      if(p > 0){
+        ctx.fillStyle = p >= 1 ? 'rgba(91,200,245,.55)' : 'rgba(91,200,245,.25)';
+        rr(ctx, x, L.y + rowH / 2 - rowH * p, cellW, rowH * p, 3); ctx.fill();
+      }
+      if(p >= 1) text(ctx, '✓', x + cellW / 2, L.y, '#0c1322', fs + 1, 'center', true);
+    }
+    const done = ticks >= L.doneAt;
+    if(done) text(ctx, '✓ done at ' + fmt(L.doneAt, 1) + ' ticks', x1, L.y + rowH * 0.5 + 12, COL.g, fs, 'right', true);
+  }
+  text(ctx, 'each cell = one output neuron’s multiply-add (a row of W·a)', o.w / 2, o.h - 12, COL.dim, fs - 0.5, 'center');
+  text(ctx, 'clock: ' + fmt(Math.min(ticks, cpuTotal), 1) + ' ticks', o.w / 2, 14, COL.text, fs + 0.5, 'center', true);
+});
+function gpuReadout(){
+  const speed = cpuTotal / gpuTotal;
+  $('gpuRead').innerHTML = 'Computed from the rules above: CPU finishes at <b>' + fmt(cpuTotal, 0) +
+    ' ticks</b> (12 jobs × 1) · GPU at <b>' + fmt(gpuTotal, 1) + ' ticks</b> (12 jobs at once × 1.5) → GPU is <b>' +
+    fmt(speed, 0) + '× sooner</b> despite slower workers. Real GPUs run tens of thousands of lanes.';
+}
+gpuReadout();
+const gpuAnim = mkAnim(gpuFig, 'gpuPlay', function(dt){
+  RACE.t += dt;
+  if(raceTicks() > cpuTotal + 2) RACE.t = 0;   // loop the race
+}, undefined, ['⏸ pause', '▶ play']);
+if(reduced) RACE.t = (cpuTotal + 0.5) * RACE.unit;   // static: show the finished race
+$('gpuAgain').addEventListener('click', () => {
+  RACE.t = 0;
+  if(!gpuAnim.playing) gpuAnim.setPlaying(true);
+  gpuFig.draw();
+});
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

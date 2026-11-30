@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 5 · Maxwell's equations — four rules run the universe</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --efield:#ffc94d; --bfield:#5bc8f5; --plus:#ffa06e; --minus:#8fa3c8;
+    --flow:#7ee0a3; --med:#c39bff; --force:#ff7fb2;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  .kicker .swatch{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:baseline}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  em.m{font-family:var(--serif); font-style:italic}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media (max-width:740px){ .duo{grid-template-columns:1fr} }
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--force); cursor:pointer}
+  input[type=range].t-e{accent-color:var(--efield)} input[type=range].t-b{accent-color:var(--bfield)}
+  input[type=range].t-flow{accent-color:var(--flow)} input[type=range].t-med{accent-color:var(--med)}
+  input[type=range].t-plus{accent-color:var(--plus)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .formula{font-family:var(--serif); font-size:clamp(19px,3vw,25px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .formula sup{font-size:.62em} .formula sub{font-size:.62em}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-e{color:var(--efield)} .c-b{color:var(--bfield)} .c-plus{color:var(--plus)}
+  .c-minus{color:var(--minus)} .c-flow{color:var(--flow)} .c-med{color:var(--med)} .c-force{color:var(--force)}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  td.eq{font-family:var(--serif); font-size:15px}
+  td.plain{text-align:left}
+  .tablewrap{overflow-x:auto}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:36ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--flow)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
+  .legend span::before{content:"●"; margin-right:6px}
+  .lg-e::before{color:var(--efield)} .lg-b::before{color:var(--bfield)} .lg-plus::before{color:var(--plus)}
+  .lg-minus::before{color:var(--minus)} .lg-flow::before{color:var(--flow)} .lg-med::before{color:var(--med)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>EM</b>&nbsp;hub</a>
+  <a href="stage04-magnetostatics.html">←&nbsp;Stage&nbsp;4</a>
+  <a href="#why">Why care</a>
+  <a href="#warmup">Warm-up</a>
+  <a href="#ch1"><b>1</b>&nbsp;Gauss ×2</a>
+  <a href="#ch2"><b>2</b>&nbsp;Faraday</a>
+  <a href="#ch3"><b>3</b>&nbsp;Ampère–Maxwell</a>
+  <a href="#ch4"><b>4</b>&nbsp;Two costumes</a>
+  <a href="#recap">Recap</a>
+  <a href="stage06-em-waves.html">Stage&nbsp;6&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">EM wave path · stage 5 of 13 · ⭐ the heart</div>
+  <h1>Maxwell's equations:<br>four rules run the universe</h1>
+  <p class="sub">Stages 3–4 gave four separate facts. Maxwell welded them into one machine — and noticed
+  the machine had a loose wire. Fixing it (one extra term) predicted <b>light itself</b>. This page:
+  each equation as a picture, then both notations side by side.</p>
+  <div class="legend" aria-hidden="true">
+    <span class="lg-e">electric field E</span><span class="lg-b">magnetic field B</span>
+    <span class="lg-plus">charge / current</span><span class="lg-flow">loop / surface being counted</span>
+  </div>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>The four, at a glance</h3><span class="credit">Maxwell (1865) — each panel is one law</span></div>
+  <canvas id="heroCan" aria-label="Four panels: charges radiating E, magnetic loops closing, a changing B circled by E, and a current with changing E circled by B" role="img"></canvas>
+  <p class="caption">Read it as two questions asked of two fields. <b>Where do lines start?</b>
+  E: on <b class="c-plus">charge</b> (1). B: <b>nowhere</b> — loops only (2). <b>What makes them swirl?</b>
+  E: a <b>changing B</b> (3). B: <b>current — and a changing E</b> (4). That last italic clause is Maxwell's
+  one addition. It's why radio exists.</p>
+</div>
+
+<section id="why">
+  <div class="kicker">Why this is everywhere</div>
+  <h2>Four things that are secretly this page</h2>
+  <div class="cards">
+    <div class="card"><div class="big">🔌</div><h3>The power grid</h3>
+      <p>Every generator is Faraday's law: spin a coil in B, harvest ∮E·dl. Every transformer is Faraday twice.</p></div>
+    <div class="card"><div class="big">🍳</div><h3>Induction cooktops</h3>
+      <p>A 25 kHz B field induces swirling E → eddy currents in the pan. The pan is the circuit.</p></div>
+    <div class="card"><div class="big">📻</div><h3>All wireless</h3>
+      <p>Radio, Wi-Fi, 5G, starlight: eq. 3 + eq. 4 chasing each other through vacuum (stage 6 derives it).</p></div>
+    <div class="card"><div class="big">🧭</div><h3>No magnetic monopoles</h3>
+      <p>Eq. 2 is why breaking a magnet gives two smaller magnets, never a lone north. Still true in every experiment ever run.</p></div>
+  </div>
+</section>
+
+<section id="warmup">
+  <div class="kicker"><span class="swatch" style="background:var(--flow)"></span>Warm-up · the one thing to know first</div>
+  <h2>Two questions you can ask any field: does it pour, does it swirl?</h2>
+  <p class="lead">Maxwell's whole language is two local measurements. <b>Divergence</b>: is this point a
+  source (net outflow)? <b>Curl</b>: does a tiny paddle wheel spin here? Every equation is one of these.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Divergence vs curl, side by side</h3><span class="credit">the vocabulary of stage 5</span></div>
+    <div class="duo">
+      <div><canvas id="divCan" aria-label="A field pouring out of a source point: positive divergence, zero curl" role="img"></canvas></div>
+      <div><canvas id="curlCan" aria-label="A field swirling around a center: zero divergence, positive curl" role="img"></canvas></div>
+    </div>
+    <p class="caption">Left: pure <b>pour</b> — div &gt; 0 at the center, no spin anywhere. Right: pure
+    <b>swirl</b> — a paddle wheel dropped anywhere rotates, but nothing accumulates. Stage 3's charges made
+    the left picture; stage 4's currents made the right. ∮·dA counts pour through a bag; ∮·dl counts swirl
+    around a loop.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker"><span class="swatch" style="background:var(--efield)"></span>Equations 1 &amp; 2 · the Gauss pair</div>
+  <h2>E lines have ends; B lines never do</h2>
+  <p class="lead">Same test, opposite verdicts. Bag up an electric dipole: flux counts the charge inside.
+  Bag up a magnet: <b>always zero</b> — every line that leaves loops back in. There is no magnetic charge.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Electric dipole vs bar magnet</h3><span class="credit">the deepest asymmetry in EM</span></div>
+    <div class="duo">
+      <div><canvas id="edCan" aria-label="Electric dipole: field lines start on plus and end on minus" role="img"></canvas></div>
+      <div><canvas id="mdCan" aria-label="Bar magnet: field lines form closed loops passing through the magnet" role="img"></canvas></div>
+    </div>
+    <div class="formula">∮<span class="c-e">E</span>·dA = Q/ε₀ &nbsp;&nbsp;·&nbsp;&nbsp; ∮<span class="c-b">B</span>·dA = 0</div>
+    <div class="fnote"><span>E lines: born on +, die on −</span><span>B lines: no birth, no death — closed loops through the magnet's body</span></div>
+    <p class="caption">Outside, the two portraits look identical. The difference is <b>inside</b>: electric
+    lines stop on the charges; magnetic lines barrel straight through and close. Cut the magnet in half —
+    each half closes its own loops: two magnets, never a bare pole.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker"><span class="swatch" style="background:var(--bfield)"></span>Equation 3 · Faraday</div>
+  <h2>Change the flux through a loop — an E field swirls into being</h2>
+  <p class="lead">Move a magnet through a coil. While the <b class="c-b">flux</b> through the coil is
+  <b>changing</b>, an electric field curls around it and pushes charge: an EMF. Stop moving — it vanishes.
+  Only <b>change</b> counts.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The magnet-and-coil movie</h3><span class="credit">Faraday (1831) — EMF = −dΦ/dt, plotted live</span></div>
+    <canvas id="fdCan" aria-label="A magnet passing through a coil, with live plots of the flux and its negative slope, the EMF" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">magnet speed <input type="range" class="t-b" id="fdV" min="0.3" max="3" step="0.1" value="1"><output id="fdVO">1.0×</output></span>
+      <button class="play" id="fdPlay" type="button">⏸ pause</button>
+    </div>
+    <div class="readout" id="fdRead"></div>
+    <div class="formula">∮<span class="c-e">E</span>·dl = − dΦ<sub>B</sub>/dt</div>
+    <div class="fnote"><span>EMF is the slope of the flux curve, flipped</span>
+      <span>the minus sign (Lenz): the induced current fights the change</span>
+      <span>double the speed → double the spike</span></div>
+    <p class="caption">Top: the magnet sails through the coil. Bottom: <b class="c-b">flux Φ</b> swells and
+    fades; the <b class="c-e">EMF</b> is its slope, flipped — a positive-negative double spike, zero at the
+    exact middle where flux momentarily stops changing. Slide the speed: the spike grows with it. Every
+    generator, transformer, and induction cooktop is this figure.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker"><span class="swatch" style="background:var(--plus)"></span>Equation 4 · Ampère–Maxwell</div>
+  <h2>Maxwell's fix: a changing E works like a current</h2>
+  <p class="lead">Charge a capacitor and run Ampère's loop test. Around the wire: fine, current inside.
+  Slide the same loop over the <b>gap</b>: no current crosses — yet B is obviously still there.
+  Contradiction. Maxwell: the <b>growing E field in the gap</b> counts as a current.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The capacitor that broke Ampère</h3><span class="credit">the displacement current (1861)</span></div>
+    <canvas id="dcCan" aria-label="A charging capacitor with two Ampere loops: one around the wire with real current, one around the gap where the growing electric field acts as the current" role="img"></canvas>
+    <div class="controls">
+      <button class="play" id="dcPlay" type="button">⏸ pause</button>
+      <span class="ctl">charging rate <input type="range" class="t-plus" id="dcR" min="0.3" max="2.5" step="0.1" value="1"><output id="dcRO">1.0×</output></span>
+    </div>
+    <div class="formula">∮<span class="c-b">B</span>·dl = μ₀I + μ₀ε₀&thinsp;dΦ<sub>E</sub>/dt</div>
+    <div class="fnote"><span>loop A (wire): the μ₀I term pays</span>
+      <span>loop B (gap): the <b>μ₀ε₀ dΦ_E/dt</b> term pays — same answer</span>
+      <span>a changing E makes B. Symmetry restored.</span></div>
+    <p class="caption">Watch charge pile onto the plates: E in the gap <b>grows</b>, and the meters on both
+    loops read the <b>same circulation</b> — one paid in real current, one paid in changing flux.
+    This term is tiny in circuits and was found by pure thought. It completes the loop: eq. 3 says
+    <b class="c-b">B</b>→<b class="c-e">E</b>, eq. 4 now says <b class="c-e">E</b>→<b class="c-b">B</b>…</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Changing <span class="c-b">B</span> makes <span class="c-e">E</span> (eq. 3).
+    Changing <span class="c-e">E</span> makes <span class="c-b">B</span> (eq. 4).
+    So a wiggle can <b>chase its own tail through empty space</b> — forever.</p>
+    <p style="margin-top:14px"><a href="stage06-em-waves.html" style="color:var(--flow)">Stage 6: derive the wave →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker"><span class="swatch" style="background:var(--med)"></span>Chapter 4 · two costumes</div>
+  <h2>Integral form ⟷ differential form: one physics, two grammars</h2>
+  <p class="lead">Integral form talks about <b>whole bags and loops</b> (what a lab measures). Differential
+  form talks about <b>one point</b> (what a theorist derives with). The dictionary between them is the
+  warm-up: flux ↔ divergence, circulation ↔ curl.</p>
+  <div class="tablewrap"><table aria-label="Maxwell's equations in integral and differential form with plain-English readings">
+    <tr><th></th><th>integral (bags &amp; loops)</th><th>differential (at a point)</th><th style="text-align:left">plain English</th></tr>
+    <tr><th>1 · Gauss E</th><td class="eq">∮E·dA = Q/ε₀</td><td class="eq">∇·E = ρ/ε₀</td><td class="plain">charge makes E pour outward</td></tr>
+    <tr><th>2 · Gauss B</th><td class="eq">∮B·dA = 0</td><td class="eq">∇·B = 0</td><td class="plain">B never pours — loops only</td></tr>
+    <tr><th>3 · Faraday</th><td class="eq">∮E·dl = −dΦ<sub>B</sub>/dt</td><td class="eq">∇×E = −∂B/∂t</td><td class="plain">changing B makes E swirl</td></tr>
+    <tr><th>4 · Ampère–Maxwell</th><td class="eq">∮B·dl = μ₀I + μ₀ε₀dΦ<sub>E</sub>/dt</td><td class="eq">∇×B = μ₀J + μ₀ε₀∂E/∂t</td><td class="plain">current <i>or</i> changing E makes B swirl</td></tr>
+  </table></div>
+  <p class="caption">Same law per row — the divergence theorem and Stokes' theorem are the translators.
+  The differential column is what stage 6 will grind together to produce the wave equation. Notice the
+  vacuum case (ρ = 0, J = 0): rows 3 and 4 become a perfectly symmetric pair of swirls.</p>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>Two questions, two fields:</b> does it pour (divergence), does it swirl (curl)? Four answers = Maxwell. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
+    <li><b>E lines end on charge; B lines never end</b> — bag a magnet and the flux is always zero. (<a href="#ch1" style="color:var(--dim)">eq. 1–2</a>)</li>
+    <li><b>Faraday: EMF = −slope of flux</b> — the double spike, growing with speed; Lenz's minus sign fights the change. (<a href="#ch2" style="color:var(--dim)">eq. 3</a>)</li>
+    <li><b>Maxwell's term: a changing E is a current</b> — the capacitor gap pays Ampère's bill in dΦ_E/dt. (<a href="#ch3" style="color:var(--dim)">eq. 4</a>)</li>
+    <li><b>Integral ↔ differential are the same law</b> — bags/loops for labs, points for derivations. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+    <li><b>The loop is closed:</b> E→B and B→E. Something can now propagate. (<a href="stage06-em-waves.html" style="color:var(--dim)">stage 6</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 5 topics ⭐⭐⭐⭐⭐)</span></h3>
+  <p class="caption">Covered: all four equations <b>physically</b> (one figure each) and <b>mathematically</b>
+  in both <b>integral and differential form</b> (ch. 4 table). Left for the books: deriving the
+  divergence/Stokes translators, boundary conditions between materials, and the potential formulation
+  (V, A) that stage 13 needs.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">EM wave hub</a></span>
+    <span class="pill"><a href="stage04-magnetostatics.html" style="color:var(--dim)">← stage 4</a> · <a href="stage06-em-waves.html" style="color:var(--dim)">stage 6 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">EM wave path · stage 5 · built 2026-07-11.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {e:'#ffc94d', b:'#5bc8f5', plus:'#ffa06e', minus:'#8fa3c8', flow:'#7ee0a3',
+  med:'#c39bff', force:'#ff7fb2', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function arrow(ctx, x0, y0, x1, y1, color, width){
+  lineAt(ctx, x0, y0, x1, y1, color, width || 2);
+  const ang = Math.atan2(y1 - y0, x1 - x0), L = Math.min(9, 3 + (width || 2) * 2);
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - L * Math.cos(ang - 0.44), y1 - L * Math.sin(ang - 0.44));
+  ctx.lineTo(x1 - L * Math.cos(ang + 0.44), y1 - L * Math.sin(ang + 0.44));
+  ctx.closePath(); ctx.fill();
+}
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+function ringArrows(ctx, cx, cy, r, col, n, cw, width){
+  // n arrowheads around a circle; cw=true clockwise
+  ctx.strokeStyle = col; ctx.lineWidth = width || 1.6;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
+  for(let k = 0; k < n; k++){
+    const a = TAU * k / n;
+    const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+    const dir = cw ? 1 : -1;
+    arrow(ctx, x + dir * Math.sin(a) * 0.1, y - dir * Math.cos(a) * 0.1,
+      x + dir * Math.sin(a) * 9, y - dir * Math.cos(a) * 9, col, width || 1.6);
+  }
+}
+const anims = [];
+let lastT = null;
+function loop(ts){
+  if(lastT !== null){
+    const dt = Math.min(0.05, (ts - lastT) / 1000);
+    for(const a of anims) if(a.playing){ a.t += dt; a.o.draw(); }
+  }
+  lastT = ts; requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function mkAnim(o, btnId){
+  const a = {o, playing: !reduced, t: reduced ? 1.1 : 0};
+  const b = $(btnId);
+  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
+  upd(); anims.push(a); return a;
+}
+
+/* ================= HERO — four panels ================= */
+const heroFig = fig('heroCan', 0.62, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const pw = o.w / 2, ph = o.h / 2;
+  lineAt(ctx, pw, 8, pw, o.h - 8, COL.grid, 1);
+  lineAt(ctx, 8, ph, o.w - 8, ph, COL.grid, 1);
+  function panelLabel(n, title, x, y, col){
+    text(ctx, n, x + 10, y + 16, col, 13, 'left', true);
+    text(ctx, title, x + 30, y + 16, COL.text, 12.5, 'left', true);
+  }
+  /* P1: Gauss E */
+  {
+    const cx = pw * 0.5, cy = ph * 0.55, R = Math.min(pw, ph) * 0.3;
+    for(let k = 0; k < 10; k++){
+      const a = TAU * k / 10;
+      arrow(ctx, cx + 14 * Math.cos(a), cy + 14 * Math.sin(a), cx + R * Math.cos(a), cy + R * Math.sin(a), COL.e, 1.6);
+    }
+    dot(ctx, cx, cy, 9, COL.plus); text(ctx, '+', cx, cy + 0.5, '#0c1322', 12, 'center', true);
+    panelLabel('1', 'charge pours E out', 0, 0, COL.e);
+    text(ctx, '∇·E = ρ/ε₀', cx, cy + R + 16, COL.dim, 12, 'center');
+  }
+  /* P2: Gauss B */
+  {
+    const cx = pw * 1.5, cy = ph * 0.55, R = Math.min(pw, ph) * 0.3;
+    for(const rr of [R * 0.45, R * 0.75, R]){
+      ctx.strokeStyle = COL.b; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(cx, cy, rr, rr * 0.55, 0, 0, TAU); ctx.stroke();
+    }
+    arrow(ctx, cx - 1, cy - R * 0.55, cx + 8, cy - R * 0.55, COL.b, 1.6);
+    text(ctx, 'no ends', cx, cy + 1, COL.b, 11.5, 'center');
+    panelLabel('2', 'B loops — never pours', pw, 0, COL.b);
+    text(ctx, '∇·B = 0', cx, cy + R * 0.55 + 18, COL.dim, 12, 'center');
+  }
+  /* P3: Faraday */
+  {
+    const cx = pw * 0.5, cy = ph * 1.55, R = Math.min(pw, ph) * 0.28;
+    // changing B out of page in center
+    ctx.strokeStyle = COL.b; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(cx, cy, 10, 0, TAU); ctx.stroke();
+    dot(ctx, cx, cy, 3.4, COL.b);
+    text(ctx, 'B↑', cx + 20, cy - 8, COL.b, 12, 'left', true);
+    ringArrows(ctx, cx, cy, R, COL.e, 4, false, 1.8);
+    panelLabel('3', 'changing B → E swirls', 0, ph, COL.e);
+    text(ctx, '∇×E = −∂B/∂t', cx, cy + R + 16, COL.dim, 12, 'center');
+  }
+  /* P4: Ampère–Maxwell */
+  {
+    const cx = pw * 1.5, cy = ph * 1.55, R = Math.min(pw, ph) * 0.28;
+    ctx.strokeStyle = COL.plus; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(cx, cy, 10, 0, TAU); ctx.stroke();
+    dot(ctx, cx, cy, 3.4, COL.plus);
+    text(ctx, 'I or E↑', cx + 20, cy - 8, COL.plus, 12, 'left', true);
+    ringArrows(ctx, cx, cy, R, COL.b, 4, true, 1.8);
+    panelLabel('4', 'current or changing E → B swirls', pw, ph, COL.b);
+    text(ctx, '∇×B = μ₀J + μ₀ε₀∂E/∂t', cx, cy + R + 16, COL.dim, 12, 'center');
+  }
+});
+
+/* ================= WARM-UP — div vs curl ================= */
+const divFig = fig('divCan', 0.7, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const cx = o.w / 2, cy = o.h / 2;
+  for(let k = 0; k < 12; k++){
+    const a = TAU * k / 12;
+    for(const rr of [0.35, 0.7]){
+      const R0 = Math.min(o.w, o.h) * 0.16 * rr + 12;
+      const R1 = R0 + Math.min(o.w, o.h) * 0.13 / rr * 0.6;
+      arrow(ctx, cx + R0 * Math.cos(a), cy + R0 * Math.sin(a), cx + R1 * Math.cos(a), cy + R1 * Math.sin(a), COL.e, 1.5);
+    }
+  }
+  dot(ctx, cx, cy, 7, COL.plus);
+  text(ctx, 'POUR · div > 0 here, curl = 0', 10, 14, COL.e, 11.5, 'left', true);
+  text(ctx, '∮ · dA counts it', 10, o.h - 14, COL.dim, 11);
+});
+const curlFig = fig('curlCan', 0.7, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const cx = o.w / 2, cy = o.h / 2;
+  for(const rr of [0.35, 0.62, 0.9]){
+    ringArrows(ctx, cx, cy, Math.min(o.w, o.h) * 0.36 * rr, COL.b, rr > 0.7 ? 6 : 4, true, 1.5);
+  }
+  text(ctx, 'SWIRL · curl ≠ 0, div = 0', 10, 14, COL.b, 11.5, 'left', true);
+  text(ctx, '∮ · dl counts it', 10, o.h - 14, COL.dim, 11);
+});
+
+/* ================= CH1 — electric vs magnetic dipole ================= */
+function dipoleLines(ctx, cx, cy, sc, gap, col, closed){
+  // draw field-line ovals from + at (cx-gap,cy)... use analytic dipole-ish arcs
+  for(const s of [0.55, 0.85, 1.2, 1.65]){
+    ctx.strokeStyle = col; ctx.lineWidth = 1.4;
+    // upper and lower arcs
+    for(const sgn of [1, -1]){
+      ctx.beginPath();
+      const N = 60;
+      for(let i = 0; i <= N; i++){
+        const t = i / N;                    // 0 at +, 1 at −
+        const x = cx - gap + 2 * gap * t;
+        const y = cy - sgn * s * gap * Math.sin(Math.PI * t);
+        if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      // arrowhead mid-arc
+      const tm = 0.5, xm = cx, ym = cy - sgn * s * gap;
+      arrow(ctx, xm - 4, ym, xm + 6, ym, col, 1.4);
+    }
+    if(closed){
+      // return path through the magnet body: straight line − to + inside
+      ctx.strokeStyle = col; ctx.lineWidth = 1.1; ctx.setLineDash([3, 3]);
+      lineAt(ctx, cx + gap, cy, cx - gap, cy, col, 1.1, [3, 3]);
+      ctx.setLineDash([]);
+    }
+  }
+}
+const edFig = fig('edCan', 0.7, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const cx = o.w / 2, cy = o.h / 2, gap = Math.min(o.w, o.h) * 0.2;
+  dipoleLines(ctx, cx, cy, 1, gap, 'rgba(255,201,77,.6)', false);
+  dot(ctx, cx - gap, cy, 10, COL.plus); text(ctx, '+', cx - gap, cy + 0.5, '#0c1322', 13, 'center', true);
+  dot(ctx, cx + gap, cy, 10, COL.minus); text(ctx, '−', cx + gap, cy + 0.5, '#0c1322', 13, 'center', true);
+  text(ctx, 'electric dipole: lines START and END', 10, 14, COL.e, 11.5, 'left', true);
+  text(ctx, 'inside: nothing — lines died on the charges', o.w / 2, o.h - 14, COL.dim, 11, 'center');
+});
+const mdFig = fig('mdCan', 0.7, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const cx = o.w / 2, cy = o.h / 2, gap = Math.min(o.w, o.h) * 0.2;
+  dipoleLines(ctx, cx, cy, 1, gap, 'rgba(91,200,245,.6)', false);
+  // solid return through the body
+  ctx.fillStyle = 'rgba(91,200,245,.14)';
+  ctx.fillRect(cx - gap, cy - 12, 2 * gap, 24);
+  for(const yy of [-5, 5]) arrow(ctx, cx + gap * 0.5, cy + yy, cx - gap * 0.55, cy + yy, COL.b, 1.5);
+  text(ctx, 'N', cx - gap, cy + 0.5, COL.text, 12, 'center', true);
+  text(ctx, 'S', cx + gap, cy + 0.5, COL.text, 12, 'center', true);
+  text(ctx, 'magnet: lines CLOSE through the body', 10, 14, COL.b, 11.5, 'left', true);
+  text(ctx, 'inside: the loops continue → ∮B·dA = 0 always', o.w / 2, o.h - 14, COL.dim, 11, 'center');
+});
+
+/* ================= CH2 — Faraday ================= */
+const fdHist = [];
+(function prefill(){          // meaningful static default: one full pass, pre-plotted
+  for(let i = 0; i < 260; i++){
+    const mx = -1.6 + 3.2 * i / 259;
+    const flux = Math.exp(-mx * mx / (2 * 0.35 * 0.35));
+    const emf = (mx / (0.35 * 0.35)) * flux * 0.53;
+    fdHist.push({f: flux, e: -emf});
+  }
+})();
+const fdFig = fig('fdCan', 0.62, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const v = +$('fdV').value;
+  const period = 6 / v;
+  const tt = (fdAnim.t % period) / period;      // 0..1
+  const mx = -1.6 + 3.2 * tt;                    // magnet x in world units
+  // flux model: gaussian in magnet position
+  const flux = Math.exp(-mx * mx / (2 * 0.35 * 0.35));
+  const emf = (mx / (0.35 * 0.35)) * flux * v * 0.53;   // -dΦ/dt ∝ ... sign handled below
+  // ---- top: scene ----
+  const topH = o.h * 0.44;
+  const sc = o.w / 4;
+  const X = x => o.w / 2 + x * sc;
+  const cy = topH * 0.55;
+  // coil
+  const coilW = 26, coilH = 74;
+  ctx.strokeStyle = COL.flow; ctx.lineWidth = 2;
+  ctx.strokeRect(X(0) - coilW / 2, cy - coilH / 2, coilW, coilH);
+  for(let i = 1; i < 4; i++) lineAt(ctx, X(0) - coilW / 2 + i * coilW / 4, cy - coilH / 2, X(0) - coilW / 2 + i * coilW / 4, cy + coilH / 2, 'rgba(126,224,163,.4)', 1);
+  text(ctx, 'coil', X(0), cy + coilH / 2 + 12, COL.flow, 11, 'center');
+  // magnet
+  const mw = 60, mh = 24;
+  ctx.fillStyle = COL.b; ctx.fillRect(X(mx) - mw / 2, cy - mh / 2, mw / 2, mh);
+  ctx.fillStyle = COL.minus; ctx.fillRect(X(mx), cy - mh / 2, mw / 2, mh);
+  text(ctx, 'N', X(mx) - mw / 4, cy + 0.5, '#0c1322', 12, 'center', true);
+  text(ctx, 'S', X(mx) + mw / 4, cy + 0.5, '#0c1322', 12, 'center', true);
+  arrow(ctx, X(mx) + mw / 2 + 4, cy, X(mx) + mw / 2 + 26, cy, COL.dim, 1.6);
+  // history
+  fdHist.push({f: flux, e: -emf});
+  if(fdHist.length > 260) fdHist.shift();
+  // ---- bottom: plots ----
+  const py0 = topH + 8, ph = o.h - py0 - 8;
+  const midF = py0 + ph * 0.28, midE = py0 + ph * 0.76, amp = ph * 0.2;
+  lineAt(ctx, 8, midF, o.w - 8, midF, COL.grid, 1);
+  lineAt(ctx, 8, midE, o.w - 8, midE, COL.grid, 1);
+  function plotHist(key, mid, col, scale){
+    ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
+    for(let i = 0; i < fdHist.length; i++){
+      const x = 8 + (o.w - 16) * i / 259, y = mid - fdHist[i][key] * amp * scale;
+      if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  plotHist('f', midF, COL.b, 1);
+  plotHist('e', midE, COL.e, 0.8);
+  text(ctx, 'flux Φ through the coil', 12, midF - amp - 8, COL.b, 11.5, 'left', true);
+  text(ctx, 'EMF = −dΦ/dt (the slope, flipped)', 12, midE - amp - 8, COL.e, 11.5, 'left', true);
+  $('fdRead').innerHTML = 'flux now = <b>' + fmt(flux, 2) + '</b> (arb.) · EMF now = <b>' + fmt(-emf, 2) +
+    '</b> · peak EMF grows with speed: <b>' + fmt(v, 1) + '×</b>';
+});
+const fdAnim = mkAnim(fdFig, 'fdPlay');
+$('fdV').addEventListener('input', () => { $('fdVO').value = fmt(+$('fdV').value, 1) + '×'; });
+
+/* ================= CH3 — displacement current ================= */
+const dcFig = fig('dcCan', 0.52, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const rate = +$('dcR').value;
+  const q = 0.5 - 0.5 * Math.cos(dcAnim.t * rate);      // 0..1 charge level (oscillates slowly)
+  const dq = 0.5 * rate * Math.sin(dcAnim.t * rate);     // dq/dt
+  const cy = o.h * 0.5;
+  const wireY = cy;
+  const px = o.w * 0.5, gap = 46, ph2 = 60;
+  // wires
+  lineAt(ctx, 20, wireY, px - gap / 2 - 8, wireY, COL.plus, 3);
+  lineAt(ctx, px + gap / 2 + 8, wireY, o.w - 20, wireY, COL.plus, 3);
+  // moving charge dots on wire (speed ∝ dq)
+  const nDots = 7;
+  for(let i = 0; i < nDots; i++){
+    const ph = ((dcAnim.t * rate * 40 + i * 60) % ((px - gap / 2 - 28) - 20));
+    if(dq > 0.02){
+      dot(ctx, 20 + ph, wireY, 3, COL.plus);
+      dot(ctx, o.w - 20 - ph, wireY, 3, COL.plus);
+    } else if(dq < -0.02){
+      dot(ctx, px - gap / 2 - 28 - ph + 8, wireY, 3, COL.plus);
+      dot(ctx, px + gap / 2 + 28 + ph - 8, wireY, 3, COL.plus);
+    }
+  }
+  // plates
+  ctx.fillStyle = COL.plus; ctx.fillRect(px - gap / 2 - 8, cy - ph2, 8, 2 * ph2);
+  ctx.fillStyle = COL.minus; ctx.fillRect(px + gap / 2, cy - ph2, 8, 2 * ph2);
+  // E arrows in gap ∝ q
+  const nE = Math.max(0, Math.round(q * 5));
+  for(let i = 0; i < nE; i++){
+    const ay = cy - ph2 + 2 * ph2 * (i + 0.5) / Math.max(1, nE);
+    arrow(ctx, px - gap / 2 + 4, ay, px + gap / 2 - 6, ay, COL.e, 1.8);
+  }
+  text(ctx, 'E grows as charge piles up', px, cy + ph2 + 16, COL.e, 11.5, 'center');
+  // loops
+  ctx.strokeStyle = COL.b; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(o.w * 0.24, wireY, 26, 44, 0, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(px, wireY, 34, 52, 0, 0, TAU); ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+  text(ctx, 'loop A: pays with μ₀I', o.w * 0.24, wireY - 56, COL.b, 11.5, 'center', true);
+  text(ctx, 'loop B: pays with μ₀ε₀dΦE/dt', px, wireY - 64, COL.b, 11.5, 'center', true);
+  // meters
+  const circ = Math.abs(dq);
+  text(ctx, '∮B·dl: ' + fmt(circ, 2), o.w * 0.24, wireY + 58, COL.b, 12, 'center', true);
+  text(ctx, '∮B·dl: ' + fmt(circ, 2), px, wireY + ph2 + 36, COL.b, 12, 'center', true);
+  text(ctx, 'same answer — Maxwell’s term at work', o.w * 0.75, o.h - 16, COL.dim, 11.5, 'center');
+});
+const dcAnim = mkAnim(dcFig, 'dcPlay');
+$('dcR').addEventListener('input', () => { $('dcRO').value = fmt(+$('dcR').value, 1) + '×'; });
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

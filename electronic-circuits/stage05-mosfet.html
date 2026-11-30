@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 5 · MOSFET — a voltage-operated tap</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --volt:#ffc94d; --curr:#5bc8f5; --ptype:#ffa06e; --ntype:#8fa3c8;
+    --sig:#ff7fb2; --imp:#c39bff; --pwr:#7ee0a3;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  .kicker .swatch{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:baseline}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  em.m{font-family:var(--serif); font-style:italic}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media (max-width:740px){ .duo{grid-template-columns:1fr} }
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--sig); cursor:pointer}
+  input[type=range].t-v{accent-color:var(--volt)} input[type=range].t-i{accent-color:var(--curr)}
+  input[type=range].t-p{accent-color:var(--ptype)} input[type=range].t-z{accent-color:var(--imp)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .formula{font-family:var(--serif); font-size:clamp(19px,3vw,25px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .formula sup{font-size:.62em} .formula sub{font-size:.62em}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-v{color:var(--volt)} .c-i{color:var(--curr)} .c-p{color:var(--ptype)}
+  .c-n{color:var(--ntype)} .c-s{color:var(--sig)} .c-z{color:var(--imp)} .c-w{color:var(--pwr)}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  .tablewrap{overflow-x:auto}
+  .decoder{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:22px}
+  .decoder h3{font-family:var(--serif); font-weight:400; font-size:22px}
+  .decoder .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 22px; margin-top:12px}
+  @media (max-width:740px){ .decoder .grid{grid-template-columns:1fr} }
+  .decoder .row{font-size:13.5px; color:var(--dim); border-left:2px solid var(--line); padding-left:12px}
+  .decoder .row b{color:var(--text); font-family:var(--serif)}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:36ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--pwr)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
+  .legend span::before{content:"●"; margin-right:6px}
+  .lg-v::before{color:var(--volt)} .lg-i::before{color:var(--curr)} .lg-s::before{color:var(--sig)}
+  .lg-w::before{color:var(--pwr)} .lg-n::before{color:var(--ntype)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Circuits</b>&nbsp;hub</a>
+  <a href="stage04-bjt.html">←&nbsp;Stage&nbsp;4</a>
+  <a href="#why">Why care</a>
+  <a href="#warmup">Warm-up</a>
+  <a href="#ch1"><b>1</b>&nbsp;Curves</a>
+  <a href="#ch2"><b>2</b>&nbsp;Square law</a>
+  <a href="#ch3"><b>3</b>&nbsp;CS amp</a>
+  <a href="#recap">Recap</a>
+  <a href="stage06-cmos.html">Stage&nbsp;6&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Electronic circuits path · stage 5 of 15 · 📚 in your course syllabus (FET)</div>
+  <h1>The MOSFET:<br>a voltage-operated tap</h1>
+  <p class="sub">The BJT's tap needed a control <b>current</b>. The MOSFET needs none: a voltage on an
+  <b>insulated</b> gate conjures a conducting channel out of nothing, electrostatically. Zero input
+  current, shrinkable to nanometers — which is why ~10²² of them now exist.</p>
+  <div class="legend" aria-hidden="true">
+    <span class="lg-v">gate voltage V_GS</span><span class="lg-i">drain current I_D</span>
+    <span class="lg-n">the induced channel</span><span class="lg-s">small signal</span>
+  </div>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>Play: conjuring the channel</h3>
+    <span class="credit">enhancement NMOS · the field effect itself</span></div>
+  <canvas id="heroCan" aria-label="Cross-section of a MOSFET: raising the gate voltage above threshold attracts an electron sheet under the oxide, connecting source to drain" role="img"></canvas>
+  <div class="controls">
+    <span class="ctl">gate V_GS <input type="range" class="t-v" id="hVG" min="0" max="3" step="0.05" value="0.6"><output id="hVGO">0.60 V</output></span>
+    <button class="play" id="hPlay" type="button">⏸ pause</button>
+  </div>
+  <div class="readout" id="hRead"></div>
+  <div class="fnote"><span>the gate is insulated (oxide) — <b>no current flows into it, ever</b></span>
+    <span>V_GS &gt; V_t: electrons gather under the glass → a bridge appears</span></div>
+  <p class="caption">The gate is a capacitor plate over P-silicon. Slide V_GS up: its field first repels
+  holes, then — past the <b>threshold V_t</b> — attracts an <b class="c-n">electron sheet</b> (the
+  "inversion layer") that bridges the two N islands. A conductor built from pure electrostatics,
+  assembled and dismantled billions of times per second in every chip you own.</p>
+</div>
+
+<div class="figure">
+  <div class="fighead"><h3>The device the cross-section hides — drag it</h3>
+    <span class="credit">3D · the W in W/L, finally visible</span></div>
+  <canvas id="mos3dCan" aria-label="A rotatable three-dimensional MOSFET: gate over oxide over the channel, with both the channel length L and the channel width W visible, the electron sheet forming and pinching off" role="img" style="cursor:grab; touch-action:none"></canvas>
+  <div class="controls">
+    <span class="ctl">V_GS <input type="range" class="t-v" id="m3VG" min="0" max="3" step="0.05" value="1.8"><output id="m3VGO">1.80 V</output></span>
+    <span class="ctl">V_DS <input type="range" class="t-i" id="m3VD" min="0" max="4" step="0.05" value="0.4"><output id="m3VDO">0.40 V</output></span>
+    <span class="ctl">width W <input type="range" class="t-p" id="m3W" min="1" max="3" step="0.1" value="1.5"><output id="m3WO">1.5×</output></span>
+    <button class="play" id="m3Spin" type="button">⏸ spin</button>
+  </div>
+  <div class="readout" id="m3Read"></div>
+  <p class="caption"><b>Drag to rotate.</b> Every cross-section on this page shows the length
+  <b>L</b> — but the current also flows through the channel's <b>width W</b>, pointing straight out
+  of those diagrams. That's why the device law says <b>k′(W/L)</b>: drag the W slider and watch the
+  electron sheet (and I_D) grow with it — designers "size" a transistor exactly this way. Then raise
+  V_DS and watch the sheet <b>thin out at the drain end</b>: when V_DS reaches the overdrive, the
+  drain corner pinches off and the current stops growing — chapter 1's saturation, seen as geometry.
+  (Modern FinFETs take this page's logic to its conclusion: they turn the channel on its side and let
+  the gate grip it from three sides.)</p>
+</div>
+
+<section id="why">
+  <div class="kicker">Why this is everywhere</div>
+  <h2>Four things that are secretly this page</h2>
+  <div class="cards">
+    <div class="card"><div class="big">🧠</div><h3>Every CPU &amp; GPU</h3>
+      <p>Billions of these taps switching — stage 6 pairs them into logic. The most manufactured object in human history.</p></div>
+    <div class="card"><div class="big">🔋</div><h3>Power MOSFETs</h3>
+      <p>Laptop chargers, EV inverters, drone speed controllers: big MOSFETs switching amps with zero gate current (stage 12's converters).</p></div>
+    <div class="card"><div class="big">📸</div><h3>Camera sensors</h3>
+      <p>Each CMOS pixel: a photodiode + a few of this page's transistors reading it out. "CMOS sensor" = stage 5 + 6, aimed at light.</p></div>
+    <div class="card"><div class="big">💾</div><h3>Flash memory</h3>
+      <p>A MOSFET with an extra floating gate: trapped charge shifts V_t, storing a bit for decades. Your SSD is threshold voltages.</p></div>
+  </div>
+</section>
+
+<section id="warmup">
+  <div class="kicker"><span class="swatch" style="background:var(--ntype)"></span>Warm-up · the one thing to know first</div>
+  <h2>It's just a capacitor over stage 2's silicon</h2>
+  <p class="lead">Metal-Oxide-Semiconductor: a plate (gate), an insulator (oxide, nanometers thin), and
+  P-silicon below with two N pockets (source, drain). No new physics — stage 2's carriers, herded by
+  stage 3's fields.</p>
+  <div class="tablewrap"><table aria-label="BJT versus MOSFET at a glance">
+    <tr><th></th><th>BJT (stage 4)</th><th>MOSFET (this page)</th></tr>
+    <tr><th>controlled by</th><td>base <b>current</b></td><td>gate <b>voltage</b> (no current!)</td></tr>
+    <tr><th>law in the amplifying region</th><td>exponential: I_C = I_s·e^{V_BE/V_T}</td><td><b>square:</b> I_D = ½k(V_GS−V_t)²</td></tr>
+    <tr><th>amplifying region is called</th><td>"active"</td><td>"saturation" ⚠ (same word, different thing!)</td></tr>
+    <tr><th>g_m at 1 mA</th><td>38.7 mS — stronger</td><td>~1–5 mS — gentler</td></tr>
+    <tr><th>wins at</th><td>raw analog muscle, speed</td><td>density, zero input power, switching</td></tr>
+  </table></div>
+  <p class="caption">This table is the dual representation of the whole stage — keep it. The naming
+  collision in row 3 causes more student confusion than any physics on this path.</p>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker"><span class="swatch" style="background:var(--curr)"></span>Chapter 1 · the output curves</div>
+  <h2>Triode, pinch-off, saturation: one channel, three moods</h2>
+  <p class="lead">Small V_DS: the channel is a plain resistor (<b>triode</b>). Larger V_DS: the drain end
+  of the channel thins and <b>pinches off</b> — current stops growing: <b>saturation</b>, the amplifier's
+  home.</p>
+  <div class="figure">
+    <div class="fighead"><h3>I_D vs V_DS family, live</h3><span class="credit">square-law model · pinch-off parabola dashed</span></div>
+    <canvas id="ocCan" aria-label="MOSFET drain current versus drain voltage curve family with the triode region, the pinch-off boundary parabola and the flat saturation region" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">V_GS <input type="range" class="t-v" id="oVG" min="1.2" max="3" step="0.05" value="2"><output id="oVGO">2.00 V</output></span>
+      <span class="ctl">V_t <input type="range" class="t-z" id="oVT" min="0.5" max="1.5" step="0.05" value="1"><output id="oVTO">1.00 V</output></span>
+    </div>
+    <div class="readout" id="oRead"></div>
+    <div class="formula small" style="font-size:clamp(15px,2.3vw,20px)">triode: I_D = k[(V_GS−V_t)V_DS − V_DS²/2] &nbsp;·&nbsp; saturation: I_D = ½k(V_GS−V_t)²</div>
+    <p class="caption">The dashed parabola marks V_DS = V_GS − V_t (the <b>overdrive</b>): left of it the
+    device is a voltage-controlled <b>resistor</b>; right of it, a voltage-controlled <b>current source</b> —
+    flat, stiff, ideal for amplifying. Compare stage 4's map: same layout, but the family is spaced by
+    <b>voltage steps, squared</b> — not current steps.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker"><span class="swatch" style="background:var(--volt)"></span>Chapter 2 · the square law</div>
+  <h2>The transfer curve: gentle parabola, honest g_m</h2>
+  <p class="lead">Sweep the gate, read the drain: a parabola starting at V_t. Its slope is the
+  transconductance g_m = k(V_GS−V_t) — the MOSFET's version of stage 4's wiggle-strength.</p>
+  <div class="figure">
+    <div class="fighead"><h3>I_D vs V_GS + the g_m tangent</h3><span class="credit">k = 1 mA/V², computed live</span></div>
+    <canvas id="tcCan" aria-label="The square law transfer curve of drain current versus gate voltage with the tangent line showing transconductance" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">bias V_GS <input type="range" class="t-v" id="tVG" min="1.05" max="3" step="0.05" value="2"><output id="tVGO">2.00 V</output></span>
+    </div>
+    <div class="readout" id="tRead"></div>
+    <div class="fnote"><span>g_m = k(V_GS−V_t) = √(2k·I_D) — more current, more gain, but only as √</span>
+      <span>the BJT's exponential gives g_m ∝ I — the MOSFET pays √ tax for its perfect gate</span></div>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker"><span class="swatch" style="background:var(--sig)"></span>Chapter 3 · MOS amplifiers</div>
+  <h2>Common source: stage 4's amplifier, translated</h2>
+  <p class="lead">Same recipe as the CE stage: bias into saturation, wiggle the gate, harvest
+  −g_m·R_D at the drain. Same three-personality team, new names.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The CS amplifier, live</h3><span class="credit">A_v = −g_m·R_D, computed from bias</span></div>
+    <canvas id="csCan" aria-label="Input and amplified inverted output waveforms of a common source MOSFET amplifier" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">overdrive V_GS−V_t <input type="range" class="t-v" id="cOV" min="0.2" max="1.2" step="0.05" value="0.5"><output id="cOVO">0.50 V</output></span>
+      <span class="ctl">R_D <input type="range" class="t-z" id="cRD" min="2" max="15" step="0.5" value="8"><output id="cRDO">8.0 kΩ</output></span>
+      <button class="play" id="cPlay" type="button">⏸ pause</button>
+    </div>
+    <div class="readout" id="cRead"></div>
+    <div class="tablewrap"><table aria-label="The three MOSFET amplifier configurations and their BJT twins">
+      <tr><th></th><th>common source</th><th>source follower</th><th>common gate</th></tr>
+      <tr><th>BJT twin</th><td>common emitter</td><td>common collector</td><td>common base</td></tr>
+      <tr><th>gain</th><td><b>−g_mR_D</b></td><td>≈ 1</td><td>+g_mR_D</td></tr>
+      <tr><th>special power</th><td>the gain stage</td><td>buffer with <b>∞ input Z</b></td><td>fast; cascode top</td></tr>
+    </table></div>
+    <p class="caption">One upgrade over the BJT follower: the MOS follower's input is a <b>perfect
+    open circuit</b> — it loads the previous stage not at all. One catch not in the table: the
+    <b>body effect</b> — the substrate acts as a weak second gate, nudging V_t when source ≠ body.
+    IC designers wrestle it daily (stage 13).</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">One voltage-tap amplifies. Two of them — one N, one P, in series — make the most
+    important circuit of the digital age: <b>the CMOS inverter</b>.</p>
+    <p style="margin-top:14px"><a href="stage06-cmos.html" style="color:var(--pwr)">Stage 6: CMOS →</a></p>
+  </div>
+
+  <div class="decoder">
+    <h3>Jargon decoder — different costumes, one idea</h3>
+    <div class="grid">
+      <div class="row"><b>NMOS / PMOS</b> — electron channel vs hole channel; PMOS turns on with gate LOW. Stage 6 exploits the symmetry.</div>
+      <div class="row"><b>Enhancement vs depletion</b> — channel absent until asked (normal) vs built-in and removable (special). Modern logic: enhancement only.</div>
+      <div class="row"><b>V_t, threshold</b> — the gate voltage where the channel first forms; 0.3–0.7 V in modern chips. Flash memory stores bits by shifting it.</div>
+      <div class="row"><b>k, k′(W/L)</b> — the device strength: process constant × width/length. Designers "size" transistors by choosing W/L.</div>
+      <div class="row"><b>"Saturation"</b> ⚠ — the MOSFET's amplifying region (pinched channel), NOT the BJT's fully-on switch. The path's worst naming accident, second warning.</div>
+      <div class="row"><b>Body effect</b> — source-to-substrate voltage raises V_t (γ term). The substrate is a sneaky fourth terminal.</div>
+      <div class="row"><b>λ, channel-length modulation</b> — saturation curves tilt slightly (the MOS Early effect): r_o = 1/λI_D.</div>
+      <div class="row"><b>JFET</b> — the FET family's older cousin (junction gate, depletion mode); same square-ish law, still loved in audio front ends.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>The gate is an insulated plate</b>: above V_t it conjures an electron bridge — zero input current, forever. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>Triode = voltage-controlled resistor; saturation = voltage-controlled current source</b>, split by the pinch-off parabola. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Square law:</b> I_D = ½k(V_GS−V_t)², g_m = k·overdrive — gentler than the BJT's exponential, cleaner to own. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>CS/SF/CG mirror CE/CC/CB</b>; the MOS follower loads nothing at all. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>Beware the word "saturation"</b> — it means amplify (MOS) and switch-on (BJT). (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 5 + your course's "FET physics and characteristics")</span></h3>
+  <p class="caption">Covered: <b>enhancement/depletion</b> · <b>threshold &amp; channel formation</b> ·
+  <b>cutoff/triode/saturation</b> · <b>large &amp; small signal models</b> (square law + g_m, r_o = 1/λI_D) ·
+  <b>CS / CG / source follower</b> · <b>body effect</b> (decoder). Differential MOS pair and cascode →
+  stage 13 with their BJT twins. Left for the books: capacitance-based speed limits (C_gs, C_gd — stage 9
+  applies them), subthreshold conduction, and short-channel effects.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">circuits hub</a></span>
+    <span class="pill"><a href="stage04-bjt.html" style="color:var(--dim)">← stage 4</a> · <a href="stage06-cmos.html" style="color:var(--dim)">stage 6 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Electronic circuits path · stage 5 · built 2026-07-12 · curves and g_m computed live.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
+  z:'#c39bff', w:'#7ee0a3', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+const anims = [];
+let lastT = null;
+function loop(ts){
+  if(lastT !== null){
+    const dt = Math.min(0.05, (ts - lastT) / 1000);
+    for(const a of anims) if(a.playing){ a.t += dt; a.o.draw(); }
+  }
+  lastT = ts; requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function mkAnim(o, btnId){
+  const a = {o, playing: !reduced, t: reduced ? 0.5 : 0};
+  const b = $(btnId);
+  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
+  upd(); anims.push(a); return a;
+}
+const K = 1, VT0 = 1;                                  // mA/V², V
+
+/* ================= HERO — channel formation ================= */
+const heroFig = fig('heroCan', 0.46, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const VG = +$('hVG').value;
+  const lx = o.w * 0.18, lw = o.w * 0.64;
+  const subY = o.h * 0.4, subH = o.h * 0.44;
+  // substrate
+  ctx.fillStyle = 'rgba(255,160,110,.10)';
+  ctx.fillRect(lx, subY, lw, subH);
+  text(ctx, 'P substrate (body)', lx + lw / 2, subY + subH - 14, COL.p, 11.5, 'center');
+  // N islands
+  ctx.fillStyle = 'rgba(143,163,200,.28)';
+  ctx.fillRect(lx, subY, lw * 0.18, o.h * 0.15);
+  ctx.fillRect(lx + lw * 0.82, subY, lw * 0.18, o.h * 0.15);
+  text(ctx, 'source (N)', lx + lw * 0.09, subY - 10, COL.n, 11, 'center');
+  text(ctx, 'drain (N)', lx + lw * 0.91, subY - 10, COL.n, 11, 'center');
+  // oxide + gate
+  ctx.fillStyle = 'rgba(233,237,246,.10)';
+  ctx.fillRect(lx + lw * 0.2, subY - o.h * 0.05, lw * 0.6, o.h * 0.05);
+  text(ctx, 'oxide (glass)', lx + lw * 0.5, subY - o.h * 0.05 - 34, COL.dim, 10.5, 'center');
+  ctx.fillStyle = COL.v;
+  ctx.fillRect(lx + lw * 0.2, subY - o.h * 0.13, lw * 0.6, o.h * 0.07);
+  text(ctx, 'gate  V_GS = ' + fmt(VG, 2) + ' V', lx + lw * 0.5, subY - o.h * 0.13 - 0 + o.h * 0.035, '#0c1322', 11.5, 'center', true);
+  // channel: appears above VT0
+  const on = VG > VT0;
+  if(on){
+    const strength = Math.min(1, (VG - VT0) / 1.2);
+    ctx.fillStyle = 'rgba(91,200,245,' + (0.25 + 0.5 * strength) + ')';
+    ctx.fillRect(lx + lw * 0.19, subY, lw * 0.62, 5 + strength * 5);
+    // moving electrons
+    const t = heroAnim.t;
+    const ne = Math.round(4 + strength * 8);
+    for(let k = 0; k < ne; k++){
+      const ph = ((t * 60 * (0.5 + strength) + k * 53) % (lw * 0.62));
+      dot(ctx, lx + lw * 0.81 - ph, subY + 5, 2.6, COL.i);
+    }
+    text(ctx, 'the channel — an electron sheet, summoned', lx + lw * 0.5, subY + 26, COL.i, 11.5, 'center', true);
+  } else {
+    text(ctx, 'no channel — the bridge does not exist yet', lx + lw * 0.5, subY + 26, COL.dim, 11.5, 'center');
+  }
+  const ID = on ? 0.5 * K * (VG - VT0) ** 2 : 0;
+  $('hRead').innerHTML = 'V_t = 1.0 V · ' + (on ?
+    'ON: overdrive = ' + fmt(VG - VT0, 2) + ' V → I_D(sat) = ½k(V_GS−V_t)² = <b>' + fmt(ID, 2) + ' mA</b>' :
+    '<b>OFF</b> (V_GS &lt; V_t) — and the gate still draws <b>zero</b> current either way');
+});
+const heroAnim = mkAnim(heroFig, 'hPlay');
+$('hVG').addEventListener('input', () => { $('hVGO').value = fmt(+$('hVG').value, 2) + ' V'; heroFig.draw(); });
+
+/* ================= CH1 — output curves ================= */
+function idOf(vgs, vds, vt){
+  const ov = vgs - vt;
+  if(ov <= 0) return 0;
+  const lam = 0.02;
+  if(vds < ov) return K * (ov * vds - vds * vds / 2);
+  return 0.5 * K * ov * ov * (1 + lam * vds);
+}
+const ocFig = fig('ocCan', 0.52, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const VG = +$('oVG').value, VT = +$('oVT').value;
+  const pl = 52, pr = 14, pt = 14, pb = 30;
+  const Vmax = 6, Imax = 2.2;
+  const X = v => pl + v / Vmax * (o.w - pl - pr);
+  const Y = i => pt + (Imax - i) / Imax * (o.h - pt - pb);
+  lineAt(ctx, pl, Y(0), o.w - pr, Y(0), COL.axis, 1);
+  lineAt(ctx, pl, pt, pl, Y(0), COL.axis, 1);
+  for(const v of [1, 2, 3, 4, 5]) text(ctx, v + '', X(v), o.h - pb + 12, COL.dim, 10.5, 'center');
+  text(ctx, 'V_DS (V) →', o.w - pr, o.h - pb + 12, COL.dim, 10.5, 'right');
+  text(ctx, 'I_D (mA)', pl + 6, pt + 8, COL.dim, 10.5);
+  // family
+  for(let vg = 1.4; vg <= 3.01; vg += 0.4){
+    const sel = Math.abs(vg - VG) < 0.2;
+    ctx.strokeStyle = sel ? COL.i : 'rgba(91,200,245,.22)';
+    ctx.lineWidth = sel ? 2.4 : 1.2;
+    ctx.beginPath();
+    let st = false;
+    for(let v = 0; v <= Vmax; v += 0.04){
+      const i = idOf(vg, v, VT);
+      if(i > Imax) break;
+      if(!st){ ctx.moveTo(X(v), Y(i)); st = true; } else ctx.lineTo(X(v), Y(i));
+    }
+    ctx.stroke();
+  }
+  // selected VG exact curve
+  ctx.strokeStyle = COL.i; ctx.lineWidth = 2.4; ctx.beginPath();
+  let st2 = false;
+  for(let v = 0; v <= Vmax; v += 0.04){
+    const i = idOf(VG, v, VT);
+    if(i > Imax) break;
+    if(!st2){ ctx.moveTo(X(v), Y(i)); st2 = true; } else ctx.lineTo(X(v), Y(i));
+  }
+  ctx.stroke();
+  // pinch-off parabola: vds = ov, id = ½k ov²
+  ctx.strokeStyle = COL.z; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]); ctx.beginPath();
+  let st3 = false;
+  for(let ov = 0; ov <= Math.sqrt(2 * Imax / K); ov += 0.03){
+    const v = ov, i = 0.5 * K * ov * ov;
+    if(v > Vmax) break;
+    if(!st3){ ctx.moveTo(X(v), Y(i)); st3 = true; } else ctx.lineTo(X(v), Y(i));
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+  text(ctx, 'TRIODE', X(0.5), pt + 18, COL.dim, 11, 'center');
+  text(ctx, 'SATURATION (amplify here)', X(4.2), pt + 18, COL.w, 11, 'center', true);
+  text(ctx, 'pinch-off: V_DS = V_GS−V_t', X(1.9), Y(1.85), COL.z, 10.5, 'center');
+  const ov = Math.max(0, VG - VT);
+  $('oRead').innerHTML = 'overdrive = <b>' + fmt(ov, 2) + ' V</b> · saturation current = ½k·ov² = <b>' +
+    fmt(0.5 * K * ov * ov, 2) + ' mA</b> · boundary at V_DS = <b>' + fmt(ov, 2) + ' V</b>';
+});
+$('oVG').addEventListener('input', () => { $('oVGO').value = fmt(+$('oVG').value, 2) + ' V'; ocFig.draw(); });
+$('oVT').addEventListener('input', () => { $('oVTO').value = fmt(+$('oVT').value, 2) + ' V'; ocFig.draw(); });
+
+/* ================= CH2 — transfer curve ================= */
+const tcFig = fig('tcCan', 0.48, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const VG = +$('tVG').value;
+  const pl = 52, pr = 14, pt = 14, pb = 30;
+  const Vmax = 3.2, Imax = 2.6;
+  const X = v => pl + v / Vmax * (o.w - pl - pr);
+  const Y = i => pt + (Imax - i) / Imax * (o.h - pt - pb);
+  lineAt(ctx, pl, Y(0), o.w - pr, Y(0), COL.axis, 1);
+  lineAt(ctx, pl, pt, pl, Y(0), COL.axis, 1);
+  for(const v of [1, 2, 3]) text(ctx, v + ' V', X(v), o.h - pb + 12, COL.dim, 10.5, 'center');
+  text(ctx, 'V_GS →', o.w - pr, o.h - pb + 12, COL.dim, 10.5, 'right');
+  ctx.strokeStyle = COL.i; ctx.lineWidth = 2.4; ctx.beginPath();
+  let st = false;
+  for(let v = 0; v <= Vmax; v += 0.02){
+    const i = v > VT0 ? 0.5 * K * (v - VT0) ** 2 : 0;
+    if(i > Imax) break;
+    if(!st){ ctx.moveTo(X(v), Y(i)); st = true; } else ctx.lineTo(X(v), Y(i));
+  }
+  ctx.stroke();
+  lineAt(ctx, X(VT0), Y(0) - 6, X(VT0), Y(0) + 6, COL.z, 2);
+  text(ctx, 'V_t', X(VT0), Y(0) + 16, COL.z, 11, 'center', true);
+  // tangent at bias
+  const ID = VG > VT0 ? 0.5 * K * (VG - VT0) ** 2 : 0;
+  const gm = VG > VT0 ? K * (VG - VT0) : 0;
+  const dv = 0.55;
+  lineAt(ctx, X(VG - dv), Y(Math.max(0, ID - gm * dv)), X(Math.min(Vmax, VG + dv)), Y(Math.min(Imax, ID + gm * dv)), COL.s, 1.8, [5, 4]);
+  dot(ctx, X(VG), Y(ID), 6, COL.v);
+  text(ctx, 'slope = g_m', X(Math.min(Vmax, VG + dv)) - 6, Y(Math.min(Imax, ID + gm * dv)) - 12, COL.s, 11.5, 'right', true);
+  $('tRead').innerHTML = 'V_GS = <b>' + fmt(VG, 2) + ' V</b> → I_D = <b>' + fmt(ID, 2) +
+    ' mA</b> · g_m = k(V_GS−V_t) = <b>' + fmt(gm, 2) + ' mS</b> · check: √(2kI_D) = <b>' +
+    fmt(Math.sqrt(2 * K * ID), 2) + ' mS</b> ✓';
+});
+$('tVG').addEventListener('input', () => { $('tVGO').value = fmt(+$('tVG').value, 2) + ' V'; tcFig.draw(); });
+
+/* ================= CH3 — CS amp ================= */
+const csFig = fig('csCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const OV = +$('cOV').value, RD = +$('cRD').value;
+  const gm = K * OV;
+  const av = -gm * RD;
+  const t0 = csAnim.t;
+  const mid1 = o.h * 0.28, mid2 = o.h * 0.72;
+  lineAt(ctx, 8, mid1, o.w - 8, mid1, COL.grid, 1);
+  lineAt(ctx, 8, mid2, o.w - 8, mid2, COL.grid, 1);
+  ctx.strokeStyle = COL.s; ctx.lineWidth = 1.8; ctx.beginPath();
+  for(let px = 8; px < o.w - 8; px += 2){
+    const t = t0 + (px - 8) / 90;
+    const y = mid1 - Math.sin(TAU * t) * o.h * 0.08;
+    if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+  }
+  ctx.stroke();
+  ctx.strokeStyle = COL.w; ctx.lineWidth = 2.2; ctx.beginPath();
+  const outAmp = Math.min(o.h * 0.2, Math.abs(av) * o.h * 0.08 / 5);
+  for(let px = 8; px < o.w - 8; px += 2){
+    const t = t0 + (px - 8) / 90;
+    const y = mid2 + Math.sin(TAU * t) * outAmp;
+    if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+  }
+  ctx.stroke();
+  text(ctx, 'gate wiggle in', 14, mid1 - o.h * 0.08 - 10, COL.s, 11.5, 'left', true);
+  text(ctx, 'drain out — ×' + fmt(Math.abs(av), 1) + ', inverted', 14, mid2 - outAmp - 10, COL.w, 11.5, 'left', true);
+  $('cRead').innerHTML = 'g_m = k·overdrive = <b>' + fmt(gm, 2) + ' mS</b> · A_v = −g_m·R_D = <b>' +
+    fmt(av, 1) + '</b> · bias current I_D = <b>' + fmt(0.5 * K * OV * OV, 2) + ' mA</b>';
+});
+const csAnim = mkAnim(csFig, 'cPlay');
+$('cOV').addEventListener('input', () => { $('cOVO').value = fmt(+$('cOV').value, 2) + ' V'; csFig.draw(); });
+$('cRD').addEventListener('input', () => { $('cRDO').value = fmt(+$('cRD').value, 1) + ' kΩ'; csFig.draw(); });
+
+/* ================= 3D MOSFET — rotatable, W visible ================= */
+const M3 = {yaw: -0.65, pitch: 0.42, spin: !reduced, drag: null, pt: 0};
+function m3Rot(p){
+  const cy = Math.cos(M3.yaw), sy = Math.sin(M3.yaw);
+  const cp = Math.cos(M3.pitch), sp = Math.sin(M3.pitch);
+  const x1 = p[0] * cy + p[2] * sy, z1 = -p[0] * sy + p[2] * cy;
+  const y1 = -p[1] * cp - z1 * sp, z2 = -p[1] * sp + z1 * cp;
+  return [x1, y1, z2];
+}
+function m3Proj(o, p){
+  const [x, y, z] = m3Rot(p);
+  const f = 4.2 / (4.2 - z), s = Math.min(o.w, o.h) * 0.42;
+  return {x: o.w / 2 + x * s * f, y: o.h / 2 + y * s * f, z};
+}
+// box → 6 quad faces; col = [r,g,b], a = base alpha
+function m3Box(prims, o, x0, x1, y0, y1, z0, z1, col, a, edge){
+  const V = [[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],
+             [x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+  const F = [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]];
+  const N = [[0,0,-1],[0,0,1],[0,-1,0],[0,1,0],[-1,0,0],[1,0,0]];
+  const P = V.map(v => m3Proj(o, v));
+  F.forEach((f, i) => {
+    const n = m3Rot(N[i]);                        // rotated normal (unit, rotation only)
+    const lum = 0.62 + 0.38 * Math.max(0, -n[0] * 0.35 + -n[1] * 0.8 + n[2] * 0.45);
+    prims.push({z: f.reduce((s2, vi) => s2 + P[vi].z, 0) / 4,
+      draw(ctx){
+        ctx.beginPath(); ctx.moveTo(P[f[0]].x, P[f[0]].y);
+        for(let k = 1; k < 4; k++) ctx.lineTo(P[f[k]].x, P[f[k]].y);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(' + col.map(c => Math.round(c * lum)).join(',') + ',' + a + ')';
+        ctx.fill();
+        ctx.strokeStyle = edge || 'rgba(200,215,255,.16)'; ctx.lineWidth = 1; ctx.stroke();
+      }});
+  });
+}
+const m3Fig = fig('mos3dCan', 0.6, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const dtt = m3Anim.t - M3.pt; M3.pt = m3Anim.t;
+  if(M3.spin && !M3.drag) M3.yaw += dtt * 0.22;
+  const VG = +$('m3VG').value, VD = +$('m3VD').value, Wrel = +$('m3W').value;
+  const zH = 0.35 + 0.25 * Wrel;                   // half-width from the W slider
+  const ov = Math.max(0, VG - VT0);
+  const pinch = ov > 0 ? Math.min(1, VD / ov) : 0; // 1 = pinched off at the drain
+  const prims = [];
+  m3Box(prims, o, -1.4, 1.4, -0.9, 0, -zH, zH, [255, 160, 110], 0.13);          // P substrate
+  m3Box(prims, o, -1.4, -0.8, -0.3, 0, -zH, zH, [143, 163, 200], 0.4);          // source N+
+  m3Box(prims, o, 0.8, 1.4, -0.3, 0, -zH, zH, [143, 163, 200], 0.4);            // drain N+
+  m3Box(prims, o, -0.8, 0.8, 0, 0.07, -zH, zH, [233, 237, 246], 0.14);          // oxide
+  m3Box(prims, o, -0.8, 0.8, 0.07, 0.3, -zH, zH, [255, 201, 77], 0.5);          // gate
+  // channel: electron sheet just under the oxide, tapering toward the drain
+  if(ov > 0){
+    const str = Math.min(1, ov / 1.4);
+    const nx = 15, nz = Math.max(5, Math.round(9 * zH / 0.6));
+    for(let ix = 0; ix < nx; ix++){
+      const xf = ix / (nx - 1);                          // 0 source → 1 drain
+      const drift = reduced ? 0 : (m3Anim.t * (0.1 + 0.5 * pinch * str)) % (1 / nx);
+      const x = -0.78 + (xf + drift / 1) * 1.56 / 1;
+      if(x > 0.78) continue;
+      const local = Math.max(0, 1 - pinch * ((x + 0.78) / 1.56));  // sheet thins toward drain
+      if(local < 0.06) continue;
+      for(let iz = 0; iz < nz; iz++){
+        const z = -zH * 0.92 + (iz / (nz - 1)) * 2 * zH * 0.92;
+        const p = m3Proj(o, [x, -0.03, z]);
+        prims.push({z: p.z, draw(c2){
+          c2.fillStyle = 'rgba(91,200,245,' + (0.25 + 0.65 * str * local) + ')';
+          c2.beginPath(); c2.arc(p.x, p.y, 1.6 + 1.6 * local, 0, TAU); c2.fill();
+        }});
+      }
+    }
+  }
+  prims.sort((a, b) => a.z - b.z);
+  for(const pr of prims) pr.draw(ctx);
+  // dimension arrows: L along x (front-bottom), W along z (drain side)
+  const dim = (p0, p1, label, color) => {
+    const a = m3Proj(o, p0), b = m3Proj(o, p1);
+    ctx.strokeStyle = color; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    dot(ctx, a.x, a.y, 2.4, color); dot(ctx, b.x, b.y, 2.4, color);
+    text(ctx, label, (a.x + b.x) / 2, (a.y + b.y) / 2 + 14, color, 12, 'center', true);
+  };
+  dim([-0.8, -1.06, zH], [0.8, -1.06, zH], 'L', COL.z);
+  dim([1.52, -1.06, -zH], [1.52, -1.06, zH], 'W', COL.p);
+  // labels
+  const lg = m3Proj(o, [0, 0.42, 0]), ls = m3Proj(o, [-1.1, 0.16, 0]), ld = m3Proj(o, [1.1, 0.16, 0]);
+  text(ctx, 'gate', lg.x, lg.y, COL.v, 11.5, 'center', true);
+  text(ctx, 'source', ls.x, ls.y, COL.n, 11, 'center');
+  text(ctx, 'drain', ld.x, ld.y, COL.n, 11, 'center');
+  text(ctx, '↻ drag to rotate', o.w - 14, 18, COL.dim, 11, 'right');
+  if(ov <= 0) text(ctx, 'no channel — raise V_GS past V_t', o.w / 2, o.h - 14, COL.dim, 11.5, 'center');
+  else if(pinch >= 1) text(ctx, 'pinched off at the drain — I_D stops growing: saturation', o.w / 2, o.h - 14, COL.w, 11.5, 'center', true);
+  const WL = Wrel / 1;                               // L fixed at 1
+  const id3 = ov <= 0 ? 0 : (VD < ov ? K * WL * (ov * VD - VD * VD / 2) : 0.5 * K * WL * ov * ov);
+  $('m3Read').innerHTML = 'W/L = <b>' + fmt(WL, 1) + '</b> · overdrive = <b>' + fmt(ov, 2) +
+    ' V</b> · I_D = ' + (VD < ov ? 'k(W/L)[ov·V_DS − V_DS²/2]' : '½k(W/L)·ov²') + ' = <b>' +
+    fmt(id3, 2) + ' mA</b>' + (ov > 0 ? ' · double W ⇒ double I_D — same chip law behind "sizing"' : '');
+});
+const m3Anim = {o: m3Fig, playing: !reduced, t: 0};
+anims.push(m3Anim);
+$('m3Spin').addEventListener('click', function(){
+  M3.spin = !M3.spin; this.textContent = M3.spin ? '⏸ spin' : '▶ spin';
+});
+m3Fig.c.addEventListener('pointerdown', e => {
+  M3.drag = {x: e.clientX, y: e.clientY};
+  m3Fig.c.setPointerCapture(e.pointerId); m3Fig.c.style.cursor = 'grabbing';
+});
+m3Fig.c.addEventListener('pointermove', e => {
+  if(!M3.drag) return;
+  M3.yaw += (e.clientX - M3.drag.x) * 0.008;
+  M3.pitch = Math.max(-1.45, Math.min(1.45, M3.pitch + (e.clientY - M3.drag.y) * 0.008));
+  M3.drag = {x: e.clientX, y: e.clientY}; m3Fig.draw();
+});
+m3Fig.c.addEventListener('pointerup', () => { M3.drag = null; m3Fig.c.style.cursor = 'grab'; });
+$('m3VG').addEventListener('input', () => { $('m3VGO').value = fmt(+$('m3VG').value, 2) + ' V'; m3Fig.draw(); });
+$('m3VD').addEventListener('input', () => { $('m3VDO').value = fmt(+$('m3VD').value, 2) + ' V'; m3Fig.draw(); });
+$('m3W').addEventListener('input', () => { $('m3WO').value = fmt(+$('m3W').value, 1) + '×'; m3Fig.draw(); });
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

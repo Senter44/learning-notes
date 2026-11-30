@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 3 · Algorithms — recipes with price tags</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --mem:#5bc8f5; --cpu:#ffc94d; --conc:#ff7fb2; --abs:#c39bff;
+    --net:#ffa06e; --ok:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono:Consolas, Menlo, "Courier New", monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--cpu); cursor:pointer}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  pre.code{font-family:var(--mono); font-size:12.8px; line-height:1.6; background:var(--panel2);
+      border:1px solid var(--line); border-radius:9px; padding:13px 15px; overflow-x:auto; color:#cdd8ee; margin-top:10px}
+  pre.code .k{color:var(--conc)} pre.code .f{color:var(--mem)} pre.code .s{color:var(--ok)}
+  pre.code .c{color:var(--faint)} pre.code .n{color:var(--cpu)}
+  table{border-collapse:collapse; width:100%; font-size:13px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:6px 9px; text-align:center}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  td.l{text-align:left}
+  .tablewrap{overflow-x:auto}
+  .gatebtns{display:flex; gap:8px; flex-wrap:wrap}
+  .gatebtns button{background:var(--panel2); color:var(--dim); border:1px solid var(--line);
+      border-radius:8px; padding:6px 14px; font-size:13px; cursor:pointer}
+  .gatebtns button.on{color:var(--ink); background:var(--cpu); border-color:var(--cpu); font-weight:600}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:40ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ok)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>SWE</b>&nbsp;hub</a>
+  <a href="stage02-data-structures.html">←&nbsp;Stage&nbsp;2</a>
+  <a href="#ch1"><b>1</b>&nbsp;Binary search</a>
+  <a href="#ch2"><b>2</b>&nbsp;BFS/DFS</a>
+  <a href="#ch3"><b>3</b>&nbsp;Dijkstra</a>
+  <a href="#ch4"><b>4</b>&nbsp;DP</a>
+  <a href="#ch5"><b>5</b>&nbsp;Playbook</a>
+  <a href="#recap">Recap</a>
+  <a href="stage05-databases.html">Stage&nbsp;5&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Software engineering path · stage 3 of 18</div>
+  <h1>Algorithms:<br>recipes with price tags</h1>
+  <p class="sub">Four famous ways to sort the <b>same 24 numbers</b>, racing live. The bars
+  are the array; the counter is the true cost (comparisons). This one picture is Big-O made
+  physical.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>The sorting race — n = 24, identical shuffled input</h3><span class="credit">O(n²) vs O(n·log n), felt</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="srRun">▶ race</button>
+      <button class="play" id="srReset">reshuffle</button>
+    </div>
+    <canvas id="srCan" aria-label="Four lanes of bars sorting the same array with bubble, insertion, merge and quick sort; the n squared algorithms visibly lag while the n log n ones finish early, comparison counters running live" role="img"></canvas>
+    <div class="readout" id="srRead"></div>
+    <p class="caption">Bubble &amp; insertion do ~n²/4–n²/2 comparisons; merge &amp; quick do
+    ~n·log₂n. At n = 24 that's ~276 vs ~110 — cute. At n = 10⁶ it's <b>5×10¹¹ vs 2×10⁷: the
+    difference between 8 minutes and 20 ms</b>. (Selection &amp; heap sort: same n² / n·log n
+    families; your language's built-in sort is a tuned hybrid — Timsort, introsort.)</p>
+  </div>
+</header>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker">Chapter 1 · searching — linear vs binary</div>
+  <h2>Halving beats walking</h2>
+  <p class="lead">Sorted data unlocks the oldest trick: check the middle, discard half,
+  repeat. Find the target and count the probes.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Binary search on 31 sorted values</h3><span class="credit">⌈log₂ 31⌉ = 5 probes, worst case</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="bsStep">▶ probe</button>
+      <button class="play" id="bsReset">new target</button>
+    </div>
+    <canvas id="bsCan" aria-label="A sorted row of numbers; each probe checks the middle of the remaining range, discards half, and narrows brackets until the target is found" role="img"></canvas>
+    <div class="readout" id="bsRead"></div>
+    <pre class="code"><span class="k">function</span> <span class="f">binarySearch</span>(a, target) {
+  <span class="k">let</span> lo = <span class="n">0</span>, hi = a.length - <span class="n">1</span>;
+  <span class="k">while</span> (lo &lt;= hi) {
+    <span class="k">const</span> mid = (lo + hi) &gt;&gt; <span class="n">1</span>;              <span class="c">// middle of what's left</span>
+    <span class="k">if</span> (a[mid] === target) <span class="k">return</span> mid;
+    <span class="k">if</span> (a[mid] &lt; target) lo = mid + <span class="n">1</span>;       <span class="c">// discard left half</span>
+    <span class="k">else</span> hi = mid - <span class="n">1</span>;                       <span class="c">// discard right half</span>
+  }
+  <span class="k">return</span> -<span class="n">1</span>;
+}</pre>
+    <p class="caption">1 billion sorted items → <b>30 probes</b>. This is stage 2's BST
+    flattened into an array, stage 5's index lookup, git bisect (stage 9), and "guess the
+    number" perfected. The prerequisite — <b>sorted</b> — is why sorting gets so much
+    attention.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker">Chapter 2 · graph traversal — BFS vs DFS</div>
+  <h2>Ripple vs tunnel</h2>
+  <p class="lead"><b>BFS</b> explores in rings (uses a queue) — first arrival = shortest
+  path. <b>DFS</b> dives deep (uses a stack) — cheap, great for "does a path exist / visit
+  everything". Same maze, both flavors:</p>
+  <div class="figure">
+    <div class="fighead"><h3>Maze flood — S to G</h3><span class="credit">queue = ripple · stack = tunnel</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <div class="gatebtns" id="gsBtns" role="group" aria-label="choose traversal"></div>
+      <button class="play" id="gsPlay">▶ play</button>
+      <button class="play" id="gsReset">reset</button>
+    </div>
+    <canvas id="gsCan" aria-label="A grid maze flooded from the start cell: breadth-first search expands in even rings and finds the shortest path, depth-first search snakes deep into corridors" role="img"></canvas>
+    <div class="readout" id="gsRead"></div>
+    <p class="caption">Both visit each cell once — O(V+E) — but the <b>order</b> differs and
+    that's everything: BFS's ring number IS the distance (unweighted shortest path,
+    web crawlers, "degrees of separation"); DFS's dive powers <b>topological sort</b>
+    (build-dependency order!), cycle detection, and maze generation. Swap one data structure
+    — queue ↔ stack — and the algorithm changes species.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker">Chapter 3 · weighted shortest paths — Dijkstra</div>
+  <h2>Greedy, but provably right</h2>
+  <p class="lead">With weights, BFS breaks. Dijkstra: always settle the <b>cheapest
+  unsettled</b> node (a priority queue — stage 2's heap!), relax its neighbors, repeat.
+  Step it.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Dijkstra from A — step through</h3><span class="credit">the algorithm inside your maps app</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="djStep">▶ settle next node</button>
+      <button class="play" id="djReset">reset</button>
+    </div>
+    <canvas id="djCan" aria-label="A weighted graph where nodes get settled one at a time in order of distance from A, tentative distances shrinking as edges are relaxed" role="img"></canvas>
+    <div class="readout" id="djRead"></div>
+    <p class="caption">Family tree: <b>Bellman-Ford</b> = slower but survives negative
+    weights (and finds negative cycles — currency arbitrage!). <b>Floyd-Warshall</b> =
+    all-pairs distances in one n³ triple-loop. <b>A*</b> = Dijkstra + a heuristic "compass"
+    pointing at the goal — game pathfinding. <b>MST</b> (Prim/Kruskal) = cheapest set of
+    edges connecting everything — network cabling. All of them are stage 2's graphs + a
+    priority rule.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker">Chapter 4 · dynamic programming — pay once, reuse forever</div>
+  <h2>The 13,529-call crime</h2>
+  <p class="lead">Naive <code style="color:var(--mem)">fib(n)</code> recomputes the same
+  subproblems exponentially many times. <b>Memoize</b> (cache results) and the tree
+  collapses. Slide n and read the damage.</p>
+  <div class="figure">
+    <div class="fighead"><h3>fib(n): naive calls vs memoized calls</h3><span class="credit">both counts computed exactly, log scale</span></div>
+    <canvas id="dpCan" aria-label="Bar comparison on a log scale between the exponentially many calls of naive fibonacci and the linear count after memoization, growing apart as n increases" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">n <input type="range" id="dpN" min="5" max="30" step="1" value="20"><output id="dpNO">20</output></span>
+    </div>
+    <div class="readout" id="dpRead"></div>
+    <pre class="code"><span class="k">const</span> memo = <span class="k">new</span> <span class="f">Map</span>();
+<span class="k">function</span> <span class="f">fib</span>(n) {
+  <span class="k">if</span> (n &lt;= <span class="n">1</span>) <span class="k">return</span> n;
+  <span class="k">if</span> (memo.<span class="f">has</span>(n)) <span class="k">return</span> memo.<span class="f">get</span>(n);   <span class="c">// pay once…</span>
+  <span class="k">const</span> v = <span class="f">fib</span>(n-<span class="n">1</span>) + <span class="f">fib</span>(n-<span class="n">2</span>);
+  memo.<span class="f">set</span>(n, v);                          <span class="c">// …reuse forever</span>
+  <span class="k">return</span> v;
+}</pre>
+    <p class="caption">DP's two-question test: <b>overlapping subproblems?</b> (same smaller
+    question asked repeatedly) + <b>optimal substructure?</b> (big answer built from small
+    answers). Yes+yes → memoize top-down, or build a table bottom-up. That's edit distance
+    (spell-check), knapsack (budgeting), diffing (git!), and most "hard" interview problems.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch5">
+  <div class="chapnum" aria-hidden="true">5</div>
+  <div class="kicker">Chapter 5 · the strategy playbook + complexity notation</div>
+  <h2>Six strategies, one decoder</h2>
+  <div class="tablewrap"><table>
+    <tr><th class="l">strategy</th><th class="l">the move</th><th class="l">smells like</th><th class="l">classic example</th></tr>
+    <tr><td class="l"><b>divide &amp; conquer</b></td><td class="l">split, solve halves, combine</td><td class="l">halves are independent</td><td class="l">merge sort, binary search</td></tr>
+    <tr><td class="l"><b>dynamic programming</b></td><td class="l">cache overlapping subproblems</td><td class="l">"in how many ways / min cost…"</td><td class="l">edit distance, knapsack</td></tr>
+    <tr><td class="l"><b>greedy</b></td><td class="l">take the local best, never look back</td><td class="l">an exchange argument proves it safe</td><td class="l">Dijkstra, interval scheduling, Huffman</td></tr>
+    <tr><td class="l"><b>backtracking</b></td><td class="l">try, recurse, undo on failure</td><td class="l">"all combinations / any valid…"</td><td class="l">sudoku, N-queens, regex engines</td></tr>
+    <tr><td class="l"><b>bit manipulation</b></td><td class="l">treat ints as 32 booleans</td><td class="l">sets ≤ 64 items, flags, parity</td><td class="l">bitmask DP, permission flags</td></tr>
+    <tr><td class="l"><b>recursion</b></td><td class="l">self-similar structure</td><td class="l">trees, nesting, grammars</td><td class="l">everything above, stage 1 ch. 1</td></tr>
+  </table></div>
+  <div class="figure" style="margin-top:18px">
+    <div class="fighead"><h3>Big-O / Ω / Θ in one sentence each</h3><span class="credit">notation decoder</span></div>
+    <div class="tablewrap"><table>
+      <tr><th>symbol</th><th class="l">plain words</th><th class="l">use it when</th></tr>
+      <tr><td><b>O(f)</b></td><td class="l">grows <b>no faster</b> than f — an upper bound / ceiling</td><td class="l">everyday use: "worst case it's O(n log n)"</td></tr>
+      <tr><td><b>Ω(f)</b></td><td class="l">grows <b>at least</b> as fast as f — a floor</td><td class="l">lower bounds: "comparison sorting is Ω(n log n), can't beat it"</td></tr>
+      <tr><td><b>Θ(f)</b></td><td class="l">ceiling AND floor match — the exact growth rate</td><td class="l">precision: "merge sort is Θ(n log n), always"</td></tr>
+    </table></div>
+    <p class="caption">Working rules: drop constants and lower terms (3n²+50n = O(n²)) ·
+    state <b>what n is</b> ("n = users × posts" changes everything) · remember Big-O counts
+    <b>operations, not seconds</b> — stage 0's cache ladder decides the seconds (an O(n)
+    array scan often beats an O(log n) pointer-chase for small n).</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Search halves, floods walk graphs, caches kill recomputation, and six
+    strategies cover the map. Next: the place where all production data actually lives —
+    <b>databases</b>. (ChatGPT's roadmap has no stage 4 — straight to 5.)</p>
+    <p style="margin-top:14px"><a href="stage05-databases.html" style="color:var(--ok)">Stage 5: databases →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>n² vs n·log n is minutes vs milliseconds</b> at real n. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>Binary search: 1 billion items, 30 probes</b> — sorted data is a superpower. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>BFS rings = shortest paths; DFS dives = ordering &amp; cycles</b>; queue ↔ stack is the whole difference. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Dijkstra = greedy + heap</b>; A* adds a compass; Bellman-Ford tolerates negatives. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>DP = overlapping subproblems + a cache.</b> (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+    <li><b>O = ceiling, Ω = floor, Θ = exact</b>; drop constants, name your n. (<a href="#ch5" style="color:var(--dim)">ch. 5</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 3 topics)</span></h3>
+  <p class="caption">Covered: <b>linear/binary search · bubble/insertion/merge/quick
+  (+selection/heap named) · BFS/DFS · Dijkstra · Bellman-Ford/Floyd-Warshall/A*/topological
+  sort/MST</b> (ch. 3 family tree) · <b>DP · greedy · backtracking · divide&amp;conquer ·
+  bit manipulation · recursion · Big O/Ω/Θ</b>. Left for practice: actually coding these —
+  do ~50 curated problems (NeetCode 150 style), spaced over months, not a weekend.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">SWE hub</a></span>
+    <span class="pill"><a href="stage02-data-structures.html" style="color:var(--dim)">← stage 2</a> · <a href="stage05-databases.html" style="color:var(--dim)">stage 5 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Software engineering path · stage 3 · built 2026-07-12.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {mem:'#5bc8f5', cpu:'#ffc94d', conc:'#ff7fb2', abs:'#c39bff', net:'#ffa06e',
+  ok:'#7ee0a3', err:'#ff6b6b', slate:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function mono(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px Consolas, Menlo, monospace';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+let seed = 20260712;
+function rnd(){ seed = (seed*1664525 + 1013904223) >>> 0; return seed/4294967296; }
+
+/* ============ HERO: sorting race ============ */
+const SN = 24;
+function shuffled(){
+  const a = Array.from({length:SN}, (_,i) => i+1);
+  for(let i=a.length-1;i>0;i--){ const j = Math.floor(rnd()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; }
+  return a;
+}
+/* run each sort recording frames {arr snapshot, comps} */
+function recBubble(a0){
+  const a = a0.slice(), frames = [{a:a.slice(), c:0}];
+  let c = 0;
+  for(let i=0;i<a.length;i++) for(let j=0;j<a.length-1-i;j++){
+    c++;
+    if(a[j]>a[j+1]){ [a[j],a[j+1]]=[a[j+1],a[j]]; frames.push({a:a.slice(), c}); }
+  }
+  frames.push({a:a.slice(), c});
+  return frames;
+}
+function recInsertion(a0){
+  const a = a0.slice(), frames = [{a:a.slice(), c:0}];
+  let c = 0;
+  for(let i=1;i<a.length;i++){
+    let j = i;
+    while(j>0){
+      c++;
+      if(a[j-1]>a[j]){ [a[j-1],a[j]]=[a[j],a[j-1]]; j--; frames.push({a:a.slice(), c}); }
+      else break;
+    }
+  }
+  frames.push({a:a.slice(), c});
+  return frames;
+}
+function recMerge(a0){
+  const a = a0.slice(), frames = [{a:a.slice(), c:0}];
+  let c = 0;
+  function ms(lo, hi){
+    if(hi-lo<2) return;
+    const mid = (lo+hi)>>1;
+    ms(lo,mid); ms(mid,hi);
+    const merged = [];
+    let i = lo, j = mid;
+    while(i<mid && j<hi){ c++; merged.push(a[i]<=a[j] ? a[i++] : a[j++]); }
+    while(i<mid) merged.push(a[i++]);
+    while(j<hi) merged.push(a[j++]);
+    for(let k2=0;k2<merged.length;k2++) a[lo+k2] = merged[k2];
+    frames.push({a:a.slice(), c});
+  }
+  ms(0, a.length);
+  frames.push({a:a.slice(), c});
+  return frames;
+}
+function recQuick(a0){
+  const a = a0.slice(), frames = [{a:a.slice(), c:0}];
+  let c = 0;
+  function qs(lo, hi){
+    if(lo>=hi) return;
+    const p = a[hi];
+    let i = lo;
+    for(let j=lo;j<hi;j++){
+      c++;
+      if(a[j]<p){ [a[i],a[j]]=[a[j],a[i]]; i++; frames.push({a:a.slice(), c}); }
+    }
+    [a[i],a[hi]]=[a[hi],a[i]]; frames.push({a:a.slice(), c});
+    qs(lo,i-1); qs(i+1,hi);
+  }
+  qs(0,a.length-1);
+  frames.push({a:a.slice(), c});
+  return frames;
+}
+let srBase = shuffled();
+let srRuns = null, srFrame = 0, srPlaying = false, srRaf = 0;
+function srBuild(){
+  srRuns = [
+    {name:'bubble  O(n²)', col:COL.err, frames:recBubble(srBase)},
+    {name:'insertion  O(n²)', col:COL.net, frames:recInsertion(srBase)},
+    {name:'merge  O(n·log n)', col:COL.mem, frames:recMerge(srBase)},
+    {name:'quick  O(n·log n)', col:COL.ok, frames:recQuick(srBase)}
+  ];
+  srFrame = 0;
+}
+srBuild();
+const srFig = fig('srCan', 0.52, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const laneH = o.h/4;
+  srRuns.forEach((r,li) => {
+    const fi = Math.min(srFrame, r.frames.length-1);
+    const f = r.frames[fi];
+    const done = fi === r.frames.length-1;
+    const y0 = li*laneH + 8;
+    const bw = (o.w*0.7)/SN;
+    f.a.forEach((v,i) => {
+      const x = o.w*0.02 + i*bw;
+      const h = (v/SN)*(laneH-30);
+      ctx.fillStyle = done ? 'rgba(126,224,163,.6)' : r.col;
+      ctx.globalAlpha = done ? 0.85 : 0.75;
+      ctx.fillRect(x, y0+(laneH-30)-h, bw*0.8, h);
+      ctx.globalAlpha = 1;
+    });
+    text(ctx, r.name, o.w*0.74, y0+laneH*0.28, r.col, 12.5, 'left', true);
+    mono(ctx, f.c + ' comparisons', o.w*0.74, y0+laneH*0.55, done?COL.ok:COL.dim, 12, 'left', done);
+    if(done) text(ctx, '✓ sorted', o.w*0.965, y0+laneH*0.28, COL.ok, 11.5, 'right', true);
+  });
+});
+function srTick(){
+  srFrame += 2;
+  srFig.draw();
+  const allDone = srRuns.every(r => srFrame >= r.frames.length-1);
+  if(allDone){
+    srPlaying = false;
+    const c = srRuns.map(r => r.frames[r.frames.length-1].c);
+    $('srRead').innerHTML = 'final comparison counts — bubble: <b>' + c[0] + '</b> · insertion: <b>' + c[1] +
+      '</b> · merge: <b>' + c[2] + '</b> · quick: <b>' + c[3] +
+      '</b>. n·log₂n = 24×4.58 ≈ <b>110</b>; n²/2 = <b>288</b> — theory, confirmed by the meter.';
+    return;
+  }
+  srRaf = requestAnimationFrame(srTick);
+}
+$('srRun').addEventListener('click', () => {
+  if(srPlaying) return;
+  srPlaying = true;
+  if(srFrame >= Math.max(...srRuns.map(r=>r.frames.length))-1){ srBuild(); }
+  if(RM){ srFrame = 1e9; srTick(); return; }
+  srRaf = requestAnimationFrame(srTick);
+});
+$('srReset').addEventListener('click', () => {
+  cancelAnimationFrame(srRaf); srPlaying = false;
+  srBase = shuffled(); srBuild(); srFig.draw();
+  $('srRead').textContent = 'fresh shuffle loaded — press race.';
+});
+
+/* ============ CH1: binary search ============ */
+const BS_A = Array.from({length:31}, (_,i) => 3*i+2); // 2,5,8,...92
+let bsTarget = 47, bsLo = 0, bsHi = 30, bsProbes = 0, bsFound = -1;
+function bsNewTarget(){
+  bsTarget = BS_A[Math.floor(rnd()*31)];
+  bsLo = 0; bsHi = 30; bsProbes = 0; bsFound = -1;
+}
+const bsFig = fig('bsCan', 0.3, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const bw = (o.w*0.92)/31;
+  const y = o.h*0.36;
+  BS_A.forEach((v,i) => {
+    const x = o.w*0.04 + i*bw;
+    const inRange = i>=bsLo && i<=bsHi;
+    const isFound = i===bsFound;
+    ctx.fillStyle = isFound ? 'rgba(126,224,163,.5)' : inRange ? 'rgba(91,200,245,.15)' : 'rgba(143,163,200,.04)';
+    ctx.strokeStyle = isFound ? COL.ok : inRange ? 'rgba(91,200,245,.5)' : 'rgba(143,163,200,.15)';
+    ctx.lineWidth = isFound?2:1;
+    ctx.beginPath(); ctx.roundRect(x, y, bw*0.84, o.h*0.3, 4); ctx.fill(); ctx.stroke();
+    mono(ctx, String(v), x+bw*0.42, y+o.h*0.15, isFound?COL.ok:inRange?COL.text:COL.faint, Math.min(11, bw*0.4), 'center');
+  });
+  if(bsFound<0 && bsLo<=bsHi){
+    const mid = (bsLo+bsHi)>>1;
+    const x = o.w*0.04 + mid*bw + bw*0.42;
+    text(ctx, '▼ next probe', x, y-16, COL.cpu, 11, 'center', true);
+  }
+  text(ctx, 'target: ' + bsTarget, o.w*0.5, o.h*0.85, COL.cpu, 13, 'center', true);
+  $('bsRead').innerHTML = bsFound>=0 ?
+    'found at index <b>' + bsFound + '</b> in <b>' + bsProbes + '</b> probes (linear scan would average ~16).' :
+    'searching for <b>' + bsTarget + '</b> in [' + bsLo + '…' + bsHi + '] (' + (bsHi-bsLo+1) + ' candidates left) — probes so far: <b>' + bsProbes + '</b>';
+});
+$('bsStep').addEventListener('click', () => {
+  if(bsFound>=0 || bsLo>bsHi) return;
+  const mid = (bsLo+bsHi)>>1;
+  bsProbes++;
+  if(BS_A[mid]===bsTarget) bsFound = mid;
+  else if(BS_A[mid]<bsTarget) bsLo = mid+1;
+  else bsHi = mid-1;
+  bsFig.draw();
+});
+$('bsReset').addEventListener('click', () => { bsNewTarget(); bsFig.draw(); });
+
+/* ============ CH2: BFS/DFS ============ */
+const GW = 14, GH = 8;
+const WALLS = new Set(['3,1','3,2','3,3','3,4','7,3','7,4','7,5','7,6','10,1','10,2','10,3','5,6','6,6','11,5','11,6']);
+const START = [1,4], GOAL = [12,2];
+let gsMode = 'bfs';
+const gb2 = $('gsBtns');
+[['BFS (queue) — ripple', 'bfs'], ['DFS (stack) — tunnel', 'dfs']].forEach((m,i) => {
+  const b = document.createElement('button');
+  b.textContent = m[0]; b.dataset.m = m[1];
+  if(i===0) b.classList.add('on');
+  b.addEventListener('click', () => {
+    gsMode = m[1];
+    gb2.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x.dataset.m===gsMode));
+    gsBuild(); gsFig.draw();
+  });
+  gb2.appendChild(b);
+});
+let gsOrder = [], gsShown = 0, gsFoundAt = -1;
+function gsBuild(){
+  gsOrder = []; gsShown = 0; gsFoundAt = -1;
+  const seen = new Set([START.join(',')]);
+  const frontier = [[...START]];
+  while(frontier.length){
+    const cur = gsMode==='bfs' ? frontier.shift() : frontier.pop();
+    gsOrder.push(cur);
+    if(cur[0]===GOAL[0] && cur[1]===GOAL[1]){ gsFoundAt = gsOrder.length; break; }
+    const dirs = [[1,0],[0,1],[-1,0],[0,-1]];
+    for(const [dx,dy] of dirs){
+      const nx = cur[0]+dx, ny = cur[1]+dy;
+      const k = nx+','+ny;
+      if(nx<0||ny<0||nx>=GW||ny>=GH||WALLS.has(k)||seen.has(k)) continue;
+      seen.add(k); frontier.push([nx,ny]);
+    }
+  }
+  gsShown = gsOrder.length; // meaningful default: fully explored
+}
+gsBuild();
+const gsFig = fig('gsCan', 0.44, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const cell = Math.min(o.w*0.92/GW, o.h*0.86/GH);
+  const x0 = (o.w - cell*GW)/2, y0 = (o.h - cell*GH)/2 - 6;
+  for(let x=0;x<GW;x++) for(let y=0;y<GH;y++){
+    const k = x+','+y;
+    ctx.fillStyle = WALLS.has(k) ? 'rgba(143,163,200,.4)' : 'rgba(143,163,200,.05)';
+    ctx.fillRect(x0+x*cell+1, y0+y*cell+1, cell-2, cell-2);
+  }
+  for(let i=0;i<gsShown && i<gsOrder.length;i++){
+    const [x,y] = gsOrder[i];
+    const f = i/Math.max(1,gsOrder.length-1);
+    ctx.fillStyle = gsMode==='bfs' ? 'rgba(91,200,245,'+(0.15+0.55*f)+')' : 'rgba(255,127,178,'+(0.15+0.55*f)+')';
+    ctx.fillRect(x0+x*cell+1, y0+y*cell+1, cell-2, cell-2);
+  }
+  // start/goal
+  ctx.fillStyle = COL.ok; ctx.fillRect(x0+START[0]*cell+3, y0+START[1]*cell+3, cell-6, cell-6);
+  mono(ctx, 'S', x0+START[0]*cell+cell/2, y0+START[1]*cell+cell/2, '#0c1322', 12, 'center', true);
+  ctx.fillStyle = COL.cpu; ctx.fillRect(x0+GOAL[0]*cell+3, y0+GOAL[1]*cell+3, cell-6, cell-6);
+  mono(ctx, 'G', x0+GOAL[0]*cell+cell/2, y0+GOAL[1]*cell+cell/2, '#0c1322', 12, 'center', true);
+  const done = gsShown >= gsOrder.length;
+  $('gsRead').innerHTML = (gsMode==='bfs' ?
+    '<b style="color:var(--mem)">BFS</b>: even rings — the moment G is reached, the ring number IS the shortest distance.' :
+    '<b style="color:var(--conc)">DFS</b>: one corridor at a time — reaches G eventually, with no distance guarantee.') +
+    (done ? ' Visited <b>' + (gsFoundAt>0?gsFoundAt:gsOrder.length) + '</b> cells before finding G.' : '');
+});
+let gsTimer = 0;
+$('gsPlay').addEventListener('click', () => {
+  clearInterval(gsTimer);
+  gsShown = 0;
+  gsTimer = setInterval(() => {
+    gsShown += 2;
+    gsFig.draw();
+    if(gsShown >= gsOrder.length) clearInterval(gsTimer);
+  }, RM ? 0 : 60);
+});
+$('gsReset').addEventListener('click', () => { clearInterval(gsTimer); gsBuild(); gsFig.draw(); });
+
+/* ============ CH3: Dijkstra ============ */
+const DJ_N = {A:{x:0.12,y:0.3}, B:{x:0.34,y:0.14}, C:{x:0.34,y:0.52}, D:{x:0.58,y:0.3}, E:{x:0.8,y:0.46}};
+const DJ_E = [['A','B',4],['A','C',1],['C','B',2],['B','D',5],['C','D',8],['D','E',3],['C','E',10]];
+let djDist, djSettled, djSteps, djStep;
+function djBuild(){
+  // precompute settle order + dist snapshots
+  const dist = {A:0,B:Infinity,C:Infinity,D:Infinity,E:Infinity};
+  const settled = new Set();
+  djSteps = [{dist:{...dist}, settled:new Set(), note:'start: dist[A]=0, everything else ∞'}];
+  while(settled.size < 5){
+    let u = null, best = Infinity;
+    for(const k in dist) if(!settled.has(k) && dist[k]<best){ best = dist[k]; u = k; }
+    if(u===null) break;
+    settled.add(u);
+    let relaxed = [];
+    for(const [a,b,w] of DJ_E){
+      const pairs = [[a,b],[b,a]];
+      for(const [x,y] of pairs){
+        if(x===u && !settled.has(y) && dist[u]+w < dist[y]){
+          dist[y] = dist[u]+w; relaxed.push(y+'='+dist[y]);
+        }
+      }
+    }
+    djSteps.push({dist:{...dist}, settled:new Set(settled),
+      note:'settled ' + u + ' (dist ' + dist[u] + ')' + (relaxed.length ? ' → relaxed: ' + relaxed.join(', ') : ' — no improvements')});
+  }
+  djStep = 0;
+}
+djBuild();
+const djFig = fig('djCan', 0.44, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const st = djSteps[djStep];
+  // edges
+  for(const [a,b,w] of DJ_E){
+    const p = DJ_N[a], q = DJ_N[b];
+    lineAt(ctx, o.w*p.x, o.h*p.y, o.w*q.x, o.h*q.y, 'rgba(143,163,200,.4)', 1.6);
+    mono(ctx, String(w), o.w*(p.x+q.x)/2 + 6, o.h*(p.y+q.y)/2 - 8, COL.net, 11.5, 'center', true);
+  }
+  // nodes
+  for(const k in DJ_N){
+    const p = DJ_N[k];
+    const isSet = st.settled.has(k);
+    dot(ctx, o.w*p.x, o.h*p.y, 17, isSet ? 'rgba(126,224,163,.95)' : 'rgba(143,163,200,.5)');
+    mono(ctx, k, o.w*p.x, o.h*p.y, '#0c1322', 13, 'center', true);
+    const d = st.dist[k];
+    mono(ctx, d===Infinity ? '∞' : String(d), o.w*p.x, o.h*p.y - 27,
+      d===Infinity ? COL.faint : isSet ? COL.ok : COL.cpu, 13, 'center', true);
+  }
+  text(ctx, 'green = settled (final) · yellow = tentative', o.w*0.5, o.h*0.92, COL.dim, 11.5, 'center');
+  $('djRead').innerHTML = 'step ' + djStep + '/' + (djSteps.length-1) + ': ' + st.note +
+    (djStep===djSteps.length-1 ? ' — <b style="color:var(--ok)">done: shortest A→E = 11, via A→C(1)→B(3)→D(8)→E(11).</b>' : '');
+});
+$('djStep').addEventListener('click', () => { djStep = Math.min(djSteps.length-1, djStep+1); djFig.draw(); });
+$('djReset').addEventListener('click', () => { djStep = 0; djFig.draw(); });
+
+/* ============ CH4: DP ============ */
+function fibVal(n){ let a=0,b=1; for(let i=0;i<n;i++){ [a,b]=[b,a+b]; } return a; }
+const dpFig = fig('dpCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const n = +$('dpN').value;
+  const naive = 2*fibVal(n+1)-1;     // calls of naive fib(n) = 2*fib(n+1)-1
+  const memo = 2*n-1 <= 0 ? 1 : (n+1) + (n-1);   // ~2n-ish: n+1 unique computes + n-1 cache hits; use exact: calls = 2n-1 for n>=2
+  const memoCalls = n<2 ? 1 : 2*n-1;
+  const pl = 60, pr = 20;
+  const lgMax = Math.log10(2*fibVal(31)); // headroom
+  const X0 = o.w*0.3, X1 = o.w*0.92;
+  function bar(y, v, col, lbl){
+    const w = Math.max(4, Math.log10(v)/lgMax*(X1-X0));
+    ctx.fillStyle = col; ctx.globalAlpha = 0.75;
+    ctx.beginPath(); ctx.roundRect(X0, y, w, o.h*0.16, 6); ctx.fill(); ctx.globalAlpha = 1;
+    text(ctx, lbl, X0-10, y+o.h*0.08, COL.dim, 12.5, 'right');
+    mono(ctx, v.toLocaleString('en-US') + ' calls', X0+w+10, y+o.h*0.08, col, 12.5, 'left', true);
+  }
+  bar(o.h*0.2, naive, COL.err, 'naive');
+  bar(o.h*0.52, memoCalls, COL.ok, 'memoized');
+  text(ctx, '(log scale)', o.w*0.61, o.h*0.06, COL.faint, 10.5, 'center');
+  text(ctx, 'speedup: ' + Math.round(naive/memoCalls).toLocaleString('en-US') + '×', o.w*0.61, o.h*0.88, COL.cpu, 13.5, 'center', true);
+  $('dpRead').innerHTML = 'fib(' + n + ') = <b>' + fibVal(n).toLocaleString('en-US') + '</b>. naive: <b>' +
+    naive.toLocaleString('en-US') + '</b> calls (= 2·fib(n+1)−1, exponential); memoized: <b>' + memoCalls +
+    '</b> (= 2n−1, linear). Same answer, same code shape, one Map.';
+});
+$('dpN').addEventListener('input', () => { $('dpNO').value = $('dpN').value; dpFig.draw(); });
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

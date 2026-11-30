@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotify-like streaming · System Design in Practice</title>
+<style>
+:root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --mem:#5bc8f5; --cpu:#ffc94d; --conc:#ff7fb2; --abs:#c39bff;
+    --net:#ffa06e; --ok:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono:Consolas, Menlo, "Courier New", monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:170px; accent-color:var(--cpu); cursor:pointer}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text)}
+  pre.code{font-family:var(--mono); font-size:12.6px; line-height:1.6; background:var(--panel2);
+      border:1px solid var(--line); border-radius:9px; padding:13px 15px; overflow-x:auto; color:#cdd8ee; margin-top:10px}
+  pre.code .k{color:var(--conc)} pre.code .f{color:var(--mem)} pre.code .s{color:var(--ok)}
+  pre.code .c{color:var(--faint)} pre.code .n{color:var(--cpu)}
+  table{border-collapse:collapse; width:100%; font-size:13px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:6px 9px; text-align:center}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  td.l{text-align:left}
+  .tablewrap{overflow-x:auto}
+  .gatebtns{display:flex; gap:8px; flex-wrap:wrap}
+  .gatebtns button{background:var(--panel2); color:var(--dim); border:1px solid var(--line);
+      border-radius:8px; padding:6px 14px; font-size:13px; cursor:pointer}
+  .gatebtns button.on{color:var(--ink); background:var(--cpu); border-color:var(--cpu); font-weight:600}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:40ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ok)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 15px}
+  .card h3{font-size:14px; margin-bottom:6px}
+  .card p{font-size:13px; color:var(--dim); line-height:1.5}
+  .cards .card:nth-child(4){grid-column:1 / -1}
+  @media (max-width:860px){
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .cards .card:nth-child(4){grid-column:auto}
+  }
+  @media (max-width:520px){.cards{grid-template-columns:1fr}}
+  .trip{display:block; width:100%; max-width:640px; height:auto; margin:0 auto;
+      background:var(--panel2); border-radius:9px}
+  section[id]{scroll-margin-top:50px}
+  .surface{display:block;width:100%;background:var(--panel2);border-radius:9px}
+  .svg-node{cursor:pointer}
+  .svg-node:focus-visible rect{stroke:var(--text);stroke-width:3px}
+  .footlinks a,.caption a,.lead a,.how a{color:var(--mem)}
+  .pill{text-decoration:none}
+  .pill:hover,.pill:focus-visible{border-color:var(--mem);color:var(--mem)}
+  :focus-visible{outline:2px solid var(--mem);outline-offset:3px}
+  .ctl{max-width:100%;flex-wrap:wrap}
+  button.play[aria-pressed="true"]{border-color:var(--cpu);color:var(--cpu)}
+  button.play:disabled{opacity:.55;cursor:default}
+  .how{font-size:13px;color:var(--dim);margin:16px 0 0}
+  .how b{color:var(--text)}
+  .code code{font:inherit}
+  .demo-url{overflow-wrap:anywhere;white-space:normal;display:block;margin-top:8px;font:12px/1.6 var(--mono);color:var(--mem)}
+  .exercises{margin:10px 0 0 22px;color:var(--dim);font-size:14.5px}
+  .exercises li+li{margin-top:7px}
+  .api-exchange{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+  .api-exchange pre{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}
+  .api-exchange h4{font-size:13px;color:var(--mem)}
+  #api .controls select{max-width:100%;min-width:0}
+  @media(max-width:680px){.api-exchange{grid-template-columns:minmax(0,1fr)}}
+  .footer nav{position:static;border:0;background:none;backdrop-filter:none}
+  select{border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--text);padding:5px;font:inherit}
+  @media(max-width:500px){
+    .controls{gap:10px;padding:9px}
+    .figure{padding:10px}
+    input[type=range]{width:112px}
+    .chapnum{pointer-events:none}
+  }
+</style>
+</head>
+<body>
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Practice</b> hub</a>
+  <a href="01-framework-and-estimation.html">← Framework</a>
+  <a href="#paths"><b>1</b> Paths</a><a href="#access"><b>2</b> Signed URLs</a>
+  <a href="#schema"><b>3</b> Schema</a><a href="#api"><b>4</b> API design</a><a href="#edge"><b>5</b> CDN</a>
+  <a href="#scale"><b>6</b> Scale</a><a href="#recap">Recap</a>
+  <a href="03-booking-reservations.html">Booking →</a>
+</div></nav>
+<main>
+<header class="hero-head" id="top">
+  <div class="kicker">System Design in Practice · 02 of 04</div>
+  <h1>Spotify-like streaming:<br>follow the audio bytes</h1>
+  <p class="sub">A listener taps Play. The service looks up a few fields, checks permission and hands back a URL. The player can now fetch megabytes of music. Which part of that trip should scale with every minute of listening?</p>
+  <div class="figure">
+    <div class="fighead"><h3>The weight of a music catalog</h3><span class="credit">raw storage · decimal units</span></div>
+    <canvas id="catalogChart" role="img" aria-label="Raw storage for audio, song metadata and user profiles on a logarithmic scale. Exact values follow the controls."></canvas>
+    <div class="controls">
+      <label class="ctl">Encoding <select id="bitrate"><option value="64">64 kbps</option><option value="128" selected>128 kbps</option><option value="320">320 kbps</option></select></label>
+      <button type="button" class="play" id="catalogPlay" aria-pressed="false">▶ Compare encodings</button>
+    </div>
+    <p class="readout" id="catalogRead"></p>
+    <p class="caption">Each equal step across the chart means ten times as many bytes. The estimate holds track duration fixed and uses one encoding. A deployed service may keep several renditions, replicas and backups. AAC and Vorbis are lossy codecs. Ogg is the container commonly used for Vorbis.</p>
+  </div>
+</header>
+<section class="chapter" id="paths">
+  <div class="chapnum" aria-hidden="true">1</div><div class="kicker">Chapter 1 · request paths</div>
+  <h2>Separate permission from playback</h2>
+  <p class="lead">A load balancer forwards a small request to a healthy API replica. A verified JSON Web Token identifies the caller. The API still has to check whether that listener may play this track or that artist may upload it. Walk through the read and write paths separately.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Trace a play or an upload</h3><span class="credit">control requests and media transfers</span></div>
+    <svg class="surface" id="pathGraph" role="img" aria-label="Sequence of the selected streaming path. The current step is explained below."></svg>
+    <div class="controls">
+      <div class="gatebtns" aria-label="Request path"><button type="button" id="readPath" class="on" aria-pressed="true">Listener plays</button><button type="button" id="writePath" aria-pressed="false">Artist uploads</button></div>
+      <button type="button" class="play" id="pathStep">Next step →</button>
+      <button type="button" class="play" id="pathPlay" aria-pressed="false">▶ Play path</button>
+      <button type="button" class="play" id="pathReset">Restart</button>
+    </div>
+    <p class="readout" id="pathRead" aria-live="polite"></p>
+    <p class="caption">The read path here starts with a private object origin. <a href="#edge">Chapter 5</a> adds an edge cache. The upload path stages bytes privately so a worker can inspect the actual media before exposing it in the catalog.</p>
+  </div>
+  <p class="how"><b>How to use</b> · Call this Node 20+ client function with an API access token, your service origin and a song ID. The API returns a short-lived playback URL after checking rights.</p>
+  <pre class="code"><code><span class="k">async function</span> <span class="f">firstChunk</span>(apiOrigin, token, songId) {
+  const id = encodeURIComponent(songId);
+  const info = await fetch(new URL(`/songs/${id}`, apiOrigin), {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  if (!info.ok) throw new Error(`Playback denied: ${info.status}`);
+  const { url } = await info.json();
+  const chunk = await fetch(url, { headers: { Range: <span class="s">'bytes=0-65535'</span> } });
+  if (chunk.status !== 206) throw new Error(`Range response: ${chunk.status}`);
+  return new Uint8Array(await chunk.arrayBuffer());
+}</code></pre>
+  <p class="caption">A failed catalog write after an upload can leave an orphaned object. Keep unverified uploads under a staging prefix with a lifecycle rule. Publish the durable object first, then commit the metadata pointer. An outbox row in the same SQL transaction lets a worker retry cache invalidation.</p>
+</section>
+<section class="chapter" id="access">
+  <div class="chapnum" aria-hidden="true">2</div><div class="kicker">Chapter 2 · delegated access</div>
+  <h2>Give the player a short-lived URL</h2>
+  <p class="lead">A pre-signed URL grants a bearer permission to make a particular request against one object. The storage service verifies the signature, the method, the object key and the expiry when a request starts. A later request for another chunk must pass those checks again.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Issue a grant and try it against the object store</h3><span class="credit">offline model · no credentials</span></div>
+    <svg class="surface" id="grantGraph" role="img" aria-label="Expiry clock and result of the most recent request using the demo URL."></svg>
+    <div class="controls">
+      <label class="ctl">Grant method <select id="grantMethod"><option>GET</option><option>PUT</option></select></label>
+      <label class="ctl">Lifetime <input id="grantTtl" type="range" min="3" max="30" value="12"><output id="ttlLabel" for="grantTtl"></output></label>
+      <button type="button" class="play" id="issueGrant">Generate URL</button>
+      <button type="button" class="play" id="tryGet">GET range</button>
+      <button type="button" class="play" id="tryPut">PUT object</button>
+      <button type="button" class="play" id="advanceClock">Advance to expiry</button>
+    </div>
+    <code class="demo-url" id="demoUrl"></code>
+    <p class="readout" id="grantRead" aria-live="polite"></p>
+    <p class="caption">The model checks a local grant record and uses a simulated URL. The real signer below runs on a trusted server after authorization. Its role needs only the object permissions required. Anyone holding a valid link can reuse it until it expires, subject to the signer's effective permissions and credential lifetime.</p>
+  </div>
+  <p class="how"><b>How to use</b> · Import these functions into a Node ES module with AWS SDK v3, AWS_REGION, AUDIO_BUCKET and role credentials configured. Take the playback key from an authorized catalog row. Keep the server-assigned staging key with the upload record.</p>
+  <pre class="code"><code><span class="k">import</span> { randomUUID } from 'node:crypto';
+import { S3Client, GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+const s3 = new S3Client({ region: process.env.AWS_REGION,
+  requestChecksumCalculation: 'WHEN_REQUIRED' });
+const Bucket = process.env.AUDIO_BUCKET;
+
+export async function <span class="f">playbackUrl</span>(publishedKey) {
+  const cmd = new GetObjectCommand({ Bucket, Key: publishedKey });
+  return getSignedUrl(s3, cmd, { expiresIn: 120 });
+}
+export async function <span class="f">uploadSlot</span>() {
+  const key = `staging/${randomUUID()}`;
+  const cmd = new PutObjectCommand({ Bucket, Key: key });
+  return { key, url: await getSignedUrl(s3, cmd, { expiresIn: 300 }) };
+}</code></pre>
+  <p class="how"><b>How to use</b> · Set PLAY_URL to a fresh GET link and UPLOAD_URL to a fresh PUT link. These shell commands send the signed URL intact. The GET requests an inclusive byte interval.</p>
+  <pre class="code"><code>curl -i -H <span class="s">'Range: bytes=0-65535'</span> "$PLAY_URL" -o first-range.http
+curl --fail --upload-file song.ogg "$UPLOAD_URL"</code></pre>
+  <p class="caption">For a long enough song, the GET returns <code>206 Partial Content</code>, a <code>Content-Range</code> header and 65,536 bytes. Expiry during an accepted download can allow it to finish. A new request after expiry needs a fresh URL. A browser player on another origin also needs an appropriate storage CORS policy. <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html">S3 pre-signed requests</a> · <a href="https://www.rfc-editor.org/rfc/rfc9110#section-14">HTTP range semantics</a></p>
+</section>
+<section class="chapter" id="schema">
+  <div class="chapnum" aria-hidden="true">3</div><div class="kicker">Chapter 3 · relational metadata</div>
+  <h2>Give playlists an order and songs a stable key</h2>
+  <p class="lead">Open a playlist and you need the owner's name, a sequence of tracks and the artists credited on each one. SQL joins express these relationships directly. The song row stores a durable object key. The API signs it on demand so an expiring URL never becomes permanent metadata.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Explore the catalog tables</h3><span class="credit">select a table to follow its keys</span></div>
+    <svg class="surface" id="schemaGraph" role="group" aria-label="Interactive catalog relationship diagram. Select a table to see its keys and connections."></svg>
+    <p class="readout" id="schemaRead" aria-live="polite"></p>
+    <p class="caption">Each arrow points from the table that has the foreign key to its parent. One artist can perform many songs, and one song can credit several artists. A playlist may deliberately contain the same song twice at different positions.</p>
+  </div>
+  <p class="how"><b>How to use</b> · Run the DDL once in an empty PostgreSQL schema. Playlist positions are positive and unique within each list. The title and artist indexes support equality lookups.</p>
+  <pre class="code"><code><span class="k">CREATE TABLE</span> users (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, handle text NOT NULL UNIQUE
+);
+CREATE TABLE artists (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, name text NOT NULL
+);
+CREATE TABLE songs (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  title text NOT NULL, object_key text NOT NULL UNIQUE,
+  duration_ms integer NOT NULL CHECK (duration_ms &gt; 0)
+);
+CREATE TABLE playlists (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  owner_id bigint NOT NULL REFERENCES users(id), name text NOT NULL,
+  is_public boolean NOT NULL DEFAULT false
+);
+CREATE TABLE playlist_items (
+  playlist_id bigint NOT NULL REFERENCES playlists(id) ON DELETE CASCADE,
+  position integer NOT NULL CHECK (position &gt; 0), song_id bigint NOT NULL REFERENCES songs(id),
+  PRIMARY KEY (playlist_id, position)
+);
+CREATE TABLE artist_songs (
+  artist_id bigint NOT NULL REFERENCES artists(id), song_id bigint NOT NULL REFERENCES songs(id),
+  PRIMARY KEY (artist_id, song_id)
+);
+CREATE INDEX ON playlists (owner_id, id DESC);
+CREATE INDEX ON songs (title);
+CREATE INDEX ON artists (name);
+CREATE INDEX ON playlist_items (song_id);
+CREATE INDEX ON artist_songs (song_id);</code></pre>
+  <p class="how"><b>How to use</b> · Prepare this read and pass a playlist ID in <code>EXECUTE</code>. Grouping by position preserves repeat plays. The left joins keep tracks that have no artist credit yet.</p>
+  <pre class="code"><code><span class="k">PREPARE</span> track_list(bigint) AS
+SELECT i.position, s.title, string_agg(a.name, ', ' ORDER BY a.name) AS credits
+FROM playlist_items AS i JOIN songs AS s ON s.id = i.song_id
+LEFT JOIN artist_songs AS x ON x.song_id = s.id
+LEFT JOIN artists AS a ON a.id = x.artist_id
+WHERE i.playlist_id = $1
+GROUP BY i.position, s.id, s.title ORDER BY i.position;
+EXECUTE track_list(1);</code></pre>
+</section>
+<section class="chapter" id="api">
+  <div class="chapnum" aria-hidden="true">4</div><div class="kicker">Chapter 4 · API design</div>
+  <h2>What does the player send when you tap Play?</h2>
+  <p class="lead">Searching returns a list of recordings. Opening one returns metadata and a signed URL. A separate event records a play once listening starts. Keeping these calls distinct lets someone browse the catalog without changing a song’s play count.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Explore the streaming API</h3><span class="credit">local request and response examples</span></div>
+    <div class="controls">
+      <label class="ctl">Endpoint <select id="apiEndpoint"></select></label>
+      <label class="ctl">Scenario <select id="apiScenario"><option value="first">First request</option><option value="retry">Retry the same request</option><option value="expired">Expired access token</option></select></label>
+    </div>
+    <p class="readout" id="apiPurpose"></p>
+    <div class="api-exchange">
+      <div><h4>Client request</h4><pre class="code" id="apiRequest"></pre></div>
+      <div><h4>Server response</h4><pre class="code" id="apiResponse"></pre></div>
+    </div>
+    <p class="readout" id="apiRead" role="status"></p>
+    <p class="caption">The retry assumes the server finished the first request and its reply was lost. Compare creating a playlist with replacing its order. Example tokens and media signatures are placeholders.</p>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>Name the resource</h3><p>Use plural collections such as <code>/songs</code> and <code>/playlists</code>. Nest a collection when the parent matters, as in <code>/artists/{id}/songs</code>. <code>/users/me</code> resolves to the authenticated listener. A GET carries filters in its query string.</p></div>
+    <div class="card"><h3>Choose a page boundary</h3><p><code>limit</code> caps the result count. <code>offset</code> skips earlier rows. If a new like arrives at the top between pages, the next offset can repeat a song. Deep offsets also cost work. For a large library, return an opaque cursor for the last <code>(liked_at, song_id)</code> pair and seek past it in the same indexed order.</p></div>
+    <div class="card"><h3>Check access at the boundary</h3><p>Verify the bearer JWT’s signature against a trusted key, allowed algorithm, issuer, audience and expiry. Resolve its subject to a local account, then check track rights or playlist ownership. An expired token gets <code>401</code>. A signed-in listener lacking rights gets <code>403</code>. Clients branch on the stable JSON error code.</p></div>
+  </div>
+  <p class="caption">GET reads are safe to repeat. PUT replaces a resource’s state, and DELETE removes it. Repeating either has the same intended effect even if a response changes. POST has no general retry guarantee. A unique listener–song row can make a like retryable. A durable, unique client event ID can do the same for play analytics. <a href="https://www.rfc-editor.org/rfc/rfc9110#section-9.2.2">HTTP method semantics</a></p>
+  <p class="how"><b>How to use</b> · In a Node 20+ ES module with Express 5, mount <code>app.use(playlistRoutes(pool, requireListener))</code>. Supply a node-postgres pool pointed at the <a href="#schema">catalog schema</a> and authentication middleware that verifies the JWT and sets <code>req.user.id</code> to its local user ID. Mount your JSON error handler last for parse and database errors.</p>
+  <pre class="code"><code><span class="k">import</span> { Router, json } from 'express';
+
+export function <span class="f">playlistRoutes</span>(pool, requireListener) {
+  const router = Router();
+  const fields = 'id::text AS id, name, is_public AS "public"';
+  router.get('/users/me/playlists', requireListener, async (req, res) =&gt; {
+    const { limit = '20', before } = req.query;
+    const validLimit = typeof limit === 'string' &amp;&amp; /^(?:[1-9]\d?|100)$/.test(limit);
+    const validCursor = before === undefined || (typeof before === 'string'
+      &amp;&amp; /^[1-9]\d{0,18}$/.test(before) &amp;&amp; BigInt(before) &lt;= 9223372036854775807n);
+    if (!validLimit || !validCursor) return res.status(400).json({ error: {
+      code: 'invalid_page', message: 'Use limit 1–100 and a positive bigint cursor.'
+    } });
+    const size = Number(limit);
+    const { rows } = await pool.query(
+      `SELECT ${fields} FROM playlists WHERE owner_id = $1
+       AND ($2::bigint IS NULL OR playlists.id &lt; $2)
+       ORDER BY playlists.id DESC LIMIT $3`, [req.user.id, before ?? null, size + 1]
+    );
+    const items = rows.slice(0, size);
+    res.json({ items, nextCursor: rows.length &gt; size ? items.at(-1).id : null });
+  });
+  router.post('/playlists', requireListener, json(), async (req, res) =&gt; {
+    const { name, public: visible } = req.body ?? {};
+    if (typeof name !== 'string' || !name.trim() || typeof visible !== 'boolean') {
+      return res.status(400).json({ error: {
+        code: 'invalid_playlist', message: 'Supply a name and a boolean public flag.'
+      } });
+    }
+    const { rows } = await pool.query(
+      `INSERT INTO playlists (owner_id, name, is_public) VALUES ($1, $2, $3)
+       RETURNING ${fields}`, [req.user.id, name.trim(), visible]
+    );
+    res.location(`/playlists/${rows[0].id}`).status(201).json(rows[0]);
+  });
+  return router;
+}</code></pre>
+  <p class="caption">Send the explorer’s create body as JSON, then list playlists using the same token. Pass the returned <code>nextCursor</code> as <code>before</code> on the next GET. The extra row tells the server whether another page exists. A null cursor marks the end. Retrying the create POST inserts another playlist. For safe retries, store a client idempotency key alongside the creation result in the same transaction. <a href="https://expressjs.com/en/guide/error-handling/">Express error handling</a> · <a href="https://node-postgres.com/features/queries">node-postgres parameters</a></p>
+</section>
+<section class="chapter" id="edge">
+  <div class="chapnum" aria-hidden="true">5</div><div class="kicker">Chapter 5 · regional delivery</div>
+  <h2>Keep the songs people replay close to them</h2>
+  <p class="lead">A content delivery network (CDN) keeps copies near listeners. On a miss the edge fetches the object from the origin. On a hit it returns the local copy. When the cache fills, least recently used (LRU) eviction makes room by dropping the entry that has gone longest without a request.</p>
+  <div class="figure">
+    <div class="fighead"><h3>A regional edge with a finite shelf</h3><span class="credit">most recent → least recent</span></div>
+    <svg class="surface" id="edgeGraph" role="img" aria-label="LRU cache entries from most to least recently requested. The next eviction comes from the least recent end."></svg>
+    <div class="controls">
+      <label class="ctl">Edge slots <input id="edgeSlots" type="range" min="1" max="6" value="3"><output id="slotLabel" for="edgeSlots"></output></label>
+      <label class="ctl">Track <select id="songChoice"></select></label>
+      <button type="button" class="play" id="manualSong">Request track</button>
+      <button type="button" class="play" id="sampleSong">Next listener</button>
+      <button type="button" class="play" id="edgePlay" aria-pressed="false">▶ Play traffic</button>
+      <button type="button" class="play" id="edgeReset">Reset trace</button>
+    </div>
+    <p class="readout" id="edgeRead"></p>
+    <p class="caption">“Next listener” samples the same seeded, popularity-weighted sequence after each reset. Try the same sequence with different slot counts. Each miss fetches one equal-sized object here. Real edges can cache segments and operate under byte limits, TTLs and provider-specific eviction policies.</p>
+  </div>
+  <p class="how"><b>How to use</b> · Run this in Node 20+ to see two tracks compete for an edge slot. Map iteration preserves insertion order. Re-inserting a key moves it to the newest end.</p>
+  <pre class="code"><code><span class="k">function</span> <span class="f">edgeCache</span>(slots) {
+  if (!Number.isInteger(slots) || slots &lt; 1) throw new RangeError('slots');
+  const entries = new Map();
+  return function request(key) {
+    const hit = entries.delete(key);
+    if (!hit &amp;&amp; entries.size === slots) entries.delete(entries.keys().next().value);
+    entries.set(key, true);
+    return { hit, newestFirst: [...entries.keys()].reverse() };
+  };
+}
+const request = edgeCache(2);
+process.stdout.write(JSON.stringify(['Dune','Tide','Dune','Reed'].map(request)));</code></pre>
+  <p class="caption">For private CDN playback, issue a CDN-signed viewer URL or cookie. The edge checks it before serving cached bytes and uses its own authorization to read the private origin. A direct S3 pre-signed URL is bound to the S3 request and cannot be converted into a CDN grant by swapping the host. Versioned object keys let old signed links keep their meaning when an artist replaces a track. <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-signed-urls.html">CloudFront signed URLs</a></p>
+</section>
+<section class="chapter" id="scale">
+  <div class="chapnum" aria-hidden="true">6</div><div class="kicker">Chapter 6 · scaling decisions</div>
+  <h2>Grow the path that is running out of room</h2>
+  <p class="lead">A slow first byte for distant listeners points toward regional edges. Busy API workers, long queues for SQL reads and exhausted primary write capacity each point somewhere else. Change the user count to walk through one possible order of upgrades.</p>
+  <div class="figure">
+    <div class="fighead"><h3>From the launch catalog to a global service</h3><span class="credit">illustrative milestones · raw and replicated bytes</span></div>
+    <svg class="surface" id="scaleGraph" role="img" aria-label="Scaling ladder showing enabled components as the modeled user and catalog counts increase."></svg>
+    <div class="controls">
+      <label class="ctl">Users <input id="scaleUsers" type="range" min="500000" max="50000000" step="500000" value="500000"><output id="scaleLabel" for="scaleUsers"></output></label>
+      <label class="ctl">Audio copies <input id="scaleCopies" type="range" min="1" max="3" value="1"><output id="copiesLabel" for="scaleCopies"></output></label>
+    </div>
+    <p class="readout" id="scaleRead"></p>
+    <p class="caption">The slider interpolates between two independent course assumptions, 30 million and 200 million songs. Each song uses 3 MB of audio and 100 B of core metadata. Each account uses 1 KB. Indexes, playlists, multiple encodings, replication metadata and backups would grow the totals. The rungs illustrate decisions, not measured traffic thresholds.</p>
+  </div>
+  <p class="how"><b>How to use</b> · Run this in Node 20+ with your own object count, byte size and explicit copy count. The output uses decimal terabytes. Price transfer separately using bytes listened to and cache misses.</p>
+  <pre class="code"><code><span class="k">function</span> <span class="f">audioStorage</span>(songs, bytesPerSong, copies) {
+  const raw = BigInt(songs) * BigInt(bytesPerSong);
+  const stored = raw * BigInt(copies);
+  return { rawTB: Number(raw) / 1e12, storedTB: Number(stored) / 1e12 };
+}
+process.stdout.write(JSON.stringify(audioStorage(200_000_000, 3_000_000, 2)));</code></pre>
+  <p class="caption">Stateless API replicas handle any request after checking its token. SQL read replicas can answer catalog browsing while the primary confirms playlist edits. Sharding by artist groups many catalog reads but a hit artist can concentrate traffic, and collaborative tracks cross ownership boundaries. Measure that distribution before splitting the database.</p>
+</section>
+<section class="chapter" id="recap">
+  <div class="kicker">Recap · streaming</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li>The encoded music accounts for almost all catalog bytes, so I size audio separately from SQL metadata.</li>
+    <li>A play request checks identity and rights once, then the player downloads ranges directly from storage or an authorized edge.</li>
+    <li>I give uploads private staging keys and publish a version only after its contents pass validation.</li>
+    <li>A playlist item owns its position, and a join table holds the credits for each song.</li>
+    <li>I can retry a PUT that sets the entire play order. A playlist-creation POST needs an idempotency key before I can retry it safely.</li>
+    <li>I page a changing library from its last ordered item and check ownership before returning private playlists.</li>
+    <li>A hot track lowers origin traffic when repeated plays arrive at the same edge before eviction.</li>
+    <li>I can justify an edge, API replica, read replica or shard by pointing to the measurement it should improve.</li>
+  </ul>
+  <h3 style="margin-top:26px">Hands-on exercises</h3>
+  <ol class="exercises">
+    <li>Generate a GET grant, send a PUT, then send a GET before and after expiry. Explain each response and identify the component that checks it.</li>
+    <li>Set the edge to two slots, reset, then request Dune, Tide, Dune and Reed. Predict the evicted track and check the resulting hit rate.</li>
+    <li>Move the scale slider to the largest catalog and set two audio copies. Compare the raw bytes with stored bytes, then explain why the user-profile estimate stayed the same when you changed the copy count.</li>
+    <li>Retry playlist creation, playlist replacement and a play event in the API explorer. Which request creates a duplicate? Identify the field or HTTP contract that protects each of the other two. Switch to an expired token and decide when a client should ask for a new one.</li>
+  </ol>
+  <div class="bridge"><p class="big">When two people want the same last room, what should happen between reading availability and writing a reservation?</p></div>
+</section>
+<footer class="footer">
+  <a class="pill" href="01-framework-and-estimation.html">← Framework &amp; estimation</a>
+  <a class="pill" href="index.html">Practice hub</a><a class="pill" href="03-booking-reservations.html">Booking reservations →</a>
+  <a class="pill" href="../stage05-databases.html">5 · Databases</a><a class="pill" href="../stage06-networking.html">6 · Networking</a>
+  <a class="pill" href="../stage13-security.html">13 · Security</a><a class="pill" href="../stage14-system-design.html">14 · System design</a>
+  <a class="pill" href="../stage15-performance.html">15 · Performance</a><a class="pill" href="../auth-explorer/readme.html">Auth Explorer</a>
+  <a class="pill" href="../api-battle/readme.html">API Battle Arena</a>
+</footer>
+</main>
+<script>
+'use strict';
+(() => {
+const COL = {mem:'#5bc8f5', cpu:'#ffc94d', conc:'#ff7fb2', abs:'#c39bff', net:'#ffa06e',
+  ok:'#7ee0a3', err:'#ff6b6b', slate:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300;
+    const asp = (typeof o.aspect === 'function') ? o.aspect(w) : o.aspect;
+    const h = Math.max(120, Math.round(w * asp));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+
+const amount = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
+const fmt = value => amount.format(value);
+const bytes = value => {
+  const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+  const exponent = Math.max(0, Math.min(units.length - 1, Math.floor(Math.log10(Math.max(1, value)) / 3)));
+  return fmt(value / 1000 ** exponent) + ' ' + units[exponent];
+};
+const svgNS = 'http://www.w3.org/2000/svg';
+function shape(parent, tag, attrs, content) {
+  const node = document.createElementNS(svgNS, tag);
+  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+  if (content !== undefined) node.textContent = content;
+  parent.appendChild(node);
+  return node;
+}
+function surface(id, height) {
+  const svg = $(id);
+  const width = Math.max(220, Math.round(svg.getBoundingClientRect().width));
+  svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+  svg.style.height = height + 'px';
+  svg.replaceChildren();
+  return {svg, width};
+}
+function label(parent, x, y, message, fill=COL.text, size=13, anchor='middle', bold=false) {
+  return shape(parent, 'text', {x, y, fill, 'text-anchor':anchor, 'dominant-baseline':'central',
+    'font-family':'system-ui, sans-serif', 'font-size':size, 'font-weight':bold ? 650 : 400}, message);
+}
+function box(parent, x, y, width, height, color, active=false) {
+  shape(parent, 'rect', {x,y,width,height,rx:7,fill:color,'fill-opacity':active ? .16 : .055,
+    stroke:color,'stroke-opacity':active ? 1 : .48,'stroke-width':active ? 2 : 1});
+}
+function arrow(parent, x1, y1, x2, y2, color) {
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  const wing = (sign) => [x2 - 7 * Math.cos(ang + sign * .52), y2 - 7 * Math.sin(ang + sign * .52)].join(',');
+  shape(parent, 'line', {x1,y1,x2,y2,stroke:color,'stroke-width':1.7});
+  shape(parent, 'polygon', {points:[x2 + ',' + y2, wing(-1), wing(1)].join(' '),fill:color});
+}
+const on = (id, event, fn) => $(id).addEventListener(event, fn);
+function pressed(id, selected, title) {
+  const button = $(id);
+  button.setAttribute('aria-pressed', String(selected));
+  if (title) button.textContent = title;
+}
+
+// The course size follows from a fixed duration and a variable average encoding rate.
+const baseCatalog = {users:500_000, songs:30_000_000, seconds:187.5, songRow:100, userRow:1000};
+const launchTrackBytes = baseCatalog.seconds * 128 * 1000 / 8;
+const catalogFig = fig('catalogChart', width => (width < 520 ? 212 : 219) / width, ({ctx,w,h}) => {
+  const kbps = Number($('bitrate').value);
+  const audioPerSong = baseCatalog.seconds * kbps * 1000 / 8;
+  const items = [
+    ['Encoded audio',baseCatalog.songs * audioPerSong,COL.net],
+    ['Song metadata',baseCatalog.songs * baseCatalog.songRow,COL.mem],
+    ['User profiles',baseCatalog.users * baseCatalog.userRow,COL.abs]
+  ];
+  ctx.clearRect(0,0,w,h);
+  const left=16, right=w-16, minLog=8, maxLog=15;
+  const x = (v) => left + (Math.log10(v) - minLog) / (maxLog-minLog) * (right-left);
+  for (let exp=minLog; exp<=maxLog; exp++) {
+    const px = x(10 ** exp);
+    ctx.fillStyle = COL.grid;
+    ctx.fillRect(px,22,1,h-57);
+    if (exp === minLog || exp === maxLog || (exp-minLog)%2===0) {
+      text(ctx, bytes(10 ** exp),px,h-17,COL.dim,w<500?9:11,exp===minLog?'left':exp===maxLog?'right':'center');
+    }
+  }
+  items.forEach(([name, volume, color], i) => {
+    const y = 25 + i * 55;
+    text(ctx,name,left,y,COL.text,13,'left',true);
+    text(ctx,bytes(volume),right,y,color,13,'right',true);
+    ctx.fillStyle = color;
+    ctx.fillRect(left,y+13,x(volume)-left,9);
+  });
+  $('catalogRead').textContent = fmt(baseCatalog.songs / 1e6) + 'M songs × ' + bytes(audioPerSong) +
+    ' = ' + bytes(items[0][1]) + ' of audio. Song rows use ' + bytes(items[1][1]) +
+    ' and accounts use ' + bytes(items[2][1]) + '. Each song averages ' + fmt(baseCatalog.seconds) +
+    ' seconds at ' + fmt(kbps) + ' kbps.';
+});
+let encodingTimer = 0;
+function stopEncoding() {
+  clearInterval(encodingTimer); encodingTimer=0;
+  pressed('catalogPlay',false,'▶ Compare encodings');
+}
+on('catalogPlay','click',() => {
+  if (encodingTimer) return stopEncoding();
+  pressed('catalogPlay',true,'Ⅱ Pause comparison');
+  encodingTimer = setInterval(() => {
+    const select=$('bitrate');
+    select.selectedIndex=(select.selectedIndex+1)%select.length;
+    catalogFig.draw();
+  },1650);
+});
+on('bitrate','change',() => { stopEncoding(); catalogFig.draw(); });
+
+// The two traces keep control traffic separate from the origin's media path.
+const traces = {
+  read: [
+    ['Client','Requests playback metadata for a song with an access token.'],
+    ['Load balancer','Forwards the small HTTPS request to a healthy API instance.'],
+    ['JWT + rights','The API verifies signature, issuer, audience and expiry, then checks the listener’s entitlement.'],
+    ['SQL lookup','The API reads the published song row, object key and encoding information.'],
+    ['Signed URL','The API signs a GET for that key and returns the short-lived URL to the player through the load balancer.'],
+    ['Range request','The player contacts the signed object endpoint directly and asks for the next byte interval.'],
+    ['Audio to player','The object store checks the signature and serves that interval. The player buffers it and requests more as needed.']
+  ],
+  write: [
+    ['Artist upload','The artist asks the API for permission to submit a new song.'],
+    ['Validate request','The API authenticates the artist, checks upload rights, declared type and size, and allocates a new staging key.'],
+    ['Private PUT','The artist uses a signed PUT to upload bytes directly into private staging storage.'],
+    ['Inspect media','A worker validates actual size and format, decodes the media and extracts duration before publishing.'],
+    ['Publish blob','The worker writes a verified rendition at a new versioned object key. A failed upload cannot replace the published version.'],
+    ['Commit metadata','A SQL transaction publishes the object key and metadata and records an invalidation job in an outbox.'],
+    ['Invalidate CDN','A worker expires mutable catalog or manifest entries at the edge. Versioned audio uses a new key; retries can repeat the invalidation.']
+  ]
+};
+const pathState = {kind:'read',step:0,timer:0};
+function drawPath(animate=false) {
+  const steps=traces[pathState.kind], active=pathState.step;
+  const cols=$('pathGraph').clientWidth < 550 ? 2 : 4;
+  const rows=Math.ceil(steps.length/cols), gap=22, margin=13, rowHeight=72, boxHeight=45;
+  const {svg,width}=surface('pathGraph',rows*rowHeight+5);
+  const nodeWidth=(width-2*margin-gap*(cols-1))/cols;
+  const points=steps.map((_,i) => {
+    const row=Math.floor(i/cols), col=row%2===0 ? i%cols : cols-1-i%cols;
+    return {x:margin+nodeWidth/2+col*(nodeWidth+gap),y:row*rowHeight+rowHeight/2};
+  });
+  points.forEach((p,i) => {
+    if (!i) return;
+    const prev=points[i-1], dx=Math.sign(p.x-prev.x), dy=Math.sign(p.y-prev.y);
+    arrow(svg,prev.x+dx*(nodeWidth/2),prev.y+dy*(boxHeight/2),p.x-dx*(nodeWidth/2+2),p.y-dy*(boxHeight/2+2),
+      i<=active ? COL.ok : COL.slate);
+  });
+  points.forEach((p,i) => {
+    const color = i===active ? COL.cpu : i<active ? COL.ok : COL.slate;
+    box(svg,p.x-nodeWidth/2,p.y-boxHeight/2,nodeWidth,boxHeight,color,i===active);
+    label(svg,p.x,p.y-9,i===active?'NOW · '+(i+1):String(i+1),color,10);
+    label(svg,p.x,p.y+8,steps[i][0],COL.text,Math.min(14,nodeWidth/10), 'middle',i===active);
+  });
+  if (animate && active>0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const p=points[active], prev=points[active-1];
+    const dot=shape(svg,'circle',{r:4,fill:COL.cpu,'pointer-events':'none',visibility:'hidden'});
+    const move=shape(dot,'animateMotion',{path:`M ${prev.x} ${prev.y} L ${p.x} ${p.y}`,dur:'.4s',begin:'indefinite'});
+    dot.setAttribute('visibility','visible');
+    move.addEventListener('endEvent',() => dot.remove(),{once:true});
+    move.beginElement();
+  }
+  $('pathRead').textContent='Step '+(active+1)+' of '+steps.length+' · '+steps[active][1];
+  $('pathStep').textContent=active===steps.length-1?'Back to start ↺':'Next step →';
+}
+function stopPath() {
+  clearInterval(pathState.timer); pathState.timer=0;
+  pressed('pathPlay',false,'▶ Play path');
+}
+function resetPath(kind) {
+  stopPath(); pathState.kind=kind; pathState.step=0;
+  for (const key of Object.keys(traces)) {
+    pressed(key+'Path',key===kind); $(key+'Path').classList.toggle('on',key===kind);
+  }
+  drawPath();
+}
+function stepPath() {
+  pathState.step=(pathState.step+1)%traces[pathState.kind].length;
+  drawPath(true);
+  if (pathState.step===traces[pathState.kind].length-1) stopPath();
+}
+on('readPath','click',() => resetPath('read'));
+on('writePath','click',() => resetPath('write'));
+on('pathReset','click',() => resetPath(pathState.kind));
+on('pathStep','click',() => { stopPath(); stepPath(); });
+on('pathPlay','click',() => {
+  if (pathState.timer) return stopPath();
+  if (pathState.step===traces[pathState.kind].length-1) resetPath(pathState.kind);
+  pressed('pathPlay',true,'Ⅱ Pause path');
+  pathState.timer=setInterval(stepPath,1750);
+});
+
+// This is an offline authorization model. The code example on the page uses real SigV4.
+let grant=null, grantTimer=0;
+function drawGrant() {
+  const {svg,width}=surface('grantGraph',95);
+  const remaining=grant ? Math.max(0,grant.expires-performance.now()) : 0;
+  const seconds=Math.ceil(remaining/1000);
+  const color=grant ? (remaining>0?COL.ok:COL.err) : COL.slate;
+  label(svg,15,23,grant ? grant.method+' · '+grant.key : 'No grant issued',COL.text,13,'start',true);
+  label(svg,width-15,23,grant ? fmt(seconds)+' s left' : 'Idle',color,13,'end',true);
+  shape(svg,'rect',{x:15,y:42,width:width-30,height:8,rx:4,fill:COL.grid});
+  if (remaining>0) shape(svg,'rect',{x:15,y:42,width:(width-30)*Math.min(1,remaining/(grant.ttl*1000)),height:8,rx:4,fill:color});
+  label(svg,15,72,grant ? (remaining>0 ? 'Grant active at request start' : 'Expired · generate a new grant') : 'Choose a method and generate a URL.',COL.dim,12,'start');
+  if (grant && !remaining) { clearInterval(grantTimer); grantTimer=0; }
+}
+function updateTtl() { $('ttlLabel').value=$('grantTtl').value+' s'; }
+function issueGrant() {
+  clearInterval(grantTimer);
+  const method=$('grantMethod').value, ttl=Number($('grantTtl').value);
+  const key=method==='GET'?'audio/dune.ogg':'staging/dune.ogg';
+  grant={key,method,ttl,expires:performance.now()+ttl*1000};
+  const nonce=crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
+  $('demoUrl').textContent=`demo://object/${key}?method=${method}&lifetime=${ttl}&grant=${nonce}`;
+  $('grantRead').textContent='Grant issued. Send a range GET or a PUT and compare the results.';
+  drawGrant();
+  grantTimer=setInterval(drawGrant,250);
+}
+function sendRequest(method) {
+  let verdict;
+  if (!grant) verdict='No grant yet. Generate a URL before sending the request.';
+  else if (performance.now()>=grant.expires) verdict='403 Forbidden · this new request arrived after the grant expired.';
+  else if (method!==grant.method) verdict='403 Forbidden · the request method differs from the signed method.';
+  else if (method==='GET') {
+    const end=Math.min(65535,launchTrackBytes-1);
+    verdict='206 Partial Content · bytes 0–'+fmt(end)+' returned ('+fmt(end+1)+' bytes).';
+  } else verdict='200 OK · the object store accepted a direct upload to '+grant.key+'.';
+  $('grantRead').textContent=verdict;
+  drawGrant();
+}
+on('grantTtl','input',updateTtl);
+on('issueGrant','click',issueGrant);
+on('tryGet','click',() => sendRequest('GET'));
+on('tryPut','click',() => sendRequest('PUT'));
+on('advanceClock','click',() => {
+  if (!grant) { $('grantRead').textContent='Generate a grant to start its clock.'; return; }
+  grant.expires=performance.now(); drawGrant();
+  $('grantRead').textContent='The grant has reached its expiry. Send a new request to test it.';
+});
+const entities=[
+  {name:'users',key:'id',detail:'A handle belongs to one user. playlists.owner_id references this account. Look up the owner once, even if the user has many playlists.'},
+  {name:'playlists',key:'owner_id',detail:'Each playlist points to one owner. An index on owner_id makes “my playlists” cheap. Deleting a playlist cascades to its membership rows.'},
+  {name:'playlist_items',key:'playlist_id, position',detail:'The primary key is the playlist and its position. song_id points to the recording. The key provides the playback order and allows deliberate repeats.'},
+  {name:'songs',key:'id, object_key',detail:'A song keeps a stable ID, title, duration and private object key. Playlist entries and artist credits reference the same recording.'},
+  {name:'artist_songs',key:'artist_id, song_id',detail:'The composite primary key credits an artist once per song. An extra index on song_id supports the reverse lookup of all credits for one recording.'},
+  {name:'artists',key:'id',detail:'An artist can appear in many credits, including collaborations. An index on name supports an exact lookup, while the ID distinguishes artists with identical names.'}
+];
+const foreignKeys=[[1,0],[2,1],[2,3],[4,3],[4,5]];
+let selectedTable=2;
+function drawSchema(restoreFocus=false) {
+  const cols=$('schemaGraph').clientWidth<620?2:3;
+  const margin=12, gap=25, stride=83, rh=48;
+  const {svg,width}=surface('schemaGraph',Math.ceil(entities.length/cols)*stride);
+  const rw=(width-2*margin-gap*(cols-1))/cols;
+  const points=entities.map((item,i) => {
+    const row=Math.floor(i/cols), col=row%2===0 ? i%cols : cols-1-i%cols;
+    return {x:margin+rw/2+col*(rw+gap),y:(row+.5)*stride};
+  });
+  for (const [child,parent] of foreignKeys) {
+    const a=points[child], b=points[parent], dx=Math.sign(b.x-a.x), dy=Math.sign(b.y-a.y);
+    arrow(svg,a.x+dx*(rw/2+1),a.y+dy*(rh/2+1),b.x-dx*(rw/2+3),b.y-dy*(rh/2+3),
+      [child,parent].includes(selectedTable)?COL.ok:COL.slate);
+  }
+  entities.forEach((item,i) => {
+    const {x,y}=points[i], active=i===selectedTable;
+    const group=shape(svg,'g',{class:'svg-node',role:'button',tabindex:'0','aria-label':'Inspect '+item.name,
+      'aria-pressed':String(active),'data-table':item.name});
+    box(group,x-rw/2,y-rh/2,rw,rh,active?COL.cpu:COL.mem,active);
+    label(group,x,y-8,item.name,COL.text,Math.min(14,rw/10),'middle',true);
+    label(group,x,y+11,item.key,COL.dim,Math.min(11,rw/12));
+    const select=() => { selectedTable=i; drawSchema(true); };
+    group.addEventListener('click',select);
+    group.addEventListener('keydown',event => {
+      if (event.key==='Enter' || event.key===' ') { event.preventDefault(); select(); }
+    });
+  });
+  const item=entities[selectedTable];
+  $('schemaRead').textContent=item.name+' · '+item.detail;
+  if (restoreFocus) svg.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+}
+
+const tracks=['Dune','Tide','Reed','Neon','Kiwi','Halo','Clay','Moss'];
+const weights=[38,24,15,9,6,4,3,1];
+const edge={entries:[],total:0,hits:0,seed:173,timer:0,last:'Ready for a request.'};
+function sampleTrack() {
+  // Integer arithmetic keeps the traffic trace repeatable after a reset.
+  edge.seed=(Math.imul(1664525,edge.seed)+1013904223)>>>0;
+  let pick=edge.seed / 4294967296 * weights.reduce((a,b) => a+b,0);
+  for (let i=0; i<weights.length; i++) {
+    pick-=weights[i];
+    if (pick<0) return tracks[i];
+  }
+  return tracks[tracks.length-1];
+}
+function requestTrack(track) {
+  const capacity=Number($('edgeSlots').value), found=edge.entries.indexOf(track);
+  edge.total++;
+  if (found>=0) {
+    edge.hits++;
+    edge.entries.splice(found,1);
+    edge.last=track+' hit · moved to the newest position.';
+  } else {
+    edge.last=track+' missed · fetched from the origin.';
+    if (edge.entries.length===capacity) edge.last+=' Evicted '+edge.entries.pop()+'.';
+  }
+  edge.entries.unshift(track);
+  drawEdge();
+}
+function drawEdge() {
+  const capacity=Number($('edgeSlots').value);
+  const cols=Math.min(capacity,$('edgeGraph').clientWidth<520?3:6);
+  const rows=Math.ceil(capacity/cols), margin=12, gap=7;
+  const {svg,width}=surface('edgeGraph',rows*55+54);
+  const bw=(width-2*margin-(cols-1)*gap)/cols;
+  label(svg,margin,16,'EDGE · newest first',COL.mem,11,'start',true);
+  for (let i=0; i<capacity; i++) {
+    const x=margin+(i%cols)*(bw+gap), y=33+Math.floor(i/cols)*55;
+    const occupied=i<edge.entries.length, color=occupied ? (i===0?COL.ok:COL.mem) : COL.slate;
+    box(svg,x,y,bw,42,color,occupied && i===0);
+    label(svg,x+bw/2,y+13,occupied?edge.entries[i]:'Empty',occupied?COL.text:COL.dim,13,'middle',occupied);
+    label(svg,x+bw/2,y+29,'slot '+(i+1),COL.dim,10);
+  }
+  const misses=edge.total-edge.hits;
+  const ratio=edge.total ? (fmt(100*edge.hits/edge.total)+'%') : '—';
+  label(svg,margin,rows*55+37,'Hit rate '+ratio+'  ·  Origin fetches '+fmt(misses),COL.cpu,12,'start',true);
+  $('slotLabel').value=fmt(capacity);
+  $('edgeRead').textContent=edge.last+' Requests '+fmt(edge.total)+' · hits '+fmt(edge.hits)+
+    ' · hit rate '+ratio+' · origin audio '+bytes(misses*launchTrackBytes)+'.';
+}
+function stopEdge() {
+  clearInterval(edge.timer); edge.timer=0;
+  pressed('edgePlay',false,'▶ Play traffic');
+}
+for (const track of tracks) $('songChoice').add(new Option(track,track));
+on('manualSong','click',() => requestTrack($('songChoice').value));
+on('sampleSong','click',() => requestTrack(sampleTrack()));
+on('edgePlay','click',() => {
+  if (edge.timer) return stopEdge();
+  pressed('edgePlay',true,'Ⅱ Pause traffic');
+  requestTrack(sampleTrack());
+  edge.timer=setInterval(() => requestTrack(sampleTrack()),750);
+});
+on('edgeReset','click',() => {
+  stopEdge(); Object.assign(edge,{entries:[],total:0,hits:0,seed:173,last:'Cold edge. The listener sequence has restarted.'});
+  drawEdge();
+});
+on('edgeSlots','input',() => {
+  const evicted=edge.entries.splice(Number($('edgeSlots').value));
+  edge.last=evicted.length ? 'Resized the edge and evicted '+evicted.join(', ')+'.' : 'Resized the edge. Existing hits still count.';
+  drawEdge();
+});
+
+const ladder=[
+  [500_000,'Private origin + SQL','One metadata path and one direct media path.'],
+  [2_000_000,'Regional CDN edges','Distant listeners and hot songs justify edge capacity.'],
+  [5_000_000,'Stateless API replicas','Distribute authorization and catalog requests.'],
+  [15_000_000,'SQL read replicas','Route lag-tolerant catalog reads away from the primary.'],
+  [35_000_000,'Catalog sharding','Split when a single primary’s size or writes limit growth.']
+];
+function drawScale() {
+  const users=Number($('scaleUsers').value), copies=Number($('scaleCopies').value);
+  const fraction=(users-baseCatalog.users)/(50_000_000-baseCatalog.users);
+  const songs=Math.round(baseCatalog.songs+fraction*(200_000_000-baseCatalog.songs));
+  const audio=songs*launchTrackBytes, metadata=songs*baseCatalog.songRow, profiles=users*baseCatalog.userRow;
+  const compact=$('scaleGraph').clientWidth<590;
+  const gap=compact?34:42, margin=12;
+  const {svg,width}=surface('scaleGraph',gap*ladder.length+24);
+  const enabled=ladder.filter(([threshold]) => users>=threshold);
+  ladder.forEach(([threshold,name,reason],i) => {
+    const y=12+i*gap, active=users>=threshold, color=active?COL.ok:COL.slate;
+    shape(svg,'circle',{cx:margin+9,cy:y+gap/2,r:5,fill:active?color:COL.grid,stroke:color});
+    if (i<ladder.length-1) shape(svg,'line',{x1:margin+9,x2:margin+9,y1:y+gap/2+6,y2:y+gap*1.5-6,stroke:color,'stroke-width':1.2});
+    label(svg,margin+26,y+gap/2,name,active?COL.text:COL.dim,compact?12:13,'start',active);
+    if (!compact && width>=785) label(svg,margin+220,y+gap/2,reason,COL.dim,11,'start');
+    label(svg,width-margin,y+gap/2,active?'active':'later',color,11,'end');
+  });
+  $('scaleLabel').value=fmt(users/1e6)+'M';
+  $('copiesLabel').value=fmt(copies)+'×';
+  $('scaleRead').textContent=fmt(songs/1e6)+'M songs · raw audio '+bytes(audio)+' · stored audio '+bytes(audio*copies)+
+    ' · song metadata '+bytes(metadata)+' · user profiles '+bytes(profiles)+'. '+enabled[enabled.length-1][2];
+}
+on('scaleUsers','input',drawScale);
+on('scaleCopies','input',drawScale);
+
+// Each scenario starts from the same small catalog and the listener's existing playlist.
+const apiSongs = [{id:'17', title:'Dune'}, {id:'23', title:'Tide'}];
+const [dune] = apiSongs;
+const artistId = '9';
+const playlist = {id:'42', name:'Night drive', public:false};
+const listenerPlaylists = [playlist, {id:'27', name:'Evening walk', public:true}];
+const playlistPageSize = 1;
+const playlistPage = listenerPlaylists.slice(0, playlistPageSize);
+const newPlaylist = {name:'Morning mix', public:false};
+const pageQuery = {limit:20, offset:0};
+const positions = apiSongs.map((song, index) => ({songId:song.id, position:index + 1}));
+const playEvent = {eventId:'client-event-juniper'};
+const apiRoutes = [
+  {method:'GET', path:'/search', query:{q:'Dune', type:'song', ...pageQuery},
+    purpose:'Find songs by text and return the requested page of matches.',
+    reply:{items:apiSongs.filter(song => song.title === 'Dune'), ...pageQuery}},
+  {method:'GET', path:'/songs/trending', query:{genre:'ambient', limit:20},
+    purpose:'Read a genre’s current chart in popularity order. Its ranking can change between requests.',
+    reply:{items:apiSongs}},
+  {method:'GET', path:'/artists/{id}/songs', ids:{id:artistId}, query:{limit:20},
+    purpose:'List the songs credited to this artist, including collaborations.', reply:{items:apiSongs}},
+  {method:'GET', path:'/songs/{id}', ids:{id:dune.id},
+    purpose:'Authorize playback, look up the metadata and issue a short-lived signed URL to fetch the audio.',
+    reply:{...dune, durationMs:baseCatalog.seconds * 1000, url:'https://media.example.invalid/dune.ogg?sig=demo', expiresInSeconds:120}},
+  {method:'GET', path:'/playlists/{id}', ids:{id:playlist.id}, query:{include:'songs'},
+    purpose:'Read a visible playlist with its songs in playback order.',
+    reply:{...playlist, songs:apiSongs.map((song,index) => ({...song, position:index + 1}))}},
+  {method:'POST', path:'/playlists', body:newPlaylist, status:201,
+    purpose:'Create a playlist owned by the caller. The server chooses its ID.',
+    reply:{...newPlaylist, id:String(Number(playlist.id) + 1)},
+    repeatReply:{...newPlaylist, id:String(Number(playlist.id) + 2)},
+    retry:'Both requests created a playlist. Compare the resource IDs and Location headers.'},
+  {method:'PUT', path:'/playlists/{id}/songs', ids:{id:playlist.id}, body:{songs:positions},
+    purpose:'Replace the entire track order in one transaction. Each input row names a song and its unique position.',
+    reply:{playlistId:playlist.id, songs:positions},
+    retry:'The second write sets the same positions. It adds no extra entries.'},
+  {method:'DELETE', path:'/playlists/{id}/songs/{songId}', ids:{id:playlist.id, songId:dune.id}, status:204,
+    purpose:'Remove every occurrence of this song. To target only one repeated entry, expose a playlist-item ID.',
+    retry:'The song is already absent. This API also returns success on the second removal.'},
+  {method:'POST', path:'/songs/{id}/like', ids:{id:dune.id},
+    purpose:'Record that the listener likes this song. A unique listener–song pair enforces one like.',
+    reply:{songId:dune.id, liked:true}, retry:'Writing the same pair again leaves one like.'},
+  {method:'GET', path:'/users/me/playlists', query:{limit:playlistPageSize},
+    purpose:'Read the listener’s playlists by descending ID. Send nextCursor as the before parameter to fetch older IDs. A new playlist inserted at the top cannot shift this boundary.',
+    reply:{items:playlistPage, nextCursor:listenerPlaylists.length > playlistPageSize ? playlistPage.at(-1).id : null}},
+  {method:'GET', path:'/users/me/liked-songs', query:pageQuery,
+    purpose:'Page through this listener’s liked songs, newest likes first.', reply:{items:[dune], ...pageQuery}},
+  {method:'POST', path:'/users/me/follow', body:{artistId},
+    purpose:'Follow an artist. A unique listener–artist pair prevents a second follow.',
+    reply:{artistId, following:true}, retry:'The relationship already exists, so the follow still has one row.'},
+  {method:'POST', path:'/songs/{id}/play', ids:{id:dune.id}, body:playEvent, status:202,
+    purpose:'Accept a play event for analytics. The player creates one event ID per distinct listening event and reuses it on retry.',
+    reply:{...playEvent, accepted:true}, retry:'The ingest service deduplicates by listener and event ID in durable storage. The worker counts one play.'}
+];
+const httpStatus = {200:'OK', 201:'Created', 202:'Accepted', 204:'No Content', 401:'Unauthorized'};
+function renderApi() {
+  const route = apiRoutes[$('apiEndpoint').selectedIndex];
+  const scenario = $('apiScenario').value;
+  const expired = scenario === 'expired';
+  const target = route.path.replace(/\{(\w+)\}/g, (_, key) => route.ids[key]);
+  const query = new URLSearchParams(route.query).toString();
+  const request = [route.method + ' ' + target + (query ? '?' + query : '') + ' HTTP/1.1',
+    'Authorization: Bearer <' + (expired ? 'expired' : 'valid') + '-token>'];
+  if (route.body) request.push('Content-Type: application/json', '', JSON.stringify(route.body, null, 2));
+  const status = expired ? 401 : route.status || 200;
+  const reply = expired ? {error:{code:'invalid_token', message:'The access token has expired.'}}
+    : (scenario === 'retry' && route.repeatReply) || route.reply;
+  const response = ['HTTP/1.1 ' + status + ' ' + httpStatus[status]];
+  if (expired) response.push('WWW-Authenticate: Bearer error="invalid_token"');
+  if (status === 201) response.push('Location: /playlists/' + reply.id);
+  if (!expired && route.path === '/songs/{id}') response.push('Cache-Control: private, no-store');
+  if (reply) response.push('Content-Type: application/json', '', JSON.stringify(reply, null, 2));
+  $('apiPurpose').textContent = route.purpose;
+  $('apiRequest').textContent = request.join('\n');
+  $('apiResponse').textContent = response.join('\n');
+  let note = status === 204 ? 'This success response has no message body.' : 'The response body shows the API’s JSON contract.';
+  if (scenario === 'retry') note = route.retry || 'This read has no intended write effect. Its result can change as the catalog changes.';
+  if (expired) note = 'Authentication stopped the request before any playlist write or event ingestion.';
+  $('apiRead').textContent = route.method + ' ' + route.path + ' → ' + status + ' ' + httpStatus[status] + '. ' + note;
+}
+for (const route of apiRoutes) $('apiEndpoint').add(new Option(route.method + ' ' + route.path));
+on('apiEndpoint','change',renderApi);
+on('apiScenario','change',renderApi);
+renderApi();
+function drawSurfaces() {
+  drawPath(); drawGrant(); drawSchema(); drawEdge(); drawScale();
+}
+let svgResize;
+window.addEventListener('resize',() => {
+  clearTimeout(svgResize); svgResize=setTimeout(drawSurfaces,120);
+});
+document.addEventListener('visibilitychange',() => {
+  if (document.hidden) { stopEdge(); stopPath(); stopEncoding(); }
+});
+updateTtl(); sizeAll(); drawSurfaces();
+})();
+</script>
+</body>
+</html>

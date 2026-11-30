@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 15 · Advanced analog — the view from the summit</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --volt:#ffc94d; --curr:#5bc8f5; --ptype:#ffa06e; --ntype:#8fa3c8;
+    --sig:#ff7fb2; --imp:#c39bff; --pwr:#7ee0a3;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--sig); cursor:pointer}
+  input[type=range].t-v{accent-color:var(--volt)} input[type=range].t-z{accent-color:var(--imp)}
+  input[type=range].t-w{accent-color:var(--pwr)} input[type=range].t-i{accent-color:var(--curr)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .formula{font-family:var(--serif); font-size:clamp(19px,3vw,25px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .formula sub{font-size:.62em}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-s{color:var(--sig)} .c-w{color:var(--pwr)} .c-z{color:var(--imp)} .c-v{color:var(--volt)} .c-i{color:var(--curr)}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  .tablewrap{overflow-x:auto}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:38ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--pwr)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Circuits</b>&nbsp;hub</a>
+  <a href="stage14-lab-skills.html">←&nbsp;Stage&nbsp;14</a>
+  <a href="#ch1"><b>1</b>&nbsp;Noise cascade</a>
+  <a href="#ch2"><b>2</b>&nbsp;PLL</a>
+  <a href="#ch3"><b>3</b>&nbsp;The craft</a>
+  <a href="#recap">Recap</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Electronic circuits path · stage 15 of 15 · the summit</div>
+  <h1>Advanced analog:<br>designing against the universe</h1>
+  <p class="sub">Past stage 14, the enemy changes. It's no longer "does it work?" but <b>noise</b>
+  (physics' static), <b>mismatch</b> (no two devices are twins), and the eternal
+  speed–precision–power triangle. A tour of what the professionals fight, and with what.</p>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>Play: the noise floor — physics' minimum static</h3>
+    <span class="credit">v_n = √(4kTRB), computed live</span></div>
+  <canvas id="heroCan" aria-label="A signal riding on thermal noise whose level grows with resistance and bandwidth, with the signal-to-noise ratio displayed" role="img"></canvas>
+  <div class="controls">
+    <span class="ctl">source R <input type="range" class="t-z" id="hR" min="1" max="5" step="0.05" value="3"><output id="hRO">1 kΩ</output></span>
+    <span class="ctl">bandwidth <input type="range" class="t-i" id="hB" min="2" max="7" step="0.05" value="4.3"><output id="hBO">20 kHz</output></span>
+    <span class="ctl">signal <input type="range" class="t-v" id="hS" min="0" max="3" step="0.05" value="1"><output id="hSO">10 µV</output></span>
+    <button class="play" id="hPlay" type="button">⏸ pause</button>
+  </div>
+  <div class="readout" id="hRead"></div>
+  <div class="formula">v<sub>n</sub> = √(4kT·R·B)</div>
+  <div class="fnote"><span>every resistor hisses — thermal agitation of its own electrons (your stochastic page's random walk, audible!)</span>
+    <span>4× the bandwidth = 2× the noise · quadruple R = double the noise</span></div>
+  <p class="caption">A 1 kΩ resistor at room temperature makes <b>4.07 nV/√Hz</b> — nothing you build
+  can hear below that. Slide the signal down toward the fuzz: at SNR &lt; ~1 the message drowns.
+  Every "low-noise" trick in the industry is about the <b>first</b> resistance and the <b>narrowest</b>
+  bandwidth you can afford.</p>
+</div>
+
+<section class="chapter" id="ch1" style="border-top:none; margin-top:6px">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker">Chapter 1 · the LNA rule</div>
+  <h2>Friis again: the first stage sets your fate</h2>
+  <p class="lead">Chain amplifiers and each adds noise — but stage 2's noise arrives <b>after</b>
+  stage 1's gain, so it matters G₁× less. Conclusion, industry-wide: spend your money on the first
+  stage — the <b>Low-Noise Amplifier</b>.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The noise budget, cascaded</h3><span class="credit">F_total = F₁ + (F₂−1)/G₁ — Friis (the other Friis formula!)</span></div>
+    <canvas id="frCan" aria-label="Two amplifier stages with their noise contributions: the second stage's noise shrinks as the first stage's gain grows" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">LNA gain G₁ <input type="range" class="t-w" id="fG" min="1" max="30" step="1" value="10"><output id="fGO">10×</output></span>
+      <span class="ctl">stage-2 noise factor F₂ <input type="range" class="t-s" id="fF2" min="2" max="10" step="0.5" value="4"><output id="fF2O">4.0</output></span>
+    </div>
+    <div class="readout" id="fRead"></div>
+    <p class="caption">Slide G₁ up and watch stage 2's contribution <b>shrivel</b> — with 30 dB of
+    front-end gain, even a noisy second stage barely registers. This is why a satellite dish's LNA sits
+    <b>at the dish</b>, not at the TV: amplify before the cable's losses, and the cable stops mattering.
+    (Same Friis, same reason, as your EM page's link budget — small world.)</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker">Chapter 2 · the PLL</div>
+  <h2>The phase-locked loop: feedback's greatest hits album</h2>
+  <p class="lead">One loop containing half this path: a phase detector (comparator), a filter (RC),
+  a VCO (oscillator), and a ÷N divider (CMOS logic) — locking a wandering oscillator to a crystal's
+  discipline, at any multiple you like.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Watch it lock</h3><span class="credit">f_out = N × f_ref — how chips make GHz from MHz</span></div>
+    <canvas id="pllCan" aria-label="Two waveforms: the reference and the voltage controlled oscillator output drifting, then converging into phase lock" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">divider N <input type="range" class="t-z" id="pN" min="2" max="32" step="1" value="8"><output id="pNO">8</output></span>
+      <button class="play" id="pPlay" type="button">⏸ pause</button>
+      <button class="play" id="pKick" type="button">🌪 knock it out of lock</button>
+    </div>
+    <div class="readout" id="pRead"></div>
+    <p class="caption">The loop compares the divided-down output against the reference and nudges the
+    VCO until the phase error dies — stage 10's negative feedback, applied to <b>phase</b>. Your CPU's
+    "4.8 GHz" is a 100 MHz crystal × 48, locked by exactly this. Radio tuning, clock recovery, frequency
+    synthesis: all PLLs.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker">Chapter 3 · the craft</div>
+  <h2>The triangle, the converters, and the floor plan</h2>
+  <p class="lead">Three currencies — <b>speed, precision, power</b> — and every circuit buys two by
+  spending the third. The specialties are just corners of the triangle:</p>
+  <div class="tablewrap"><table aria-label="Advanced analog specialties as trades in the speed precision power triangle">
+    <tr><th>specialty</th><th>buys</th><th>pays with</th><th>example</th></tr>
+    <tr><th>LNA / RF amps</th><td>speed + sensitivity</td><td>power</td><td>your phone's receiver hearing −100 dBm</td></tr>
+    <tr><th>precision analog</th><td>accuracy (µV offsets)</td><td>speed</td><td>chopper op-amps, strain-gauge bridges</td></tr>
+    <tr><th>high-speed amps</th><td>GHz bandwidth</td><td>power + precision</td><td>oscilloscope front ends (stage 14's scope has one!)</td></tr>
+    <tr><th>ADC front ends / DAC outputs</th><td>the analog↔digital border</td><td>everything, carefully</td><td>every sensor reading, every sound your phone makes</td></tr>
+  </table></div>
+  <div class="cards">
+    <div class="card"><div class="big">📐</div><h3>Layout is a component</h3>
+      <p>On silicon, wires have R, L, C (EM path!). Matched devices are drawn adjacent, same orientation, often as interleaved "common-centroid" pairs.</p></div>
+    <div class="card"><div class="big">🧊</div><h3>Symmetry beats trimming</h3>
+      <p>Stage 13's mirrors and pairs only match if drawn symmetrically. Gradient across the die? Split each device and cross-couple the halves.</p></div>
+    <div class="card"><div class="big">🛡️</div><h3>Guard rings &amp; grounds</h3>
+      <p>Digital switching (stage 6's spikes) injects noise through the shared substrate. Analog islands get moats — literally rings of contacts.</p></div>
+    <div class="card"><div class="big">🌀</div><h3>1/f noise</h3>
+      <p>Below ~1 kHz, transistors add "flicker" noise rising as 1/f. Chopper amplifiers escape it by modulating the signal above it — then demodulating back.</p></div>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Ohm's line → a bent diode → the transistor tap → feedback's perfection →
+    oscillators, supplies, and silicon Lego — and at the summit, a fight against thermodynamics itself.
+    <b>The circuits roadmap ends here.</b> The bench (stage 14) is where it continues.</p>
+    <p style="margin-top:14px"><a href="index.html" style="color:var(--pwr)">↩ back to the hub — see the whole journey</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>Every resistor hisses √(4kTRB)</b> — 4 nV/√Hz per kΩ; bandwidth is a noise faucet. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>The first stage owns the noise budget</b> — Friis: F₂ arrives divided by G₁. LNA money is well spent. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>A PLL is feedback on phase</b> — comparator + filter + VCO + ÷N = GHz with crystal discipline. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Speed, precision, power: pick two</b>; layout and symmetry are silent components. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 15 topics)</span></h3>
+  <p class="caption">Toured: <b>LNA</b> · <b>high-speed &amp; precision design</b> · <b>RF amplifiers</b>
+  (cards) · <b>ADC front ends / DAC outputs</b> (table) · <b>PLL basics</b> (live) ·
+  <b>layout considerations</b>. This page is a map of the mountains, not a climb — each row of the
+  table is a career. Books when ready: Razavi's <b>Design of Analog CMOS ICs</b>, Horowitz &amp; Hill's
+  <b>The Art of Electronics</b> (the bench bible), Gray &amp; Meyer for depth.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">circuits hub</a></span>
+    <span class="pill"><a href="stage14-lab-skills.html" style="color:var(--dim)">← stage 14</a> · <b style="color:var(--pwr)">journey complete</b></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Electronic circuits path · stage 15 of 15 · built 2026-07-12 · noise voltages computed from k_B and T.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
+  z:'#c39bff', w:'#7ee0a3', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+function pnoise(t){
+  return Math.sin(t * 17.7) * Math.sin(t * 7.3 + 1) * 0.6 + Math.sin(t * 43.1 + 2) * 0.3 + Math.sin(t * 91.7 + 0.5) * 0.25;
+}
+const anims = [];
+let lastT = null;
+function loop(ts){
+  if(lastT !== null){
+    const dt = Math.min(0.05, (ts - lastT) / 1000);
+    for(const a of anims) if(a.playing){ a.t += dt; if(a.step) a.step(dt); a.o.draw(); }
+  }
+  lastT = ts; requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function mkAnim(o, btnId, stepFn){
+  const a = {o, playing: !reduced, t: reduced ? 0.5 : 0, step: stepFn};
+  const b = $(btnId);
+  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
+  upd(); anims.push(a); return a;
+}
+const KB = 1.380649e-23, T0 = 300;
+
+/* ================= HERO — noise floor ================= */
+const heroFig = fig('heroCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const R = Math.pow(10, +$('hR').value);            // ohms
+  const B = Math.pow(10, +$('hB').value);            // Hz
+  const S = Math.pow(10, +$('hS').value);            // signal µV
+  const vn = Math.sqrt(4 * KB * T0 * R * B) * 1e6;   // µV
+  const t0 = heroAnim.t;
+  const mid = o.h * 0.52;
+  const scale = o.h * 0.32 / Math.max(S, vn * 3, 1);
+  lineAt(ctx, 8, mid, o.w - 8, mid, COL.grid, 1);
+  ctx.strokeStyle = COL.v; ctx.lineWidth = 1.8; ctx.beginPath();
+  for(let px = 8; px < o.w - 8; px += 2){
+    const t = t0 + (px - 8) / 120;
+    const v = S * Math.sin(TAU * t) + vn * pnoise(t * 12 + px * 0.02);
+    const y = mid - v * scale;
+    if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+  }
+  ctx.stroke();
+  // noise band
+  ctx.fillStyle = 'rgba(255,127,178,.10)';
+  ctx.fillRect(8, mid - vn * scale, o.w - 16, 2 * vn * scale);
+  text(ctx, 'thermal noise band ±' + (vn < 1 ? fmt(vn * 1000, 0) + ' nV' : fmt(vn, 2) + ' µV'), 14, mid + vn * scale + 12, COL.s, 11, 'left');
+  text(ctx, 'signal + noise', 14, 16, COL.v, 11.5, 'left', true);
+  const snr = 20 * Math.log10(S / (vn || 1e-9) / Math.SQRT2 * Math.SQRT2);
+  $('hRO').value = R >= 1000 ? fmt(R / 1000, R >= 10000 ? 0 : 1) + ' kΩ' : fmt(R, 0) + ' Ω';
+  $('hBO').value = B >= 1e6 ? fmt(B / 1e6, 1) + ' MHz' : B >= 1000 ? fmt(B / 1000, 0) + ' kHz' : fmt(B, 0) + ' Hz';
+  $('hSO').value = S >= 100 ? fmt(S / 1000, 1) + ' mV' : fmt(S, 0) + ' µV';
+  $('hRead').innerHTML = 'v_n = √(4kTRB) = <b>' + (vn < 1 ? fmt(vn * 1000, 1) + ' nV' : fmt(vn, 2) + ' µV') +
+    '</b> RMS · SNR ≈ <b>' + fmt(snr, 0) + ' dB</b> ' +
+    (snr > 20 ? '— clean' : snr > 6 ? '— audible hiss' : '— <b style="color:#ff7fb2">drowning</b>');
+});
+const heroAnim = mkAnim(heroFig, 'hPlay');
+for(const id of ['hR', 'hB', 'hS']) $(id).addEventListener('input', () => heroFig.draw());
+
+/* ================= CH1 — Friis cascade ================= */
+const frFig = fig('frCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const G1 = +$('fG').value, F2 = +$('fF2').value;
+  const F1 = 1.6;                                     // decent LNA (2 dB NF)
+  const Ftot = F1 + (F2 - 1) / G1;
+  const base = o.h * 0.66, maxH = o.h * 0.44;
+  function bar(x, val, col, lbl, sub){
+    const h2 = Math.min(maxH, (val - 1) / 9 * maxH);
+    ctx.fillStyle = col; ctx.globalAlpha = 0.5;
+    ctx.fillRect(x, base - h2, o.w * 0.17, h2); ctx.globalAlpha = 1;
+    ctx.strokeStyle = col; ctx.strokeRect(x, base - maxH, o.w * 0.17, maxH);
+    text(ctx, lbl, x + o.w * 0.085, base + 16, COL.dim, 11.5, 'center');
+    text(ctx, sub, x + o.w * 0.085, base + 32, COL.dim, 10, 'center');
+    text(ctx, 'F = ' + fmt(val, 2), x + o.w * 0.085, base - h2 - 12, col, 12.5, 'center', true);
+  }
+  bar(o.w * 0.08, F1, COL.w, 'LNA alone', 'first in line');
+  bar(o.w * 0.36, 1 + (F2 - 1) / G1, COL.s, 'stage 2, as felt', '÷G₁ = ÷' + G1);
+  bar(o.w * 0.64, Ftot, COL.i, 'total', 'F₁ + (F₂−1)/G₁');
+  text(ctx, 'noise factor F (1 = adds nothing)', o.w / 2, o.h * 0.08, COL.dim, 12, 'center');
+  $('fRead').innerHTML = 'F_total = ' + fmt(F1, 1) + ' + (' + fmt(F2, 1) + '−1)/' + G1 + ' = <b>' + fmt(Ftot, 2) +
+    '</b> = <b>' + fmt(10 * Math.log10(Ftot), 1) + ' dB</b> noise figure · crank G₁ and stage 2 vanishes from the bill';
+});
+$('fG').addEventListener('input', () => { $('fGO').value = $('fG').value + '×'; frFig.draw(); });
+$('fF2').addEventListener('input', () => { $('fF2O').value = fmt(+$('fF2').value, 1); frFig.draw(); });
+
+/* ================= CH2 — PLL lock ================= */
+let phErr = 2.4, phVel = 0;
+function pllStep(dt){
+  // 2nd order lock dynamics
+  for(let s = 0; s < 3; s++){
+    const h = dt / 3;
+    phVel += (-3.2 * phErr - 2.6 * phVel) * h;
+    phErr += phVel * h;
+  }
+}
+const pllFig = fig('pllCan', 0.44, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const N = +$('pN').value;
+  const t0 = pllAnim.t;
+  const mid1 = o.h * 0.3, mid2 = o.h * 0.7, amp = o.h * 0.13;
+  lineAt(ctx, 8, mid1, o.w - 8, mid1, COL.grid, 1);
+  lineAt(ctx, 8, mid2, o.w - 8, mid2, COL.grid, 1);
+  // reference
+  ctx.strokeStyle = COL.z; ctx.lineWidth = 1.8; ctx.beginPath();
+  for(let px = 8; px < o.w - 8; px += 2){
+    const t = t0 + (px - 8) / 200;
+    const y = mid1 - Math.sin(TAU * 1.2 * t) * amp;
+    if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+  }
+  ctx.stroke();
+  // divided VCO with phase error
+  ctx.strokeStyle = COL.w; ctx.lineWidth = 1.8; ctx.beginPath();
+  for(let px = 8; px < o.w - 8; px += 2){
+    const t = t0 + (px - 8) / 200;
+    const y = mid2 - Math.sin(TAU * 1.2 * t + phErr) * amp;
+    if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+  }
+  ctx.stroke();
+  text(ctx, 'reference (crystal ÷ nothing): 100 MHz', 14, mid1 - amp - 10, COL.z, 11.5, 'left', true);
+  text(ctx, 'VCO ÷ ' + N + ' — being nudged into step', 14, mid2 - amp - 10, COL.w, 11.5, 'left', true);
+  const locked = Math.abs(phErr) < 0.06 && Math.abs(phVel) < 0.1;
+  text(ctx, locked ? 'LOCKED' : 'locking…', o.w - 14, 16, locked ? COL.w : COL.s, 12.5, 'right', true);
+  $('pRead').innerHTML = 'phase error: <b>' + fmt(Math.abs(phErr), 2) + ' rad</b> · ' +
+    (locked ? '<b style="color:#7ee0a3">locked</b> → f_out = N·f_ref = ' + N + ' × 100 MHz = <b>' + (N / 10).toFixed(1) + ' GHz</b>' : 'the filter is steering the VCO…');
+});
+const pllAnim = mkAnim(pllFig, 'pPlay', pllStep);
+$('pN').addEventListener('input', () => { $('pNO').value = $('pN').value; });
+$('pKick').addEventListener('click', () => { phErr = 2.4; phVel = 1.5; });
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

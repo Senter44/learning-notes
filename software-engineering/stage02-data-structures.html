@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 2 · Data structures — pick the right container</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --mem:#5bc8f5; --cpu:#ffc94d; --conc:#ff7fb2; --abs:#c39bff;
+    --net:#ffa06e; --ok:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono:Consolas, Menlo, "Courier New", monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  input[type=text]{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      border-radius:8px; padding:6px 10px; font-size:14px; font-family:var(--mono); width:130px}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  pre.code{font-family:var(--mono); font-size:12.8px; line-height:1.6; background:var(--panel2);
+      border:1px solid var(--line); border-radius:9px; padding:13px 15px; overflow-x:auto; color:#cdd8ee; margin-top:10px}
+  pre.code .k{color:var(--conc)} pre.code .f{color:var(--mem)} pre.code .s{color:var(--ok)}
+  pre.code .c{color:var(--faint)} pre.code .n{color:var(--cpu)}
+  table{border-collapse:collapse; width:100%; font-size:13px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:6px 9px; text-align:center}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  td.l{text-align:left}
+  td.good{color:var(--ok); font-weight:600}
+  td.mid{color:var(--cpu)}
+  td.bad{color:var(--err)}
+  .tablewrap{overflow-x:auto}
+  .gatebtns{display:flex; gap:8px; flex-wrap:wrap}
+  .gatebtns button{background:var(--panel2); color:var(--dim); border:1px solid var(--line);
+      border-radius:8px; padding:6px 14px; font-size:13px; cursor:pointer}
+  .gatebtns button.on{color:var(--ink); background:var(--cpu); border-color:var(--cpu); font-weight:600}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:40ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ok)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>SWE</b>&nbsp;hub</a>
+  <a href="stage01-programming.html">←&nbsp;Stage&nbsp;1</a>
+  <a href="#ch1"><b>1</b>&nbsp;Array vs list</a>
+  <a href="#ch2"><b>2</b>&nbsp;Hash table</a>
+  <a href="#ch3"><b>3</b>&nbsp;Trees</a>
+  <a href="#ch4"><b>4</b>&nbsp;Heap</a>
+  <a href="#ch5"><b>5</b>&nbsp;Graphs &amp; tries</a>
+  <a href="#recap">Recap</a>
+  <a href="stage03-algorithms.html">Stage&nbsp;3&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Software engineering path · stage 2 of 18</div>
+  <h1>Data structures:<br>containers with personalities</h1>
+  <p class="sub">Every structure is a bargain: pay something (memory, ordering, insert cost)
+  to make one operation cheap. The whole subject fits in one table — <b>this</b> table.
+  The rest of the page shows the five bargains that matter most, as machines.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>The Big-O bargain table</h3><span class="credit">average case · n = number of items</span></div>
+    <div class="tablewrap"><table>
+      <tr><th class="l">structure</th><th>access by index</th><th>search by value</th><th>insert</th><th>delete</th><th class="l">its personality</th></tr>
+      <tr><td class="l"><b>array</b></td><td class="good">O(1)</td><td class="bad">O(n)</td><td class="bad">O(n)*</td><td class="bad">O(n)</td><td class="l">seats are numbered; shifting hurts (*push at end: O(1))</td></tr>
+      <tr><td class="l"><b>linked list</b></td><td class="bad">O(n)</td><td class="bad">O(n)</td><td class="good">O(1)†</td><td class="good">O(1)†</td><td class="l">splice anywhere (†once you're standing there)</td></tr>
+      <tr><td class="l"><b>stack / queue</b></td><td>—</td><td>—</td><td class="good">O(1)</td><td class="good">O(1)</td><td class="l">only the end(s) exist: undo history / job line</td></tr>
+      <tr><td class="l"><b>hash table</b></td><td>—</td><td class="good">O(1)</td><td class="good">O(1)</td><td class="good">O(1)</td><td class="l">pays memory + no ordering for near-magic lookup</td></tr>
+      <tr><td class="l"><b>balanced BST</b></td><td class="mid">O(log n)</td><td class="mid">O(log n)</td><td class="mid">O(log n)</td><td class="mid">O(log n)</td><td class="l">everything decent AND stays sorted</td></tr>
+      <tr><td class="l"><b>heap</b></td><td>—</td><td class="bad">O(n)</td><td class="mid">O(log n)</td><td class="mid">O(log n) top</td><td class="l">only knows its min/max — but knows it instantly</td></tr>
+      <tr><td class="l"><b>trie</b></td><td>—</td><td class="good">O(k)</td><td class="good">O(k)</td><td class="good">O(k)</td><td class="l">k = key length; prefix searches for free</td></tr>
+    </table></div>
+    <p class="caption"><b>How to use this table at work</b>: hear the requirement, name the
+    hot operation, read the column. "Fast lookup by ID" → hash table. "Always need the next
+    deadline" → heap. "Autocomplete" → trie. "Keep it sorted while inserting" → balanced BST
+    (in practice: your language's <code style="color:var(--ok)">SortedDict</code>/DB index —
+    stage 5's B-trees are this idea tuned for disk).</p>
+  </div>
+</header>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker">Chapter 1 · array vs linked list — the memory story</div>
+  <h2>Neighbors vs treasure hunt</h2>
+  <p class="lead">An array is one contiguous block — index math finds any seat instantly,
+  and stage 0's cache loves it. A linked list scatters nodes anywhere, chained by pointers.
+  <b>Insert at the front of each</b> and count the work:</p>
+  <div class="figure">
+    <div class="fighead"><h3>Insert 99 at the front</h3><span class="credit">the cost is in the arrows</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="alInsert">▶ insert at front</button>
+      <button class="play" id="alReset">reset</button>
+    </div>
+    <canvas id="alCan" aria-label="Top: an array where inserting at the front shifts every element right, each shift highlighted. Bottom: a linked list where the same insert only rewires two pointers" role="img"></canvas>
+    <div class="readout" id="alRead"></div>
+    <p class="caption">Array: every element must shift — O(n) moves, but they're
+    cache-friendly sequential moves. Linked list: two pointer writes, O(1) — but every later
+    <b>traversal</b> jumps randomly through RAM (cache misses ≈ 100× per hop, stage 0). Real
+    talk: <b>arrays win far more often than the table suggests</b> — that's why your
+    language's default list IS an array (Python list, JS Array, C++ vector).</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker">Chapter 2 · hash tables — the O(1) machine</div>
+  <h2>Hash, jump, done</h2>
+  <p class="lead">hash(key) → a number → a bucket index. Lookup jumps straight to the bucket.
+  Two keys can land in one bucket (a <b>collision</b>) — chain them. Type a key and insert it.</p>
+  <div class="figure">
+    <div class="fighead"><h3>8-bucket hash table — insert your own keys</h3><span class="credit">djb2 hash mod 8, computed live</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <span class="ctl">key <input type="text" id="htKey" value="orange" maxlength="12" aria-label="key to insert"></span>
+      <button class="play" id="htInsert">insert</button>
+      <button class="play" id="htReset">reset</button>
+    </div>
+    <canvas id="htCan" aria-label="Eight hash buckets; each inserted key is hashed to a bucket, collisions chain keys in the same bucket, and a load factor bar fills up" role="img"></canvas>
+    <div class="readout" id="htRead"></div>
+    <p class="caption">The catch: O(1) is an <b>average</b>. As the table fills (load factor
+    → 1) chains grow; real tables <b>resize ×2 and rehash everything</b> around 0.7 — that's
+    the occasional slow insert in your profiler. Worst case (all keys colliding) is O(n),
+    which attackers exploit ("hash-flooding") — languages randomize their hash seeds to stop
+    it. This structure is <code style="color:var(--ok)">dict</code>, <code style="color:var(--ok)">Map</code>,
+    <code style="color:var(--ok)">Set</code>, every cache, every DB hash index.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker">Chapter 3 · trees &amp; BSTs — sorted and searchable</div>
+  <h2>The tree that sorts itself (and its failure mode)</h2>
+  <p class="lead">Binary search tree rule: left child smaller, right child bigger. Search
+  halves the field at every step — <b>if the tree is bushy</b>. Insert the same 7 numbers
+  in two different orders:</p>
+  <div class="figure">
+    <div class="fighead"><h3>Same values, two insertion orders</h3><span class="credit">why "balanced" matters — and what AVL fixes</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <div class="gatebtns" id="bstBtns" role="group" aria-label="insertion order"></div>
+    </div>
+    <canvas id="bstCan" aria-label="Two binary search trees from the same values: random order gives a bushy tree of height three, sorted order degenerates into a diagonal chain of height seven" role="img"></canvas>
+    <div class="readout" id="bstRead"></div>
+    <p class="caption">Sorted input turns a BST into a <b>linked list wearing a tree
+    costume</b> — O(n) search, the whole point lost. <b>AVL / red-black trees</b> fix it:
+    after every insert they check balance and <b>rotate</b> subtrees to stay bushy —
+    guaranteed O(log n) forever. You rarely build one, but you use them constantly: Java's
+    TreeMap, C++ std::map, and (as B-trees, the disk-optimized cousin) <b>every database
+    index you've ever added</b> (stage 5).</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker">Chapter 4 · heaps &amp; priority queues</div>
+  <h2>The always-know-the-winner structure</h2>
+  <p class="lead">A min-heap keeps one promise: <b>the smallest item sits on top</b>. Parents
+  ≤ children, nothing else ordered. Push a value and watch it bubble up.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Min-heap — push and bubble</h3><span class="credit">a tree that secretly lives in an array</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="hpPush">▶ push 4</button>
+      <button class="play" id="hpPop">pop min</button>
+      <button class="play" id="hpReset">reset</button>
+    </div>
+    <canvas id="hpCan" aria-label="A min-heap drawn as a tree with the smallest value at the root, and the same heap shown as an array underneath with parent-child index arithmetic" role="img"></canvas>
+    <div class="readout" id="hpRead"></div>
+    <p class="caption">The dual representation trick: node i's children live at <b>2i+1 and
+    2i+2</b> — the "tree" is index arithmetic on a plain array (cache-friendly, zero
+    pointers). This IS the <b>priority queue</b>: task schedulers (stage 0!), Dijkstra
+    (stage 3), heap sort, "top 10 of a billion" problems, and every job queue with
+    priorities.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch5">
+  <div class="chapnum" aria-hidden="true">5</div>
+  <div class="kicker">Chapter 5 · graphs, tries &amp; sets</div>
+  <h2>The shapes of connected data</h2>
+  <p class="lead">A <b>graph</b> = things + connections (users/follows, services/calls,
+  cities/roads). Two storage costumes; and the <b>trie</b>, the structure your search box
+  is made of.</p>
+  <div class="figure">
+    <div class="fighead"><h3>One graph, two costumes · one trie</h3><span class="credit">adjacency list vs matrix · prefix tree</span></div>
+    <canvas id="grCan" aria-label="A small directed graph beside its adjacency list and adjacency matrix representations, and a trie storing the words cat, car, cart and dog with shared prefixes" role="img"></canvas>
+    <p class="caption"><b>Adjacency list</b> (each node lists its neighbors): the default —
+    memory ∝ edges, perfect for sparse real-world graphs. <b>Matrix</b> (n×n grid of 0/1):
+    O(1) "are these two connected?", but n² memory — only for small/dense graphs. The
+    <b>trie</b> shares prefixes: "cat/car/cart" reuse c→a; lookup costs the key's length, not
+    the word count — autocomplete, spell-check, IP routing tables. <b>Sets</b>: a hash table
+    that only keeps keys — membership tests in O(1); reach for it every time you write
+    "have I seen this before?".</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Containers chosen. But a container is only half a solution —
+    the other half is the <b>procedure</b> that walks it. Time for algorithms.</p>
+    <p style="margin-top:14px"><a href="stage03-algorithms.html" style="color:var(--ok)">Stage 3: algorithms — the sorting race is first →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>Every structure is a bargain</b>: name the hot operation, read the table. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>Arrays win by cache</b>; linked lists win only at splice-in-place. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Hash tables buy O(1) with memory + resizes</b>; collisions chain. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>BSTs need balance</b>; AVL/red-black rotate to keep O(log n); B-trees take it to disk. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>Heaps = priority queues = an array with index math.</b> (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+    <li><b>Graphs: list for sparse, matrix for dense; tries own prefixes; sets answer "seen it?"</b> (<a href="#ch5" style="color:var(--dim)">ch. 5</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 2 topics)</span></h3>
+  <p class="caption">Covered: <b>arrays · linked lists · stacks · queues · hash tables ·
+  trees · BSTs · AVL (the why + the rotate idea) · heaps · priority queues · tries · graphs
+  · sets</b>. Left for practice: implementing each once by hand (do it — one evening each in
+  your main language), AVL rotation mechanics, and skip lists/bloom filters (meet them in
+  stage 14's system-design toolbox).</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">SWE hub</a></span>
+    <span class="pill"><a href="stage01-programming.html" style="color:var(--dim)">← stage 1</a> · <a href="stage03-algorithms.html" style="color:var(--dim)">stage 3 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Software engineering path · stage 2 · built 2026-07-12.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {mem:'#5bc8f5', cpu:'#ffc94d', conc:'#ff7fb2', abs:'#c39bff', net:'#ffa06e',
+  ok:'#7ee0a3', err:'#ff6b6b', slate:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function mono(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px Consolas, Menlo, monospace';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function arrow(ctx, x0, y0, x1, y1, col, w){
+  lineAt(ctx, x0, y0, x1, y1, col, w||1.6);
+  const a = Math.atan2(y1-y0, x1-x0);
+  ctx.fillStyle = col; ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x1-9*Math.cos(a-0.4), y1-9*Math.sin(a-0.4));
+  ctx.lineTo(x1-9*Math.cos(a+0.4), y1-9*Math.sin(a+0.4));
+  ctx.fill();
+}
+
+/* ============ CH1: array vs list insert ============ */
+let alState = 0; // 0 = before, 1..5 shifting steps, 6 = done
+const AL_VALS = [7, 12, 3, 9, 5];
+const alFig = fig('alCan', 0.5, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const bw = Math.min(64, o.w*0.085), gap = 8;
+  // ARRAY row
+  const ax0 = o.w*0.2, ay = o.h*0.16;
+  text(ctx, 'array', ax0-14, ay+bw*0.35, COL.cpu, 12.5, 'right', true);
+  const shifted = Math.max(0, Math.min(5, alState));
+  for(let i=0;i<6;i++){
+    const x = ax0 + i*(bw+gap);
+    ctx.strokeStyle = 'rgba(200,215,255,.2)'; ctx.lineWidth = 1.2;
+    ctx.strokeRect(x, ay, bw, bw*0.7);
+    mono(ctx, String(i), x+bw/2, ay+bw*0.7+11, COL.faint, 9.5, 'center');
+  }
+  // values: after full shift, 99 at 0 and vals at 1..5
+  AL_VALS.forEach((v,i) => {
+    const movedThis = i >= 5-shifted; // shift from the back
+    const slot = movedThis ? i+1 : i;
+    const x = ax0 + slot*(bw+gap);
+    ctx.fillStyle = movedThis && alState<6 ? 'rgba(255,201,77,.25)' : 'rgba(91,200,245,.14)';
+    ctx.strokeStyle = movedThis && alState<6 ? COL.cpu : COL.mem; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.roundRect(x+2, ay+2, bw-4, bw*0.7-4, 5); ctx.fill(); ctx.stroke();
+    mono(ctx, String(v), x+bw/2, ay+bw*0.35, COL.text, 13.5, 'center', true);
+  });
+  if(alState>=6){
+    const x = ax0;
+    ctx.fillStyle = 'rgba(126,224,163,.2)'; ctx.strokeStyle = COL.ok; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(x+2, ay+2, bw-4, bw*0.7-4, 5); ctx.fill(); ctx.stroke();
+    mono(ctx, '99', x+bw/2, ay+bw*0.35, COL.ok, 13.5, 'center', true);
+  }
+  text(ctx, alState===0 ? '5 values, seats 0–4' : alState<6 ?
+    ('shifting… ' + shifted + ' element(s) moved right') : 'done: 5 shifts + 1 write = 6 memory writes',
+    ax0 + 3*(bw+gap), ay + bw*0.7 + 30, alState<6&&alState>0 ? COL.cpu : COL.dim, 11.5, 'center');
+  // LINKED LIST row
+  const ly = o.h*0.62;
+  text(ctx, 'linked list', ax0-14, ly, COL.conc, 12.5, 'right', true);
+  const nodes = alState>=6 ? [99, ...AL_VALS] : AL_VALS;
+  const nw = bw*0.9;
+  // scatter y positions to suggest arbitrary memory
+  const scat = [0, -14, 10, -8, 14, -12];
+  nodes.forEach((v,i) => {
+    const x = ax0 + i*(nw+34);
+    const y = ly + scat[i%6];
+    const isNew = alState>=6 && i===0;
+    ctx.fillStyle = isNew ? 'rgba(126,224,163,.2)' : 'rgba(255,127,178,.12)';
+    ctx.strokeStyle = isNew ? COL.ok : COL.conc; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.roundRect(x, y-nw*0.32, nw, nw*0.64, 6); ctx.fill(); ctx.stroke();
+    mono(ctx, String(v), x+nw/2, y, isNew?COL.ok:COL.text, 13, 'center', true);
+    if(i < nodes.length-1){
+      arrow(ctx, x+nw, y, x+nw+30, ly+scat[(i+1)%6], isNew? COL.ok : 'rgba(255,127,178,.6)', 1.6);
+    }
+  });
+  text(ctx, alState>=6 ? 'done: 1 new node + 1 pointer = 2 writes, nothing moved' :
+    'nodes scattered in RAM, chained by pointers', ax0 + 2.5*(nw+34), ly + 44, alState>=6?COL.ok:COL.dim, 11.5, 'center');
+  $('alRead').innerHTML = alState===0 ? 'press <b>insert at front</b> — watch who pays.' :
+    alState<6 ? 'array: shift ' + shifted + '/5…' :
+    'array paid <b>6 writes</b> (O(n)); list paid <b>2</b> (O(1)). Now imagine n = 10 million.';
+});
+$('alInsert').addEventListener('click', () => {
+  if(alState>=6) return;
+  alState = Math.min(6, alState+ (alState===0?1:1));
+  if(alState<6 && alState>0){
+    // animate remaining shifts quickly
+    const t = setInterval(() => {
+      alState++;
+      alFig.draw();
+      if(alState>=6) clearInterval(t);
+    }, 300);
+  }
+  alFig.draw();
+});
+$('alReset').addEventListener('click', () => { alState = 0; alFig.draw(); });
+
+/* ============ CH2: hash table ============ */
+function djb2(s){
+  let h = 5381;
+  for(let i=0;i<s.length;i++) h = ((h*33) ^ s.charCodeAt(i)) >>> 0;
+  return h;
+}
+let htBuckets = Array.from({length:8}, () => []);
+['apple','banana','cherry','grape'].forEach(k => htBuckets[djb2(k)%8].push(k));
+let htLast = null;
+const htFig = fig('htCan', 0.44, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const bx = o.w*0.16, bw2 = o.w*0.1, bh = o.h*0.088;
+  const by = o.h*0.08;
+  for(let i=0;i<8;i++){
+    const y = by + i*bh;
+    const hot = htLast!==null && htLast.b===i;
+    ctx.strokeStyle = hot ? COL.cpu : 'rgba(200,215,255,.18)'; ctx.lineWidth = hot?2:1.2;
+    ctx.fillStyle = hot ? 'rgba(255,201,77,.08)' : 'rgba(143,163,200,.04)';
+    ctx.beginPath(); ctx.roundRect(bx, y, bw2, bh-6, 5); ctx.fill(); ctx.stroke();
+    mono(ctx, '[' + i + ']', bx+bw2/2, y+(bh-6)/2, hot?COL.cpu:COL.dim, 12, 'center', hot);
+    // chain
+    htBuckets[i].forEach((k,j) => {
+      const x = bx + bw2 + 18 + j*(o.w*0.13);
+      const isNew = htLast && htLast.b===i && htLast.k===k && j===htBuckets[i].length-1;
+      ctx.fillStyle = isNew ? 'rgba(126,224,163,.2)' : 'rgba(91,200,245,.1)';
+      ctx.strokeStyle = isNew ? COL.ok : COL.mem; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.roundRect(x, y+3, o.w*0.115, bh-12, 5); ctx.fill(); ctx.stroke();
+      mono(ctx, k, x+o.w*0.0575, y+(bh-6)/2, isNew?COL.ok:COL.text, 11, 'center');
+      arrow(ctx, j===0 ? bx+bw2 : x-o.w*0.13+o.w*0.115, y+(bh-6)/2, x-2, y+(bh-6)/2, 'rgba(143,163,200,.6)', 1.3);
+    });
+  }
+  // load factor
+  const n = htBuckets.reduce((s,b)=>s+b.length,0);
+  const lf = n/8;
+  const lx = o.w*0.72, lw = o.w*0.2;
+  text(ctx, 'load factor = items/buckets = ' + n + '/8 = ' + lf.toFixed(2), lx+lw/2, o.h*0.12, COL.dim, 11.5, 'center');
+  ctx.strokeStyle = COL.axis; ctx.strokeRect(lx, o.h*0.17, lw, 12);
+  ctx.fillStyle = lf < 0.7 ? 'rgba(126,224,163,.6)' : 'rgba(255,107,107,.6)';
+  ctx.fillRect(lx, o.h*0.17, lw*Math.min(1,lf), 12);
+  lineAt(ctx, lx+lw*0.7, o.h*0.155, lx+lw*0.7, o.h*0.21, COL.err, 1.4, [3,3]);
+  text(ctx, 'resize at 0.7', lx+lw*0.7, o.h*0.26, COL.err, 10, 'center');
+  if(htLast){
+    mono(ctx, 'djb2("' + htLast.k + '") = ' + htLast.h, lx+lw/2, o.h*0.42, COL.abs, 11.5, 'center');
+    mono(ctx, htLast.h + ' mod 8 = ' + htLast.b, lx+lw/2, o.h*0.52, COL.cpu, 12.5, 'center', true);
+  }
+});
+function htRead(){
+  const n = htBuckets.reduce((s,b)=>s+b.length,0);
+  const worst = Math.max(...htBuckets.map(b=>b.length));
+  $('htRead').innerHTML = '<b>' + n + '</b> keys in 8 buckets; longest chain = <b>' + worst +
+    '</b> (that chain is the real lookup cost). ' + (n/8 >= 0.7 ?
+    '<b style="color:var(--err)">Load ≥ 0.7 — a real table would now resize to 16 buckets and rehash all ' + n + ' keys.</b>' :
+    'Try keys that collide — insert a few and watch chains form.');
+}
+$('htInsert').addEventListener('click', () => {
+  const k = ($('htKey').value||'').trim().slice(0,12);
+  if(!k) return;
+  const h = djb2(k), b = h%8;
+  if(!htBuckets[b].includes(k)) htBuckets[b].push(k);
+  htLast = {k, h, b};
+  htFig.draw(); htRead();
+});
+$('htReset').addEventListener('click', () => {
+  htBuckets = Array.from({length:8}, () => []);
+  ['apple','banana','cherry','grape'].forEach(k => htBuckets[djb2(k)%8].push(k));
+  htLast = null; htFig.draw(); htRead();
+});
+htRead();
+
+/* ============ CH3: BST orders ============ */
+let bstMode = 0; // 0 random, 1 sorted
+const bb = $('bstBtns');
+[['insert 50,30,70,20,40,60,80 (mixed)', 0], ['insert 20,30,40,50,60,70,80 (sorted!)', 1]].forEach((m,i) => {
+  const b = document.createElement('button');
+  b.textContent = m[0];
+  if(i===0) b.classList.add('on');
+  b.addEventListener('click', () => {
+    bstMode = m[1];
+    bb.querySelectorAll('button').forEach((x,j)=>x.classList.toggle('on', j===i));
+    bstFig.draw();
+  });
+  bb.appendChild(b);
+});
+function bstInsert(root, v){
+  if(!root) return {v, l:null, r:null};
+  if(v < root.v) root.l = bstInsert(root.l, v); else root.r = bstInsert(root.r, v);
+  return root;
+}
+function bstDepth(n){ return n ? 1 + Math.max(bstDepth(n.l), bstDepth(n.r)) : 0; }
+const bstFig = fig('bstCan', 0.5, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const vals = bstMode===0 ? [50,30,70,20,40,60,80] : [20,30,40,50,60,70,80];
+  let root = null;
+  vals.forEach(v => { root = bstInsert(root, v); });
+  const depth = bstDepth(root);
+  // layout: x by inorder position, y by depth
+  let ixCounter = 0;
+  const pos = new Map();
+  (function inorder(n, d){
+    if(!n) return;
+    inorder(n.l, d+1);
+    pos.set(n, {ix: ixCounter++, d});
+    inorder(n.r, d+1);
+  })(root, 0);
+  const total = ixCounter;
+  const X = ix => o.w*0.08 + (ix+0.5)/total*(o.w*0.84);
+  const Y = d => o.h*0.14 + d*(o.h*0.68)/Math.max(3, depth);
+  // edges
+  (function drawE(n){
+    if(!n) return;
+    const p = pos.get(n);
+    for(const ch of [n.l, n.r]){
+      if(ch){
+        const q = pos.get(ch);
+        lineAt(ctx, X(p.ix), Y(p.d), X(q.ix), Y(q.d), 'rgba(143,163,200,.5)', 1.6);
+      }
+    }
+    drawE(n.l); drawE(n.r);
+  })(root);
+  // nodes
+  (function drawN(n){
+    if(!n) return;
+    const p = pos.get(n);
+    const r = Math.min(17, o.w*0.02+8);
+    dot(ctx, X(p.ix), Y(p.d), r, bstMode===0 ? 'rgba(91,200,245,.9)' : 'rgba(255,107,107,.85)');
+    mono(ctx, String(n.v), X(p.ix), Y(p.d), '#0c1322', 11.5, 'center', true);
+    drawN(n.l); drawN(n.r);
+  })(root);
+  text(ctx, 'height = ' + depth + (bstMode===0 ? '  →  search ≤ 3 hops (log₂ 7 ≈ 2.8) ✓' : '  →  search = 7 hops — a linked list in disguise!'),
+    o.w/2, o.h*0.95, bstMode===0 ? COL.ok : COL.err, 12.5, 'center', true);
+  $('bstRead').innerHTML = bstMode===0 ?
+    'mixed order → bushy tree, height <b>3</b>: each comparison discards half. This is the BST promise kept.' :
+    '<b style="color:var(--err)">sorted order → height 7</b>: every insert went right. Same values, ruined structure — this is why self-balancing (AVL rotations) exists.';
+});
+
+/* ============ CH4: heap ============ */
+let heap = [2, 5, 3, 9, 6, 8];
+let hpMsg = 'a valid min-heap: every parent ≤ its children. Root = min, always.';
+function heapPush(v){
+  heap.push(v);
+  let i = heap.length-1, steps = [];
+  while(i>0){
+    const p = (i-1)>>1;
+    if(heap[p] > heap[i]){ [heap[p],heap[i]] = [heap[i],heap[p]]; steps.push(p); i = p; }
+    else break;
+  }
+  return steps.length;
+}
+function heapPop(){
+  const min = heap[0];
+  heap[0] = heap[heap.length-1]; heap.pop();
+  let i = 0;
+  while(true){
+    const l = 2*i+1, r = 2*i+2;
+    let s = i;
+    if(l<heap.length && heap[l]<heap[s]) s = l;
+    if(r<heap.length && heap[r]<heap[s]) s = r;
+    if(s===i) break;
+    [heap[s],heap[i]] = [heap[i],heap[s]]; i = s;
+  }
+  return min;
+}
+const hpFig = fig('hpCan', 0.48, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  // tree layout
+  const levels = Math.ceil(Math.log2(heap.length+1));
+  const Y = d => o.h*0.14 + d*(o.h*0.44)/Math.max(2,levels);
+  function xOf(i){
+    const d = Math.floor(Math.log2(i+1));
+    const posIn = i - (Math.pow(2,d)-1);
+    const slots = Math.pow(2,d);
+    return o.w*(0.08 + (posIn+0.5)/slots*0.84);
+  }
+  heap.forEach((v,i) => {
+    if(i>0){
+      const p = (i-1)>>1;
+      lineAt(ctx, xOf(p), Y(Math.floor(Math.log2(p+1))), xOf(i), Y(Math.floor(Math.log2(i+1))), 'rgba(143,163,200,.5)', 1.6);
+    }
+  });
+  heap.forEach((v,i) => {
+    const d = Math.floor(Math.log2(i+1));
+    dot(ctx, xOf(i), Y(d), Math.min(17, o.w*0.02+8), i===0 ? 'rgba(126,224,163,.95)' : 'rgba(255,201,77,.85)');
+    mono(ctx, String(v), xOf(i), Y(d), '#0c1322', 11.5, 'center', true);
+  });
+  text(ctx, 'min', xOf(0)+26, Y(0), COL.ok, 11, 'left', true);
+  // array view
+  const ay = o.h*0.78, bw = Math.min(56, o.w*0.8/Math.max(6,heap.length));
+  const ax0 = o.w/2 - heap.length*bw/2;
+  text(ctx, 'the same heap as an array — children of i live at 2i+1, 2i+2', o.w/2, ay-22, COL.dim, 11.5, 'center');
+  heap.forEach((v,i) => {
+    const x = ax0 + i*bw;
+    ctx.strokeStyle = 'rgba(200,215,255,.25)'; ctx.lineWidth = 1.2;
+    ctx.strokeRect(x, ay, bw-3, 30);
+    mono(ctx, String(v), x+(bw-3)/2, ay+15, i===0?COL.ok:COL.text, 12.5, 'center', i===0);
+    mono(ctx, String(i), x+(bw-3)/2, ay+41, COL.faint, 9.5, 'center');
+  });
+  $('hpRead').innerHTML = hpMsg;
+});
+$('hpPush').addEventListener('click', () => {
+  const swaps = heapPush(4);
+  hpMsg = 'pushed <b>4</b> at the end → bubbled up <b>' + swaps + '</b> swap(s) (≤ log₂ n). Parent-≤-child restored everywhere.';
+  hpFig.draw();
+});
+$('hpPop').addEventListener('click', () => {
+  if(heap.length===0){ hpMsg = 'heap is empty.'; hpFig.draw(); return; }
+  const m = heapPop();
+  hpMsg = 'popped min = <b>' + m + '</b>: last element moved to the root, then sank down (≤ log₂ n swaps).';
+  hpFig.draw();
+});
+$('hpReset').addEventListener('click', () => { heap = [2,5,3,9,6,8]; hpMsg = 'reset.'; hpFig.draw(); });
+
+/* ============ CH5: graphs + trie ============ */
+fig('grCan', 0.46, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  // small directed graph: A->B, A->C, B->C, C->D
+  const nodes = {A:{x:0.08,y:0.2}, B:{x:0.22,y:0.14}, C:{x:0.16,y:0.4}, D:{x:0.3,y:0.44}};
+  const edges = [['A','B'],['A','C'],['B','C'],['C','D']];
+  edges.forEach(([a,b]) => {
+    const p = nodes[a], q = nodes[b];
+    arrow(ctx, o.w*p.x+14, o.h*p.y+8, o.w*q.x-10, o.h*q.y-4, 'rgba(255,160,110,.7)', 1.8);
+  });
+  Object.entries(nodes).forEach(([k,p]) => {
+    dot(ctx, o.w*p.x, o.h*p.y, 14, 'rgba(255,160,110,.9)');
+    mono(ctx, k, o.w*p.x, o.h*p.y, '#0c1322', 12, 'center', true);
+  });
+  text(ctx, 'the graph', o.w*0.18, o.h*0.06, COL.net, 12, 'center', true);
+  // adjacency list
+  const lx = o.w*0.42;
+  text(ctx, 'adjacency list', lx, o.h*0.08, COL.mem, 12, 'left', true);
+  ['A → [B, C]','B → [C]','C → [D]','D → []'].forEach((s,i) => {
+    mono(ctx, s, lx, o.h*(0.18+i*0.09), COL.text, 12, 'left');
+  });
+  text(ctx, 'memory ∝ edges — the default', lx, o.h*0.56, COL.dim, 10.5, 'left');
+  // matrix
+  const mx = o.w*0.42, my = o.h*0.66, cell = Math.min(26, o.w*0.032);
+  text(ctx, 'adjacency matrix', mx, my-12, COL.abs, 12, 'left', true);
+  const keys = ['A','B','C','D'];
+  const mat = {A:['B','C'], B:['C'], C:['D'], D:[]};
+  keys.forEach((r,i) => {
+    mono(ctx, r, mx-10, my+16+i*cell, COL.dim, 10, 'center');
+    mono(ctx, r, mx+8+i*cell, my+2, COL.dim, 10, 'center');
+    keys.forEach((c,j) => {
+      const on = mat[r].includes(c);
+      ctx.fillStyle = on ? 'rgba(195,155,255,.5)' : 'rgba(143,163,200,.08)';
+      ctx.fillRect(mx+j*cell+2, my+8+i*cell, cell-4, cell-4);
+    });
+  });
+  // trie
+  const tx = o.w*0.74;
+  text(ctx, 'trie: cat, car, cart, dog', tx+o.w*0.1, o.h*0.08, COL.ok, 12, 'center', true);
+  const tnodes = [
+    {s:'•', x:0.5, y:0.16}, {s:'c', x:0.3, y:0.32}, {s:'d', x:0.7, y:0.32},
+    {s:'a', x:0.3, y:0.48}, {s:'o', x:0.7, y:0.48},
+    {s:'t✓', x:0.18, y:0.66}, {s:'r✓', x:0.42, y:0.66}, {s:'g✓', x:0.7, y:0.66},
+    {s:'t✓', x:0.42, y:0.84}
+  ];
+  const tedges = [[0,1],[0,2],[1,3],[2,4],[3,5],[3,6],[4,7],[6,8]];
+  const TX = f => tx + f*o.w*0.22, TY = f => o.h*f;
+  tedges.forEach(([a,b]) => {
+    lineAt(ctx, TX(tnodes[a].x), TY(tnodes[a].y)+8, TX(tnodes[b].x), TY(tnodes[b].y)-8, 'rgba(126,224,163,.5)', 1.5);
+  });
+  tnodes.forEach(n => {
+    const done = n.s.includes('✓');
+    dot(ctx, TX(n.x), TY(n.y), 12, done ? 'rgba(126,224,163,.9)' : 'rgba(143,163,200,.6)');
+    mono(ctx, n.s.replace('✓',''), TX(n.x), TY(n.y), '#0c1322', 11, 'center', true);
+  });
+  text(ctx, '"ca" prefix shared — ✓ marks word-ends', tx+o.w*0.1, o.h*0.95, COL.dim, 10.5, 'center');
+});
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

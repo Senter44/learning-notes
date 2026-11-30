@@ -1,0 +1,94 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Protocol Buffers schema for the Blog gRPC service
+//
+// This file IS the contract between client and server.
+// Both sides must agree on this schema — if you add a field without updating
+// both ends, proto's backward-compatible encoding handles it gracefully.
+//
+// Binary wire format: ~3-10x smaller than equivalent JSON
+// ─────────────────────────────────────────────────────────────────────────────
+syntax = "proto3";
+
+package blog;
+
+// ── Data messages ─────────────────────────────────────────────────────────────
+
+message User {
+  int32  id         = 1;
+  string name       = 2;
+  string email      = 3;
+  string bio        = 4;
+  string created_at = 5;
+}
+
+message Post {
+  int32  id         = 1;
+  string title      = 2;
+  string body       = 3;
+  int32  user_id    = 4;
+  string author_name= 5;   // denormalized for convenience in gRPC responses
+  string created_at = 6;
+  string updated_at = 7;
+}
+
+message Comment {
+  int32  id          = 1;
+  int32  post_id     = 2;
+  int32  user_id     = 3;
+  string author_name = 4;
+  string body        = 5;
+  string created_at  = 6;
+}
+
+// ── Request/Response messages ─────────────────────────────────────────────────
+
+message GetPostRequest {
+  int32 id = 1;
+}
+
+message ListPostsRequest {
+  // empty — stream ALL posts; extend with filters later
+}
+
+message CreatePostRequest {
+  string title   = 1;
+  string body    = 2;
+  int32  user_id = 3;
+}
+
+message DeletePostRequest {
+  int32 id = 1;
+}
+
+message DeletePostResponse {
+  bool    success = 1;
+  string  message = 2;
+}
+
+message GetUserRequest {
+  int32 id = 1;
+}
+
+message ListUsersRequest {}
+
+message CreateCommentRequest {
+  int32  post_id = 1;
+  int32  user_id = 2;
+  string body    = 3;
+}
+
+// ── Service definition ────────────────────────────────────────────────────────
+
+service BlogService {
+  // Unary RPC: single request → single response (like REST)
+  rpc GetPost    (GetPostRequest)    returns (Post);
+  rpc GetUser    (GetUserRequest)    returns (User);
+  rpc CreatePost (CreatePostRequest) returns (Post);
+  rpc DeletePost (DeletePostRequest) returns (DeletePostResponse);
+  rpc CreateComment (CreateCommentRequest) returns (Comment);
+
+  // Server-streaming RPC: single request → STREAM of responses
+  // Demo: posts arrive one-by-one as the server reads them
+  rpc ListPosts  (ListPostsRequest)  returns (stream Post);
+  rpc ListUsers  (ListUsersRequest)  returns (stream User);
+}

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 9 · Quantum error correction — fighting the noise</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --a0:#5bc8f5; --a1:#ff7fb2; --prob:#ffc94d; --ph:#c39bff;
+    --cls:#ffa06e; --ent:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--prob); cursor:pointer}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:38ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ent)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Quantum</b>&nbsp;hub</a>
+  <a href="stage08-quantum-algorithms.html">←&nbsp;Stage&nbsp;8</a>
+  <a href="#ch1"><b>1</b>&nbsp;Bit-flip code</a>
+  <a href="#ch2"><b>2</b>&nbsp;Phase &amp; Shor</a>
+  <a href="#ch3"><b>3</b>&nbsp;Surface code</a>
+  <a href="#ch4"><b>4</b>&nbsp;Threshold</a>
+  <a href="#recap">Recap</a>
+  <a href="stage10-hardware.html">Stage&nbsp;10&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Quantum computing path · stage 9 of 13</div>
+  <h1>Error correction:<br>a memory made of majority votes</h1>
+  <p class="sub">Real qubits err about once per <b>1,000</b> operations. Shor's algorithm on
+  RSA needs about <b>10¹²</b> clean operations. The bridge across that chasm — twelve orders
+  of magnitude! — is quantum error correction: <b>many flaky physical qubits voting on
+  behalf of one perfect logical qubit</b>.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>The chasm — errors per operation, log scale</h3><span class="credit">why this stage exists</span></div>
+    <canvas id="heroCan" aria-label="Logarithmic scale from ten to the minus two down to ten to the minus fifteen showing today's hardware error rate far above what algorithms require, with error correction as the bridge" role="img"></canvas>
+    <p class="caption">No engineering roadmap improves raw qubits by 10¹²×. Error correction
+    instead makes error rates <b>exponentially better with code size</b> — the only known way
+    across. But there's a catch: quantum errors can't be fixed by copying (no-cloning,
+    stage 5) or by looking (collapse, stage 4). The codes below thread both needles.</p>
+  </div>
+</header>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker">Chapter 1 · the 3-qubit bit-flip code</div>
+  <h2>Vote without looking</h2>
+  <p class="lead">Spread one logical qubit over three: |0_L⟩ = |000⟩, |1_L⟩ = |111⟩
+  (α|000⟩+β|111⟩ — entangled, NOT copied). To find errors, measure only <b>parities</b>
+  ("do neighbors agree?") — never the qubits themselves. Break it and repair it:</p>
+  <div class="figure">
+    <div class="fighead"><h3>Click a qubit to flip it, then correct</h3><span class="credit">syndrome = which parity checks scream</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="bfCorrect">run correction</button>
+      <button class="play" id="bfReset">fresh codeword</button>
+    </div>
+    <canvas id="bfCan" aria-label="Three data qubits with two parity check lamps between them; clicking a qubit flips it, the adjacent lamps light, and correction applies a majority vote" role="img"></canvas>
+    <div class="readout" id="bfRead"></div>
+    <p class="caption">The two parity lamps (the <b>syndrome</b>) locate a single flip
+    uniquely — {left lamp, right lamp} = {10 → qubit 1, 11 → qubit 2, 01 → qubit 3} — while
+    revealing <b>nothing</b> about α and β, so the superposition survives the look. <b>Flip two
+    qubits and the vote repairs the wrong way</b>: every code has a budget.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker">Chapter 2 · phase flips &amp; Shor's 9-qubit code</div>
+  <h2>The error classical bits never had</h2>
+  <p class="lead">Quantum qubits fail in a second way: a <b>phase flip</b> (Z error) turns
+  |+⟩ into |−⟩ — invisible in the 0/1 basis. The fix is stage 6's H: in the ± basis, a phase
+  flip IS a bit flip. Protect both at once by nesting:</p>
+  <div class="figure">
+    <div class="fighead"><h3>Shor's code: a vote of votes (1995)</h3><span class="credit">9 qubits, corrects ANY single-qubit error</span></div>
+    <canvas id="shcCan" aria-label="Nine qubits arranged as three blocks of three: each block votes against bit flips, and the three blocks vote against phase flips" role="img"></canvas>
+    <p class="caption">Inner layer: each triple votes down <b>bit flips</b>. Outer layer: the
+    three triples (compared in the ± basis) vote down <b>phase flips</b>. Since any error =
+    some mix of X and Z (that's a theorem — errors are "digitized"!), correcting both corrects
+    <b>everything</b>. The <b>Steane code</b> does the same with 7 qubits; the theoretical
+    minimum is 5.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker">Chapter 3 · the surface code — the industry favorite</div>
+  <h2>A checkerboard that heals itself</h2>
+  <p class="lead">Scale the voting idea to a 2D grid: data qubits (dots) checked by plaquette
+  parities (squares). Only <b>neighbors</b> ever interact — perfect for real chips.
+  <b>Click data qubits to inject errors</b> and watch the syndrome lamps pair up.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Surface-code patch — click dots to add errors</h3><span class="credit">Google &amp; IBM's plan A</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="scReset">clear errors</button>
+    </div>
+    <canvas id="scCan" aria-label="A grid of data qubits with parity plaquettes between them; clicking qubits injects errors and the plaquettes at the ends of error chains light up red" role="img"></canvas>
+    <div class="readout" id="scRead"></div>
+    <p class="caption">Errors light the lamps at the <b>ends of their chain</b> — a decoder
+    (classical software, running live next to the fridge) plays connect-the-dots to guess the
+    chain and undo it. It only fails when errors form a chain <b>spanning the whole patch</b>
+    — exponentially unlikely as the patch grows. Patch size d ↑ → logical error ↓ fast.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker">Chapter 4 · fault tolerance &amp; the threshold theorem</div>
+  <h2>The most important curve in the field</h2>
+  <p class="lead">Bigger codes help <b>only if</b> physical qubits are already better than a
+  <b>threshold</b> (~1% for the surface code). Below it, each size step multiplies your
+  safety; above it, bigger codes make things worse. Slide your hardware quality.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Logical error vs physical error — code distance d = 3, 5, 7, 11</h3><span class="credit">p_L ≈ 0.1·(p/p_th)^((d+1)/2), p_th = 1%</span></div>
+    <canvas id="thCan" aria-label="Log-log plot of logical error rate versus physical error rate for several code distances, all curves crossing at the threshold near one percent" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">your hardware's error rate <input type="range" id="thP" min="-35" max="-15" step="1" value="-30"><output id="thPO">1e−3.0</output></span>
+    </div>
+    <div class="readout" id="thRead"></div>
+    <p class="caption">This is why stage 10's labs obsess over "99.9% fidelity": it's not
+    perfectionism, it's <b>being safely below threshold so scaling works at a sane cost</b>.
+    At p = 10⁻³, reaching 10⁻¹² takes d ≈ 27 → roughly <b>2·d² ≈ 1500 physical qubits per
+    logical qubit</b> — hence "20 million qubits to break RSA" from ~4000 logical.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Errors are found by parity, fixed by vote, and crushed exponentially —
+    IF the raw qubits clear the threshold bar. So… <b>what are the raw qubits, actually?</b></p>
+    <p style="margin-top:14px"><a href="stage10-hardware.html" style="color:var(--ent)">Stage 10: quantum hardware — the zoo →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>Spread, don't copy</b>: |0_L⟩=|000⟩ entangles one qubit across three. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Measure parities, not qubits</b> — the syndrome locates errors without collapsing data. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Phase flips are bit flips in the ± basis</b>; Shor's 9-qubit code nests both votes. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>The surface code is a self-healing checkerboard</b> needing only neighbor talk. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>Below ~1% error, scaling wins exponentially</b>; ~1000 physical = 1 logical. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 9 topics)</span></h3>
+  <p class="caption">Covered: <b>bit-flip code</b> · <b>phase-flip code</b> · <b>Shor code</b> ·
+  <b>Steane code</b> (named, 7 qubits) · <b>surface code</b> · <b>logical qubits</b> ·
+  <b>fault tolerance</b> (threshold theorem). Left for the books: stabilizer formalism (the
+  algebra behind "parity checks"), transversal gates &amp; magic-state distillation — how you
+  compute ON encoded qubits without breaking the armor.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">quantum hub</a></span>
+    <span class="pill"><a href="stage08-quantum-algorithms.html" style="color:var(--dim)">← stage 8</a> · <a href="stage10-hardware.html" style="color:var(--dim)">stage 10 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Quantum computing path · stage 9 · built 2026-07-12.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {a0:'#5bc8f5', a1:'#ff7fb2', prob:'#ffc94d', ph:'#c39bff', cls:'#ffa06e',
+  ent:'#7ee0a3', err:'#ff6b6b', slate:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+function canvasXY(o, ev){
+  const r = o.c.getBoundingClientRect();
+  return {x: ev.clientX - r.left, y: ev.clientY - r.top};
+}
+
+/* ============ HERO: the chasm ============ */
+fig('heroCan', 0.34, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const x0 = o.w*0.12, x1 = o.w*0.92;
+  const cy = o.h*0.56;
+  // log scale -2 .. -15
+  const X = lg => x0 + (-2 - lg)/13*(x1-x0);
+  lineAt(ctx, x0, cy, x1, cy, COL.axis, 1.4);
+  for(const lg of [-2,-5,-8,-11,-15]){
+    lineAt(ctx, X(lg), cy-5, X(lg), cy+5, COL.axis, 1.2);
+    text(ctx, '10' + ('⁻' + String(Math.abs(lg)).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('')),
+      X(lg), cy+18, COL.dim, 11, 'center');
+  }
+  // hardware zone
+  ctx.fillStyle = 'rgba(255,107,107,.16)';
+  ctx.fillRect(X(-2), cy-38, X(-3.5)-X(-2), 30);
+  text(ctx, 'today\'s qubits', (X(-2)+X(-3.5))/2, cy-52, COL.err, 11.5, 'center', true);
+  // needed zone
+  ctx.fillStyle = 'rgba(126,224,163,.16)';
+  ctx.fillRect(X(-11), cy-38, X(-15)-X(-11), 30);
+  text(ctx, 'what Shor-at-scale needs', (X(-11)+X(-15))/2, cy-52, COL.ent, 11.5, 'center', true);
+  // bridge arc
+  ctx.strokeStyle = COL.prob; ctx.lineWidth = 2.4; ctx.setLineDash([7,5]);
+  ctx.beginPath(); ctx.moveTo(X(-3.2), cy-40);
+  ctx.quadraticCurveTo(X(-8), cy-o.h*0.42, X(-12), cy-40);
+  ctx.stroke(); ctx.setLineDash([]);
+  text(ctx, 'error correction: exponential improvement with code size', X(-8), cy-o.h*0.40, COL.prob, 12, 'center', true);
+  text(ctx, 'errors per operation →  (smaller is better)', (x0+x1)/2, o.h*0.88, COL.dim, 11.5, 'center');
+});
+
+/* ============ CH1: bit-flip code ============ */
+let bfBits = [0,0,0];   // 0 = healthy codeword position, 1 = flipped
+let bfMsg = '';
+const bfFig = fig('bfCan', 0.36, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const xs = [0.24, 0.5, 0.76].map(f => o.w*f);
+  const cy = o.h*0.42, r = Math.min(34, o.w*0.05);
+  o.hit = [];
+  // parity lamps between qubits
+  const s1 = (bfBits[0]^bfBits[1]), s2 = (bfBits[1]^bfBits[2]);
+  function lamp(x, on, lbl){
+    dot(ctx, x, cy - r - 26, 8, on ? COL.err : 'rgba(126,224,163,.35)');
+    text(ctx, lbl, x, cy - r - 44, on?COL.err:COL.dim, 10.5, 'center', on);
+  }
+  lamp((xs[0]+xs[1])/2, s1, 'parity q1·q2 ' + (s1?'DISAGREE':'agree'));
+  lamp((xs[1]+xs[2])/2, s2, 'parity q2·q3 ' + (s2?'DISAGREE':'agree'));
+  xs.forEach((x,i) => {
+    const flipped = bfBits[i]===1;
+    ctx.fillStyle = flipped ? 'rgba(255,107,107,.2)' : 'rgba(91,200,245,.12)';
+    ctx.strokeStyle = flipped ? COL.err : COL.a0; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(x, cy, r, 0, TAU); ctx.fill(); ctx.stroke();
+    text(ctx, flipped ? '✗' : '✓', x, cy, flipped?COL.err:COL.a0, 20, 'center', true);
+    text(ctx, 'q'+(i+1) + ' (click)', x, cy + r + 16, COL.dim, 11, 'center');
+    o.hit.push({x, y:cy, r:r+8, i});
+  });
+  text(ctx, 'logical qubit: α|000⟩ + β|111⟩ spread across all three', o.w/2, o.h*0.09, COL.text, 12.5, 'center', true);
+  if(bfMsg) text(ctx, bfMsg, o.w/2, o.h*0.9, bfMsg.includes('WRONG') ? COL.err : COL.ent, 12.5, 'center', true);
+  const n = bfBits.reduce((a,b)=>a+b,0);
+  $('bfRead').innerHTML = 'syndrome = (' + s1 + ', ' + s2 + ') → ' +
+    (n===0 ? 'all healthy — the lamps stay dark and the data was never looked at.' :
+     n===1 ? 'lamps point at <b>q' + (s1&&s2 ? 2 : s1 ? 1 : 3) + '</b> — press <b>run correction</b>.' :
+     '<b style="color:var(--err)">' + n + ' errors!</b> The syndrome now lies — correction will vote the wrong way. Try it.');
+});
+bfFig.c.addEventListener('click', ev => {
+  const p = canvasXY(bfFig, ev);
+  for(const h of bfFig.hit||[]){
+    if(Math.hypot(p.x-h.x, p.y-h.y) < h.r + 6){
+      bfBits[h.i] ^= 1; bfMsg = ''; bfFig.draw(); return;
+    }
+  }
+});
+$('bfCorrect').addEventListener('click', () => {
+  const s1 = bfBits[0]^bfBits[1], s2 = bfBits[1]^bfBits[2];
+  const before = bfBits.slice();
+  if(s1&&s2) bfBits[1] ^= 1;
+  else if(s1) bfBits[0] ^= 1;
+  else if(s2) bfBits[2] ^= 1;
+  const healthy = bfBits.every(b=>b===0);
+  bfMsg = before.reduce((a,b)=>a+b,0)===0 ? 'nothing to fix.' :
+    healthy ? '✓ repaired — the logical qubit never noticed.' :
+    '✗ REPAIRED WRONG — 2 flips beat a 3-qubit vote. (Bigger codes → bigger budgets.)';
+  bfFig.draw();
+});
+$('bfReset').addEventListener('click', () => { bfBits = [0,0,0]; bfMsg = ''; bfFig.draw(); });
+
+/* ============ CH2: Shor code diagram ============ */
+fig('shcCan', 0.4, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const gy = o.h*0.52;
+  const groups = [0.2, 0.5, 0.8];
+  groups.forEach((gx0, g) => {
+    const gx = o.w*gx0;
+    // block
+    ctx.strokeStyle = COL.ph; ctx.lineWidth = 1.8;
+    ctx.fillStyle = 'rgba(195,155,255,.06)';
+    ctx.beginPath(); ctx.roundRect(gx - o.w*0.11, gy - o.h*0.2, o.w*0.22, o.h*0.4, 10); ctx.fill(); ctx.stroke();
+    for(let i=0;i<3;i++){
+      const x = gx + (i-1)*o.w*0.06;
+      dot(ctx, x, gy, Math.min(11, o.w*0.016), COL.a0);
+    }
+    text(ctx, 'block ' + (g+1) + ': votes on bit flips', gx, gy + o.h*0.27, COL.a0, 10.5, 'center');
+  });
+  // outer vote
+  ctx.strokeStyle = COL.ent; ctx.lineWidth = 2; ctx.setLineDash([7,5]);
+  ctx.beginPath(); ctx.roundRect(o.w*0.05, gy - o.h*0.3, o.w*0.9, o.h*0.6, 14); ctx.stroke();
+  ctx.setLineDash([]);
+  text(ctx, 'outer layer: the 3 blocks vote on PHASE flips (in the ± basis)', o.w/2, gy - o.h*0.38, COL.ent, 12, 'center', true);
+  text(ctx, '9 physical qubits → 1 logical qubit, any single error correctable', o.w/2, o.h*0.93, COL.text, 12, 'center', true);
+});
+
+/* ============ CH3: surface code ============ */
+const SN = 5; // data grid SN x SN
+let scErr = Array.from({length:SN}, () => Array(SN).fill(0));
+scErr[1][2] = 1; scErr[2][2] = 1; // start with a 2-error chain so the lamps demo themselves
+const scFig = fig('scCan', 0.52, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const pad = Math.min(o.w, o.h)*0.1;
+  const cell = Math.min((o.w - 2*pad)/(SN-1), (o.h - 2*pad)/(SN-1));
+  const gx0 = (o.w - cell*(SN-1))/2, gy0 = (o.h - cell*(SN-1))/2;
+  const P = (i,j) => ({x: gx0 + i*cell, y: gy0 + j*cell});
+  o.hit = [];
+  // plaquettes
+  for(let i=0;i<SN-1;i++) for(let j=0;j<SN-1;j++){
+    const s = (scErr[i][j] ^ scErr[i+1][j] ^ scErr[i][j+1] ^ scErr[i+1][j+1]);
+    const p = P(i+0.5, j+0.5);
+    ctx.fillStyle = s ? 'rgba(255,107,107,.4)' : 'rgba(126,224,163,.08)';
+    ctx.strokeStyle = s ? COL.err : 'rgba(126,224,163,.2)';
+    ctx.lineWidth = s ? 2 : 1;
+    ctx.beginPath(); ctx.roundRect(p.x - cell*0.32, p.y - cell*0.32, cell*0.64, cell*0.64, 6);
+    ctx.fill(); ctx.stroke();
+    if(s) text(ctx, '!', p.x, p.y, COL.err, cell*0.3, 'center', true);
+  }
+  // data qubits
+  for(let i=0;i<SN;i++) for(let j=0;j<SN;j++){
+    const p = P(i,j);
+    const e = scErr[i][j];
+    dot(ctx, p.x, p.y, cell*0.14, e ? COL.err : COL.a0);
+    if(e) text(ctx, 'X', p.x, p.y - cell*0.24, COL.err, 11, 'center', true);
+    o.hit.push({x:p.x, y:p.y, i, j});
+  }
+  text(ctx, 'dots = data qubits (click) · squares = parity checks', o.w/2, o.h - 14, COL.dim, 11, 'center');
+  const nErr = scErr.flat().reduce((a,b)=>a+b,0);
+  const nSyn = (() => { let c=0; for(let i=0;i<SN-1;i++) for(let j=0;j<SN-1;j++)
+    c += (scErr[i][j]^scErr[i+1][j]^scErr[i][j+1]^scErr[i+1][j+1]); return c; })();
+  $('scRead').innerHTML = nErr===0 ? 'patch is clean. Inject some errors — try a straight chain of 2–3.' :
+    '<b>' + nErr + '</b> errors injected → <b>' + nSyn + '</b> lamps lit. ' +
+    (nSyn===0 ? '<b style="color:var(--err)">A closed/spanning chain: invisible to the code — this is the failure mode.</b>' :
+    'The decoder pairs lit lamps by shortest paths and flips the chain back.');
+});
+scFig.c.addEventListener('click', ev => {
+  const p = canvasXY(scFig, ev);
+  let best = null, bd = 1e9;
+  for(const h of scFig.hit||[]){
+    const d = Math.hypot(p.x-h.x, p.y-h.y);
+    if(d < bd){ bd = d; best = h; }
+  }
+  if(best && bd < 26){ scErr[best.i][best.j] ^= 1; scFig.draw(); }
+});
+$('scReset').addEventListener('click', () => {
+  scErr = Array.from({length:SN}, () => Array(SN).fill(0)); scFig.draw();
+});
+
+/* ============ CH4: threshold ============ */
+const thFig = fig('thCan', 0.52, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const pSel = Math.pow(10, +$('thP').value/10);
+  const pl = 64, pr = 20, pt = 18, pb = 36;
+  // x: log10 p from -4 to -1.3 ; y: log10 pL from 0 to -14
+  const X = lg => pl + (lg - (-4))/(-1.3 - (-4))*(o.w-pl-pr);
+  const Y2 = lg => pt + ((0 - lg)/14)*(o.h-pt-pb);
+  lineAt(ctx, pl, o.h-pb, o.w-pr, o.h-pb, COL.axis, 1);
+  lineAt(ctx, pl, pt, pl, o.h-pb, COL.axis, 1);
+  for(const lg of [-4,-3,-2]){
+    lineAt(ctx, X(lg), o.h-pb, X(lg), o.h-pb+5, COL.axis, 1);
+    text(ctx, '10' + '⁻' + '⁴³²'[lg+4], X(lg), o.h-pb+15, COL.dim, 10.5, 'center');
+  }
+  for(const lg of [0,-4,-8,-12]){
+    lineAt(ctx, pl, Y2(lg), o.w-pr, Y2(lg), COL.grid, 1);
+    text(ctx, lg===0?'1':'10' + '⁻' + String(-lg).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join(''), pl-6, Y2(lg), COL.dim, 10, 'right');
+  }
+  text(ctx, 'logical error rate', pl+8, pt+8, COL.dim, 10.5);
+  text(ctx, 'physical error rate p', (pl+o.w-pr)/2, o.h-pb+28, COL.dim, 11, 'center');
+  // threshold line
+  lineAt(ctx, X(-2), pt, X(-2), o.h-pb, COL.err, 1.6, [6,4]);
+  text(ctx, 'threshold 1%', X(-2), pt+8, COL.err, 10.5, 'center', true);
+  const DS = [{d:3, col:COL.a0}, {d:5, col:COL.prob}, {d:7, col:COL.ph}, {d:11, col:COL.ent}];
+  for(const D of DS){
+    const e = (D.d+1)/2;
+    ctx.strokeStyle = D.col; ctx.lineWidth = 2.1; ctx.beginPath();
+    let started = false;
+    for(let lg=-4; lg<=-1.3; lg+=0.05){
+      const p = Math.pow(10, lg);
+      const pL = 0.1*Math.pow(p/0.01, e);
+      const lgL = Math.log10(pL);
+      if(lgL < -14){ started = false; continue; }
+      const x = X(lg), y = Y2(Math.min(0, lgL));
+      if(!started){ ctx.moveTo(x,y); started = true; } else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    // label at right end
+    const pEnd = Math.pow(10, -3.7);
+    const lgL = Math.log10(0.1*Math.pow(pEnd/0.01, e));
+    if(lgL > -14) text(ctx, 'd='+D.d, X(-3.7)-4, Y2(lgL)-9, D.col, 11, 'right', true);
+    else {
+      // find lg where curve exits
+      const lgExit = -2 + (-14 - (-1))/e; // 0.1*(p/1e-2)^e = 1e-14 → lg p = -2 + (-13)/e
+      text(ctx, 'd='+D.d, X(lgExit)+16, Y2(-13.4), D.col, 11, 'left', true);
+    }
+  }
+  // marker at selected p
+  lineAt(ctx, X(Math.log10(pSel)), pt, X(Math.log10(pSel)), o.h-pb, COL.ghost, 1.2, [3,4]);
+  const rows = DS.map(D => {
+    const pL = 0.1*Math.pow(pSel/0.01, (D.d+1)/2);
+    return 'd=' + D.d + ': <b>' + (pL<1e-14 ? '<10⁻¹⁴' : pL.toExponential(1)) + '</b>';
+  });
+  $('thRead').innerHTML = 'p = <b>' + pSel.toExponential(1) + '</b> → logical error per operation: ' +
+    rows.join(' · ') + (pSel < 0.01 ?
+    ' — <b style="color:var(--ent)">below threshold: every size step helps.</b>' :
+    ' — <b style="color:var(--err)">at/above threshold: bigger codes only add more ways to fail.</b>');
+});
+$('thP').addEventListener('input', () => {
+  $('thPO').value = '1e' + (+$('thP').value/10).toFixed(1);
+  thFig.draw();
+});
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

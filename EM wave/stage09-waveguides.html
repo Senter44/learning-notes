@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 9 · Waveguides — waves in a pipe</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --efield:#ffc94d; --bfield:#5bc8f5; --plus:#ffa06e; --minus:#8fa3c8;
+    --flow:#7ee0a3; --med:#c39bff; --force:#ff7fb2;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  .kicker .swatch{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:baseline}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  em.m{font-family:var(--serif); font-style:italic}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media (max-width:740px){ .duo{grid-template-columns:1fr} }
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--force); cursor:pointer}
+  input[type=range].t-e{accent-color:var(--efield)} input[type=range].t-b{accent-color:var(--bfield)}
+  input[type=range].t-flow{accent-color:var(--flow)} input[type=range].t-med{accent-color:var(--med)}
+  input[type=range].t-plus{accent-color:var(--plus)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .formula{font-family:var(--serif); font-size:clamp(19px,3vw,25px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .formula sup{font-size:.62em} .formula sub{font-size:.62em}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-e{color:var(--efield)} .c-b{color:var(--bfield)} .c-plus{color:var(--plus)}
+  .c-minus{color:var(--minus)} .c-flow{color:var(--flow)} .c-med{color:var(--med)} .c-force{color:var(--force)}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  .tablewrap{overflow-x:auto}
+  .decoder{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:22px}
+  .decoder h3{font-family:var(--serif); font-weight:400; font-size:22px}
+  .decoder .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 22px; margin-top:12px}
+  @media (max-width:740px){ .decoder .grid{grid-template-columns:1fr} }
+  .decoder .row{font-size:13.5px; color:var(--dim); border-left:2px solid var(--line); padding-left:12px}
+  .decoder .row b{color:var(--text); font-family:var(--serif)}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:36ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--flow)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
+  .legend span::before{content:"●"; margin-right:6px}
+  .lg-e::before{color:var(--efield)} .lg-b::before{color:var(--bfield)} .lg-flow::before{color:var(--flow)}
+  .lg-med::before{color:var(--med)} .lg-force::before{color:var(--force)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>EM</b>&nbsp;hub</a>
+  <a href="stage08-transmission-lines.html">←&nbsp;Stage&nbsp;8</a>
+  <a href="#why">Why care</a>
+  <a href="#warmup">Warm-up</a>
+  <a href="#ch1"><b>1</b>&nbsp;Modes</a>
+  <a href="#ch2"><b>2</b>&nbsp;Cutoff</a>
+  <a href="#ch3"><b>3</b>&nbsp;Dispersion</a>
+  <a href="#recap">Recap</a>
+  <a href="stage10-antennas.html">Stage&nbsp;10&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">EM wave path · stage 9 of 13</div>
+  <h1>Waveguides:<br>throw away the wires, keep the pipe</h1>
+  <p class="sub">At radar frequencies even coax gets lossy. Solution: a <b>hollow metal pipe</b>.
+  The wave bounces down it in fixed patterns called <b>modes</b> — but the pipe is a bouncer too:
+  below its <b>cutoff frequency</b>, nothing propagates at all.</p>
+  <div class="legend" aria-hidden="true">
+    <span class="lg-e">E field</span><span class="lg-b">B field / wave crests</span>
+    <span class="lg-flow">energy travelling</span><span class="lg-med">the pipe geometry</span>
+  </div>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>Play: TE₁₀ — the workhorse mode</h3>
+    <span class="credit">rectangular guide, cross-section · f_c = c/2a computed live</span></div>
+  <canvas id="heroCan" aria-label="Cross-section of a rectangular waveguide with vertical electric field arrows, strongest in the center and zero at the side walls" role="img"></canvas>
+  <div class="controls">
+    <span class="ctl">guide width a <input type="range" class="t-med" id="hA" min="10" max="60" step="0.02" value="22.86"><output id="hAO">22.9 mm</output></span>
+    <button class="play" id="hPlay" type="button">⏸ pause</button>
+  </div>
+  <div class="readout" id="hRead"></div>
+  <p class="caption">One half-sine of <b class="c-e">E</b> across the width: zero at the metal walls
+  (E can't lie along a conductor — stage 3's rule), maximum in the middle. The guide fits exactly
+  <b>half a wavelength</b> across at cutoff — so f_c = c/2a. The default width is the classic WR-90
+  radar guide. Wider pipe → lower cutoff.</p>
+</div>
+
+<section id="why">
+  <div class="kicker">Why this is everywhere</div>
+  <h2>Four things that are secretly this page</h2>
+  <div class="cards">
+    <div class="card"><div class="big">🛩️</div><h3>Radar</h3>
+      <p>X-band radar (8–12 GHz) lives inside WR-90 waveguide — the hero figure's exact geometry, single-mode by design.</p></div>
+    <div class="card"><div class="big">🍿</div><h3>Microwave oven feed</h3>
+      <p>The magnetron pumps 2.45 GHz down a short rectangular guide into the cooking cavity. The mesh door: holes ≪ λ = a waveguide far below cutoff.</p></div>
+    <div class="card"><div class="big">🛰️</div><h3>Satellite feedhorns</h3>
+      <p>Dish antennas end in circular waveguides feeding the receiver. Modes decide what polarizations the horn can catch.</p></div>
+    <div class="card"><div class="big">💡</div><h3>Optical fiber = glass waveguide</h3>
+      <p>Same mode math at 200 THz, with total internal reflection for walls. "Single-mode fiber" means exactly what this page teaches.</p></div>
+  </div>
+</section>
+
+<section id="warmup">
+  <div class="kicker"><span class="swatch" style="background:var(--bfield)"></span>Warm-up · the one thing to know first</div>
+  <h2>A mode is just a wave bouncing in sync with itself</h2>
+  <p class="lead">Two identical plane waves crossing at an angle make a pattern that <b>stands still
+  across</b> the pipe and <b>travels along</b> it. If the standing part fits the walls (zero at metal),
+  the pattern survives: that's a mode.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Two crossed waves = one guided mode</h3><span class="credit">the secret identity of TE₁₀</span></div>
+    <canvas id="crCan" aria-label="Two plane waves crossing at an angle, interfering into a pattern that fits between two walls and travels along them" role="img"></canvas>
+    <div class="controls"><button class="play" id="crPlay" type="button">⏸ pause</button></div>
+    <p class="caption">Watch the checkerboard: along the walls the field is always zero (the two waves
+    cancel there), down the middle the pattern rolls forward. Every waveguide formula on this page is
+    really about the <b>bounce angle</b> of these two waves.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker"><span class="swatch" style="background:var(--efield)"></span>Chapter 1 · the mode zoo</div>
+  <h2>TE, TM, and the m,n counting scheme</h2>
+  <p class="lead">Modes are named by how many half-waves fit across each side: TE<sub>mn</sub> = m bumps
+  across the width, n across the height, with E fully transverse. Each has its own cutoff.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Field patterns in the WR-90 cross-section</h3><span class="credit">|E| intensity maps + cutoffs, computed live</span></div>
+    <canvas id="mzCan" aria-label="Intensity map of the selected waveguide mode inside a rectangular cross-section" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">mode:
+        <label style="cursor:pointer"><input type="radio" name="mzM" value="10" checked> TE₁₀</label>
+        <label style="cursor:pointer"><input type="radio" name="mzM" value="20"> TE₂₀</label>
+        <label style="cursor:pointer"><input type="radio" name="mzM" value="01"> TE₀₁</label>
+        <label style="cursor:pointer"><input type="radio" name="mzM" value="11"> TE₁₁/TM₁₁</label></span>
+    </div>
+    <div class="readout" id="mzRead"></div>
+    <div class="formula small" style="font-size:clamp(16px,2.4vw,20px)">f_c(m,n) = (c/2)·√((m/a)² + (n/b)²)</div>
+    <div class="tablewrap"><table aria-label="Cutoff frequencies of the first modes in WR-90">
+      <tr><th>mode</th><td>TE₁₀</td><td>TE₂₀</td><td>TE₀₁</td><td>TE₁₁</td></tr>
+      <tr><th>f_c (WR-90)</th><td id="mzT1" style="color:var(--flow)">·</td><td id="mzT2">·</td><td id="mzT3">·</td><td id="mzT4">·</td></tr>
+    </table></div>
+    <p class="caption">Between TE₁₀'s cutoff and the next mode's lies the <b>single-mode band</b> —
+    the only clean operating zone (X-band radios use 8.2–12.4 GHz for exactly this reason). Run two modes
+    at once and they arrive at different times: signal soup. <b>No TEM mode exists in a hollow pipe</b> —
+    TEM needs two conductors (stage 8's cables) to hold its field lines.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker"><span class="swatch" style="background:var(--force)"></span>Chapter 2 · cutoff</div>
+  <h2>The bounce angle steepens until the wave goes nowhere</h2>
+  <p class="lead">Lower the frequency and the zigzag gets steeper — at f_c the wave bounces straight
+  across, making <b>zero forward progress</b>. Below f_c it can't even do that: it just dies out.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Zigzag, stall, die</h3><span class="credit">cos θ = f_c/f</span></div>
+    <canvas id="zzCan" aria-label="A ray bouncing down a waveguide whose zigzag angle steepens as frequency drops toward cutoff, then becomes an evanescent decaying field below cutoff" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">f / f_c <input type="range" class="t-e" id="zzF" min="0.5" max="3" step="0.02" value="1.5"><output id="zzFO">1.50</output></span>
+      <button class="play" id="zzPlay" type="button">⏸ pause</button>
+    </div>
+    <div class="readout" id="zzRead"></div>
+    <p class="caption">Above cutoff: energy advances at v_g = c·sin θ (the along-pipe share of c).
+    At f = f_c: pure side-to-side sloshing. Below: <b>evanescent</b> — an exponentially dying whisper.
+    That's the microwave-door trick: 2.45 GHz meeting 2 mm holes is at f/f_c ≈ 0.03, deader than dead.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker"><span class="swatch" style="background:var(--med)"></span>Chapter 3 · dispersion</div>
+  <h2>The ω–β diagram: the guide's speed contract</h2>
+  <p class="lead">Plot frequency against the along-pipe wavenumber β: a hyperbola that starts at f_c and
+  hugs the light line from above. Every waveguide speed fact is a slope on this one curve.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Read speeds off the curve</h3><span class="credit">ω² = ω_c² + c²β²</span></div>
+    <canvas id="dpCan" aria-label="The waveguide dispersion hyperbola above the light line, with markers showing phase velocity as a chord slope and group velocity as a tangent slope" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">operating f / f_c <input type="range" class="t-e" id="dpF" min="1.02" max="3" step="0.02" value="1.35"><output id="dpFO">1.35</output></span>
+    </div>
+    <div class="readout" id="dpRead"></div>
+    <div class="fnote"><span>chord from origin: slope = v_p (&gt; c — allowed, it carries no info)</span>
+      <span>tangent: slope = v_g (&lt; c — the energy speed)</span>
+      <span>v_p · v_g = c², always</span></div>
+    <p class="caption">Near cutoff the tangent flattens — signals crawl and pulses smear (dispersion!).
+    Far above cutoff both slopes converge to c: the pipe stops mattering. This exact diagram, with
+    different axes labels, is how fiber-optic engineers budget data rates.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Cables guide waves. Pipes guide waves. Next: <b>stop guiding</b> —
+    shake charges and let the wave off the leash entirely.</p>
+    <p style="margin-top:14px"><a href="stage10-antennas.html" style="color:var(--flow)">Stage 10: antennas →</a></p>
+  </div>
+
+  <div class="decoder">
+    <h3>Jargon decoder — different costumes, one idea</h3>
+    <div class="grid">
+      <div class="row"><b>TEM</b> — E and B both fully transverse. Needs two conductors (coax, stage 8). No cutoff.</div>
+      <div class="row"><b>TE / TM</b> — only E transverse (TE, some B points along the pipe) or only B transverse (TM). What hollow pipes carry.</div>
+      <div class="row"><b>m, n subscripts</b> — half-wave bumps across width and height. TE₁₀ = one bump wide, uniform tall.</div>
+      <div class="row"><b>β (beta)</b> — the along-pipe wavenumber; guide wavelength λ_g = 2π/β &gt; free-space λ.</div>
+      <div class="row"><b>Evanescent</b> — below cutoff: fields decay as e^{−αz} without oscillating forward. Not absorbed — reflected.</div>
+      <div class="row"><b>WR-90</b> — "waveguide, rectangular, 0.90 inch": a = 22.86 mm, b = 10.16 mm. The X-band standard.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>A mode = two crossed plane waves</b> whose pattern fits the walls: standing across, travelling along. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
+    <li><b>TE₁₀ is a half-sine of E across the guide</b>; f_c = c/2a — 6.56 GHz for WR-90, computed live. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>Modes are counted by bumps (m,n)</b>; the single-mode band between the first two cutoffs is where engineers live; no TEM without two conductors. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Cutoff = the zigzag stalls</b>; below it the field is evanescent — the microwave-door mesh in action. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>The ω–β hyperbola prices every speed</b>: v_p &gt; c, v_g &lt; c, v_p·v_g = c². (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 9 topics)</span></h3>
+  <p class="caption">Covered: <b>rectangular waveguide</b> · <b>TEM/TE/TM modes</b> (ch. 1 + decoder) ·
+  <b>cutoff frequency</b> (hero, ch. 2) · <b>dispersion</b> (ch. 3). Touched: <b>circular waveguide</b>
+  (feedhorn card — same physics, Bessel functions instead of sines). Left for the books: field-pattern
+  derivations from boundary conditions, wall losses and Q, and cavity resonators (a waveguide with ends).</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">EM wave hub</a></span>
+    <span class="pill"><a href="stage08-transmission-lines.html" style="color:var(--dim)">← stage 8</a> · <a href="stage10-antennas.html" style="color:var(--dim)">stage 10 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">EM wave path · stage 9 · built 2026-07-11 · all cutoffs computed from geometry.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {e:'#ffc94d', b:'#5bc8f5', plus:'#ffa06e', minus:'#8fa3c8', flow:'#7ee0a3',
+  med:'#c39bff', force:'#ff7fb2', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function arrow(ctx, x0, y0, x1, y1, color, width){
+  lineAt(ctx, x0, y0, x1, y1, color, width || 2);
+  const ang = Math.atan2(y1 - y0, x1 - x0), L = Math.min(9, 3 + (width || 2) * 2);
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - L * Math.cos(ang - 0.44), y1 - L * Math.sin(ang - 0.44));
+  ctx.lineTo(x1 - L * Math.cos(ang + 0.44), y1 - L * Math.sin(ang + 0.44));
+  ctx.closePath(); ctx.fill();
+}
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+const anims = [];
+let lastT = null;
+function loop(ts){
+  if(lastT !== null){
+    const dt = Math.min(0.05, (ts - lastT) / 1000);
+    for(const a of anims) if(a.playing){ a.t += dt; a.o.draw(); }
+  }
+  lastT = ts; requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function mkAnim(o, btnId){
+  const a = {o, playing: !reduced, t: reduced ? 0.7 : 0};
+  const b = $(btnId);
+  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
+  upd(); anims.push(a); return a;
+}
+const C_L = 2.998e8;
+const WRA = 22.86e-3, WRB = 10.16e-3;
+
+/* ================= HERO — TE10 pattern ================= */
+const heroFig = fig('heroCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const a_mm = +$('hA').value;
+  const gw = Math.min(o.w * 0.72, 560), gh = Math.min(o.h * 0.52, 150);
+  const gx = (o.w - gw) / 2, gy = o.h * 0.5 - gh / 2;
+  // pipe walls
+  ctx.strokeStyle = COL.med; ctx.lineWidth = 3;
+  ctx.strokeRect(gx, gy, gw, gh);
+  // E arrows: vertical, amplitude sin(pi x / a), oscillating in time
+  const t = heroAnim.t;
+  const nx = 15;
+  let osc = Math.cos(2.2 * t);
+  if(Math.abs(osc) < 0.35) osc = (osc >= 0 ? 1 : -1) * 0.35;   // never draw an empty guide
+  for(let i = 1; i < nx; i++){
+    const fx = i / nx;
+    const A = Math.sin(Math.PI * fx) * osc;
+    const px = gx + gw * fx;
+    const len = A * (gh / 2 - 8);
+    if(Math.abs(len) > 3){
+      arrow(ctx, px, gy + gh / 2 + len, px, gy + gh / 2 - len, COL.e, 1.8);
+    }
+  }
+  text(ctx, 'E = 0 at the walls', gx - 8, gy + gh / 2, COL.dim, 11, 'right');
+  text(ctx, 'a = ' + fmt(a_mm, 1) + ' mm', gx + gw / 2, gy + gh + 16, COL.med, 12, 'center', true);
+  text(ctx, 'b', gx + gw + 12, gy + gh / 2, COL.med, 12, 'left', true);
+  text(ctx, 'half a sine wave of E across the width', gx + gw / 2, gy - 14, COL.e, 11.5, 'center', true);
+  const fc = C_L / (2 * a_mm * 1e-3) / 1e9;
+  $('hRead').innerHTML = 'cutoff f_c = c/2a = <b>' + fmt(fc, 2) + ' GHz</b> — below this, the pipe carries <b>nothing</b>' +
+    (Math.abs(a_mm - 22.86) < 0.3 ? ' · (WR-90: the X-band radar standard)' : '');
+});
+const heroAnim = mkAnim(heroFig, 'hPlay');
+$('hA').addEventListener('input', () => { $('hAO').value = fmt(+$('hA').value, 1) + ' mm'; heroFig.draw(); });
+
+/* ================= WARM-UP — crossed waves ================= */
+const crFig = fig('crCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const t = crAnim.t;
+  const wallT = o.h * 0.12, wallB = o.h * 0.88;
+  const H = wallB - wallT;
+  const ky = Math.PI / H;               // one half-wave between walls
+  const kx = ky * 0.85, om = 2.2;
+  const cell = 6;
+  for(let px = 0; px < o.w; px += cell){
+    for(let py = wallT; py < wallB; py += cell){
+      // sum of two crossed waves = sin(ky(y-wallT)) * cos(kx x - om t)
+      const v = Math.sin(ky * (py - wallT)) * Math.cos(kx * px - om * t);
+      if(Math.abs(v) > 0.05){
+        ctx.fillStyle = v > 0 ? 'rgba(91,200,245,' + (0.45 * v) + ')' : 'rgba(255,201,77,' + (0.45 * -v) + ')';
+        ctx.fillRect(px, py, cell, cell);
+      }
+    }
+  }
+  lineAt(ctx, 0, wallT, o.w, wallT, COL.med, 3);
+  lineAt(ctx, 0, wallB, o.w, wallB, COL.med, 3);
+  text(ctx, 'metal wall', 8, wallT - 10, COL.med, 11);
+  text(ctx, 'metal wall', 8, wallB + 11, COL.med, 11);
+  arrow(ctx, o.w * 0.42, o.h * 0.5, o.w * 0.58, o.h * 0.5, COL.flow, 2.4);
+  text(ctx, 'pattern travels →', o.w * 0.6, o.h * 0.5, COL.flow, 11.5, 'left', true);
+  text(ctx, 'zero at both walls, always', o.w - 12, wallT - 10, COL.dim, 11, 'right');
+});
+const crAnim = mkAnim(crFig, 'crPlay');
+
+/* ================= CH1 — mode zoo ================= */
+function fcMode(m, n){ return C_L / 2 * Math.sqrt((m / WRA) ** 2 + (n / WRB) ** 2) / 1e9; }
+$('mzT1').textContent = fmt(fcMode(1, 0), 2) + ' GHz';
+$('mzT2').textContent = fmt(fcMode(2, 0), 2) + ' GHz';
+$('mzT3').textContent = fmt(fcMode(0, 1), 2) + ' GHz';
+$('mzT4').textContent = fmt(fcMode(1, 1), 2) + ' GHz';
+const mzFig = fig('mzCan', 0.4, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const sel = document.querySelector('input[name=mzM]:checked').value;
+  const m = +sel[0], n = +sel[1];
+  const ar = WRB / WRA;
+  const gw = Math.min(o.w * 0.6, 460), gh = gw * ar;
+  const gx = (o.w - gw) / 2, gy = (o.h - gh) / 2;
+  const cell = 5;
+  for(let px = 0; px < gw; px += cell){
+    for(let py = 0; py < gh; py += cell){
+      const fx = px / gw, fy = py / gh;
+      const vx = m === 0 ? 1 : Math.sin(Math.PI * m * fx);
+      const vy = n === 0 ? 1 : Math.sin(Math.PI * n * fy);
+      const v = Math.abs(vx * vy);
+      if(v > 0.04){
+        ctx.fillStyle = 'rgba(255,201,77,' + (0.55 * v) + ')';
+        ctx.fillRect(gx + px, gy + py, cell, cell);
+      }
+    }
+  }
+  ctx.strokeStyle = COL.med; ctx.lineWidth = 3;
+  ctx.strokeRect(gx, gy, gw, gh);
+  text(ctx, '|E| across the pipe — bright = strong', gx + gw / 2, gy - 12, COL.e, 11.5, 'center');
+  text(ctx, 'a', gx + gw / 2, gy + gh + 14, COL.med, 12, 'center', true);
+  const fc = fcMode(m, n);
+  $('mzRead').innerHTML = 'TE<sub>' + m + n + '</sub>: <b>' + m + '</b> bump(s) across, <b>' + n +
+    '</b> up · f_c = <b>' + fmt(fc, 2) + ' GHz</b>' +
+    (sel === '10' ? ' · single-mode band: ' + fmt(fcMode(1, 0), 2) + '–' + fmt(fcMode(2, 0), 2) + ' GHz' : '');
+});
+for(const el of document.querySelectorAll('input[name=mzM]')) el.addEventListener('change', () => mzFig.draw());
+
+/* ================= CH2 — zigzag ================= */
+const zzFig = fig('zzCan', 0.38, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const r = +$('zzF').value;              // f / fc
+  const wallT = o.h * 0.16, wallB = o.h * 0.84, H = wallB - wallT;
+  lineAt(ctx, 0, wallT, o.w, wallT, COL.med, 3);
+  lineAt(ctx, 0, wallB, o.w, wallB, COL.med, 3);
+  const t = zzAnim.t;
+  if(r > 1){
+    const cosTh = 1 / r;                   // cosθ = fc/f (θ from the wall)
+    const sinTh = Math.sqrt(1 - cosTh * cosTh);
+    // zigzag path: horizontal run per bounce = H * sinTh/cosTh
+    const run = H * sinTh / cosTh;
+    ctx.strokeStyle = COL.b; ctx.lineWidth = 2;
+    ctx.beginPath();
+    let x = -((t * 60 * sinTh) % (2 * run)), y = wallB, dir = -1;
+    ctx.moveTo(x, y);
+    while(x < o.w + run){
+      const nx2 = x + run, ny = dir < 0 ? wallT : wallB;
+      ctx.lineTo(nx2, ny);
+      x = nx2; dir = -dir;
+    }
+    ctx.stroke();
+    // photon dot riding the zigzag
+    const per = 2 * run;
+    let ph = (t * 60 * sinTh) % per;
+    let dx, dy;
+    if(ph < run){ dx = ph; dy = wallB - (ph / run) * H; }
+    else { dx = ph; dy = wallT + ((ph - run) / run) * H; }
+    dot(ctx, dx, dy, 6, COL.e);
+    arrow(ctx, 20, o.h * 0.5, 20 + 70 * sinTh, o.h * 0.5, COL.flow, 2.4);
+    text(ctx, 'v_g = ' + fmt(sinTh, 2) + ' c', 26 + 70 * sinTh, o.h * 0.5 - 12, COL.flow, 12, 'left', true);
+    const vp = 1 / sinTh, vg = sinTh;
+    $('zzRead').innerHTML = 'f = <b>' + fmt(r, 2) + '×f_c</b> → bounce angle steepness cosθ = <b>' + fmt(cosTh, 2) +
+      '</b> · v_g = <b>' + fmt(vg, 2) + 'c</b> · v_p = <b>' + fmt(vp, 2) + 'c</b> · v_p·v_g = <b>' + fmt(vp * vg, 2) + 'c²</b> ✓';
+  } else {
+    // evanescent
+    ctx.strokeStyle = COL.e; ctx.lineWidth = 2.2; ctx.beginPath();
+    const mid = (wallT + wallB) / 2, amp = H * 0.38;
+    const osc = Math.cos(2.4 * t);
+    for(let px = 0; px < o.w; px += 3){
+      const y = mid - amp * Math.exp(-px / (o.w * 0.13 * (r / (1 - r * r + 0.05) + 0.2))) * osc * Math.exp(-px/ (o.w*0.15));
+      if(px === 0) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+    }
+    ctx.stroke();
+    text(ctx, 'below cutoff: evanescent — dies without travelling', o.w / 2, o.h * 0.5 + 30, COL.force, 12.5, 'center', true);
+    $('zzRead').innerHTML = 'f = <b>' + fmt(r, 2) + '×f_c</b> &lt; f_c → no real bounce angle exists · field decays as e^{−αz}, carries no power';
+  }
+});
+const zzAnim = mkAnim(zzFig, 'zzPlay');
+$('zzF').addEventListener('input', () => { $('zzFO').value = fmt(+$('zzF').value, 2); zzFig.draw(); });
+
+/* ================= CH3 — dispersion diagram ================= */
+const dpFig = fig('dpCan', 0.52, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const r = +$('dpF').value;               // ω/ωc at operating point
+  const pl = 52, pr = 16, pt = 14, pb = 32;
+  const bmax = 2.6, wmax = 3.0;             // β in units ωc/c, ω in units ωc
+  const X = b => pl + b / bmax * (o.w - pl - pr);
+  const Y = w => pt + (1 - w / wmax) * (o.h - pt - pb);
+  lineAt(ctx, pl, Y(0), o.w - pr, Y(0), COL.axis, 1);
+  lineAt(ctx, pl, pt, pl, Y(0), COL.axis, 1);
+  text(ctx, 'β (along the pipe) →', o.w - pr, o.h - pb + 14, COL.dim, 11, 'right');
+  text(ctx, 'ω', pl - 10, pt + 4, COL.dim, 11, 'right');
+  // light line ω = cβ
+  lineAt(ctx, X(0), Y(0), X(bmax), Y(bmax), COL.ghost, 1.2, [5, 5]);
+  text(ctx, 'light line (slope c)', X(bmax * 0.82), Y(bmax * 0.82) + 16, COL.ghost, 10.5, 'center');
+  // dispersion curve ω = sqrt(1 + β²)
+  ctx.strokeStyle = COL.b; ctx.lineWidth = 2.4; ctx.beginPath();
+  for(let b = 0; b <= bmax; b += 0.02){
+    const w2 = Math.sqrt(1 + b * b);
+    if(b === 0) ctx.moveTo(X(b), Y(w2)); else ctx.lineTo(X(b), Y(w2));
+  }
+  ctx.stroke();
+  text(ctx, 'guide mode', X(bmax * 0.55), Y(Math.sqrt(1 + (bmax * 0.55) ** 2)) - 14, COL.b, 11.5, 'center', true);
+  // cutoff mark
+  lineAt(ctx, pl, Y(1), X(0.35), Y(1), COL.force, 1.4, [4, 3]);
+  text(ctx, 'ω_c — nothing below this', X(0.37), Y(1), COL.force, 11, 'left', true);
+  // operating point
+  const w0 = r, b0 = Math.sqrt(Math.max(0, w0 * w0 - 1));
+  dot(ctx, X(b0), Y(w0), 6, COL.e);
+  // chord (vp)
+  lineAt(ctx, X(0), Y(0), X(b0), Y(w0), COL.med, 1.6, [6, 4]);
+  // tangent (vg): slope dω/dβ = β/ω
+  const sl = b0 / w0, dl = 0.55;
+  lineAt(ctx, X(b0 - dl), Y(w0 - sl * dl), X(b0 + dl), Y(w0 + sl * dl), COL.flow, 2);
+  text(ctx, 'chord slope = v_p', X(b0 * 0.5) + 8, Y(w0 * 0.5), COL.med, 11, 'left');
+  text(ctx, 'tangent slope = v_g', X(Math.min(b0 + dl, bmax * 0.97)), Y(w0 + sl * dl) - 12, COL.flow, 11, 'right', true);
+  const vp = w0 / (b0 || 1e-9), vg = b0 / w0;
+  $('dpRead').innerHTML = 'at ω = <b>' + fmt(r, 2) + ' ω_c</b>: v_p = <b>' + (b0 < 0.01 ? '∞' : fmt(vp, 2) + 'c') +
+    '</b> · v_g = <b>' + fmt(vg, 2) + 'c</b> · product = <b>' + (b0 < 0.01 ? '—' : fmt(vp * vg, 2) + 'c²') + '</b>';
+});
+$('dpF').addEventListener('input', () => { $('dpFO').value = fmt(+$('dpF').value, 2); dpFig.draw(); });
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

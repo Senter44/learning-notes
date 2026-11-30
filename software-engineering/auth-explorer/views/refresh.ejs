@@ -1,0 +1,237 @@
+<%- include('partials/head', { title: 'Refresh Tokens' }) %>
+<%- include('partials/nav', { active: 'refresh' }) %>
+
+<main class="main-content">
+  <div class="page-header">
+    <h1>&#128260; Refresh Token / Token Rotation</h1>
+    <span class="badge badge-token">Token-Based</span>
+  </div>
+
+  <!-- How it works -->
+  <section class="card explain-card">
+    <h2>The Problem &amp; Solution</h2>
+    <div class="problem-solution">
+      <div class="problem-box">
+        <h4>&#10060; The Problem</h4>
+        <p>JWTs can't be revoked — they're valid until they expire.</p>
+        <ul>
+          <li>Long-lived tokens (24h) = stolen token is dangerous for 24 hours</li>
+          <li>Short-lived tokens (5min) = user must re-login every 5 minutes</li>
+        </ul>
+      </div>
+      <div class="solution-box">
+        <h4>&#10004; The Solution</h4>
+        <p>Two separate tokens with different lifetimes:</p>
+        <ul>
+          <li><strong>Access Token</strong> — short-lived JWT (30s in demo, 15min in prod). Used for API calls.</li>
+          <li><strong>Refresh Token</strong> — long-lived opaque token (7 days). Stored in DB, can be revoked. Used only to get new access tokens.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="info-box tip">
+      &#128161; <strong>Token Rotation:</strong> When you use a refresh token, the server issues a NEW refresh token
+      and marks the old one as used. If an attacker steals the old refresh token and tries to use it,
+      the server detects the double-use and can revoke all tokens for that user.
+    </div>
+
+    <div class="info-box warning">
+      &#9888;&#65039; <strong>Demo Note:</strong> Access tokens expire in <strong>30 SECONDS</strong> here (normally 15 minutes).
+      Watch the countdown and try accessing the protected route before and after it expires!
+    </div>
+  </section>
+
+  <!-- Login -->
+  <section class="card demo-card">
+    <h2>1&#65038; Login — Get Both Tokens</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Username</label>
+        <input id="username" type="text" value="alice" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="password" type="password" value="password123" />
+      </div>
+      <button id="btn-login" class="btn-primary">Login</button>
+    </div>
+
+    <div id="tokens-display" class="hidden" style="margin-top:1.5rem">
+      <div class="token-pair">
+        <div class="token-box access-token-box">
+          <div class="token-box-label">ACCESS TOKEN (JWT)</div>
+          <div class="token-box-value" id="access-token-display"></div>
+          <div class="token-box-meta">
+            Expires in: <span id="countdown" class="countdown">--</span>
+          </div>
+        </div>
+        <div class="token-box refresh-token-box">
+          <div class="token-box-label">REFRESH TOKEN (Opaque)</div>
+          <div class="token-box-value" id="refresh-token-display"></div>
+          <div class="token-box-meta">Expires in: 7 days. Stored in server DB.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Actions -->
+  <section class="card demo-card">
+    <h2>2&#65038; Try the Token Lifecycle</h2>
+    <div style="display:flex; gap:0.75rem; flex-wrap:wrap">
+      <button id="btn-access-protected" class="btn-secondary">Access Protected Route</button>
+      <button id="btn-refresh" class="btn-primary">&#128260; Refresh Access Token</button>
+    </div>
+    <div id="action-result" class="result-box hidden" style="margin-top:1rem"></div>
+    <div id="rotation-note" class="hidden info-box tip" style="margin-top:0.75rem"></div>
+  </section>
+
+  <!-- Inspector -->
+  <section class="card inspector-card">
+    <h2>&#128269; HTTP Inspector</h2>
+    <div class="inspector-grid">
+      <div class="inspector-pane">
+        <div class="pane-label">REQUEST</div>
+        <pre id="req-display" class="inspector-pre">Click "Login" to start the demo</pre>
+      </div>
+      <div class="inspector-pane">
+        <div class="pane-label">RESPONSE</div>
+        <pre id="res-display" class="inspector-pre"></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let accessToken  = null;
+let refreshToken = null;
+let countdownInterval = null;
+let expiresAt    = null;
+
+const reqDisplay = document.getElementById('req-display');
+const resDisplay = document.getElementById('res-display');
+
+function setInspector(method, url, headers, body, res, data) {
+  const reqLines = [`${method} ${url} HTTP/1.1`, `Host: localhost:3002`];
+  for (const [k, v] of Object.entries(headers)) reqLines.push(`${k}: ${v}`);
+  if (body) reqLines.push('', JSON.stringify(body, null, 2));
+  reqDisplay.textContent = reqLines.join('\n');
+
+  const resLines = [`HTTP/1.1 ${res.status} ${res.statusText}`];
+  res.headers.forEach((v, k) => resLines.push(`${k}: ${v}`));
+  resLines.push('', JSON.stringify(data, null, 2));
+  resDisplay.textContent = resLines.join('\n');
+}
+
+function startCountdown(seconds) {
+  if (countdownInterval) clearInterval(countdownInterval);
+  expiresAt = Date.now() + (seconds * 1000);
+  const countdownEl = document.getElementById('countdown');
+
+  countdownInterval = setInterval(() => {
+    const remaining = Math.max(0, Math.round((expiresAt - Date.now()) / 1000));
+    countdownEl.textContent = `${remaining}s`;
+    countdownEl.style.color = remaining <= 5 ? '#ff4d6d' : remaining <= 15 ? '#ffa94d' : '#22c55e';
+    if (remaining === 0) {
+      clearInterval(countdownInterval);
+      countdownEl.textContent = '⚠ EXPIRED';
+    }
+  }, 250);
+}
+
+// Login
+document.getElementById('btn-login').addEventListener('click', async () => {
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+
+  const res  = await fetch('/refresh/api/login', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ username, password }),
+  });
+  const data = await res.json();
+  setInspector('POST', '/refresh/api/login', {'Content-Type':'application/json'}, {username}, res, data);
+
+  if (data.ok) {
+    accessToken  = data.accessToken;
+    refreshToken = data.refreshToken;
+
+    document.getElementById('access-token-display').textContent  = data.accessToken.slice(0, 30) + '...';
+    document.getElementById('refresh-token-display').textContent = data.refreshToken;
+    document.getElementById('tokens-display').classList.remove('hidden');
+
+    startCountdown(data.expiresIn);
+  }
+});
+
+// Access Protected
+document.getElementById('btn-access-protected').addEventListener('click', async () => {
+  if (!accessToken) {
+    document.getElementById('action-result').className = 'result-box error';
+    document.getElementById('action-result').textContent = 'Login first!';
+    document.getElementById('action-result').classList.remove('hidden');
+    return;
+  }
+
+  const res  = await fetch('/refresh/api/protected', {
+    headers: { 'Authorization': `Bearer ${accessToken}` },
+  });
+  const data = await res.json();
+  setInspector('GET', '/refresh/api/protected', {'Authorization': `Bearer ${accessToken.slice(0,20)}...`}, null, res, data);
+
+  const r = document.getElementById('action-result');
+  r.classList.remove('hidden');
+  if (data.ok) {
+    r.className = 'result-box success';
+    r.innerHTML = `&#10003; Access granted to <strong>${data.name}</strong>. Token expires in ${data.expiresIn}s.`;
+  } else {
+    r.className = 'result-box error';
+    r.innerHTML = `&#10007; ${data.error}<br><small>${data.hint}</small>`;
+    if (data.expired) {
+      r.innerHTML += `<br><strong>&#8594; Click "Refresh Access Token" to get a new one without re-logging in!</strong>`;
+    }
+  }
+});
+
+// Refresh Token
+document.getElementById('btn-refresh').addEventListener('click', async () => {
+  if (!refreshToken) {
+    document.getElementById('action-result').className = 'result-box error';
+    document.getElementById('action-result').textContent = 'No refresh token! Login first.';
+    document.getElementById('action-result').classList.remove('hidden');
+    return;
+  }
+
+  const oldRefreshToken = refreshToken;
+  const res  = await fetch('/refresh/api/token', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ refreshToken }),
+  });
+  const data = await res.json();
+  setInspector('POST', '/refresh/api/token', {'Content-Type':'application/json'}, {refreshToken: refreshToken.slice(0,8)+'...'}, res, data);
+
+  const r = document.getElementById('action-result');
+  r.classList.remove('hidden');
+  if (data.ok) {
+    accessToken  = data.accessToken;
+    refreshToken = data.refreshToken;  // New refresh token (rotation!)
+
+    document.getElementById('access-token-display').textContent  = data.accessToken.slice(0, 30) + '...';
+    document.getElementById('refresh-token-display').textContent = data.refreshToken;
+
+    startCountdown(data.expiresIn);
+
+    r.className = 'result-box success';
+    r.textContent = `✓ New access token issued! Countdown reset.`;
+
+    const rotationNote = document.getElementById('rotation-note');
+    rotationNote.innerHTML = `&#128260; <strong>Token Rotated!</strong> Old refresh token <code>${oldRefreshToken.slice(0,8)}...</code> is now INVALID. New token: <code>${data.refreshToken.slice(0,8)}...</code>. Try reusing the old token to see it rejected.`;
+    rotationNote.classList.remove('hidden');
+  } else {
+    r.className = 'result-box error';
+    r.innerHTML = `&#10007; ${data.error}<br><small>${data.hint}</small>`;
+  }
+});
+</script>
+
+<%- include('partials/foot') %>

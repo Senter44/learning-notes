@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 3 · Diodes — the one-way valve</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --volt:#ffc94d; --curr:#5bc8f5; --ptype:#ffa06e; --ntype:#8fa3c8;
+    --sig:#ff7fb2; --imp:#c39bff; --pwr:#7ee0a3;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  .kicker .swatch{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:baseline}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  em.m{font-family:var(--serif); font-style:italic}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media (max-width:740px){ .duo{grid-template-columns:1fr} }
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--sig); cursor:pointer}
+  input[type=range].t-v{accent-color:var(--volt)} input[type=range].t-i{accent-color:var(--curr)}
+  input[type=range].t-p{accent-color:var(--ptype)} input[type=range].t-z{accent-color:var(--imp)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .formula{font-family:var(--serif); font-size:clamp(19px,3vw,25px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .formula sup{font-size:.62em} .formula sub{font-size:.62em}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-v{color:var(--volt)} .c-i{color:var(--curr)} .c-p{color:var(--ptype)}
+  .c-n{color:var(--ntype)} .c-s{color:var(--sig)} .c-z{color:var(--imp)} .c-w{color:var(--pwr)}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  .tablewrap{overflow-x:auto}
+  .decoder{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:22px}
+  .decoder h3{font-family:var(--serif); font-weight:400; font-size:22px}
+  .decoder .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 22px; margin-top:12px}
+  @media (max-width:740px){ .decoder .grid{grid-template-columns:1fr} }
+  .decoder .row{font-size:13.5px; color:var(--dim); border-left:2px solid var(--line); padding-left:12px}
+  .decoder .row b{color:var(--text); font-family:var(--serif)}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:36ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--pwr)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
+  .legend span::before{content:"●"; margin-right:6px}
+  .lg-v::before{color:var(--volt)} .lg-i::before{color:var(--curr)} .lg-s::before{color:var(--sig)}
+  .lg-w::before{color:var(--pwr)} .lg-z::before{color:var(--imp)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Circuits</b>&nbsp;hub</a>
+  <a href="stage02-semiconductors.html">←&nbsp;Stage&nbsp;2</a>
+  <a href="#why">Why care</a>
+  <a href="#warmup">Warm-up</a>
+  <a href="#ch1"><b>1</b>&nbsp;Models</a>
+  <a href="#ch2"><b>2</b>&nbsp;Rectifiers</a>
+  <a href="#ch3"><b>3</b>&nbsp;Clip &amp; clamp</a>
+  <a href="#ch4"><b>4</b>&nbsp;Zener &amp; LED</a>
+  <a href="#recap">Recap</a>
+  <a href="stage04-bjt.html">Stage&nbsp;4&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Electronic circuits path · stage 3 of 15 · 📚 in your course syllabus</div>
+  <h1>Diodes:<br>the one-way valve</h1>
+  <p class="sub">Stage 1's resistor drew a straight line. The diode <b>refuses</b>: floods of current one
+  way past ~0.7 V, near-silence the other way. One bent curve — and suddenly circuits can convert,
+  protect, clip, clamp, regulate and glow.</p>
+  <div class="legend" aria-hidden="true">
+    <span class="lg-v">voltage</span><span class="lg-i">current</span>
+    <span class="lg-s">AC input</span><span class="lg-w">output</span><span class="lg-z">models</span>
+  </div>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>Play: the I–V curve — electronics' first bent line</h3>
+    <span class="credit">Shockley equation, computed live (I_s = 1 nA, n = 2)</span></div>
+  <canvas id="heroCan" aria-label="The diode current versus voltage curve: exponential turn-on near 0.7 volts, tiny leakage in reverse, and breakdown at the Zener voltage" role="img"></canvas>
+  <div class="controls">
+    <span class="ctl">applied V <input type="range" class="t-v" id="hV" min="-7" max="0.95" step="0.01" value="0.65"><output id="hVO">0.65 V</output></span>
+  </div>
+  <div class="readout" id="hRead"></div>
+  <div class="formula">I = I<sub>s</sub>&thinsp;(e<sup>V/nV_T</sup> − 1)</div>
+  <div class="fnote"><span>forward: exponential — ×10 current per ~120 mV here</span>
+    <span>reverse: just the leakage −I_s (stage 2's minority carriers)</span>
+    <span>far reverse: breakdown wall (this one at −5.1 V — a Zener)</span></div>
+  <p class="caption">Drag V slowly through 0.5…0.8 V and feel the exponential wall: this diode does
+  almost nothing at 0.5 V and carries <b>tens of mA</b> at 0.8 V. That's why everyone just says
+  "<b>it drops 0.7 V</b>" — the curve is so steep it might as well be vertical there. The reverse
+  breakdown isn't damage (if current is limited) — chapter 4 sells it as a product.</p>
+</div>
+
+<section id="why">
+  <div class="kicker">Why this is everywhere</div>
+  <h2>Four things that are secretly this page</h2>
+  <div class="cards">
+    <div class="card"><div class="big">🔌</div><h3>Every charger</h3>
+      <p>Wall AC → phone DC starts with chapter 2's bridge rectifier. Four diodes flip the negative half up.</p></div>
+    <div class="card"><div class="big">💡</div><h3>LED everything</h3>
+      <p>An LED is a diode whose electron-hole recombinations emit photons. Chapter 4 computes its guardian resistor.</p></div>
+    <div class="card"><div class="big">🛡️</div><h3>ESD &amp; reverse protection</h3>
+      <p>Diodes across every chip pin quietly clip static zaps (chapter 3's clipper); one series diode saves gadgets from backwards batteries.</p></div>
+    <div class="card"><div class="big">📻</div><h3>The first radios</h3>
+      <p>A crystal radio is antenna + diode + earphone: the diode rectifies the RF into audible audio. Demodulation = rectification.</p></div>
+  </div>
+</section>
+
+<section id="warmup">
+  <div class="kicker"><span class="swatch" style="background:var(--imp)"></span>Warm-up · the one thing to know first</div>
+  <h2>Bias: push the depletion stripe around</h2>
+  <p class="lead">Stage 2 left the junction stalemated behind its depletion stripe. A battery breaks the
+  tie: <b>forward</b> (+ on P) shoves carriers in, thins the stripe → flood. <b>Reverse</b> pulls them
+  away, widens it → silence.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Three states of one junction</h3><span class="credit">stage 2's picture + a battery</span></div>
+    <canvas id="wCan" aria-label="The PN junction under no bias, forward bias with a thin depletion region and current, and reverse bias with a wide depletion region" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">bias:
+        <label style="cursor:pointer"><input type="radio" name="wB" value="0"> none</label>
+        <label style="cursor:pointer"><input type="radio" name="wB" value="1" checked> forward (+→P)</label>
+        <label style="cursor:pointer"><input type="radio" name="wB" value="-1"> reverse</label></span>
+    </div>
+    <p class="caption">Forward: the battery's push cancels the built-in hill — past ~0.7 V the stripe
+    collapses and diffusion wins in a flood. Reverse: the hill grows; only stage 2's rare minority
+    carriers trickle (nanoamps). The whole hero curve is this picture swept smoothly.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker"><span class="swatch" style="background:var(--imp)"></span>Chapter 1 · diode models</div>
+  <h2>Four lies of increasing honesty</h2>
+  <p class="lead">Nobody solves the exponential by hand. Engineers swap in the crudest model that
+  answers the question — and knowing <b>which lie is safe</b> is the actual skill.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Models vs the real curve</h3><span class="credit">toggle the overlays</span></div>
+    <canvas id="mCan" aria-label="The real diode curve with selectable overlays for the ideal switch model, the constant 0.7 volt model and the piecewise linear model" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl"><label style="cursor:pointer"><input type="checkbox" id="m1" checked> ideal switch</label></span>
+      <span class="ctl"><label style="cursor:pointer"><input type="checkbox" id="m2" checked> constant 0.7 V</label></span>
+      <span class="ctl"><label style="cursor:pointer"><input type="checkbox" id="m3"> piecewise-linear</label></span>
+    </div>
+    <div class="tablewrap"><table aria-label="When to use each diode model">
+      <tr><th>model</th><th>says</th><th>use when</th></tr>
+      <tr><th>ideal</th><td>0 V forward, open reverse</td><td>logic-level thinking, "which diodes conduct?"</td></tr>
+      <tr><th>constant drop</th><td>exactly 0.7 V when on</td><td>90% of hand analysis — bias points, rectifiers</td></tr>
+      <tr><th>piecewise</th><td>0.6 V + small resistance r_d</td><td>when the slope matters (loading, ripple)</td></tr>
+      <tr><th>small-signal</th><td>r_d = nV_T/I ≈ 52 Ω at 1 mA</td><td>tiny wiggles around a set bias — stage 4's whole method, previewed</td></tr>
+    </table></div>
+    <p class="caption">The last row is the big idea of this whole path: <b>for small wiggles, even the
+    exponential looks like a resistor</b> — the tangent line at the operating point. Stages 4–5 apply
+    exactly this trick to transistors and call it small-signal analysis.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker"><span class="swatch" style="background:var(--pwr)"></span>Chapter 2 · rectifiers</div>
+  <h2>Turning AC into DC: the diode's day job</h2>
+  <p class="lead">Feed a sine through diodes and only the allowed direction survives. Add a capacitor
+  bucket and the bumps smooth into DC-with-ripple — the front half of every power supply (stage 12
+  finishes the job).</p>
+  <div class="figure">
+    <div class="fighead"><h3>Half, full, and filtered</h3><span class="credit">50 Hz mains · ripple V_r ≈ I/(fC), computed live</span></div>
+    <canvas id="rCan" aria-label="An AC sine wave and the rectified output waveform, with an optional smoothing capacitor reducing the ripple" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">circuit:
+        <label style="cursor:pointer"><input type="radio" name="rM" value="half"> half-wave</label>
+        <label style="cursor:pointer"><input type="radio" name="rM" value="full" checked> bridge (full-wave)</label></span>
+      <span class="ctl">filter C <input type="range" class="t-z" id="rC" min="0" max="2200" step="47" value="470"><output id="rCO">470 µF</output></span>
+      <span class="ctl">load <input type="range" class="t-p" id="rI" min="10" max="200" step="5" value="50"><output id="rIO">50 mA</output></span>
+      <button class="play" id="rPlay" type="button">⏸ pause</button>
+    </div>
+    <div class="readout" id="rRead"></div>
+    <p class="caption">Half-wave wastes half the sine and ripples at 50 Hz; the <b>bridge</b> flips the
+    negative humps up — twice the bumps (100 Hz), half the gaps, and the capacitor coasts across them.
+    Slide C: bigger bucket, flatter output. Slide the load: thirstier load, deeper sag — exactly
+    V_r = I/(fC), verified in the readout.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker"><span class="swatch" style="background:var(--sig)"></span>Chapter 3 · clippers &amp; clampers</div>
+  <h2>Sculpting waveforms with a valve and a threshold</h2>
+  <p class="lead"><b>Clipper</b>: diode + reference → anything past the threshold is shaved off.
+  <b>Clamper</b>: diode + capacitor → the whole waveform is <b>slid</b> up or down without changing shape.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Shave it or slide it</h3><span class="credit">the waveform workshop</span></div>
+    <canvas id="ccCan" aria-label="A sine wave shown clipped at an adjustable level, or clamped so its minimum sits at zero" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">tool:
+        <label style="cursor:pointer"><input type="radio" name="cM" value="clip" checked> clipper</label>
+        <label style="cursor:pointer"><input type="radio" name="cM" value="clamp"> clamper</label></span>
+      <span class="ctl">level <input type="range" class="t-v" id="cL" min="-2" max="2" step="0.1" value="1"><output id="cLO">1.0 V</output></span>
+      <button class="play" id="cPlay" type="button">⏸ pause</button>
+    </div>
+    <p class="caption">Clipping protects (chip inputs never see past the rails — the ESD card) and
+    shapes (early synthesizer distortion is literally this). Clamping restores a DC level — old TVs
+    clamped video black-level with exactly one diode and one cap. A clamper + rectifier chained =
+    the <b>voltage doubler</b> in the roadmap's "multipliers".</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker"><span class="swatch" style="background:var(--volt)"></span>Chapter 4 · Zener &amp; LED</div>
+  <h2>Two diodes with special contracts</h2>
+  <p class="lead">The <b>Zener</b> breaks down at a precise voltage — on purpose, forever, safely:
+  a reference. The <b>LED</b> trades its forward drop for photons — and both need one resistor as
+  a chaperone.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The Zener regulator &amp; the LED resistor</h3><span class="credit">two one-resistor rites of passage</span></div>
+    <div class="duo">
+      <div><canvas id="zCan" aria-label="A Zener diode holding the output at 5.1 volts while the input voltage varies" role="img"></canvas></div>
+      <div><canvas id="ledCan" aria-label="An LED with its current-limiting resistor and the calculation of the resistor value" role="img"></canvas></div>
+    </div>
+    <div class="controls">
+      <span class="ctl">supply V_in <input type="range" class="t-v" id="zV" min="4" max="15" step="0.25" value="9"><output id="zVO">9.0 V</output></span>
+      <span class="ctl">LED current target <input type="range" class="t-i" id="ledI" min="2" max="20" step="1" value="10"><output id="ledIO">10 mA</output></span>
+    </div>
+    <div class="readout" id="zRead"></div>
+    <p class="caption">Left: while V_in wanders 6→15 V, the Zener pins its node at <b>5.1 V</b> —
+    a crude but honest regulator (stage 12 upgrades it). Right: the classic first-ever circuit:
+    R = (V_supply − V_f)/I. Get it wrong and the LED becomes a very brief lesson in datasheets.
+    Photodiodes run the LED contract in reverse: photons in, current out — solar cells at heart.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">One junction = a valve. Now the trick of the century: put <b>two junctions
+    back-to-back</b> and let a tiny current at the middle control a flood — the transistor.</p>
+    <p style="margin-top:14px"><a href="stage04-bjt.html" style="color:var(--pwr)">Stage 4: the BJT →</a></p>
+  </div>
+
+  <div class="decoder">
+    <h3>Jargon decoder — different costumes, one idea</h3>
+    <div class="grid">
+      <div class="row"><b>Anode / cathode</b> — current enters the anode (P side), exits the cathode (N side). The package stripe marks the <b>cathode</b>.</div>
+      <div class="row"><b>V_f, "the 0.7"</b> — the forward drop. Silicon ~0.6–0.7 V; Schottky ~0.3; LEDs 1.8–3.3 (color-dependent — it's the band gap!).</div>
+      <div class="row"><b>I_s, leakage</b> — the reverse trickle from minority carriers; doubles every ~10 °C. Why hot circuits leak.</div>
+      <div class="row"><b>Zener vs avalanche</b> — two breakdown mechanisms (tunneling &lt; ~5 V &lt; multiplication); everyone calls both "Zener".</div>
+      <div class="row"><b>r_d = nV_T/I</b> — the small-signal resistance: the tangent's slope. ~52 Ω at 1 mA here. Stage 4 lives on this idea.</div>
+      <div class="row"><b>Junction capacitance</b> — the depletion stripe is a capacitor whose width (= gap) varies with voltage: a <b>varactor</b>. Radios tune with it; it also caps every diode's speed.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>The diode bends the line</b>: exponential flood forward (~0.7 V wall), nanoamp silence reverse, breakdown wall far reverse. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>Bias moves the depletion stripe</b>: forward thins → flood; reverse widens → silence. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
+    <li><b>Models are chosen lies</b>: ideal → 0.7 V → piecewise → small-signal r_d = nV_T/I. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Rectifier + capacitor = DC with ripple V_r ≈ I/(fC)</b>; the bridge doubles the bump rate. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Clippers shave, clampers slide.</b> (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>Zener = a voltage that pushes back; LED = V_f traded for photons</b> — each with one guardian resistor. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 3 + your course's "P-N junction diode, I-V characteristics, equivalent circuit models")</span></h3>
+  <p class="caption">Covered: <b>PN junction under bias</b> · <b>I–V characteristic</b> · <b>breakdown</b> ·
+  <b>all four models</b> · <b>half/full/bridge rectifiers</b> · <b>clippers &amp; clampers</b> ·
+  <b>Zener regulator</b> · <b>LED</b> · photodiodes &amp; junction capacitance (cards/decoder) ·
+  voltage multipliers (named, ch. 3). Left for the books: diffusion capacitance and reverse-recovery
+  time, precision rectifiers (they need stage 8's op-amp), and temperature coefficients.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">circuits hub</a></span>
+    <span class="pill"><a href="stage02-semiconductors.html" style="color:var(--dim)">← stage 2</a> · <a href="stage04-bjt.html" style="color:var(--dim)">stage 4 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Electronic circuits path · stage 3 · built 2026-07-12 · curve and ripple computed live.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
+  z:'#c39bff', w:'#7ee0a3', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function arrow(ctx, x0, y0, x1, y1, color, width){
+  lineAt(ctx, x0, y0, x1, y1, color, width || 2);
+  const ang = Math.atan2(y1 - y0, x1 - x0), L = Math.min(9, 3 + (width || 2) * 2);
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - L * Math.cos(ang - 0.44), y1 - L * Math.sin(ang - 0.44));
+  ctx.lineTo(x1 - L * Math.cos(ang + 0.44), y1 - L * Math.sin(ang + 0.44));
+  ctx.closePath(); ctx.fill();
+}
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+const anims = [];
+let lastT = null;
+function loop(ts){
+  if(lastT !== null){
+    const dt = Math.min(0.05, (ts - lastT) / 1000);
+    for(const a of anims) if(a.playing){ a.t += dt; a.o.draw(); }
+  }
+  lastT = ts; requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function mkAnim(o, btnId){
+  const a = {o, playing: !reduced, t: reduced ? 0.6 : 0};
+  const b = $(btnId);
+  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
+  upd(); anims.push(a); return a;
+}
+/* diode physics */
+const IS = 1e-9, NVT = 2 * 0.02585, VZ = -5.1;
+function diodeI(V){                       // mA
+  if(V <= VZ) return -1e3 * (VZ - V) * 8 - IS * 1e3;   // steep breakdown wall
+  return (IS * (Math.exp(V / NVT) - 1)) * 1e3;
+}
+
+/* ================= HERO — IV curve ================= */
+const heroFig = fig('heroCan', 0.5, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const V = +$('hV').value;
+  const pl = 52, pr = 16, pt = 14, pb = 30;
+  const Vmin = -7, Vmax = 1;
+  const Imin = -12, Imax = 42;                      // mA display range
+  const X = v => pl + (v - Vmin) / (Vmax - Vmin) * (o.w - pl - pr);
+  const Y = i => pt + (Imax - i) / (Imax - Imin) * (o.h - pt - pb);
+  lineAt(ctx, pl, Y(0), o.w - pr, Y(0), COL.axis, 1);
+  lineAt(ctx, X(0), pt, X(0), o.h - pb, COL.axis, 1);
+  for(const v of [-6, -4, -2, 0.5]) text(ctx, v + ' V', X(v), o.h - pb + 12, COL.dim, 10.5, 'center');
+  for(const i of [20, 40]) { text(ctx, i + ' mA', pl - 6, Y(i), COL.dim, 10.5, 'right'); lineAt(ctx, pl, Y(i), o.w - pr, Y(i), COL.grid, 1); }
+  // curve
+  ctx.strokeStyle = COL.i; ctx.lineWidth = 2.4; ctx.beginPath();
+  let started = false;
+  for(let v = Vmin; v <= Vmax; v += 0.005){
+    const i = Math.max(Imin, Math.min(Imax, diodeI(v)));
+    if(!started){ ctx.moveTo(X(v), Y(i)); started = true; } else ctx.lineTo(X(v), Y(i));
+  }
+  ctx.stroke();
+  // labels
+  text(ctx, 'flood (forward)', X(0.72), Y(34), COL.i, 11.5, 'right', true);
+  text(ctx, 'silence: −I_s (nA — invisible here)', X(-2.5), Y(0) - 12, COL.dim, 11, 'center');
+  text(ctx, 'breakdown wall (Zener −5.1 V)', X(-5.1), Y(-9), COL.z, 11, 'left');
+  // operating dot
+  const I = diodeI(V);
+  dot(ctx, X(V), Y(Math.max(Imin, Math.min(Imax, I))), 6, COL.v);
+  const iStr = Math.abs(I) < 0.001 ? (I * 1e6).toFixed(1) + ' nA' : Math.abs(I) < 1 ? fmt(I * 1000, 0) + ' µA' : fmt(I, 1) + ' mA';
+  $('hRead').innerHTML = 'V = <b>' + fmt(V, 2) + ' V</b> → I = <b>' + iStr + '</b>' +
+    (V > 0.4 && V < 0.95 ? ' · small-signal r_d = nV_T/I = <b>' + (I > 0.01 ? fmt(NVT / (I / 1000), 0) + ' Ω' : 'huge') + '</b>' : '') +
+    (V <= VZ + 0.05 ? ' · <b style="color:#c39bff">in breakdown — regulated!</b>' : '');
+});
+$('hV').addEventListener('input', () => { $('hVO').value = fmt(+$('hV').value, 2) + ' V'; heroFig.draw(); });
+
+/* ================= WARM-UP — bias states ================= */
+const wFig = fig('wCan', 0.4, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const b = +document.querySelector('input[name=wB]:checked').value;
+  const midX = o.w / 2;
+  const wFrac = b > 0 ? 0.015 : b < 0 ? 0.11 : 0.05;
+  const wpx = wFrac * o.w;
+  const top = o.h * 0.2, bot = o.h * 0.74;
+  ctx.fillStyle = 'rgba(255,160,110,.10)'; ctx.fillRect(o.w * 0.08, top, midX - wpx - o.w * 0.08, bot - top);
+  ctx.fillStyle = 'rgba(143,163,200,.10)'; ctx.fillRect(midX + wpx, top, o.w * 0.92 - midX - wpx, bot - top);
+  ctx.fillStyle = 'rgba(195,155,255,.25)'; ctx.fillRect(midX - wpx, top, 2 * wpx, bot - top);
+  text(ctx, 'P', o.w * 0.14, top + 16, COL.p, 13, 'center', true);
+  text(ctx, 'N', o.w * 0.86, top + 16, COL.n, 13, 'center', true);
+  text(ctx, b > 0 ? 'stripe thinned → FLOOD' : b < 0 ? 'stripe widened → silence' : 'equilibrium — stalemate',
+    midX, top - 12, b > 0 ? COL.w : b < 0 ? COL.dim : COL.z, 12.5, 'center', true);
+  // battery below
+  if(b !== 0){
+    const y = o.h * 0.88;
+    lineAt(ctx, o.w * 0.14, bot, o.w * 0.14, y, COL.text, 1.6);
+    lineAt(ctx, o.w * 0.86, bot, o.w * 0.86, y, COL.text, 1.6);
+    lineAt(ctx, o.w * 0.14, y, o.w * 0.44, y, COL.text, 1.6);
+    lineAt(ctx, o.w * 0.56, y, o.w * 0.86, y, COL.text, 1.6);
+    lineAt(ctx, o.w * 0.44, y - 10, o.w * 0.44, y + 10, COL.v, 3);
+    lineAt(ctx, o.w * 0.56, y - 5, o.w * 0.56, y + 5, COL.v, 3);
+    text(ctx, b > 0 ? '+ on P: forward' : '+ on N: reverse', midX, y + 18, COL.v, 11, 'center');
+    if(b > 0){
+      for(let k = 0; k < 4; k++) arrow(ctx, o.w * (0.24 + 0.14 * k), (top + bot) / 2, o.w * (0.30 + 0.14 * k), (top + bot) / 2, COL.i, 2);
+      text(ctx, 'current!', midX, (top + bot) / 2 - 18, COL.i, 12, 'center', true);
+    }
+  }
+});
+for(const el of document.querySelectorAll('input[name=wB]')) el.addEventListener('change', () => wFig.draw());
+
+/* ================= CH1 — models ================= */
+const mFig = fig('mCan', 0.5, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const pl = 52, pr = 16, pt = 14, pb = 30;
+  const Vmin = -0.4, Vmax = 1;
+  const Imax = 30;
+  const X = v => pl + (v - Vmin) / (Vmax - Vmin) * (o.w - pl - pr);
+  const Y = i => pt + (Imax - i) / (Imax + 4) * (o.h - pt - pb);
+  lineAt(ctx, pl, Y(0), o.w - pr, Y(0), COL.axis, 1);
+  lineAt(ctx, X(0), pt, X(0), o.h - pb, COL.axis, 1);
+  for(const v of [0.5, 1]) text(ctx, v + ' V', X(v), o.h - pb + 12, COL.dim, 10.5, 'center');
+  // real curve
+  ctx.strokeStyle = COL.i; ctx.lineWidth = 2.6; ctx.beginPath();
+  let st = false;
+  for(let v = Vmin; v <= Vmax; v += 0.004){
+    const i = Math.min(Imax, diodeI(v));
+    if(!st){ ctx.moveTo(X(v), Y(Math.max(0, i))); st = true; } else ctx.lineTo(X(v), Y(Math.max(-2, Math.min(Imax, i))));
+  }
+  ctx.stroke();
+  text(ctx, 'real', X(0.92), Y(26), COL.i, 12, 'right', true);
+  if($('m1').checked){
+    lineAt(ctx, X(Vmin), Y(0), X(0), Y(0), COL.w, 2, [6, 4]);
+    lineAt(ctx, X(0), Y(0), X(0), Y(Imax), COL.w, 2, [6, 4]);
+    text(ctx, 'ideal', X(0) - 8, Y(Imax * 0.9), COL.w, 11.5, 'right', true);
+  }
+  if($('m2').checked){
+    lineAt(ctx, X(Vmin), Y(0), X(0.7), Y(0), COL.v, 2, [6, 4]);
+    lineAt(ctx, X(0.7), Y(0), X(0.7), Y(Imax), COL.v, 2, [6, 4]);
+    text(ctx, '0.7 V', X(0.7) + 8, Y(Imax * 0.9), COL.v, 11.5, 'left', true);
+  }
+  if($('m3').checked){
+    // 0.6 V + 10 ohm slope: i = (v-0.6)/0.01  (mA with kohm... 10Ω → 0.01 kΩ)
+    lineAt(ctx, X(Vmin), Y(0), X(0.6), Y(0), COL.z, 2, [3, 4]);
+    const v2 = 0.6 + Imax * 0.01;
+    lineAt(ctx, X(0.6), Y(0), X(v2), Y(Imax), COL.z, 2, [3, 4]);
+    text(ctx, '0.6 V + r_d', X(v2) + 6, Y(Imax * 0.72), COL.z, 11.5, 'left', true);
+  }
+});
+for(const id of ['m1', 'm2', 'm3']) $(id).addEventListener('change', () => mFig.draw());
+
+/* ================= CH2 — rectifier ================= */
+const rFig = fig('rCan', 0.44, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const mode = document.querySelector('input[name=rM]:checked').value;
+  const C = +$('rC').value, Iload = +$('rI').value;
+  const mid = o.h * 0.52, amp = o.h * 0.34;
+  const t0 = rAnim.t;
+  const Vp = 1;
+  const fBumps = mode === 'full' ? 2 : 1;
+  const Vr = C > 0 ? Math.min(0.9, (Iload / 1000) / ((fBumps * 50) * (C * 1e-6)) / 12) : 1;  // display-scaled ripple
+  lineAt(ctx, 8, mid, o.w - 8, mid, COL.grid, 1);
+  // input sine (faint)
+  ctx.strokeStyle = 'rgba(255,127,178,.4)'; ctx.lineWidth = 1.4; ctx.beginPath();
+  for(let px = 8; px < o.w - 8; px += 2){
+    const t = t0 + (px - 8) / 90;
+    const y = mid - Vp * Math.sin(TAU * t) * amp;
+    if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+  }
+  ctx.stroke();
+  // rectified + filtered output
+  ctx.strokeStyle = COL.w; ctx.lineWidth = 2.4; ctx.beginPath();
+  let vc = 0;
+  for(let px = 8; px < o.w - 8; px += 2){
+    const t = t0 + (px - 8) / 90;
+    let vr = Math.sin(TAU * t);
+    vr = mode === 'full' ? Math.abs(vr) : Math.max(0, vr);
+    if(C > 0){
+      const decay = (Iload / 1000) / (C * 1e-6) / 4200;   // display decay per px-step
+      vc = Math.max(vr, vc - decay);
+    } else vc = vr;
+    const y = mid - vc * amp;
+    if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+  }
+  ctx.stroke();
+  text(ctx, 'AC in', 14, mid + amp * 0.8, COL.s, 11.5, 'left', true);
+  text(ctx, C > 0 ? 'out (with C)' : 'out (no filter)', 14, mid - amp - 2 + 12, COL.w, 11.5, 'left', true);
+  const VrReal = C > 0 ? (Iload / 1000) / ((fBumps * 50) * (C * 1e-6)) : NaN;
+  $('rRead').innerHTML = (mode === 'full' ? 'bridge: 100 bumps/s' : 'half-wave: 50 bumps/s') +
+    (C > 0 ? ' · ripple V_r = I/(fC) = ' + fmt(Iload, 0) + ' mA/(' + (fBumps * 50) + '·' + C + 'µF) = <b>' +
+    fmt(VrReal, 2) + ' V</b> (on a 12 V supply)' : ' · no capacitor: 100% ripple');
+});
+const rAnim = mkAnim(rFig, 'rPlay');
+for(const el of document.querySelectorAll('input[name=rM]')) el.addEventListener('change', () => rFig.draw());
+$('rC').addEventListener('input', () => { $('rCO').value = $('rC').value + ' µF'; rFig.draw(); });
+$('rI').addEventListener('input', () => { $('rIO').value = $('rI').value + ' mA'; rFig.draw(); });
+
+/* ================= CH3 — clip & clamp ================= */
+const ccFig = fig('ccCan', 0.4, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const mode = document.querySelector('input[name=cM]:checked').value;
+  const L = +$('cL').value;
+  const mid = o.h * 0.58, amp = o.h * 0.068;       // px per volt; range −2 … L+4 must fit
+  const t0 = ccAnim.t;
+  lineAt(ctx, 8, mid, o.w - 8, mid, COL.grid, 1);
+  // input
+  ctx.strokeStyle = 'rgba(255,127,178,.4)'; ctx.lineWidth = 1.4; ctx.beginPath();
+  for(let px = 8; px < o.w - 8; px += 2){
+    const t = t0 + (px - 8) / 90;
+    const y = mid - 2 * Math.sin(TAU * t) * amp;
+    if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+  }
+  ctx.stroke();
+  // output
+  ctx.strokeStyle = COL.w; ctx.lineWidth = 2.4; ctx.beginPath();
+  for(let px = 8; px < o.w - 8; px += 2){
+    const t = t0 + (px - 8) / 90;
+    let v = 2 * Math.sin(TAU * t);
+    if(mode === 'clip') v = Math.min(v, L);
+    else v = v + (L + 2);                           // clamp: shift so the minimum sits at L
+    const y = mid - v * amp;
+    if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+  }
+  ctx.stroke();
+  if(mode === 'clip'){
+    lineAt(ctx, 8, mid - L * amp, o.w - 8, mid - L * amp, COL.v, 1.2, [4, 4]);
+    text(ctx, 'clip level ' + fmt(L, 1) + ' V', o.w - 14, mid - L * amp - 10, COL.v, 11, 'right');
+  } else {
+    lineAt(ctx, 8, mid - L * amp, o.w - 8, mid - L * amp, COL.v, 1.2, [4, 4]);
+    text(ctx, 'new floor = ' + fmt(L, 1) + ' V (same shape, slid up)', o.w - 14, mid - L * amp + 12, COL.v, 11, 'right');
+  }
+  text(ctx, 'in', 14, mid + amp * 1.6, COL.s, 11.5, 'left', true);
+  text(ctx, 'out', 14, 16, COL.w, 11.5, 'left', true);
+});
+const ccAnim = mkAnim(ccFig, 'cPlay');
+for(const el of document.querySelectorAll('input[name=cM]')) el.addEventListener('change', () => ccFig.draw());
+$('cL').addEventListener('input', () => { $('cLO').value = fmt(+$('cL').value, 1) + ' V'; ccFig.draw(); });
+
+/* ================= CH4 — Zener & LED ================= */
+const zFig = fig('zCan', 0.62, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const Vin = +$('zV').value;
+  const Vz = 5.1, Rs = 0.33;                        // kΩ
+  const regulating = Vin > Vz;
+  const Vout = regulating ? Vz : Vin;
+  const Iz = regulating ? (Vin - Vz) / Rs : 0;
+  // bar meters
+  const bx = o.w * 0.2, bw = o.w * 0.22, by = o.h * 0.78, scale = (o.h * 0.6) / 15;
+  ctx.fillStyle = 'rgba(255,201,77,.3)'; ctx.fillRect(bx, by - Vin * scale, bw, Vin * scale);
+  ctx.strokeStyle = COL.v; ctx.strokeRect(bx, by - 15 * scale, bw, 15 * scale);
+  text(ctx, 'V_in', bx + bw / 2, by + 14, COL.v, 12, 'center', true);
+  text(ctx, fmt(Vin, 1), bx + bw / 2, by - Vin * scale - 10, COL.v, 12, 'center', true);
+  const bx2 = o.w * 0.6;
+  ctx.fillStyle = 'rgba(126,224,163,.35)'; ctx.fillRect(bx2, by - Vout * scale, bw, Vout * scale);
+  ctx.strokeStyle = COL.w; ctx.strokeRect(bx2, by - 15 * scale, bw, 15 * scale);
+  text(ctx, 'V_out (Zener node)', bx2 + bw / 2, by + 14, COL.w, 12, 'center', true);
+  text(ctx, fmt(Vout, 1), bx2 + bw / 2, by - Vout * scale - 10, COL.w, 12, 'center', true);
+  lineAt(ctx, bx2 - 6, by - Vz * scale, bx2 + bw + 6, by - Vz * scale, COL.z, 1.4, [4, 4]);
+  text(ctx, '5.1 V', bx2 + bw + 8, by - Vz * scale, COL.z, 10.5, 'left');
+  text(ctx, regulating ? 'pinned at 5.1 V ✓' : 'below the knee — just follows', o.w / 2, 18, regulating ? COL.w : COL.dim, 12, 'center', true);
+});
+const ledFig = fig('ledCan', 0.62, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const It = +$('ledI').value;
+  const Vs = 5, Vf = 2.0;
+  const R = (Vs - Vf) / It * 1000;                 // ohms
+  const cx = o.w / 2;
+  // simple schematic: 5V — R — LED — gnd
+  lineAt(ctx, cx, o.h * 0.12, cx, o.h * 0.3, COL.text, 2);
+  text(ctx, '5 V', cx + 12, o.h * 0.12, COL.v, 12, 'left', true);
+  // resistor zigzag
+  ctx.strokeStyle = COL.z; ctx.lineWidth = 2; ctx.beginPath();
+  let y = o.h * 0.3;
+  ctx.moveTo(cx, y);
+  for(let k = 0; k < 6; k++){ ctx.lineTo(cx + (k % 2 === 0 ? 9 : -9), y + (k + 0.5) * (o.h * 0.18) / 6); }
+  ctx.lineTo(cx, y + o.h * 0.18); ctx.stroke();
+  text(ctx, 'R = ' + Math.round(R) + ' Ω', cx + 18, y + o.h * 0.09, COL.z, 12.5, 'left', true);
+  // LED triangle
+  const ly = o.h * 0.56;
+  lineAt(ctx, cx, y + o.h * 0.18, cx, ly, COL.text, 2);
+  ctx.fillStyle = COL.p; ctx.beginPath();
+  ctx.moveTo(cx - 10, ly); ctx.lineTo(cx + 10, ly); ctx.lineTo(cx, ly + 16); ctx.closePath(); ctx.fill();
+  lineAt(ctx, cx - 10, ly + 16, cx + 10, ly + 16, COL.p, 2.4);
+  // glow ∝ current
+  ctx.fillStyle = 'rgba(255,160,110,' + Math.min(0.55, It / 30) + ')';
+  ctx.beginPath(); ctx.arc(cx, ly + 8, 16 + It, 0, TAU); ctx.fill();
+  lineAt(ctx, cx, ly + 16, cx, o.h * 0.86, COL.text, 2);
+  text(ctx, '⏚', cx, o.h * 0.9, COL.dim, 14, 'center');
+  text(ctx, 'V_f ≈ 2.0 V', cx + 24, ly + 8, COL.p, 11.5, 'left');
+  text(ctx, 'R = (5 − 2)/' + It + ' mA = ' + Math.round(R) + ' Ω', cx, o.h * 0.97 - 8, COL.text, 12, 'center', true);
+});
+function zUpd(){
+  $('zVO').value = fmt(+$('zV').value, 1) + ' V'; $('ledIO').value = $('ledI').value + ' mA';
+  const Vin = +$('zV').value, Iz = Vin > 5.1 ? (Vin - 5.1) / 0.33 : 0;
+  $('zRead').innerHTML = 'Zener branch current: <b>' + fmt(Iz, 1) + ' mA</b> through the 330 Ω — the Zener eats whatever the load doesn’t' +
+    ' · LED resistor: <b>' + Math.round((5 - 2) / +$('ledI').value * 1000) + ' Ω</b> for ' + $('ledI').value + ' mA';
+  zFig.draw(); ledFig.draw();
+}
+$('zV').addEventListener('input', zUpd);
+$('ledI').addEventListener('input', zUpd);
+zUpd();
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

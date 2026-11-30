@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Design in Practice · Software engineering</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --mem:#5bc8f5; --cpu:#ffc94d; --conc:#ff7fb2; --abs:#c39bff;
+    --net:#ffa06e; --ok:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(36px,6.4vw,62px); line-height:1.06; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(24px,3.8vw,34px); line-height:1.15; margin-bottom:10px}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:66ch}
+  .hero-head .sub b{color:var(--text)}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:22px 0}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  section{margin-top:52px}
+  .grp{margin-top:28px}
+  .grp h2 .rng{color:var(--faint); font-size:0.6em; font-family:var(--sans); letter-spacing:.1em}
+  .stages{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:16px}
+  @media (max-width:760px){ .stages{grid-template-columns:1fr} }
+  a.scard{display:block; background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:15px 17px; text-decoration:none; color:var(--text); transition:border-color .15s}
+  a.scard:hover, a.scard:focus-visible{border-color:rgba(140,180,255,.45)}
+  a.scard .num{font-family:var(--serif); font-size:12.5px; color:var(--dim); letter-spacing:.14em; text-transform:uppercase}
+  a.scard h3{font-size:16px; font-weight:600; margin:3px 0 5px}
+  a.scard p{font-size:12.8px; color:var(--dim)}
+  a.scard .play{margin-top:7px; font-size:11.5px; color:var(--ok)}
+  a.scard .play::before{content:"▶ "; font-size:9px}
+  .route{background:linear-gradient(160deg, rgba(91,200,245,.08), rgba(195,155,255,.08));
+      border:1px solid rgba(140,180,255,.22); border-radius:16px; padding:22px; margin-top:30px}
+  .route p{font-size:14px; color:var(--dim); margin-top:8px}
+  .route b{color:var(--text)}
+  .legend{display:flex; gap:8px 20px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
+  .legend span b{font-size:14px}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .pill a{color:var(--dim)}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+:root{--mono:Consolas, Menlo, "Courier New", monospace}
+section{scroll-margin-top:65px} a{color:var(--mem)}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choices button[aria-pressed="true"]{border-color:var(--cpu);color:var(--cpu)}
+.path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch;margin:6px 0 12px}
+.stop{position:relative;padding:14px 16px;background:var(--panel2);border:1px solid var(--line);border-radius:9px}
+.stop+.stop:before{content:"→";position:absolute;left:-18px;top:36%;color:var(--faint)}
+.stop small{font:12px var(--mono);color:var(--dim)}.stop strong{display:block;margin:5px 0 3px;font-weight:600;color:var(--mem)}
+.stop:nth-child(2) strong{color:var(--cpu)}.stop:last-child strong{color:var(--ok)}.stop p{font-size:13px;color:var(--dim)}
+.creditline{color:var(--dim);font-size:13px;line-height:1.7}.source{max-width:75ch;margin-top:18px}
+:focus-visible{outline:2px solid var(--cpu);outline-offset:3px}
+@media(max-width:600px){.path{grid-template-columns:1fr;gap:15px}.stop{padding:8px 12px}.stop+.stop:before{content:"↓";left:20px;top:-18px}.hero-head{padding-top:32px}}
+</style></head>
+<body>
+<nav aria-label="Section navigation"><div class="wrap"><a href="../index.html">← <b>SWE</b> hub</a><a href="#lessons">Lessons</a><a href="#source">Source</a><a href="../stage14-system-design.html">Stage 14</a></div></nav>
+<main>
+<header class="hero-head"><div class="kicker">Software engineering path · companion to stage 14</div>
+<h1>System Design in Practice</h1>
+<p class="sub">What happens when two guests book the last room? Or a listener seeks halfway through a song? Start with a user action, estimate its cost, and follow it through a design you can test.</p>
+<div class="figure"><div class="path" id="route" aria-live="polite"></div>
+<div class="controls choices" aria-label="Choose a user action"><button class="play" data-case="booking" aria-pressed="true">Book a room</button><button class="play" data-case="music" aria-pressed="false">Play a song</button><button class="play" data-case="chat" aria-pressed="false">Send a message</button></div></div>
+</header>
+<section id="lessons" class="grp"><h2>Four lessons <span class="rng">· one framework, three designs</span></h2>
+<div class="stages">
+<a class="scard" href="01-framework-and-estimation.html"><span class="num">Practice 01</span><h3>The framework &amp; estimation</h3><p>Prepare for four interview formats, turn a workload into a capacity estimate, and flip the senior pyramid to see which decisions come before code.</p><div class="play">change a workload assumption</div></a>
+<a class="scard" href="02-spotify-streaming.html"><span class="num">Practice 02</span><h3>Spotify-like streaming</h3><p>Explore the API for search, playlists, and playback. Follow a signed URL to the audio bytes and see how caching changes origin traffic.</p><div class="play">expire a signed URL and fill an edge cache</div></a>
+<a class="scard" href="03-booking-reservations.html"><span class="num">Practice 03</span><h3>Booking.com-like reservations</h3><p>Turn hotel requirements into services and REST endpoints. Compare transaction boundaries, price a stay by date, and follow two guests competing for the last room.</p><div class="play">step two transactions through the last room</div></a>
+<a class="scard" href="04-whatsapp-messaging.html"><span class="num">Practice 04</span><h3>WhatsApp-like messaging</h3><p>Follow encrypted messages across devices and regions. Watch presence expire, read a chat from its data model, and run cleanup after retention ends.</p><div class="play">take a recipient offline and reconnect</div></a>
+</div></section>
+<div class="route"><h2>From stage 14 to a design decision</h2><p><a href="../stage14-system-design.html">Stage 14</a> introduces caches, replicas, queues, and sharding. Here you choose where each belongs. A stale search result can be acceptable to a traveler, while a stale count at checkout can sell the same bed twice.</p></div>
+<section id="source" class="source"><h2>Course &amp; corrections</h2><p class="creditline">Adapted from Hayk Simonyan’s <a href="https://www.youtube.com/watch?v=soTfFFIQQ8U">Design Software Systems Like a Senior Engineer</a>, published by freeCodeCamp. The examples use course assumptions and illustrative workloads. They describe practice designs for similar products.</p>
+<p class="creditline" style="margin-top:9px">These lessons correct four claims from the course. The booking lesson explains why the shape of a search query motivates Elasticsearch and why the application retries when PostgreSQL reports a serialization failure. The messaging lesson shows how a layer-seven load balancer handles WebSockets and how Signal derives symmetric message keys.</p></section>
+<div class="footer"><span class="pill"><a href="../index.html">← Software engineering hub</a></span> <span class="pill"><a href="01-framework-and-estimation.html">Start with estimation →</a></span> <span class="pill">self-contained · works offline</span></div>
+</main><script>
+'use strict';
+(() => {
+  const routes = {
+    booking: [['Two guests click Book','Both saw the same vacant room.'],['One sellable room','Search can lag. Checkout must agree.'],['Commit in Postgres','The losing transaction returns sold out.']],
+    music: [['A listener seeks','The player asks for part of a track.'],['Audio dominates bytes','A small catalog lookup authorizes a much larger transfer.'],['Fetch the byte range','The client reads directly from blob storage or a CDN.']],
+    chat: [['A friend sends a photo','One recipient device has disconnected.'],['Delivery outlives a socket','A live route alone cannot reach the offline device.'],['Keep a durable inbox','On reconnect the device syncs from its last acknowledgement.']]
+  };
+  const buttons = document.querySelectorAll('[data-case]');
+  function select(key) {
+    const steps = routes[key].map(([title, hint], index) => {
+      const step = document.createElement('div');
+      step.className = 'stop';
+      for (const [tag, value] of [['small',['User action','Constraint','Design choice'][index]], ['strong',title], ['p',hint]]) {
+        const child = document.createElement(tag);
+        child.textContent = value;
+        step.append(child);
+      }
+      return step;
+    });
+    document.getElementById('route').replaceChildren(...steps);
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.case === key)));
+  }
+  buttons.forEach(button => button.addEventListener('click', () => select(button.dataset.case)));
+  select('booking');
+})();
+</script></body></html>

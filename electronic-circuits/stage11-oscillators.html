@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 11 · Oscillators — circuits that sing their own note</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --volt:#ffc94d; --curr:#5bc8f5; --ptype:#ffa06e; --ntype:#8fa3c8;
+    --sig:#ff7fb2; --imp:#c39bff; --pwr:#7ee0a3;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  .kicker .swatch{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:baseline}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media (max-width:740px){ .duo{grid-template-columns:1fr} }
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--sig); cursor:pointer}
+  input[type=range].t-v{accent-color:var(--volt)} input[type=range].t-z{accent-color:var(--imp)}
+  input[type=range].t-w{accent-color:var(--pwr)} input[type=range].t-i{accent-color:var(--curr)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .formula{font-family:var(--serif); font-size:clamp(19px,3vw,25px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-s{color:var(--sig)} .c-w{color:var(--pwr)} .c-z{color:var(--imp)} .c-v{color:var(--volt)} .c-i{color:var(--curr)}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  .tablewrap{overflow-x:auto}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:36ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--pwr)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Circuits</b>&nbsp;hub</a>
+  <a href="stage10-feedback.html">←&nbsp;Stage&nbsp;10</a>
+  <a href="#why">Why care</a>
+  <a href="#warmup">Warm-up</a>
+  <a href="#ch1"><b>1</b>&nbsp;LC family</a>
+  <a href="#ch2"><b>2</b>&nbsp;Relaxation</a>
+  <a href="#ch3"><b>3</b>&nbsp;Crystal</a>
+  <a href="#recap">Recap</a>
+  <a href="stage12-power-supplies.html">Stage&nbsp;12&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Electronic circuits path · stage 11 of 15 · 📚 in your course syllabus</div>
+  <h1>Oscillators:<br>circuits that sing their own note</h1>
+  <p class="sub">Stage 10 found the knife's edge: |Aβ| = 1, in phase. An oscillator is that edge made
+  into a product — an amplifier + a frequency-picky network + a gentle self-limiter. No input.
+  Output: a pure tone, forever.</p>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>Play: a Wien-bridge oscillator, born live</h3>
+    <span class="credit">f = 1/2πRC · needs gain exactly 3 — watch it self-trim</span></div>
+  <canvas id="heroCan" aria-label="A Wien bridge oscillator starting from noise, growing, and settling to a steady sine as its amplitude limiter trims the gain to exactly three" role="img"></canvas>
+  <div class="controls">
+    <span class="ctl">gain knob <input type="range" class="t-v" id="hG" min="2.5" max="3.5" step="0.01" value="3.15"><output id="hGO">3.15</output></span>
+    <span class="ctl">R (tuning) <input type="range" class="t-z" id="hR" min="5" max="20" step="0.5" value="10"><output id="hRO">10 kΩ</output></span>
+    <button class="play" id="hPlay" type="button">⏸ pause</button>
+    <button class="play" id="hRestart" type="button">↺ restart from noise</button>
+  </div>
+  <div class="readout" id="hRead"></div>
+  <div class="formula">f = 1 / 2πRC</div>
+  <div class="fnote"><span>the RC bridge passes f₀ with zero phase shift and ÷3 attenuation</span>
+    <span>so the amp must supply ×3 — Barkhausen paid in full</span>
+    <span>set the knob a little above 3: startup; the limiter shaves it back to 3.000…</span></div>
+  <p class="caption">Press restart: the trace <b>grows out of nothing</b> (noise seeds it), swells while
+  gain &gt; 3, then the soft limiter (in HP's original 1939 version, a light bulb!) bends the gain to
+  exactly 3 and the amplitude <b>locks</b>. Set the knob below 3: the song dies. This circuit was
+  Hewlett-Packard's first product.</p>
+</div>
+
+<section id="why">
+  <div class="kicker">Why this is everywhere</div>
+  <h2>Four things that are secretly this page</h2>
+  <div class="cards">
+    <div class="card"><div class="big">⏰</div><h3>Every clock signal</h3>
+      <p>CPUs, microcontrollers, USB — all march to a crystal oscillator (ch. 3) multiplied up by PLLs (stage 15).</p></div>
+    <div class="card"><div class="big">📻</div><h3>Every transmitter</h3>
+      <p>The carrier your EM pages launched from antennas is born in an LC oscillator (ch. 1) — Colpitts, usually.</p></div>
+    <div class="card"><div class="big">⌚</div><h3>Quartz watches</h3>
+      <p>32,768 Hz crystal (2¹⁵ — fifteen halvings = one tick per second). ~1 second/month drift on a coin cell.</p></div>
+    <div class="card"><div class="big">🎹</div><h3>Synths &amp; metronomes</h3>
+      <p>Relaxation oscillators (ch. 2) making squares, triangles and clicks — the 555 timer alone has shipped billions.</p></div>
+  </div>
+</section>
+
+<section id="warmup">
+  <div class="kicker"><span class="swatch" style="background:var(--sig)"></span>Warm-up · the one thing to know first</div>
+  <h2>The recipe — and the two families</h2>
+  <p class="lead">Every oscillator = <b>amplifier</b> (replaces lost energy) + <b>frequency picker</b>
+  (decides the note) + <b>limiter</b> (stops the growth). What differs is the picker.</p>
+  <div class="tablewrap"><table aria-label="Sinusoidal versus relaxation oscillators">
+    <tr><th></th><th>sinusoidal (this page's hero, ch. 1, 3)</th><th>relaxation (ch. 2)</th></tr>
+    <tr><th>picker</th><td>a resonator (RC bridge, LC tank, crystal)</td><td>a threshold + an RC charge ramp</td></tr>
+    <tr><th>output</th><td>pure sine</td><td>square / triangle / sawtooth</td></tr>
+    <tr><th>lives on</th><td>the Barkhausen edge</td><td>deliberate switching (Schmitt!)</td></tr>
+    <tr><th>used for</th><td>radio carriers, audio test tones, clocks-of-record</td><td>timers, blinkers, PWM, cheap clocks</td></tr>
+  </table></div>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker"><span class="swatch" style="background:var(--imp)"></span>Chapter 1 · the LC family</div>
+  <h2>Hartley and Colpitts: a tank and a tap</h2>
+  <p class="lead">At radio frequencies the picker is stage 1's LC tank (f = 1/2π√LC). The feedback
+  fraction β comes from <b>tapping</b> the tank: split the inductor → <b>Hartley</b>; split the
+  capacitor → <b>Colpitts</b>. That's genuinely the whole difference.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Two taps, one tank</h3><span class="credit">f = 1/2π√(LC), computed live</span></div>
+    <canvas id="lcCan" aria-label="Hartley and Colpitts oscillator schematics side by side: one with a tapped inductor, one with a tapped capacitor pair, both around an LC tank" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">L <input type="range" class="t-z" id="lL" min="1" max="100" step="1" value="10"><output id="lLO">10 µH</output></span>
+      <span class="ctl">C <input type="range" class="t-z" id="lC" min="10" max="1000" step="10" value="100"><output id="lCO">100 pF</output></span>
+    </div>
+    <div class="readout" id="lRead"></div>
+    <p class="caption">The tank sloshes energy L↔C at its natural note (a pendulum in ohms); the
+    transistor tops up what the resistance steals; the tap feeds a sample back <b>in phase</b>.
+    Colpitts dominates practice — capacitors are cheaper, stabler and tinier than tapped coils. Your
+    car radio's local oscillator: this figure, with a varactor (stage 3!) as the tuning C.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker"><span class="swatch" style="background:var(--curr)"></span>Chapter 2 · relaxation oscillators</div>
+  <h2>Charge, trip, flip, repeat</h2>
+  <p class="lead">No resonator at all: a capacitor climbs an RC curve until a Schmitt trigger
+  (stage 8!) trips and reverses it. Sawtooth on the cap, square at the output — frequency set by how
+  long the climb takes.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The Schmitt-RC oscillator, live</h3><span class="credit">f ≈ 1/(1.4·RC) for ⅓–⅔ thresholds</span></div>
+    <canvas id="rxCan" aria-label="A capacitor voltage bouncing between two thresholds producing a triangle-like wave, with the corresponding square wave output" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">R <input type="range" class="t-z" id="rR" min="1" max="20" step="0.5" value="5"><output id="rRO">5.0 kΩ</output></span>
+      <span class="ctl">C <input type="range" class="t-z" id="rC" min="10" max="220" step="10" value="100"><output id="rCO">100 nF</output></span>
+      <button class="play" id="rPlay" type="button">⏸ pause</button>
+    </div>
+    <div class="readout" id="rRead"></div>
+    <p class="caption">Watch the <b class="c-v">capacitor</b> ride stage 1's charging curve between the
+    two <b class="c-s">thresholds</b> while the <b class="c-w">output</b> snaps rail to rail. This is the
+    heart of the immortal <b>555 timer</b>, LED blinkers, and PWM (stage 12 uses exactly this to run
+    buck converters). Cheap, jittery, unkillable.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker"><span class="swatch" style="background:var(--pwr)"></span>Chapter 3 · the crystal</div>
+  <h2>A quartz tuning fork with a Q of a million</h2>
+  <p class="lead">Quartz is piezoelectric: squeeze → voltage, voltage → squeeze. A quartz sliver is a
+  mechanical resonator wearing electrodes — electrically it behaves like an LC tank of <b>preposterous</b>
+  quality factor.</p>
+  <div class="figure">
+    <div class="fighead"><h3>LC tank vs crystal: the pickiness gap</h3><span class="credit">resonance curves, same center — Q = 50 vs Q = 50,000</span></div>
+    <canvas id="xtCan" aria-label="Two resonance curves: a broad LC tank response and the crystal's almost infinitely narrow spike at the same frequency" role="img"></canvas>
+    <div class="readout" id="xRead"></div>
+    <div class="fnote"><span>picker bandwidth = f₀/Q — the crystal's is 1000× narrower</span>
+      <span>narrower picker = the oscillator can't wander = ppm stability</span>
+      <span>watch crystals: 32,768 Hz = 2¹⁵ → fifteen flip-flops later, exactly 1 Hz</span></div>
+    <p class="caption">The LC tank tolerates drift (temperature moves L and C); the crystal's spike is
+    so narrow the frequency <b>has nowhere to go</b> — parts-per-million accuracy for cents. Every
+    digital device you own contains at least one. (Zoom lesson: the crystal curve here is drawn 1000×
+    magnified around f₀ just so you can see it has a width at all.)</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">You can now amplify, stabilize, and generate signals from nothing.
+    One thing every one of those circuits assumed quietly: <b>a clean DC supply</b>. Time to build it.</p>
+    <p style="margin-top:14px"><a href="stage12-power-supplies.html" style="color:var(--pwr)">Stage 12: power supplies →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>Oscillator = amplifier + frequency picker + limiter</b>, parked on Barkhausen's edge. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
+    <li><b>Wien bridge: RC picks f = 1/2πRC, amp supplies ×3</b>, a soft limiter self-trims — watched live from noise to lock. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>Hartley taps the L, Colpitts taps the C</b> — same LC tank, f = 1/2π√LC. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Relaxation: charge-trip-flip</b> — Schmitt + RC = squares and saws, the 555's soul. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Crystals are mechanical LC tanks with Q ~ 10⁵⁻⁶</b> — pickiness = stability = every clock you own. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 11 + your course's "relaxation and sinusoidal oscillators, Colpitts, Hartley")</span></h3>
+  <p class="caption">Covered: <b>RC (Wien bridge)</b> · <b>Hartley</b> · <b>Colpitts</b> ·
+  <b>crystal</b> · <b>relaxation</b> (course syllabus ✓). Left for the books: phase-shift oscillator
+  math, amplitude-stabilization circuits in detail, and phase noise — stage 15 touches it.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">circuits hub</a></span>
+    <span class="pill"><a href="stage10-feedback.html" style="color:var(--dim)">← stage 10</a> · <a href="stage12-power-supplies.html" style="color:var(--dim)">stage 12 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Electronic circuits path · stage 11 · built 2026-07-12 · the Wien bridge is numerically integrated live.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
+  z:'#c39bff', w:'#7ee0a3', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+const anims = [];
+let lastT = null;
+function loop(ts){
+  if(lastT !== null){
+    const dt = Math.min(0.05, (ts - lastT) / 1000);
+    for(const a of anims) if(a.playing){ a.t += dt; if(a.step) a.step(dt); a.o.draw(); }
+  }
+  lastT = ts; requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function mkAnim(o, btnId, stepFn){
+  const a = {o, playing: !reduced, t: 0, step: stepFn};
+  const b = $(btnId);
+  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
+  upd(); anims.push(a); return a;
+}
+
+/* ================= HERO — Wien bridge sim ================= */
+let wx = 0.02, wv = 0;                        // state
+const wHist = [];
+let wPrefilled = false;
+function wienStep(dt){
+  const g = +$('hG').value;
+  const w0 = 6.0;
+  for(let s = 0; s < 6; s++){
+    const h = dt / 6 * 2.2;
+    const amp = Math.hypot(wx, wv / w0);
+    // effective gain reduced by soft limiter as amplitude approaches 1
+    const gEff = g * (1 - 0.25 * amp * amp);
+    const zeta = (3 - gEff) / 6;              // >0 decays, <0 grows (Wien: gain 3 = edge)
+    wv += (-w0 * w0 * wx - 2 * zeta * w0 * wv) * h;
+    wx += wv * h;
+  }
+}
+const heroFig = fig('heroCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  if(!wPrefilled){ wPrefilled = true; for(let i = 0; i < 419; i++){ wienStep(1 / 55); wHist.push(wx); } }
+  wHist.push(wx);
+  if(wHist.length > 420) wHist.shift();
+  const mid = o.h * 0.52, amp = o.h * 0.36;
+  lineAt(ctx, 8, mid, o.w - 8, mid, COL.grid, 1);
+  ctx.strokeStyle = COL.w; ctx.lineWidth = 2.2; ctx.beginPath();
+  for(let i = 0; i < wHist.length; i++){
+    const x = 8 + (o.w - 16) * i / 419;
+    const y = mid - Math.max(-1.15, Math.min(1.15, wHist[i])) * amp;
+    if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  const g = +$('hG').value, R = +$('hR').value;
+  const f = 1 / (TAU * R * 1e3 * 16e-9);       // C = 16 nF
+  const a = Math.hypot(wx, wv / 6);
+  text(ctx, g < 2.98 ? 'gain < 3: the song dies' : 'growing… then the limiter locks it', 14, 16,
+    g < 2.98 ? COL.dim : COL.w, 12, 'left', true);
+  $('hRead').innerHTML = 'R = <b>' + fmt(R, 1) + ' kΩ</b>, C = 16 nF → f = 1/2πRC = <b>' + fmt(f, 0) +
+    ' Hz</b> · amplitude now: <b>' + fmt(Math.min(1.5, a), 2) + '</b>' +
+    (g >= 2.98 && a > 0.8 ? ' — <b style="color:#7ee0a3">locked</b> (effective gain trimmed to 3.00)' : '');
+});
+const heroAnim = mkAnim(heroFig, 'hPlay', wienStep);
+$('hG').addEventListener('input', () => { $('hGO').value = fmt(+$('hG').value, 2); });
+$('hR').addEventListener('input', () => { $('hRO').value = fmt(+$('hR').value, 1) + ' kΩ'; });
+$('hRestart').addEventListener('click', () => { wx = 0.02; wv = 0; wHist.length = 0; heroFig.draw(); });
+
+/* ================= CH1 — LC family ================= */
+const lcFig = fig('lcCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const pw = o.w / 2;
+  lineAt(ctx, pw, 10, pw, o.h - 10, COL.grid, 1);
+  function coil(x, y0, y1, col, tapped){
+    ctx.strokeStyle = col; ctx.lineWidth = 2;
+    const n = 4, seg = (y1 - y0) / n;
+    ctx.beginPath();
+    for(let k = 0; k < n; k++) ctx.arc(x, y0 + seg * (k + 0.5), seg / 2, -Math.PI / 2, Math.PI / 2);
+    ctx.stroke();
+    if(tapped){ dot(ctx, x + seg / 2, (y0 + y1) / 2, 4, COL.s); lineAt(ctx, x + seg / 2, (y0 + y1) / 2, x + 34, (y0 + y1) / 2, COL.s, 1.8); text(ctx, 'tap', x + 38, (y0 + y1) / 2, COL.s, 10.5, 'left'); }
+  }
+  function capSym(x, y, col){
+    lineAt(ctx, x - 11, y - 5, x + 11, y - 5, col, 2.4);
+    lineAt(ctx, x - 11, y + 5, x + 11, y + 5, col, 2.4);
+  }
+  // Hartley (left): tapped coil + one cap
+  {
+    const cx = pw * 0.5;
+    text(ctx, 'HARTLEY — tapped inductor', cx, 20, COL.z, 12.5, 'center', true);
+    coil(cx - 40, o.h * 0.3, o.h * 0.72, COL.z, true);
+    capSym(cx + 46, o.h * 0.51, COL.i);
+    lineAt(ctx, cx - 40, o.h * 0.3, cx + 46, o.h * 0.3, COL.text, 1.6);
+    lineAt(ctx, cx + 46, o.h * 0.3, cx + 46, o.h * 0.51 - 5, COL.text, 1.6);
+    lineAt(ctx, cx + 46, o.h * 0.51 + 5, cx + 46, o.h * 0.72, COL.text, 1.6);
+    lineAt(ctx, cx - 40, o.h * 0.72, cx + 46, o.h * 0.72, COL.text, 1.6);
+    text(ctx, 'L split in two', cx - 40, o.h * 0.82, COL.dim, 10.5, 'center');
+  }
+  // Colpitts (right): coil + two caps tapped
+  {
+    const cx = pw * 1.5;
+    text(ctx, 'COLPITTS — tapped capacitors', cx, 20, COL.w, 12.5, 'center', true);
+    coil(cx - 40, o.h * 0.3, o.h * 0.72, COL.z, false);
+    capSym(cx + 46, o.h * 0.42, COL.i);
+    capSym(cx + 46, o.h * 0.6, COL.i);
+    dot(ctx, cx + 46, o.h * 0.51, 4, COL.s);
+    lineAt(ctx, cx + 46, o.h * 0.51, cx + 80, o.h * 0.51, COL.s, 1.8);
+    text(ctx, 'tap', cx + 84, o.h * 0.51, COL.s, 10.5, 'left');
+    lineAt(ctx, cx - 40, o.h * 0.3, cx + 46, o.h * 0.3, COL.text, 1.6);
+    lineAt(ctx, cx + 46, o.h * 0.3, cx + 46, o.h * 0.42 - 5, COL.text, 1.6);
+    lineAt(ctx, cx + 46, o.h * 0.42 + 5, cx + 46, o.h * 0.51, COL.text, 1.6);
+    lineAt(ctx, cx + 46, o.h * 0.51, cx + 46, o.h * 0.6 - 5, COL.text, 1.6);
+    lineAt(ctx, cx + 46, o.h * 0.6 + 5, cx + 46, o.h * 0.72, COL.text, 1.6);
+    lineAt(ctx, cx - 40, o.h * 0.72, cx + 46, o.h * 0.72, COL.text, 1.6);
+    text(ctx, 'C split in two', cx + 46, o.h * 0.82, COL.dim, 10.5, 'center');
+  }
+});
+function lcUpd(){
+  const L = +$('lL').value * 1e-6, C = +$('lC').value * 1e-12;
+  const f = 1 / (TAU * Math.sqrt(L * C));
+  $('lLO').value = $('lL').value + ' µH'; $('lCO').value = $('lC').value + ' pF';
+  $('lRead').innerHTML = 'tank: L = ' + $('lL').value + ' µH, C = ' + $('lC').value +
+    ' pF → f = 1/2π√(LC) = <b>' + fmt(f / 1e6, 2) + ' MHz</b> — ' +
+    (f > 0.5e6 && f < 1.7e6 ? 'the AM broadcast band!' : f >= 1.7e6 ? 'shortwave territory' : 'below the AM band');
+}
+$('lL').addEventListener('input', lcUpd);
+$('lC').addEventListener('input', lcUpd);
+lcUpd();
+
+/* ================= CH2 — relaxation ================= */
+let rv = 0.34, rdir = 1;
+const rHist = [], rOutHist = [];
+let rxPrefilled = false;
+function rxStep(dt){
+  const R = +$('rR').value, C = +$('rC').value;
+  const tau = R * C / 500;                      // display tau
+  for(let s = 0; s < 3; s++){
+    const h = dt / 3;
+    const target = rdir > 0 ? 1 : 0;
+    rv += (target - rv) / tau * h;
+    if(rdir > 0 && rv > 2 / 3) rdir = -1;
+    if(rdir < 0 && rv < 1 / 3) rdir = 1;
+  }
+}
+const rxFig = fig('rxCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  if(!rxPrefilled){ rxPrefilled = true; for(let i = 0; i < 419; i++){ rxStep(1 / 55); rHist.push(rv); rOutHist.push(rdir); } }
+  rHist.push(rv); rOutHist.push(rdir);
+  if(rHist.length > 420){ rHist.shift(); rOutHist.shift(); }
+  const capMid = o.h * 0.36, capAmp = o.h * 0.22;
+  const outMid = o.h * 0.8, outAmp = o.h * 0.1;
+  // thresholds
+  for(const th of [1 / 3, 2 / 3]){
+    lineAt(ctx, 8, capMid + capAmp - th * 2 * capAmp, o.w - 8, capMid + capAmp - th * 2 * capAmp, 'rgba(255,127,178,.4)', 1, [4, 4]);
+  }
+  text(ctx, '⅔ threshold', o.w - 12, capMid + capAmp - (2/3) * 2 * capAmp - 9, COL.s, 10, 'right');
+  text(ctx, '⅓ threshold', o.w - 12, capMid + capAmp - (1/3) * 2 * capAmp + 10, COL.s, 10, 'right');
+  ctx.strokeStyle = COL.v; ctx.lineWidth = 2.2; ctx.beginPath();
+  for(let i = 0; i < rHist.length; i++){
+    const x = 8 + (o.w - 16) * i / 419;
+    const y = capMid + capAmp - rHist[i] * 2 * capAmp;
+    if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.strokeStyle = COL.w; ctx.lineWidth = 2; ctx.beginPath();
+  for(let i = 0; i < rOutHist.length; i++){
+    const x = 8 + (o.w - 16) * i / 419;
+    const y = outMid - rOutHist[i] * outAmp;
+    if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  text(ctx, 'capacitor voltage (RC curves!)', 14, 14, COL.v, 11.5, 'left', true);
+  text(ctx, 'output (square)', 14, outMid - outAmp - 10, COL.w, 11.5, 'left', true);
+  const R = +$('rR').value, C = +$('rC').value;
+  const f = 1 / (2 * Math.log(2) * R * 1e3 * C * 1e-9);
+  $('rRead').innerHTML = 'R = <b>' + fmt(R, 1) + ' kΩ</b>, C = <b>' + C + ' nF</b> → f = 1/(2·ln2·RC) = <b>' +
+    (f >= 1000 ? fmt(f / 1000, 1) + ' kHz' : fmt(f, 0) + ' Hz') + '</b> · each half-cycle = one RC climb between thresholds';
+});
+const rxAnim = mkAnim(rxFig, 'rPlay', rxStep);
+$('rR').addEventListener('input', () => { $('rRO').value = fmt(+$('rR').value, 1) + ' kΩ'; });
+$('rC').addEventListener('input', () => { $('rCO').value = $('rC').value + ' nF'; });
+
+/* ================= CH3 — crystal ================= */
+fig('xtCan', 0.46, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const pl = 46, pr = 14, pt = 14, pb = 30;
+  const X = u => pl + (u + 1) / 2 * (o.w - pl - pr);   // u = normalized detuning -1..1 (±2%)
+  const Y = g => pt + (1.06 - g) * (o.h - pt - pb) / 1.12;
+  lineAt(ctx, pl, Y(0), o.w - pr, Y(0), COL.axis, 1);
+  text(ctx, 'f₀', X(0), o.h - pb + 12, COL.dim, 11, 'center');
+  text(ctx, '−2%', X(-1) + 14, o.h - pb + 12, COL.dim, 10, 'center');
+  text(ctx, '+2%', X(1) - 14, o.h - pb + 12, COL.dim, 10, 'center');
+  function reso(Q, col, wdt, scale){
+    ctx.strokeStyle = col; ctx.lineWidth = wdt; ctx.beginPath();
+    let first = true;
+    for(let u = -1; u <= 1; u += 0.002){
+      const df = u * 0.02 * scale;                     // scale: crystal drawn with ×1000 zoom
+      const g = 1 / Math.sqrt(1 + (2 * Q * df) ** 2);
+      if(first){ ctx.moveTo(X(u), Y(g)); first = false; } else ctx.lineTo(X(u), Y(g));
+    }
+    ctx.stroke();
+  }
+  reso(50, COL.z, 2.2, 1);
+  reso(50000, COL.w, 2.2, 0.05);
+  text(ctx, 'LC tank · Q = 50', X(0.42), Y(0.35), COL.z, 12, 'left', true);
+  text(ctx, 'crystal · Q = 50,000 (drawn 20× magnified — really thinner than one pixel!)', X(0.04), Y(0.97), COL.w, 12, 'left', true);
+  $('xRead').innerHTML = 'picker bandwidth f₀/Q at 10 MHz: LC = <b>200 kHz</b> · crystal = <b>200 Hz</b> — a thousand times pickier, so a thousand times steadier';
+});
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

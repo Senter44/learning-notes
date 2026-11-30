@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 7 · BiCMOS — brains of CMOS, muscles of BJT</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --volt:#ffc94d; --curr:#5bc8f5; --ptype:#ffa06e; --ntype:#8fa3c8;
+    --sig:#ff7fb2; --imp:#c39bff; --pwr:#7ee0a3;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--sig); cursor:pointer}
+  input[type=range].t-z{accent-color:var(--imp)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-p{color:var(--ptype)} .c-n{color:var(--ntype)} .c-i{color:var(--curr)} .c-w{color:var(--pwr)}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  .tablewrap{overflow-x:auto}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:36ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--pwr)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Circuits</b>&nbsp;hub</a>
+  <a href="stage06-cmos.html">←&nbsp;Stage&nbsp;6</a>
+  <a href="#ch1"><b>1</b>&nbsp;The tradeoff</a>
+  <a href="#ch2"><b>2</b>&nbsp;The hybrid</a>
+  <a href="#recap">Recap</a>
+  <a href="stage08-opamps.html">Stage&nbsp;8&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Electronic circuits path · stage 7 of 15 · a short interlude</div>
+  <h1>BiCMOS:<br>brains of CMOS, muscles of BJT</h1>
+  <p class="sub">Stages 4–6 built two rival transistors. BiCMOS refuses to choose: <b>CMOS for
+  logic</b> (dense, zero idle power), <b>BJTs for the heavy lifting</b> (driving big loads, clean fast
+  analog) — on one chip. A short stage about a very engineering-flavored idea: hybrids.</p>
+</header>
+
+<section class="chapter" id="ch1" style="border-top:none; margin-top:10px">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker">Chapter 1 · the tradeoff, quantified</div>
+  <h2>Who drives a heavy load faster?</h2>
+  <p class="lead">A CMOS gate driving a big capacitance slows down linearly (t ≈ CV/I, stage 6).
+  A BiCMOS driver pays a fixed overhead for its BJT stage — but the BJT's β-multiplied current barely
+  notices the load. Two lines, one crossover.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Delay vs load — find the crossover</h3><span class="credit">the whole argument in one plot</span></div>
+    <canvas id="tCan" aria-label="Gate delay versus load capacitance: the CMOS line rises steeply, the BiCMOS line starts higher but stays flatter, crossing at a moderate load" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">your load C <input type="range" class="t-z" id="tC" min="5" max="500" step="5" value="100"><output id="tCO">100 fF</output></span>
+    </div>
+    <div class="readout" id="tRead"></div>
+    <p class="caption">Light loads (a neighboring gate): plain CMOS wins — the BJT stage is dead weight.
+    Heavy loads (a long bus, a clock tree, an off-chip line): <b>BiCMOS wins</b> — the bipolar muscle
+    swamps its overhead. Rule of engineering: hybrids win only <b>past their crossover</b>; below it,
+    simplicity wins.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker">Chapter 2 · the hybrid inverter</div>
+  <h2>CMOS decides, BJTs deliver</h2>
+  <p class="lead">The classic BiCMOS inverter: a normal CMOS pair does the logic, then two NPN
+  followers (stage 4's common collector — the "muscle" amp!) slam the output rail-to-rail with
+  β× the current.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The classic BiCMOS output stage</h3><span class="credit">logic core + push-pull bipolar drivers</span></div>
+    <canvas id="bCan" aria-label="Schematic sketch: a CMOS inverter core whose output feeds two bipolar transistors that push and pull the actual load" role="img"></canvas>
+    <div class="fnote"><span>MOS gates: zero input current — easy for logic to drive</span>
+      <span>BJT output: I = β·I_base — effortless muscle into the load</span>
+      <span>each device doing only what it's best at</span></div>
+    <p class="caption">Where you'll meet it today: <b>SiGe BiCMOS</b> radio chips (your phone's RF front
+    end — EM stage 10's antennas plug into these), fast clock/line drivers, and <b>analog interfaces</b>
+    where a CMOS brain needs a low-noise bipolar ear. In the 90s whole CPUs were BiCMOS (Pentium 1);
+    pure CMOS's scaling eventually won the logic war — but the analog borderlands still belong to the
+    hybrid.</p>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="big">📱</div><h3>RF front ends</h3>
+      <p>SiGe BiCMOS receivers: bipolar low-noise amplifiers + CMOS control on one die. GHz hearing, digital brains.</p></div>
+    <div class="card"><div class="big">⏱️</div><h3>Clock &amp; line drivers</h3>
+      <p>Driving nanofarads of clock tree or a backplane: exactly the crossover-plot use case.</p></div>
+    <div class="card"><div class="big">🎛️</div><h3>Mixed-signal interfaces</h3>
+      <p>ADC/DAC front ends (stage 15) love bipolar precision next to CMOS logic density.</p></div>
+    <div class="card"><div class="big">🏛️</div><h3>A history lesson</h3>
+      <p>Pentium (1993) was BiCMOS. Voltage scaling then favored pure CMOS — technologies win by economics, not elegance.</p></div>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Mixing strengths beats purism. Now meet the ultimate pre-mixed part —
+    dozens of transistors, one triangle symbol, nearly ideal behavior: <b>the op-amp</b>.</p>
+    <p style="margin-top:14px"><a href="stage08-opamps.html" style="color:var(--pwr)">Stage 8: op-amps →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>CMOS vs BJT is a tradeoff, not a ranking</b>: density &amp; idle power vs drive &amp; analog speed. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Hybrids win past their crossover</b> — below it, their overhead loses to simplicity. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>The BiCMOS inverter = CMOS logic + BJT followers</b>; today it lives in RF (SiGe) and interfaces. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 7 topics)</span></h3>
+  <p class="caption">Covered: <b>CMOS vs BJT</b> · <b>BiCMOS inverter</b> · <b>high-speed circuits</b> ·
+  <b>analog interfaces</b>. Left for the books: actual BiCMOS process cross-sections and ECL
+  (emitter-coupled logic), the bipolar speed king that CMOS dethroned.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">circuits hub</a></span>
+    <span class="pill"><a href="stage06-cmos.html" style="color:var(--dim)">← stage 6</a> · <a href="stage08-opamps.html" style="color:var(--dim)">stage 8 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Electronic circuits path · stage 7 · built 2026-07-12.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
+  z:'#c39bff', w:'#7ee0a3', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+/* delay models (display units): CMOS t = 20 + 0.9·C ps ; BiCMOS t = 90 + 0.12·C ps */
+function tCmos(C){ return 20 + 0.9 * C; }
+function tBi(C){ return 90 + 0.12 * C; }
+const tFig = fig('tCan', 0.5, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const C = +$('tC').value;
+  const pl = 52, pr = 16, pt = 14, pb = 30;
+  const Cmax = 500, Tmax = 480;
+  const X = c => pl + c / Cmax * (o.w - pl - pr);
+  const Y = t => pt + (Tmax - t) / Tmax * (o.h - pt - pb);
+  lineAt(ctx, pl, Y(0), o.w - pr, Y(0), COL.axis, 1);
+  lineAt(ctx, pl, pt, pl, Y(0), COL.axis, 1);
+  for(const c of [100, 300, 500]) text(ctx, c + ' fF', X(c), o.h - pb + 12, COL.dim, 10.5, 'center');
+  text(ctx, 'delay (ps)', pl + 6, pt + 8, COL.dim, 10.5);
+  ctx.strokeStyle = COL.n; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(X(0), Y(tCmos(0))); ctx.lineTo(X(Cmax), Y(tCmos(Cmax))); ctx.stroke();
+  ctx.strokeStyle = COL.p; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(X(0), Y(tBi(0))); ctx.lineTo(X(Cmax), Y(tBi(Cmax))); ctx.stroke();
+  text(ctx, 'pure CMOS', X(330), Y(tCmos(330)) - 14, COL.n, 12, 'center', true);
+  text(ctx, 'BiCMOS', X(400), Y(tBi(400)) + 16, COL.p, 12, 'center', true);
+  // crossover: 20+0.9C = 90+0.12C → C = 70/0.78 ≈ 89.7
+  const Cx = 70 / 0.78;
+  lineAt(ctx, X(Cx), pt, X(Cx), Y(0), COL.ghost, 1.2, [4, 4]);
+  text(ctx, 'crossover ~' + Math.round(Cx) + ' fF', X(Cx) + 6, pt + 10, COL.ghost, 10.5, 'left');
+  dot(ctx, X(C), Y(tCmos(C)), 5, COL.n);
+  dot(ctx, X(C), Y(tBi(C)), 5, COL.p);
+  const winner = tCmos(C) < tBi(C) ? 'CMOS' : 'BiCMOS';
+  $('tRead').innerHTML = 'at C = <b>' + C + ' fF</b>: CMOS = <b>' + Math.round(tCmos(C)) +
+    ' ps</b>, BiCMOS = <b>' + Math.round(tBi(C)) + ' ps</b> → <b style="color:' +
+    (winner === 'CMOS' ? '#8fa3c8' : '#ffa06e') + '">' + winner + ' wins</b>';
+});
+$('tC').addEventListener('input', () => { $('tCO').value = $('tC').value + ' fF'; tFig.draw(); });
+
+fig('bCan', 0.44, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const cx = o.w * 0.38;
+  // CMOS core box
+  ctx.strokeStyle = COL.n; ctx.lineWidth = 2;
+  ctx.strokeRect(o.w * 0.1, o.h * 0.28, o.w * 0.22, o.h * 0.44);
+  text(ctx, 'CMOS', o.w * 0.21, o.h * 0.46, COL.n, 13, 'center', true);
+  text(ctx, 'logic core', o.w * 0.21, o.h * 0.56, COL.dim, 11, 'center');
+  text(ctx, 'decides 0 or 1', o.w * 0.21, o.h * 0.8, COL.dim, 10.5, 'center');
+  // wires to BJTs
+  lineAt(ctx, o.w * 0.32, o.h * 0.5, o.w * 0.46, o.h * 0.5, COL.text, 2);
+  lineAt(ctx, o.w * 0.46, o.h * 0.5, o.w * 0.46, o.h * 0.3, COL.text, 1.6);
+  lineAt(ctx, o.w * 0.46, o.h * 0.5, o.w * 0.46, o.h * 0.7, COL.text, 1.6);
+  // NPN up + NPN down (push-pull)
+  function npn(x, y, lbl){
+    ctx.strokeStyle = COL.p; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, 22, 0, TAU); ctx.stroke();
+    lineAt(ctx, x - 22, y, x - 8, y, COL.p, 2);
+    lineAt(ctx, x - 8, y - 12, x - 8, y + 12, COL.p, 2.4);
+    lineAt(ctx, x - 8, y - 6, x + 12, y - 16, COL.p, 2);
+    lineAt(ctx, x - 8, y + 6, x + 12, y + 16, COL.p, 2);
+    text(ctx, lbl, x + 30, y, COL.p, 11, 'left', true);
+  }
+  npn(o.w * 0.56, o.h * 0.3, 'NPN pushes up');
+  npn(o.w * 0.56, o.h * 0.7, 'NPN pulls down');
+  // output
+  lineAt(ctx, o.w * 0.62, o.h * 0.5 - 0, o.w * 0.84, o.h * 0.5, COL.w, 2.4);
+  lineAt(ctx, o.w * 0.6, o.h * 0.34, o.w * 0.62, o.h * 0.5, COL.w, 1.6);
+  lineAt(ctx, o.w * 0.6, o.h * 0.66, o.w * 0.62, o.h * 0.5, COL.w, 1.6);
+  text(ctx, 'β× muscle to the load', o.w * 0.85, o.h * 0.5, COL.w, 12, 'left', true);
+});
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

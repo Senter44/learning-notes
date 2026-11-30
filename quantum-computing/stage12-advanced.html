@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 12 · Advanced quantum computing — the near-term game</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --a0:#5bc8f5; --a1:#ff7fb2; --prob:#ffc94d; --ph:#c39bff;
+    --cls:#ffa06e; --ent:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--prob); cursor:pointer}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:38ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ent)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Quantum</b>&nbsp;hub</a>
+  <a href="stage11-programming.html">←&nbsp;Stage&nbsp;11</a>
+  <a href="#ch1"><b>1</b>&nbsp;VQE</a>
+  <a href="#ch2"><b>2</b>&nbsp;QAOA</a>
+  <a href="#ch3"><b>3</b>&nbsp;Annealing</a>
+  <a href="#ch4"><b>4</b>&nbsp;The rest</a>
+  <a href="#recap">Recap</a>
+  <a href="stage13-research.html">Stage&nbsp;13&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Quantum computing path · stage 12 of 13</div>
+  <h1>The near-term game:<br>hybrid quantum-classical</h1>
+  <p class="sub">Today's machines (the "NISQ era" — Noisy, Intermediate-Scale Quantum) can't
+  run Shor. The workaround: <b>small quantum circuits inside a classical optimization
+  loop</b>. The quantum chip evaluates something classically-hard; a laptop tunes its knobs.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>The hybrid loop — the shape of every NISQ algorithm</h3><span class="credit">quantum evaluates, classical steers</span></div>
+    <canvas id="heroCan" aria-label="A loop diagram: a parameterized quantum circuit produces measurements, a classical optimizer reads the energy and updates the circuit's angles, repeating until converged" role="img"></canvas>
+    <p class="caption">The circuit's gates have <b>tunable angles θ</b> (stage 6's rotations,
+    remember, take any angle). Measure → average → energy E(θ) → the optimizer nudges θ →
+    repeat. VQE and QAOA below are this loop with different targets.</p>
+  </div>
+</header>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker">Chapter 1 · variational quantum eigensolver (VQE)</div>
+  <h2>Chemistry by descent</h2>
+  <p class="lead">A molecule's ground-state energy is the minimum of E(θ) over trial wave
+  functions the circuit can prepare. Quantum evaluates E(θ) (hard classically — it's stage 4's
+  expectation values on an entangled state); the classical optimizer walks downhill. <b>Walk
+  it yourself.</b></p>
+  <div class="figure">
+    <div class="fighead"><h3>Find the ground state — a 1-knob toy molecule</h3><span class="credit">E(θ) landscape · gradient descent</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="vqStep">▶ one optimizer step</button>
+      <button class="play" id="vqAuto">auto-descend</button>
+      <button class="play" id="vqReset">restart from θ = 0.3</button>
+    </div>
+    <canvas id="vqCan" aria-label="An energy landscape versus the circuit angle theta with a marker walking downhill step by step toward the global minimum" role="img"></canvas>
+    <div class="readout" id="vqRead"></div>
+    <p class="caption">Real VQE runs did exactly this for H₂, LiH, BeH₂ — energies within
+    chemical accuracy on hardware with only a handful of qubits. The catch at scale:
+    <b>barren plateaus</b> (landscapes that go flat as qubit count grows) and the sheer number
+    of shots each E(θ) evaluation costs.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker">Chapter 2 · QAOA — optimization</div>
+  <h2>MaxCut: the benchmark problem</h2>
+  <p class="lead">Split a graph's nodes into two teams so the most edges <b>cross</b> teams.
+  With n nodes there are 2ⁿ ways — here are <b>all 32</b> for this 5-node graph, computed
+  live. QAOA's hybrid loop herds amplitude toward the tall bars.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The whole solution landscape, brute-forced honestly</h3><span class="credit">5 nodes, 7 edges — best cut found by exhaustive check</span></div>
+    <canvas id="qaCan" aria-label="Left: a five-node graph colored with the best two-team split, cut edges highlighted. Right: bars showing the cut value of all thirty-two possible assignments with the maxima marked" role="img"></canvas>
+    <div class="readout" id="qaRead"></div>
+    <p class="caption">At n = 5 a laptop brute-forces this instantly; at n = 200 the bar
+    chart has 10⁶⁰ bars. QAOA prepares a superposition over all assignments and uses stage 8's
+    interference (with p rounds of tuned angles γ, β) to boost good cuts.
+    <b>Honesty check the field argues about</b>: for MaxCut specifically, classical algorithms
+    are excellent — QAOA's real value is still an open research question (stage 13 energy).</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker">Chapter 3 · adiabatic computing &amp; quantum annealing</div>
+  <h2>Morph the landscape slowly</h2>
+  <p class="lead">Different strategy entirely: start in the ground state of an <b>easy</b>
+  problem, then slowly morph the energy landscape into the <b>hard</b> one. The adiabatic
+  theorem (from stage 4's Schrödinger equation) promises: morph slowly enough, and you stay
+  in the ground state the whole way.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Drag s: easy landscape → hard landscape</h3><span class="credit">H(s) = (1−s)·H_easy + s·H_hard</span></div>
+    <canvas id="anCan" aria-label="An energy landscape morphing from a single smooth bowl into a rugged multi-valley curve as the slider moves, with the ball tracking the global minimum" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">morph s <input type="range" id="anS" min="0" max="100" step="1" value="0"><output id="anSO">0.00</output></span>
+    </div>
+    <div class="readout" id="anRead"></div>
+    <p class="caption">The ball = the ground state, tracked live (found by scanning the
+    current landscape). Classical balls get stuck behind hills; a quantum state can <b>tunnel
+    through thin barriers</b> — the hoped-for edge. D-Wave sells 5000-qubit <b>annealers</b>
+    that run exactly this movie in hardware — powerful for some optimization workloads,
+    but not universal computers (they can't run Shor).</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker">Chapter 4 · the rest of the toolbox</div>
+  <h2>Four more names you'll meet</h2>
+  <div class="cards">
+    <div class="card"><div class="big">🧪</div><h3>Hamiltonian simulation</h3>
+      <p>Feynman's original 1981 pitch: use a controllable quantum system to imitate an uncontrollable one (molecules, materials, nuclear matter). Still the most likely first real win.</p></div>
+    <div class="card"><div class="big">🤖</div><h3>Quantum machine learning</h3>
+      <p>Circuits as trainable models (PennyLane's world). Honest status: intriguing math, no proven advantage yet — beware the hype gap.</p></div>
+    <div class="card"><div class="big">📏</div><h3>Measurement-based QC</h3>
+      <p>Prepare one huge entangled "cluster state", then compute purely by measuring qubits one-by-one in clever bases. Same power as circuits — photonics loves it.</p></div>
+    <div class="card"><div class="big">🌀</div><h3>Quantum annealing (hardware)</h3>
+      <p>Chapter 3, sold as a product. Also a reminder: "quantum computer" names at least three different machine species.</p></div>
+  </div>
+
+  <div class="bridge">
+    <p class="big">That's the state of the art — hybrid loops, honest open questions, and
+    one grand engineering race. One stage left: <b>the frontier itself.</b></p>
+    <p style="margin-top:14px"><a href="stage13-research.html" style="color:var(--ent)">Stage 13: research topics — cryptography, networks, sensing →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>NISQ = small circuits + classical optimizer</b>, knobs on the rotations. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>VQE minimizes E(θ) for chemistry</b>; barren plateaus are the dragon. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>QAOA herds amplitude toward good cuts</b>; classical rivals are strong. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Annealing morphs an easy landscape into a hard one</b> and rides the ground state. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 12 topics)</span></h3>
+  <p class="caption">Covered: <b>VQE</b> · <b>QAOA</b> · <b>quantum machine learning</b> ·
+  <b>quantum chemistry</b> · <b>Hamiltonian simulation</b> · <b>adiabatic QC</b> ·
+  <b>measurement-based QC</b> · <b>quantum annealing</b>. Left for the papers: ansatz design
+  (UCCSD &amp; friends), error mitigation techniques (ZNE, PEC), and the barren-plateau
+  literature.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">quantum hub</a></span>
+    <span class="pill"><a href="stage11-programming.html" style="color:var(--dim)">← stage 11</a> · <a href="stage13-research.html" style="color:var(--dim)">stage 13 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Quantum computing path · stage 12 · built 2026-07-12.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {a0:'#5bc8f5', a1:'#ff7fb2', prob:'#ffc94d', ph:'#c39bff', cls:'#ffa06e',
+  ent:'#7ee0a3', err:'#ff6b6b', slate:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+
+/* ============ HERO: hybrid loop ============ */
+fig('heroCan', 0.34, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const qx = o.w*0.27, cxx = o.w*0.73, cy = o.h*0.46;
+  const bw = Math.min(220, o.w*0.32), bh = o.h*0.42;
+  ctx.fillStyle = 'rgba(91,200,245,.07)'; ctx.strokeStyle = COL.a0; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.roundRect(qx-bw/2, cy-bh/2, bw, bh, 12); ctx.fill(); ctx.stroke();
+  text(ctx, 'QUANTUM CHIP', qx, cy-bh/2+18, COL.a0, 12, 'center', true);
+  text(ctx, 'circuit with knobs θ', qx, cy-2, COL.text, 12.5, 'center');
+  text(ctx, 'measure → E(θ)', qx, cy+18, COL.dim, 11, 'center');
+  ctx.fillStyle = 'rgba(126,224,163,.07)'; ctx.strokeStyle = COL.ent; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.roundRect(cxx-bw/2, cy-bh/2, bw, bh, 12); ctx.fill(); ctx.stroke();
+  text(ctx, 'CLASSICAL LAPTOP', cxx, cy-bh/2+18, COL.ent, 12, 'center', true);
+  text(ctx, 'optimizer', cxx, cy-2, COL.text, 12.5, 'center');
+  text(ctx, 'new θ = θ − η·∇E', cxx, cy+18, COL.dim, 11, 'center');
+  // loop arrows
+  ctx.strokeStyle = COL.prob; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(qx+bw/2+4, cy-bh*0.22);
+  ctx.quadraticCurveTo((qx+cxx)/2, cy-bh*0.55, cxx-bw/2-8, cy-bh*0.22); ctx.stroke();
+  ctx.fillStyle = COL.prob; ctx.beginPath();
+  ctx.moveTo(cxx-bw/2-4, cy-bh*0.2); ctx.lineTo(cxx-bw/2-14, cy-bh*0.3); ctx.lineTo(cxx-bw/2-16, cy-bh*0.14); ctx.fill();
+  text(ctx, 'energy E(θ)', (qx+cxx)/2, cy-bh*0.62, COL.prob, 11.5, 'center', true);
+  ctx.strokeStyle = COL.ph; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cxx-bw/2-4, cy+bh*0.22);
+  ctx.quadraticCurveTo((qx+cxx)/2, cy+bh*0.55, qx+bw/2+8, cy+bh*0.22); ctx.stroke();
+  ctx.fillStyle = COL.ph; ctx.beginPath();
+  ctx.moveTo(qx+bw/2+4, cy+bh*0.2); ctx.lineTo(qx+bw/2+14, cy+bh*0.3); ctx.lineTo(qx+bw/2+16, cy+bh*0.14); ctx.fill();
+  text(ctx, 'updated angles θ', (qx+cxx)/2, cy+bh*0.66, COL.ph, 11.5, 'center', true);
+  text(ctx, 'loop until E stops falling', o.w*0.5, o.h*0.93, COL.dim, 11.5, 'center');
+});
+
+/* ============ CH1: VQE ============ */
+function Evq(th){ return -0.42 - 0.72*Math.cos(th - 1.2) + 0.18*Math.cos(2*th + 0.5); }
+let vqTh = 0.3;
+let vqTrail = [0.3];
+let vqTimer = 0;
+/* true minimum by scan */
+let vqMinTh = 0, vqMinE = 1e9;
+for(let t=0; t<=TAU; t+=0.001){ const e = Evq(t); if(e < vqMinE){ vqMinE = e; vqMinTh = t; } }
+const vqFig = fig('vqCan', 0.46, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const pl = 56, pr = 18, pt = 18, pb = 34;
+  const Emin = -1.35, Emax = 0.6;
+  const X = th => pl + th/TAU*(o.w-pl-pr);
+  const Y = e => pt + (Emax - e)/(Emax-Emin)*(o.h-pt-pb);
+  lineAt(ctx, pl, o.h-pb, o.w-pr, o.h-pb, COL.axis, 1);
+  lineAt(ctx, pl, pt, pl, o.h-pb, COL.axis, 1);
+  for(const t of [0, Math.PI, TAU]) text(ctx, t===0?'0':t===TAU?'2π':'π', X(t), o.h-pb+13, COL.dim, 10.5, 'center');
+  text(ctx, 'E(θ)  "energy of the trial state"', pl+8, pt+8, COL.dim, 10.5);
+  ctx.strokeStyle = COL.ph; ctx.lineWidth = 2.5; ctx.beginPath();
+  for(let t=0; t<=TAU+0.001; t+=0.02){
+    const x = X(t), y = Y(Evq(t));
+    if(t===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  // true minimum
+  lineAt(ctx, X(vqMinTh), Y(vqMinE), X(vqMinTh), o.h-pb, COL.ent, 1.2, [4,4]);
+  text(ctx, 'true ground state E = ' + fmt(vqMinE,3), X(vqMinTh), Y(vqMinE)+18, COL.ent, 10.5, 'center');
+  // trail
+  vqTrail.forEach((t,i) => {
+    ctx.globalAlpha = 0.25 + 0.75*i/vqTrail.length;
+    dot(ctx, X(t), Y(Evq(t)), 4, COL.prob);
+    ctx.globalAlpha = 1;
+  });
+  dot(ctx, X(vqTh), Y(Evq(vqTh)), 7, COL.prob);
+  text(ctx, 'θ = ' + fmt(vqTh,2), X(vqTh), Y(Evq(vqTh))-16, COL.prob, 11.5, 'center', true);
+  const gap = Evq(vqTh) - vqMinE;
+  $('vqRead').innerHTML = 'step ' + (vqTrail.length-1) + ': E(θ) = <b>' + fmt(Evq(vqTh),4) +
+    '</b>, gap to ground state = <b>' + fmt(gap,4) + '</b>' +
+    (gap < 0.001 ? ' — <b style="color:var(--ent)">converged. That number IS the chemistry.</b>' : '');
+});
+function vqStep(){
+  const h = 0.01, eta = 0.55;
+  const grad = (Evq(vqTh+h) - Evq(vqTh-h))/(2*h);
+  vqTh = vqTh - eta*grad;
+  if(vqTh < 0) vqTh += TAU; if(vqTh > TAU) vqTh -= TAU;
+  vqTrail.push(vqTh);
+  if(vqTrail.length > 40) vqTrail.shift();
+}
+$('vqStep').addEventListener('click', () => { vqStep(); vqFig.draw(); });
+$('vqAuto').addEventListener('click', () => {
+  clearInterval(vqTimer);
+  let n = 0;
+  vqTimer = setInterval(() => {
+    vqStep(); vqFig.draw();
+    if(++n > 30 || Evq(vqTh) - vqMinE < 1e-5) clearInterval(vqTimer);
+  }, RM ? 0 : 160);
+});
+$('vqReset').addEventListener('click', () => { clearInterval(vqTimer); vqTh = 0.3; vqTrail = [0.3]; vqFig.draw(); });
+
+/* ============ CH2: QAOA / MaxCut ============ */
+const QN = 5;
+const QE = [[0,1],[1,2],[2,3],[3,4],[4,0],[0,2],[1,3]];
+function cutValue(mask){
+  let c = 0;
+  for(const [a,b] of QE) if(((mask>>a)&1) !== ((mask>>b)&1)) c++;
+  return c;
+}
+let qBest = 0, qBestMask = 0;
+const qCuts = [];
+for(let m=0; m<32; m++){ const c = cutValue(m); qCuts.push(c); if(c > qBest){ qBest = c; qBestMask = m; } }
+fig('qaCan', 0.44, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  // left: graph with best cut
+  const gx = o.w*0.22, gy = o.h*0.44, gR = Math.min(o.h*0.3, o.w*0.13);
+  const pos = Array.from({length:QN}, (_,i) => {
+    const a = -Math.PI/2 + i*TAU/QN;
+    return {x: gx + gR*Math.cos(a), y: gy + gR*Math.sin(a)};
+  });
+  for(const [a,b] of QE){
+    const crossed = ((qBestMask>>a)&1) !== ((qBestMask>>b)&1);
+    lineAt(ctx, pos[a].x, pos[a].y, pos[b].x, pos[b].y,
+      crossed ? COL.ent : 'rgba(143,163,200,.35)', crossed ? 2.6 : 1.4);
+  }
+  pos.forEach((p,i) => {
+    const team = (qBestMask>>i)&1;
+    dot(ctx, p.x, p.y, 11, team ? COL.a1 : COL.a0);
+    text(ctx, i+'', p.x, p.y+0.5, '#0c1322', 11, 'center', true);
+  });
+  text(ctx, 'best split: team ' , gx-24, o.h*0.86, COL.dim, 11, 'right');
+  dot(ctx, gx-16, o.h*0.86, 6, COL.a0); dot(ctx, gx+2, o.h*0.86, 6, COL.a1);
+  text(ctx, ' cut edges in green', gx+10, o.h*0.86, COL.ent, 11, 'left');
+  text(ctx, 'the graph', gx, o.h*0.08, COL.text, 12.5, 'center', true);
+  // right: all 32 assignments
+  const x0 = o.w*0.44, x1 = o.w*0.96;
+  const base = o.h*0.74, maxH = o.h*0.5;
+  lineAt(ctx, x0, base, x1, base, COL.axis, 1);
+  const bw = (x1-x0)/32*0.7;
+  qCuts.forEach((c,m) => {
+    const x = x0 + (m+0.5)/32*(x1-x0);
+    const isBest = c === qBest;
+    ctx.fillStyle = isBest ? 'rgba(126,224,163,.85)' : 'rgba(143,163,200,.45)';
+    ctx.fillRect(x-bw/2, base-maxH*c/qBest, bw, Math.max(0.6, maxH*c/qBest));
+  });
+  text(ctx, 'all 2⁵ = 32 assignments — height = edges cut', (x0+x1)/2, o.h*0.08, COL.text, 12, 'center', true);
+  text(ctx, 'green = optimal (' + qBest + ' of ' + QE.length + ' edges)', (x0+x1)/2, base+15, COL.ent, 11, 'center');
+  const nOpt = qCuts.filter(c=>c===qBest).length;
+  $('qaRead').innerHTML = 'brute force says: max cut = <b>' + qBest + '</b> edges, achieved by <b>' +
+    nOpt + '</b> of 32 assignments (each optimal split counted twice — swap the teams). ' +
+    'QAOA\'s job: make those ' + nOpt + ' bars carry almost all the amplitude.';
+});
+
+/* ============ CH3: annealing ============ */
+function easyL(x){ return 4*(x-0.5)*(x-0.5); }
+function hardL(x){ return 0.55 + 0.34*Math.sin(12.5*x+1) + 0.22*Math.sin(23*x) + 1.1*(x-0.78)*(x-0.78) - 0.25; }
+const anFig = fig('anCan', 0.44, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const s = +$('anS').value/100;
+  const pl = 30, pr = 18, pt = 20, pb = 30;
+  const f = x => (1-s)*easyL(x) + s*hardL(x);
+  // find range + min
+  let mn = 1e9, mx = -1e9, mnX = 0;
+  for(let x=0; x<=1.0001; x+=0.002){
+    const v = f(x);
+    if(v<mn){ mn=v; mnX=x; } if(v>mx) mx=v;
+  }
+  const X = x => pl + x*(o.w-pl-pr);
+  const Y = v => pt + (mx-v)/Math.max(0.4, mx-mn)*(o.h-pt-pb);
+  ctx.strokeStyle = COL.ph; ctx.lineWidth = 2.6; ctx.beginPath();
+  for(let x=0; x<=1.0001; x+=0.004){
+    if(x===0) ctx.moveTo(X(x), Y(f(x))); else ctx.lineTo(X(x), Y(f(x)));
+  }
+  ctx.stroke();
+  // ground state ball
+  dot(ctx, X(mnX), Y(f(mnX))-8, 8, COL.prob);
+  text(ctx, 'ground state', X(mnX), Y(f(mnX))-24, COL.prob, 11, 'center', true);
+  text(ctx, s < 0.05 ? 'easy: one smooth valley — trivial to start in' :
+       s > 0.95 ? 'hard: the real problem — and we\'re STILL in the lowest valley' :
+       'morphing…', o.w/2, o.h*0.09, COL.text, 12, 'center', true);
+  // local minima markers at full hardness
+  if(s > 0.6){
+    for(let x=0.02; x<1; x+=0.002){
+      const v = f(x);
+      if(f(x-0.002) > v && f(x+0.002) > v && Math.abs(x-mnX) > 0.03){
+        dot(ctx, X(x), Y(v)-5, 3.5, COL.err);
+      }
+    }
+    text(ctx, 'red = traps where classical descent gets stuck', o.w/2, o.h*0.92, COL.err, 10.5, 'center');
+  }
+  $('anRead').innerHTML = 's = <b>' + fmt(s,2) + '</b> · current global minimum at x = <b>' + fmt(mnX,3) +
+    '</b>, E = <b>' + fmt(f(mnX),3) + '</b>. Morph slowly (adiabatic theorem) → the state never leaves the lowest valley.';
+});
+$('anS').addEventListener('input', () => { $('anSO').value = fmt(+$('anS').value/100,2); anFig.draw(); });
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

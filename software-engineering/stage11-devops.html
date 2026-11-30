@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 11 · DevOps — ship it, repeatably</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --mem:#5bc8f5; --cpu:#ffc94d; --conc:#ff7fb2; --abs:#c39bff;
+    --net:#ffa06e; --ok:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono:Consolas, Menlo, "Courier New", monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text)}
+  pre.code{font-family:var(--mono); font-size:12.6px; line-height:1.6; background:var(--panel2);
+      border:1px solid var(--line); border-radius:9px; padding:13px 15px; overflow-x:auto; color:#cdd8ee; margin-top:10px}
+  pre.code .k{color:var(--conc)} pre.code .f{color:var(--mem)} pre.code .s{color:var(--ok)}
+  pre.code .c{color:var(--faint)} pre.code .n{color:var(--cpu)}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px}
+  @media (max-width:760px){ .duo{grid-template-columns:1fr} }
+  table{border-collapse:collapse; width:100%; font-size:13px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:6px 9px; text-align:center}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  td.l{text-align:left}
+  td.l code{color:var(--ok); font-family:var(--mono); font-size:12px}
+  .tablewrap{overflow-x:auto}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:40ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ok)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .lbl{font-size:12px; color:var(--dim); letter-spacing:.08em; text-transform:uppercase; margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>SWE</b>&nbsp;hub</a>
+  <a href="stage10-testing.html">←&nbsp;Stage&nbsp;10</a>
+  <a href="#ch1"><b>1</b>&nbsp;Linux</a>
+  <a href="#ch2"><b>2</b>&nbsp;Docker</a>
+  <a href="#ch3"><b>3</b>&nbsp;Kubernetes</a>
+  <a href="#ch4"><b>4</b>&nbsp;CI/CD &amp; IaC</a>
+  <a href="#recap">Recap</a>
+  <a href="stage12-cloud.html">Stage&nbsp;12&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Software engineering path · stage 11 of 18</div>
+  <h1>DevOps:<br>the robot that ships</h1>
+  <p class="sub">DevOps in one sentence: <b>make deploys so boring they can happen on a
+  Friday</b>. The pipeline below is the machine that does it — every push runs the whole
+  gauntlet. Run one; then break the tests and watch the gate hold.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>The CI/CD pipeline</h3><span class="credit">commit → build → test → deploy, gated</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="ciGood">▶ push good code</button>
+      <button class="play" id="ciBad">▶ push code with a failing test</button>
+    </div>
+    <canvas id="ciCan" aria-label="Pipeline stages from commit through build, tests, artifact, staging and production; a failing test stops the pipeline at the test gate and production is never touched" role="img"></canvas>
+    <div class="readout" id="ciRead"></div>
+    <p class="caption"><b>CI</b> (continuous integration) = everyone's code merges + builds +
+    tests continuously, so integration pain never accumulates. <b>CD</b> = the artifact that
+    passed flows to production automatically (or one-click). The stage-10 pyramid is the
+    engine; the pipeline is the chassis.</p>
+  </div>
+</header>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker">Chapter 1 · Linux &amp; shell — the native tongue of servers</div>
+  <h2>Ten commands run the world</h2>
+  <div class="tablewrap"><table>
+    <tr><th class="l">command</th><th class="l">what it's really for</th></tr>
+    <tr><td class="l"><code>ssh user@host</code></td><td class="l">be somewhere else — every server task starts here</td></tr>
+    <tr><td class="l"><code>cd · ls -la · cat · less</code></td><td class="l">move, look, read (less = read BIG files safely)</td></tr>
+    <tr><td class="l"><code>grep -r "ERROR" logs/</code></td><td class="l">find text — your first move in every incident</td></tr>
+    <tr><td class="l"><code>tail -f app.log</code></td><td class="l">watch a log live while you reproduce a bug</td></tr>
+    <tr><td class="l"><code>ps aux · top · htop</code></td><td class="l">what's running, who's eating the CPU (stage 0's scheduler, live)</td></tr>
+    <tr><td class="l"><code>df -h · du -sh *</code></td><td class="l">"disk full" — find the eater</td></tr>
+    <tr><td class="l"><code>chmod / chown</code></td><td class="l">stage 0's permissions: rwx bits for owner/group/others</td></tr>
+    <tr><td class="l"><code>curl -v api/health</code></td><td class="l">stage 6's HTTP, by hand — is it me or the network?</td></tr>
+    <tr><td class="l"><code>systemctl status app</code></td><td class="l">talk to the service manager: start/stop/logs</td></tr>
+    <tr><td class="l"><code>kill -TERM pid</code></td><td class="l">ask a process to die politely (KILL = no questions)</td></tr>
+  </table></div>
+  <pre class="code"><span class="c"># the shell's superpower is the PIPE — stage 1's function composition, as processes:</span>
+grep <span class="s">" 500 "</span> access.log | awk <span class="s">'{print $7}'</span> | sort | uniq -c | sort -rn | head <span class="c"># top failing endpoints</span>
+<span class="c"># each program does ONE thing; | wires stdout → stdin. This one-liner is a mini data pipeline.</span></pre>
+  <p class="caption" style="margin-top:10px"><b>Shell scripting</b> = these commands + variables
+  + if/for in a <code style="color:var(--ok)">.sh</code> file — perfect for glue, wrong for
+  logic (past ~50 lines, reach for Python). Set <code style="color:var(--ok)">set -euo pipefail</code>
+  at the top of every script: die on errors instead of plowing on.</p>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker">Chapter 2 · Docker — "works on my machine", solved</div>
+  <h2>Ship the machine with the code</h2>
+  <p class="lead">A container = your app + its exact dependencies, frozen into an <b>image</b>,
+  running as an isolated process (stage 0's namespaces — NOT a VM: no guest OS, starts in
+  milliseconds).</p>
+  <div class="figure">
+    <div class="fighead"><h3>VM vs container — what gets duplicated</h3><span class="credit">why containers start 100× faster</span></div>
+    <canvas id="dkCan" aria-label="Stacked layer diagrams comparing virtual machines, each with a full guest operating system, against containers sharing one kernel with only app layers duplicated" role="img"></canvas>
+  </div>
+  <div class="duo">
+    <div><div class="lbl">Dockerfile — the image recipe, annotated</div>
+<pre class="code"><span class="k">FROM</span> node:20-slim          <span class="c"># start from a known base layer</span>
+<span class="k">WORKDIR</span> /app
+<span class="k">COPY</span> package*.json ./      <span class="c"># copy deps manifest FIRST…</span>
+<span class="k">RUN</span> npm ci                 <span class="c"># …so this slow layer is CACHED</span>
+<span class="k">COPY</span> . .                   <span class="c"># code changes only bust from here</span>
+<span class="k">RUN</span> npm run build
+<span class="k">EXPOSE</span> 3000
+<span class="k">CMD</span> [<span class="s">"node"</span>, <span class="s">"dist/server.js"</span>]</pre></div>
+    <div><div class="lbl">docker-compose.yml — a whole dev stack</div>
+<pre class="code"><span class="f">services:</span>
+  <span class="f">api:</span>
+    <span class="k">build:</span> .
+    <span class="k">ports:</span> [<span class="s">"3000:3000"</span>]
+    <span class="k">environment:</span>
+      DB_URL: postgres://db:5432/shop   <span class="c"># service name = hostname!</span>
+  <span class="f">db:</span>
+    <span class="k">image:</span> postgres:16
+    <span class="k">volumes:</span> [db-data:/var/lib/postgresql/data]
+<span class="c"># `docker compose up` = api + db, wired, one command</span></pre></div>
+  </div>
+  <p class="caption" style="margin-top:10px">Images are <b>layered</b> — each Dockerfile line
+  is a cached layer, which is why dependency-copy-before-code-copy is THE optimization
+  everyone learns the slow way. The same image runs on your laptop, CI, and prod: the whole
+  "works on my machine" class of bug, deleted.</p>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker">Chapter 3 · Kubernetes — the container babysitter</div>
+  <h2>You declare; it reconciles</h2>
+  <p class="lead">K8s runs on one loop: compare <b>desired state</b> ("3 replicas") to
+  <b>actual state</b>, fix the difference, forever. <b>Click a pod to kill it</b> — watch
+  the loop notice.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The reconciliation loop — kill pods, K8s replaces them</h3><span class="credit">desired: 3 · self-healing, live</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="k8Reset">reset cluster</button>
+    </div>
+    <canvas id="k8Can" aria-label="A Kubernetes deployment showing desired versus actual replica counts; clicking a pod kills it and the controller spawns a replacement after a moment" role="img"></canvas>
+    <div class="readout" id="k8Read"></div>
+    <p class="caption">The vocabulary, minimum viable set: <b>pod</b> = one running container
+    (smallest unit) · <b>deployment</b> = "keep N pods of this image alive" (what you just
+    poked) · <b>service</b> = a stable name + load balancer in front of ever-changing pods ·
+    <b>ingress</b> = HTTP routing from outside. Rolling deploys fall out for free: raise the
+    image version and the loop swaps pods one by one — zero downtime.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker">Chapter 4 · CI config &amp; infrastructure as code</div>
+  <h2>Everything is a file in git</h2>
+  <div class="duo">
+    <div><div class="lbl">.github/workflows/ci.yml — the hero pipeline, real syntax</div>
+<pre class="code"><span class="f">name:</span> CI
+<span class="f">on:</span> [push]                    <span class="c"># every push runs this</span>
+<span class="f">jobs:</span>
+  <span class="f">test:</span>
+    <span class="k">runs-on:</span> ubuntu-latest    <span class="c"># a fresh Linux VM (ch. 1!)</span>
+    <span class="k">steps:</span>
+      - <span class="k">uses:</span> actions/checkout@v4
+      - <span class="k">uses:</span> actions/setup-node@v4
+      - <span class="k">run:</span> npm ci
+      - <span class="k">run:</span> npm test          <span class="c"># stage 10's suite = the gate</span>
+      - <span class="k">run:</span> docker build -t app:${{ github.sha }} .</pre></div>
+    <div><div class="lbl">main.tf — Terraform: infrastructure as code</div>
+<pre class="code"><span class="k">resource</span> <span class="s">"aws_s3_bucket"</span> <span class="s">"uploads"</span> {
+  bucket = <span class="s">"shop-user-uploads"</span>
+}
+<span class="k">resource</span> <span class="s">"aws_db_instance"</span> <span class="s">"main"</span> {
+  engine         = <span class="s">"postgres"</span>
+  instance_class = <span class="s">"db.t3.small"</span>
+}
+<span class="c"># terraform plan  → shows the diff (like git!)</span>
+<span class="c"># terraform apply → makes reality match the file</span></pre></div>
+  </div>
+  <p class="caption" style="margin-top:10px"><b>IaC's promise</b>: no more hand-built
+  snowflake servers that nobody can recreate. The infrastructure is reviewed in PRs
+  (stage 9), tested, and rebuildable from scratch — <b>reality becomes a build artifact</b>.
+  Jenkins is the self-hosted ancestor of GitHub Actions; same ideas, more plumbing.
+  Notice the theme across this whole stage: Docker file, K8s manifests, CI yaml, Terraform —
+  <b>ops became files in git</b>. That IS DevOps.</p>
+
+  <div class="bridge">
+    <p class="big">Shell to speak to servers, containers to ship the machine, a babysitter
+    loop to keep it alive, and files-in-git for everything. One question left:
+    <b>whose computers?</b></p>
+    <p style="margin-top:14px"><a href="stage12-cloud.html" style="color:var(--ok)">Stage 12: cloud computing →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>The pipeline is a gauntlet with gates</b>; red tests mean prod never hears about it. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>Ten shell commands + the pipe</b> cover 90% of server work. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Containers ship the machine with the code</b>; layers make builds fast. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>K8s = a reconciliation loop</b>: declare desired, it fixes actual. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>CI yaml + Terraform: ops became reviewable files in git.</b> (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 11 topics)</span></h3>
+  <p class="caption">Covered: <b>Linux · shell scripting · Docker · Docker Compose ·
+  Kubernetes · CI/CD · GitHub Actions · Jenkins (named) · IaC · Terraform</b>. Do this
+  weekend: write a Dockerfile for any project you own, add the 12-line CI yaml above, and
+  watch your own robot gate a PR — the feeling is addictive.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">SWE hub</a></span>
+    <span class="pill"><a href="stage10-testing.html" style="color:var(--dim)">← stage 10</a> · <a href="stage12-cloud.html" style="color:var(--dim)">stage 12 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Software engineering path · stage 11 · built 2026-07-12.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {mem:'#5bc8f5', cpu:'#ffc94d', conc:'#ff7fb2', abs:'#c39bff', net:'#ffa06e',
+  ok:'#7ee0a3', err:'#ff6b6b', slate:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function mono(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px Consolas, Menlo, monospace';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function arrow(ctx, x0, y0, x1, y1, col, w){
+  lineAt(ctx, x0, y0, x1, y1, col, w||1.6);
+  const a = Math.atan2(y1-y0, x1-x0);
+  ctx.fillStyle = col; ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x1-9*Math.cos(a-0.4), y1-9*Math.sin(a-0.4));
+  ctx.lineTo(x1-9*Math.cos(a+0.4), y1-9*Math.sin(a+0.4));
+  ctx.fill();
+}
+function canvasXY(o, ev){
+  const r = o.c.getBoundingClientRect();
+  return {x: ev.clientX - r.left, y: ev.clientY - r.top};
+}
+
+/* ============ HERO: pipeline ============ */
+const CI_STAGES = ['commit', 'build', 'unit tests', 'integration', 'artifact', 'deploy staging', 'deploy PROD'];
+let ciProgress = 6, ciFailAt = -1; // default: full green run
+const ciFig = fig('ciCan', 0.3, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const n = CI_STAGES.length;
+  const y = o.h*0.42;
+  CI_STAGES.forEach((s,i) => {
+    const x = o.w*(0.075 + i*0.145);
+    const bw = Math.min(112, o.w*0.13);
+    const state = (ciFailAt>=0 && i===ciFailAt) ? 'fail' : i<=ciProgress ? 'pass' : 'idle';
+    ctx.strokeStyle = state==='fail' ? COL.err : state==='pass' ? COL.ok : 'rgba(143,163,200,.3)';
+    ctx.lineWidth = 2;
+    ctx.fillStyle = state==='fail' ? 'rgba(255,107,107,.12)' : state==='pass' ? 'rgba(126,224,163,.07)' : 'rgba(143,163,200,.03)';
+    ctx.beginPath(); ctx.roundRect(x-bw/2, y-24, bw, 48, 9); ctx.fill(); ctx.stroke();
+    text(ctx, s, x, y-4, state==='fail' ? COL.err : state==='pass' ? COL.text : COL.faint, 10.5, 'center', state!=='idle');
+    text(ctx, state==='fail' ? '✗' : state==='pass' ? '✓' : '·', x, y+13,
+      state==='fail' ? COL.err : state==='pass' ? COL.ok : COL.faint, 12, 'center', true);
+    if(i<n-1){
+      const nx = o.w*(0.075 + (i+1)*0.145);
+      arrow(ctx, x+bw/2+2, y, nx-bw/2-5, y, i<ciProgress && !(ciFailAt>=0 && i>=ciFailAt) ? COL.ok : 'rgba(143,163,200,.25)', 1.6);
+    }
+  });
+  text(ctx, ciFailAt>=0 ? '⛔ gate held: everything after the failure never ran — prod untouched'
+    : '✅ green all the way — this exact artifact is now in production',
+    o.w*0.5, o.h*0.85, ciFailAt>=0 ? COL.err : COL.ok, 12.5, 'center', true);
+});
+let ciTimer = 0;
+function ciRun(failAt){
+  clearInterval(ciTimer);
+  ciProgress = -1; ciFailAt = -1;
+  ciFig.draw();
+  ciTimer = setInterval(() => {
+    ciProgress++;
+    if(failAt>=0 && ciProgress===failAt){
+      ciFailAt = failAt;
+      clearInterval(ciTimer);
+      $('ciRead').innerHTML = 'unit tests <b style="color:var(--err)">failed</b> (stage 10\'s boundary bug, say) → pipeline stops in ~2 minutes. Cost of the bug: one red X on a PR. Without the gate: a production incident.';
+    } else if(ciProgress>=CI_STAGES.length-1){
+      clearInterval(ciTimer);
+      $('ciRead').innerHTML = 'all gates passed → the SAME tested artifact (ch. 2\'s image) reached prod. No human touched a server.';
+    }
+    ciFig.draw();
+  }, RM ? 0 : 420);
+}
+$('ciGood').addEventListener('click', () => ciRun(-1));
+$('ciBad').addEventListener('click', () => ciRun(2));
+$('ciRead').innerHTML = 'a full green run is shown — press a button to replay it live.';
+
+/* ============ CH2: VM vs container ============ */
+fig('dkCan', 0.4, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  function stack(x0, w2, layers, title){
+    let y = o.h*0.84;
+    layers.forEach(L => {
+      const h2 = o.h*L.h;
+      ctx.fillStyle = L.col; ctx.globalAlpha = 0.55;
+      ctx.beginPath(); ctx.roundRect(x0, y-h2, w2, h2-4, 6); ctx.fill();
+      ctx.globalAlpha = 1;
+      text(ctx, L.n, x0+w2/2, y-h2/2-2, COL.text, 10.5, 'center', L.b);
+      y -= h2;
+    });
+    text(ctx, title, x0+w2/2, o.h*0.92, COL.dim, 12, 'center', true);
+  }
+  const w2 = o.w*0.19;
+  // VMs
+  stack(o.w*0.05, w2, [
+    {n:'hardware', h:0.1, col:'rgba(143,163,200,.5)'},
+    {n:'host OS + hypervisor', h:0.1, col:'rgba(143,163,200,.4)'},
+    {n:'GUEST OS (GBs!)', h:0.16, col:'rgba(255,107,107,.5)', b:true},
+    {n:'deps', h:0.08, col:'rgba(255,201,77,.5)'},
+    {n:'app A', h:0.1, col:'rgba(91,200,245,.6)'}
+  ], 'VM 1');
+  stack(o.w*0.27, w2, [
+    {n:'', h:0.1, col:'rgba(143,163,200,.0)'},
+    {n:'(same host)', h:0.1, col:'rgba(143,163,200,.0)'},
+    {n:'GUEST OS again', h:0.16, col:'rgba(255,107,107,.5)', b:true},
+    {n:'deps', h:0.08, col:'rgba(255,201,77,.5)'},
+    {n:'app B', h:0.1, col:'rgba(91,200,245,.6)'}
+  ], 'VM 2');
+  // containers
+  stack(o.w*0.56, w2, [
+    {n:'hardware', h:0.1, col:'rgba(143,163,200,.5)'},
+    {n:'ONE shared kernel', h:0.12, col:'rgba(126,224,163,.5)', b:true},
+    {n:'deps', h:0.08, col:'rgba(255,201,77,.5)'},
+    {n:'app A', h:0.1, col:'rgba(91,200,245,.6)'}
+  ], 'container 1');
+  stack(o.w*0.78, w2, [
+    {n:'', h:0.1, col:'rgba(0,0,0,0)'},
+    {n:'(same kernel)', h:0.12, col:'rgba(0,0,0,0)'},
+    {n:'deps', h:0.08, col:'rgba(255,201,77,.5)'},
+    {n:'app B', h:0.1, col:'rgba(91,200,245,.6)'}
+  ], 'container 2');
+  text(ctx, 'VMs: minutes to boot, GBs each', o.w*0.26, o.h*0.06, COL.err, 11.5, 'center', true);
+  text(ctx, 'containers: milliseconds, MBs — isolation via stage 0\'s process machinery', o.w*0.72, o.h*0.06, COL.ok, 11.5, 'center', true);
+});
+
+/* ============ CH3: k8s ============ */
+let pods = [{alive:true, age:99},{alive:true, age:99},{alive:true, age:99}];
+let k8Msg = 'all healthy. Click a pod to kill it.';
+let k8Timer = 0;
+const k8Fig = fig('k8Can', 0.4, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const actual = pods.filter(p=>p.alive).length;
+  // control plane
+  ctx.strokeStyle = COL.cpu; ctx.lineWidth = 2.2;
+  ctx.fillStyle = 'rgba(255,201,77,.06)';
+  ctx.beginPath(); ctx.roundRect(o.w*0.06, o.h*0.16, o.w*0.26, o.h*0.5, 10); ctx.fill(); ctx.stroke();
+  text(ctx, 'controller', o.w*0.19, o.h*0.26, COL.cpu, 13, 'center', true);
+  mono(ctx, 'desired: 3', o.w*0.19, o.h*0.38, COL.text, 13, 'center');
+  mono(ctx, 'actual:  ' + actual, o.w*0.19, o.h*0.48, actual===3?COL.ok:COL.err, 13, 'center', actual!==3);
+  text(ctx, actual===3 ? 'diff = 0 → sleep' : 'diff = ' + (3-actual) + ' → SPAWN!', o.w*0.19, o.h*0.58, actual===3?COL.dim:COL.err, 10.5, 'center', actual!==3);
+  // pods
+  o.hit = [];
+  pods.forEach((p,i) => {
+    const x = o.w*(0.48 + i*0.17), y = o.h*0.4;
+    const r = Math.min(34, o.w*0.045);
+    if(p.alive){
+      const fresh = p.age < 20;
+      dot(ctx, x, y, r, fresh ? 'rgba(126,224,163,.4)' : 'rgba(126,224,163,.8)');
+      ctx.strokeStyle = COL.ok; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
+      mono(ctx, 'pod-' + (i+1), x, y-6, '#0c1322', 10.5, 'center', true);
+      text(ctx, fresh ? 'starting…' : 'ready', x, y+10, '#0c1322', 9, 'center');
+    } else {
+      ctx.strokeStyle = COL.err; ctx.lineWidth = 2; ctx.setLineDash([4,4]);
+      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      text(ctx, '💀', x, y, COL.err, 17, 'center');
+    }
+    text(ctx, '(click)', x, y + r + 14, COL.faint, 9.5, 'center');
+    o.hit.push({x, y, r:r+8, i});
+  });
+  // service
+  text(ctx, 'service: shop-api  →  routes only to READY pods', o.w*0.64, o.h*0.8, COL.mem, 11.5, 'center');
+  lineAt(ctx, o.w*0.36, o.h*0.4, o.w*0.42, o.h*0.4, COL.slate, 1.6, [4,4]);
+  $('k8Read').innerHTML = k8Msg;
+});
+k8Fig.c.addEventListener('click', ev => {
+  const p = canvasXY(k8Fig, ev);
+  for(const h of k8Fig.hit||[]){
+    if(Math.hypot(p.x-h.x, p.y-h.y) < h.r && pods[h.i].alive){
+      pods[h.i].alive = false;
+      k8Msg = 'pod-' + (h.i+1) + ' killed → actual(2) ≠ desired(3) → controller schedules a replacement…';
+      k8Fig.draw();
+      clearTimeout(k8Timer);
+      k8Timer = setTimeout(() => {
+        pods[h.i] = {alive:true, age:0};
+        k8Msg = 'replacement spawned (starting…) — the service kept routing to the healthy pods the whole time. <b>Users saw nothing.</b>';
+        k8Fig.draw();
+        setTimeout(() => { pods[h.i].age = 99; k8Fig.draw(); }, RM?0:1500);
+      }, RM ? 0 : 1400);
+      return;
+    }
+  }
+});
+$('k8Reset').addEventListener('click', () => {
+  clearTimeout(k8Timer);
+  pods = [{alive:true, age:99},{alive:true, age:99},{alive:true, age:99}];
+  k8Msg = 'all healthy. Click a pod to kill it.';
+  k8Fig.draw();
+});
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

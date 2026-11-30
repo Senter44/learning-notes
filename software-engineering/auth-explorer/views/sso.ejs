@@ -1,0 +1,273 @@
+<%- include('partials/head', { title: 'Single Sign-On' }) %>
+<%- include('partials/nav', { active: 'sso' }) %>
+
+<main class="main-content">
+  <div class="page-header">
+    <h1>&#127970; Single Sign-On (SSO)</h1>
+    <span class="badge badge-federated">Federated Auth</span>
+  </div>
+
+  <!-- Explanation -->
+  <section class="card explain-card">
+    <h2>How SSO Works</h2>
+    <div class="flow-steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">User logs in <strong>once</strong> to the Identity Provider (IdP)</div>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">IdP establishes a session and issues a token/assertion</div>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">User visits App A or B — each app checks with IdP (no re-login!)</div>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-text">Logout from IdP = ALL apps lose access (Single Logout)</div>
+      </div>
+    </div>
+
+    <div class="info-box warning">
+      &#128204; <strong>Simulation Note:</strong> This demo runs on the same origin (localhost:3002).
+      Real SSO works across <strong>different domains</strong> using:
+      <ul style="margin-top:0.5rem; line-height:1.8">
+        <li><strong>Token-based:</strong> Shared JWT passed between subdomains (e.g., <code>app1.company.com</code>, <code>app2.company.com</code>)</li>
+        <li><strong>IdP Redirect:</strong> Each app redirects to the IdP; if already logged in, IdP redirects back instantly with a token</li>
+        <li><strong>SAML 2.0 / OIDC:</strong> Enterprise protocols designed for cross-domain SSO</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SSO Dashboard -->
+  <div class="sso-layout">
+
+    <!-- Identity Provider -->
+    <div class="idp-panel">
+      <div class="panel-header idp-header">
+        <span>&#127968; Identity Provider (IdP)</span>
+        <span id="idp-session-badge" class="session-badge badge-idle">No Session</span>
+      </div>
+
+      <div id="login-form-section" style="padding:1rem">
+        <h3>Login</h3>
+        <div class="form-row" style="flex-direction:column; gap:0.5rem">
+          <input id="username" type="text" placeholder="Username" value="alice" />
+          <input id="password" type="password" placeholder="Password" value="password123" />
+          <button id="btn-idp-login" class="btn-primary">Login to IdP</button>
+        </div>
+        <div id="login-result" class="result-box hidden" style="margin-top:0.75rem; font-size:0.85rem"></div>
+      </div>
+
+      <div id="session-info" class="hidden" style="padding:1rem">
+        <div class="user-session-card">
+          <div class="user-avatar">&#128100;</div>
+          <div class="user-details">
+            <strong id="session-name"></strong>
+            <code id="session-username"></code>
+            <span id="session-role" class="badge badge-info"></span>
+          </div>
+        </div>
+        <div style="margin-top:0.75rem; font-size:0.8rem; color:#8b949e">
+          Login time: <span id="session-time"></span>
+        </div>
+        <div style="margin-top:0.5rem; font-size:0.8rem; color:#8b949e">
+          Apps accessed: <span id="apps-accessed">none</span>
+        </div>
+        <button id="btn-idp-logout" class="btn-danger btn-sm" style="margin-top:0.75rem">Logout from IdP</button>
+      </div>
+    </div>
+
+    <!-- Apps Row -->
+    <div class="apps-row">
+      <!-- App A -->
+      <div class="app-panel">
+        <div class="panel-header app-a-header">
+          <span>&#128230; App A — CRM System</span>
+          <span id="app-a-badge" class="session-badge badge-idle">No Access</span>
+        </div>
+        <div style="padding:1rem">
+          <p style="font-size:0.85rem; color:#8b949e; margin-bottom:0.75rem">
+            Customer relationship management. Requires authentication.
+          </p>
+          <button id="btn-app-a" class="btn-secondary">Access App A</button>
+          <div id="app-a-result" class="hidden" style="margin-top:0.75rem; padding:0.75rem; border-radius:6px; font-size:0.85rem"></div>
+        </div>
+      </div>
+
+      <!-- App B -->
+      <div class="app-panel">
+        <div class="panel-header app-b-header">
+          <span>&#128200; App B — Analytics Tool</span>
+          <span id="app-b-badge" class="session-badge badge-idle">No Access</span>
+        </div>
+        <div style="padding:1rem">
+          <p style="font-size:0.85rem; color:#8b949e; margin-bottom:0.75rem">
+            Business analytics dashboard. Requires authentication.
+          </p>
+          <button id="btn-app-b" class="btn-secondary">Access App B</button>
+          <div id="app-b-result" class="hidden" style="margin-top:0.75rem; padding:0.75rem; border-radius:6px; font-size:0.85rem"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inspector -->
+  <section class="card inspector-card">
+    <h2>&#128269; HTTP Inspector</h2>
+    <div class="inspector-grid">
+      <div class="inspector-pane">
+        <div class="pane-label">REQUEST</div>
+        <pre id="req-display" class="inspector-pre">Click "Login to IdP" to start the SSO demo</pre>
+      </div>
+      <div class="inspector-pane">
+        <div class="pane-label">RESPONSE</div>
+        <pre id="res-display" class="inspector-pre"></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const reqDisplay = document.getElementById('req-display');
+const resDisplay = document.getElementById('res-display');
+
+function setInspector(method, url, headers, body, res, data) {
+  const reqLines = [`${method} ${url} HTTP/1.1`, `Host: localhost:3002`];
+  for (const [k, v] of Object.entries(headers)) reqLines.push(`${k}: ${v}`);
+  if (body) reqLines.push('', JSON.stringify(body, null, 2));
+  reqDisplay.textContent = reqLines.join('\n');
+
+  const resLines = [`HTTP/1.1 ${res.status} ${res.statusText}`];
+  res.headers.forEach((v, k) => resLines.push(`${k}: ${v}`));
+  resLines.push('', JSON.stringify(data, null, 2));
+  resDisplay.textContent = resLines.join('\n');
+}
+
+async function refreshStatus() {
+  const res  = await fetch('/sso/api/status');
+  const data = await res.json();
+
+  const idpBadge   = document.getElementById('idp-session-badge');
+  const loginForm  = document.getElementById('login-form-section');
+  const sessionInfo = document.getElementById('session-info');
+
+  if (data.loggedIn) {
+    idpBadge.textContent = `✓ ${data.user.username}`;
+    idpBadge.className   = 'session-badge badge-active';
+    loginForm.classList.add('hidden');
+    sessionInfo.classList.remove('hidden');
+    document.getElementById('session-name').textContent     = data.user.name;
+    document.getElementById('session-username').textContent = data.user.username;
+    document.getElementById('session-role').textContent     = data.user.role;
+    document.getElementById('session-time').textContent     = new Date(data.user.loginTime).toLocaleTimeString();
+    document.getElementById('apps-accessed').textContent    = data.appsAccessed.length ? data.appsAccessed.join(', ') : 'none yet';
+  } else {
+    idpBadge.textContent = 'No Session';
+    idpBadge.className   = 'session-badge badge-idle';
+    loginForm.classList.remove('hidden');
+    sessionInfo.classList.add('hidden');
+    // Reset app badges
+    ['a','b'].forEach(app => {
+      document.getElementById(`app-${app}-badge`).textContent = 'No Access';
+      document.getElementById(`app-${app}-badge`).className   = 'session-badge badge-idle';
+    });
+  }
+}
+
+refreshStatus();
+
+// IdP Login
+document.getElementById('btn-idp-login').addEventListener('click', async () => {
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+  const res  = await fetch('/sso/api/login', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ username, password }),
+  });
+  const data = await res.json();
+  setInspector('POST', '/sso/api/login', {'Content-Type':'application/json'}, {username}, res, data);
+
+  const loginResult = document.getElementById('login-result');
+  loginResult.className = data.ok ? 'result-box success' : 'result-box error';
+  loginResult.textContent = data.ok ? `✓ ${data.message}` : `✗ ${data.error}`;
+  loginResult.classList.remove('hidden');
+
+  if (data.ok) refreshStatus();
+});
+
+// IdP Logout
+document.getElementById('btn-idp-logout').addEventListener('click', async () => {
+  const res  = await fetch('/sso/api/logout', { method: 'POST' });
+  const data = await res.json();
+  setInspector('POST', '/sso/api/logout', {}, null, res, data);
+
+  // After logout, both apps should also be rejected
+  ['a', 'b'].forEach(app => {
+    const resultEl = document.getElementById(`app-${app}-result`);
+    resultEl.style.background = '#2d1a1e';
+    resultEl.style.color = '#ff4d6d';
+    resultEl.textContent = '🔒 Session revoked — IdP logged out. Click "Access App" to confirm.';
+    resultEl.classList.remove('hidden');
+  });
+
+  refreshStatus();
+});
+
+// App A
+document.getElementById('btn-app-a').addEventListener('click', async () => {
+  const res  = await fetch('/sso/api/app-a');
+  const data = await res.json();
+  setInspector('GET', '/sso/api/app-a', {'Cookie': 'connect.sid=<session> (auto)'}, null, res, data);
+
+  const resultEl = document.getElementById('app-a-result');
+  const badge    = document.getElementById('app-a-badge');
+  resultEl.classList.remove('hidden');
+  if (data.ok) {
+    resultEl.style.background = '#0d2818';
+    resultEl.style.color = '#22c55e';
+    resultEl.innerHTML = `✓ ${data.message}<br><small>${data.ssoNote}</small>`;
+    badge.textContent = `✓ ${data.user}`;
+    badge.className   = 'session-badge badge-active';
+  } else {
+    resultEl.style.background = '#2d1a1e';
+    resultEl.style.color = '#ff4d6d';
+    resultEl.textContent = `✗ ${data.error} — ${data.hint}`;
+    badge.textContent = 'Denied';
+    badge.className   = 'session-badge badge-idle';
+  }
+  refreshStatus();
+});
+
+// App B
+document.getElementById('btn-app-b').addEventListener('click', async () => {
+  const res  = await fetch('/sso/api/app-b');
+  const data = await res.json();
+  setInspector('GET', '/sso/api/app-b', {'Cookie': 'connect.sid=<session> (auto)'}, null, res, data);
+
+  const resultEl = document.getElementById('app-b-result');
+  const badge    = document.getElementById('app-b-badge');
+  resultEl.classList.remove('hidden');
+  if (data.ok) {
+    resultEl.style.background = '#0d2818';
+    resultEl.style.color = '#22c55e';
+    resultEl.innerHTML = `✓ ${data.message}<br><small>${data.ssoNote}</small>`;
+    badge.textContent = `✓ ${data.user}`;
+    badge.className   = 'session-badge badge-active';
+  } else {
+    resultEl.style.background = '#2d1a1e';
+    resultEl.style.color = '#ff4d6d';
+    resultEl.textContent = `✗ ${data.error} — ${data.hint}`;
+    badge.textContent = 'Denied';
+    badge.className   = 'session-badge badge-idle';
+  }
+  refreshStatus();
+});
+</script>
+
+<%- include('partials/foot') %>

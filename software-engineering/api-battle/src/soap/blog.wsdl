@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  WSDL — Web Services Description Language
+  This XML file IS the contract. Like .proto for gRPC, but in XML.
+
+  SOAP envelope wraps every message in XML:
+    <Envelope>
+      <Header> ... optional security/routing ... </Header>
+      <Body>   ... the actual payload ...        </Body>
+    </Envelope>
+
+  That verbosity is why SOAP payloads dwarf JSON/protobuf — but it also
+  enables WS-Security (message-level signing/encryption), WS-Transaction
+  (distributed ACID transactions), and WS-ReliableMessaging.
+-->
+<definitions
+  xmlns="http://schemas.xmlsoap.org/wsdl/"
+  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  xmlns:tns="http://blog.api-battle.example/wsdl"
+  targetNamespace="http://blog.api-battle.example/wsdl"
+  name="BlogService">
+
+  <!-- ── Types: inline XSD schema ─────────────────────────────────────────── -->
+  <types>
+    <xsd:schema targetNamespace="http://blog.api-battle.example/wsdl">
+
+      <!-- Shared complex types -->
+      <xsd:complexType name="Post">
+        <xsd:sequence>
+          <xsd:element name="id"          type="xsd:int"/>
+          <xsd:element name="title"       type="xsd:string"/>
+          <xsd:element name="body"        type="xsd:string"/>
+          <xsd:element name="userId"      type="xsd:int"/>
+          <xsd:element name="authorName"  type="xsd:string"/>
+          <xsd:element name="createdAt"   type="xsd:string"/>
+          <xsd:element name="updatedAt"   type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="User">
+        <xsd:sequence>
+          <xsd:element name="id"        type="xsd:int"/>
+          <xsd:element name="name"      type="xsd:string"/>
+          <xsd:element name="email"     type="xsd:string"/>
+          <xsd:element name="bio"       type="xsd:string" minOccurs="0"/>
+          <xsd:element name="createdAt" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="PostArray">
+        <xsd:sequence>
+          <xsd:element name="post" type="tns:Post" minOccurs="0" maxOccurs="unbounded"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <!-- GetPost -->
+      <xsd:element name="GetPostRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="id" type="xsd:int"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetPostResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="post" type="tns:Post"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <!-- GetAllPosts -->
+      <xsd:element name="GetAllPostsRequest">
+        <xsd:complexType><xsd:sequence/></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetAllPostsResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="posts" type="tns:PostArray"/>
+          <xsd:element name="count" type="xsd:int"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <!-- CreatePost -->
+      <xsd:element name="CreatePostRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="title"  type="xsd:string"/>
+          <xsd:element name="body"   type="xsd:string"/>
+          <xsd:element name="userId" type="xsd:int"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="CreatePostResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="post" type="tns:Post"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <!-- DeletePost -->
+      <xsd:element name="DeletePostRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="id" type="xsd:int"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="DeletePostResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="success" type="xsd:boolean"/>
+          <xsd:element name="message" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+      <!-- GetUser -->
+      <xsd:element name="GetUserRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="id" type="xsd:int"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetUserResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="user" type="tns:User"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+
+    </xsd:schema>
+  </types>
+
+  <!-- ── Messages ─────────────────────────────────────────────────────────── -->
+  <message name="GetPostInput">      <part name="parameters" element="tns:GetPostRequest"/>      </message>
+  <message name="GetPostOutput">     <part name="parameters" element="tns:GetPostResponse"/>     </message>
+  <message name="GetAllPostsInput">  <part name="parameters" element="tns:GetAllPostsRequest"/>  </message>
+  <message name="GetAllPostsOutput"> <part name="parameters" element="tns:GetAllPostsResponse"/> </message>
+  <message name="CreatePostInput">   <part name="parameters" element="tns:CreatePostRequest"/>   </message>
+  <message name="CreatePostOutput">  <part name="parameters" element="tns:CreatePostResponse"/>  </message>
+  <message name="DeletePostInput">   <part name="parameters" element="tns:DeletePostRequest"/>   </message>
+  <message name="DeletePostOutput">  <part name="parameters" element="tns:DeletePostResponse"/>  </message>
+  <message name="GetUserInput">      <part name="parameters" element="tns:GetUserRequest"/>      </message>
+  <message name="GetUserOutput">     <part name="parameters" element="tns:GetUserResponse"/>     </message>
+
+  <!-- ── Port Type (abstract operations) ──────────────────────────────────── -->
+  <portType name="BlogPortType">
+    <operation name="GetPost">
+      <input  message="tns:GetPostInput"/>
+      <output message="tns:GetPostOutput"/>
+    </operation>
+    <operation name="GetAllPosts">
+      <input  message="tns:GetAllPostsInput"/>
+      <output message="tns:GetAllPostsOutput"/>
+    </operation>
+    <operation name="CreatePost">
+      <input  message="tns:CreatePostInput"/>
+      <output message="tns:CreatePostOutput"/>
+    </operation>
+    <operation name="DeletePost">
+      <input  message="tns:DeletePostInput"/>
+      <output message="tns:DeletePostOutput"/>
+    </operation>
+    <operation name="GetUser">
+      <input  message="tns:GetUserInput"/>
+      <output message="tns:GetUserOutput"/>
+    </operation>
+  </portType>
+
+  <!-- ── Binding (SOAP over HTTP) ─────────────────────────────────────────── -->
+  <binding name="BlogBinding" type="tns:BlogPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+
+    <operation name="GetPost">
+      <soap:operation soapAction="GetPost"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="GetAllPosts">
+      <soap:operation soapAction="GetAllPosts"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="CreatePost">
+      <soap:operation soapAction="CreatePost"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="DeletePost">
+      <soap:operation soapAction="DeletePost"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="GetUser">
+      <soap:operation soapAction="GetUser"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+
+  <!-- ── Service endpoint ─────────────────────────────────────────────────── -->
+  <service name="BlogService">
+    <port name="BlogPort" binding="tns:BlogBinding">
+      <soap:address location="http://localhost:3014/soap"/>
+    </port>
+  </service>
+
+</definitions>

@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a quantum computer read your messages? — encryption, and how Shor breaks it</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    /* suite palette, re-cast for cryptography — one colour = one meaning */
+    --pub:#5bc8f5;    /* PUBLIC: anything the whole world may see */
+    --sec:#7ee0a3;    /* SECRET: plaintext, private key, shared key */
+    --work:#ffc94d;   /* WORK / COST: the hard direction */
+    --qua:#c39bff;    /* QUANTUM: superposition, period, QFT */
+    --cls:#ffa06e;    /* CLASSICAL computer effort */
+    --err:#ff6b6b;    /* BROKEN / attack succeeds */
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono:ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important; transition:none!important} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(32px,5.6vw,58px); line-height:1.06; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(23px,3.6vw,33px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600}
+  p{max-width:68ch}
+  .lead{color:var(--dim); font-size:15.5px; margin-top:6px}
+  .lead b{color:var(--text)}
+  b.sec{color:var(--sec)} b.pub{color:var(--pub)} b.qua{color:var(--qua)}
+  b.work{color:var(--work)} b.err{color:var(--err)} b.cls{color:var(--cls)}
+  code{font-family:var(--mono); font-size:.93em; background:rgba(255,255,255,.06); padding:.1em .36em; border-radius:5px}
+
+  /* nav */
+  .nav{position:sticky; top:0; z-index:60; background:rgba(12,19,34,.93);
+       backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1020px; margin:0 auto; padding:9px 20px; display:flex; gap:6px;
+       align-items:center; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  .nav-in::-webkit-scrollbar{display:none}
+  .nav-in .home{font-size:12.5px; font-weight:700; color:var(--text); text-decoration:none; margin-right:6px; flex:0 0 auto}
+  .nav-in a.j{font-size:12.5px; color:var(--dim); text-decoration:none; padding:4px 10px;
+       border:1px solid transparent; border-radius:999px; flex:0 0 auto}
+  .nav-in a.j:hover, .nav-in a.j:focus-visible{color:var(--text); border-color:var(--line)}
+
+  .hero-head{padding:52px 0 6px}
+  section{margin-top:56px}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:10px; flex-wrap:wrap}
+  .fighead .credit{font-size:11.5px; color:var(--faint)}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:12px 20px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .controls label{font-size:12.5px; color:var(--dim); display:flex; gap:8px; align-items:center}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 13px; font-size:13px; cursor:pointer; font-family:inherit}
+  button.play:hover{border-color:var(--dim)}
+  button.play[aria-pressed="true"]{border-color:rgba(195,155,255,.6); background:rgba(195,155,255,.12)}
+  button.play:focus-visible, input:focus-visible, a:focus-visible{outline:2px solid var(--pub); outline-offset:2px}
+  input[type=range]{accent-color:var(--qua); width:170px; max-width:44vw}
+  .readout{font-family:var(--mono); font-size:13px; color:var(--text); margin-top:9px;
+      background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:9px 11px; line-height:1.7}
+  .readout b{color:var(--sec)}
+
+  /* cards */
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:13px; margin-top:18px}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:15px 16px}
+  .card .t{font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--work); font-weight:700}
+  .card h3{margin:5px 0 5px}
+  .card p{font-size:13.2px; color:var(--dim)}
+
+  /* example box — the signature element */
+  .eg{background:linear-gradient(180deg, rgba(255,201,77,.09), transparent 62%), var(--panel);
+      border:1px solid rgba(255,201,77,.28); border-left:3px solid var(--work);
+      border-radius:13px; padding:15px 17px; margin:18px 0}
+  .eg .t{font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--work); font-weight:700}
+  .eg p{font-size:14px; color:var(--dim); margin-top:6px}
+  .eg p b{color:var(--text)}
+  .eg .math{font-family:var(--mono); font-size:13.5px; color:var(--text); background:var(--panel2);
+      border:1px solid var(--line); border-radius:8px; padding:9px 11px; margin-top:9px; overflow-x:auto}
+  .decoder{background:var(--panel); border:1px dashed var(--line); border-radius:13px; padding:15px 17px; margin:18px 0}
+  .decoder .t{font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--sec); font-weight:700}
+  .decoder p{font-size:13.5px; color:var(--dim); margin-top:5px}
+  .decoder p b{color:var(--text)}
+
+  /* hero flow diagram (HTML so it reflows on phones) */
+  .flow{display:grid; gap:11px; margin-top:4px}
+  .frow{display:flex; gap:11px; align-items:stretch; flex-wrap:wrap}
+  .box{border-radius:11px; padding:11px 13px; border:1px solid var(--line); background:var(--panel2); flex:1 1 150px; min-width:0}
+  .box .lbl{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint)}
+  .box .val{font-family:var(--mono); font-size:19px; font-weight:600; margin-top:3px; word-break:break-all}
+  .box .sub{font-size:12px; color:var(--dim); margin-top:3px}
+  .box.sec{border-color:rgba(126,224,163,.45)} .box.sec .val{color:var(--sec)} .box.sec .lbl{color:var(--sec)}
+  .box.pub{border-color:rgba(91,200,245,.45)} .box.pub .val{color:var(--pub)} .box.pub .lbl{color:var(--pub)}
+  .box.cls{border-color:rgba(255,160,110,.45)} .box.cls .lbl{color:var(--cls)}
+  .box.qua{border-color:rgba(195,155,255,.5)} .box.qua .lbl{color:var(--qua)}
+  .box.err{border-color:rgba(255,107,107,.5)} .box.err .lbl{color:var(--err)}
+  .arrow{align-self:center; color:var(--faint); font-size:20px; flex:0 0 auto; padding:0 2px}
+  .wire{border-top:1px dashed rgba(91,200,245,.5); position:relative; margin:16px 0 6px; flex:1 1 100%}
+  .wire span{position:absolute; top:-9px; left:50%; transform:translateX(-50%); background:var(--panel);
+      padding:0 9px; font-size:11.5px; color:var(--pub); white-space:nowrap}
+
+  /* tables */
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th{color:var(--faint); font-weight:600; text-align:left; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase}
+  th,td{padding:7px 9px; border-bottom:1px solid var(--line); vertical-align:top}
+  td{color:var(--dim)} td:first-child{color:var(--text)}
+  td.m{font-family:var(--mono)}
+  .tw{overflow-x:auto; -webkit-overflow-scrolling:touch}
+  tr.good td:first-child{color:var(--sec)} tr.bad td:first-child{color:var(--err)}
+
+  .legend{display:flex; gap:7px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
+  .legend span{display:inline-flex; gap:6px; align-items:center}
+  .legend i{width:11px; height:11px; border-radius:3px; flex:0 0 auto}
+  details{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 15px; margin:16px 0}
+  details summary{cursor:pointer; font-size:14px; font-weight:600}
+  details p, details .math{font-size:13.5px; color:var(--dim); margin-top:8px}
+  details .math{font-family:var(--mono); color:var(--text); background:var(--panel2); border:1px solid var(--line);
+      border-radius:8px; padding:9px 11px; overflow-x:auto}
+  .steps{counter-reset:s; margin-top:12px}
+  .steps li{list-style:none; counter-increment:s; position:relative; padding:9px 0 9px 40px;
+      border-bottom:1px solid var(--line); font-size:14px; color:var(--dim)}
+  .steps li::before{content:counter(s); position:absolute; left:0; top:9px; width:26px; height:26px;
+      border:1px solid var(--line); border-radius:7px; background:var(--panel2); color:var(--work);
+      font-family:var(--mono); font-size:12.5px; display:grid; place-items:center; font-weight:700}
+  .steps li b{color:var(--text)}
+  .footer{margin-top:74px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .pager{display:flex; gap:12px; flex-wrap:wrap; margin-top:34px}
+  .pager a{flex:1 1 230px; text-decoration:none; background:var(--panel); border:1px solid var(--line);
+      border-radius:13px; padding:13px 15px; color:var(--text)}
+  .pager a:hover{border-color:rgba(140,180,255,.45)}
+  .pager .d{font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint)}
+  .pager .to{display:block; margin-top:3px; font-weight:600; font-size:14.5px}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="nav-in">
+  <a class="home" href="index.html">◂ Quantum path</a>
+  <a class="j" href="#why">Why</a>
+  <a class="j" href="#ch1">Clock</a>
+  <a class="j" href="#ch2">Two locks</a>
+  <a class="j" href="#ch3">One-way</a>
+  <a class="j" href="#ch4">RSA</a>
+  <a class="j" href="#ch5">The wall</a>
+  <a class="j" href="#ch6">The crack</a>
+  <a class="j" href="#ch7">Shor</a>
+  <a class="j" href="#ch8">Aftermath</a>
+  <a class="j" href="#recap">Recap</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head">
+  <div class="kicker">Quantum path · companion to stage 8 · cryptography deep-dive</div>
+  <h1>Can a quantum computer<br>read your messages?</h1>
+  <p class="lead">Short answer: <b>not today's machines — but the maths says yes, one day.</b>
+  This page builds the whole story from the bottom: how a lock made of numbers works, why no
+  normal computer can pick it, and the exact trick a quantum computer uses to open it in an
+  afternoon.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>The whole story in one picture</h3>
+      <span class="credit">every number below is computed live · toy key n = 33</span></div>
+
+    <div class="flow">
+      <div class="frow">
+        <div class="box sec"><div class="lbl">Your secret message</div>
+          <div class="val" id="hMsg">4</div>
+          <div class="sub">a number (real messages are huge numbers)</div></div>
+        <div class="arrow">→</div>
+        <div class="box pub"><div class="lbl">Public lock — everyone may copy it</div>
+          <div class="val">n = 33 · e = 3</div>
+          <div class="sub" id="hEnc">locked: 4³ mod 33 = 31</div></div>
+      </div>
+
+      <div class="frow"><div class="wire"><span id="hWire">31 travels across the internet — anyone can copy it</span></div></div>
+
+      <div class="frow">
+        <div class="box cls"><div class="lbl">Attacker 1 · normal computer</div>
+          <div class="val" style="color:var(--cls); font-size:16px" id="hCls">split 33 into 3 × 11 — easy</div>
+          <div class="sub">but a real key is 617 digits long. Then this same step needs
+          <b style="color:var(--err)">10<sup>290</sup> seconds</b> — longer than the universe has existed.</div></div>
+        <div class="box qua"><div class="lbl">Attacker 2 · quantum computer</div>
+          <div class="val" style="font-size:16px; color:var(--qua)" id="hQua">press the button →</div>
+          <div class="sub" id="hQuaSub">finds a hidden repeat, and the key falls out</div></div>
+      </div>
+
+      <div class="frow">
+        <div class="box err" id="hOutBox" style="opacity:.45"><div class="lbl">What the attacker ends up reading</div>
+          <div class="val" id="hOut" style="color:var(--err)">— still locked —</div>
+          <div class="sub" id="hOutSub">the secret is safe while the lock holds</div></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <label>secret message
+        <input type="range" id="hSlider" min="2" max="31" value="4" step="1" aria-label="choose the secret message number">
+      </label>
+      <button class="play" id="hRun" aria-pressed="false">▶ run the quantum attack</button>
+      <button class="play" id="hReset">reset the lock</button>
+    </div>
+    <p class="caption">Move the slider: the lock re-computes instantly. Press the button: a
+    quantum computer finds <b>33 = 3 × 11</b>, rebuilds the private key, and reads your number.
+    The rest of this page explains every box.</p>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:#7ee0a3"></i> secret — plaintext &amp; private key</span>
+    <span><i style="background:#5bc8f5"></i> public — safe to publish</span>
+    <span><i style="background:#ffc94d"></i> work / cost</span>
+    <span><i style="background:#ffa06e"></i> classical computer</span>
+    <span><i style="background:#c39bff"></i> quantum · period · QFT</span>
+    <span><i style="background:#ff6b6b"></i> broken</span>
+  </div>
+</header>
+
+<!-- ============ WHY ============ -->
+<section id="why">
+  <div class="kicker">Why this matters to you</div>
+  <h2>You use this lock a hundred times a day</h2>
+  <p class="lead">Every one of these leans on the same kind of number-lock this page takes apart.</p>
+  <div class="cards">
+    <div class="card"><div class="t">Right now</div><h3>The padlock in your browser</h3>
+      <p>Every <code>https://</code> page starts by agreeing a secret key with a stranger's
+      server, in the open. That handshake is the part quantum threatens.</p></div>
+    <div class="card"><div class="t">Money</div><h3>Bank apps &amp; crypto wallets</h3>
+      <p>Card payments and blockchain signatures prove "I own this" with a private key.
+      Recover that key, and you can spend as them.</p></div>
+    <div class="card"><div class="t">Chat</div><h3>WhatsApp, Signal, iMessage</h3>
+      <p>End-to-end encryption swaps public keys first. Break the swap and you sit
+      silently in the middle of the conversation.</p></div>
+    <div class="card"><div class="t">The nasty one</div><h3>Harvest now, decrypt later</h3>
+      <p>An attacker can record your encrypted traffic <b>today</b> and store it until a
+      quantum machine exists. Secrets that must stay secret for 20 years are already at risk.</p></div>
+  </div>
+</section>
+
+<!-- ============ CH1 CLOCK ============ -->
+<section id="ch1">
+  <div class="kicker">Chapter 1 · the one thing you must know first</div>
+  <h2>Clock arithmetic</h2>
+  <p class="lead">All of this maths happens <b>on a clock</b>. Count past the top and you wrap
+  back to the start. Written <code>mod n</code> — "the remainder after dividing by n".</p>
+
+  <div class="eg"><div class="t">Example — a 12-hour clock</div>
+    <p>It is 10 o'clock. Add 5 hours. You do not say 15 — you say <b>3</b>.
+    That is <code>15 mod 12 = 3</code>. You already know clock arithmetic.</p>
+  </div>
+
+  <div class="figure">
+    <div class="fighead"><h3>Walk the powers of a around a clock of size n</h3>
+      <span class="credit">each step multiplies by a, then wraps</span></div>
+    <canvas id="clockCan" role="img" aria-label="A clock face of n positions. Dots show successive powers of a modulo n, joined by lines, walking around the clock and eventually returning to 1."></canvas>
+    <div class="controls">
+      <label>clock size n <input type="range" id="ckN" min="7" max="33" value="33" step="1" aria-label="clock size n"></label>
+      <label>multiplier a <input type="range" id="ckA" min="2" max="12" value="5" step="1" aria-label="multiplier a"></label>
+      <button class="play" id="ckStep">▶ step</button>
+      <button class="play" id="ckAll">show all</button>
+      <button class="play" id="ckReset">reset</button>
+    </div>
+    <div class="readout" id="ckRead"></div>
+    <p class="caption">Notice the walk <b>always comes home to 1</b>, then repeats forever.
+    That loop length is the hero of this page — remember it.</p>
+  </div>
+
+  <div class="decoder"><div class="t">Jargon decoder</div>
+    <p><code>a<sup>x</sup> mod n</code> — "multiply a by itself x times, but stay on the clock of size n."</p>
+    <p><b>Coprime</b> — two numbers sharing no factor except 1. (9 and 33 are not: both divide by 3.)</p>
+    <p><b>gcd(a, b)</b> — the biggest number dividing both. Euclid found a fast way in 300 BC;
+    computers still use it.</p>
+  </div>
+</section>
+
+<!-- ============ CH2 TWO LOCKS ============ -->
+<section id="ch2">
+  <div class="kicker">Chapter 2 · the two families</div>
+  <h2>Two kinds of lock — and only one is in danger</h2>
+  <p class="lead">This split is the single most important thing on the page. Quantum computers
+  hurt the second family badly, and the first one barely at all.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>Same key both ways vs. a lock that only closes</h3>
+      <span class="credit">AES · versus · RSA, Diffie–Hellman, elliptic curves</span></div>
+    <canvas id="locksCan" role="img" aria-label="Left: symmetric encryption, one identical secret key locks and unlocks, but both sides must already share it. Right: asymmetric encryption, a public key locks and a different private key unlocks, so no prior sharing is needed."></canvas>
+    <div class="caption"><b>Symmetric (AES)</b> is fast and strong — but both sides must
+    <em>already</em> share the key. <b>Asymmetric (RSA)</b> solves exactly that: publish a
+    locking key, keep the opening key. That freedom is what quantum attacks.</div>
+  </div>
+
+  <div class="eg"><div class="t">Example — the chicken-and-egg problem AES cannot solve alone</div>
+    <p>You want to send your bank a secret. AES needs you both to hold the same key first.
+    But you have never met the bank. How do you agree a key over a wire an attacker is reading?
+    <b>You cannot — with symmetric maths alone.</b> That is why the second family exists.</p>
+  </div>
+
+  <div class="eg"><div class="t">Example — agreeing a secret in public (Diffie–Hellman, real numbers)</div>
+    <p>Public numbers, shouted for all to hear: clock size <b class="pub">p = 23</b>,
+    generator <b class="pub">g = 5</b>.</p>
+    <div class="math">Alice picks secret a = 6  →  sends  5<sup>6</sup> mod 23 = <b>8</b>
+Bob   picks secret b = 15 →  sends  5<sup>15</sup> mod 23 = <b>19</b>
+
+Alice computes 19<sup>6</sup> mod 23  = <b>2</b>
+Bob   computes 8<sup>15</sup> mod 23 = <b>2</b>   ← same secret, never sent!</div>
+    <p>The eavesdropper heard 23, 5, 8 and 19 — and still cannot get 2. To do that they must
+    undo <code>5<sup>x</sup> mod 23 = 8</code>, the "discrete logarithm". On big numbers that is
+    hopeless… <b class="qua">until Shor</b>, which kills this too.</p>
+  </div>
+
+  <div class="figure">
+    <div class="fighead"><h3>How your browser actually does it — a hybrid</h3></div>
+    <canvas id="httpsCan" role="img" aria-label="HTTPS handshake: asymmetric key exchange agrees a session key, then fast symmetric AES encrypts the actual data. Breaking the key exchange exposes the session key and therefore all the data."></canvas>
+    <div class="caption">Real HTTPS uses <b>both</b>: slow asymmetric maths just to agree an AES
+    key, then fast AES for the actual data. Notice the weak point — <b class="err">crack the
+    handshake and you own the AES key</b>, so all that strong AES protects nothing.</div>
+  </div>
+</section>
+
+<!-- ============ CH3 ONE-WAY ============ -->
+<section id="ch3">
+  <div class="kicker">Chapter 3 · the engine of all public-key crypto</div>
+  <h2>The one-way street</h2>
+  <p class="lead">Public-key locks rest on sums that are <b>easy forwards and brutal backwards</b>.
+  Multiplying is easy. Un-multiplying — factoring — is not.</p>
+
+  <div class="eg"><div class="t">Example — try it yourself, honestly</div>
+    <p><b>Forwards:</b> 167 × 233. Pen and paper, about twenty seconds → <b>38,911</b>. Done.</p>
+    <p><b>Backwards:</b> here is <b>39,203</b>. Which two primes multiply to it? Now you must
+    <em>hunt</em>: divide by 2, 3, 5, 7, 11, 13… and keep going up to √39,203 ≈ 198.</p>
+    <div class="math">39,203 ÷ 2? no   ÷ 3? no   ÷ 7? no   ÷ 11? no   … 41 more misses …
+39,203 ÷ 197 = 199  ✓      →   39,203 = <b>197 × 199</b></div>
+    <p>There are exactly <b>45 primes</b> below 198 — and the answer, 197, is the
+    <b>45th of them</b>. You had to try every single one. Same size of numbers, same pen:
+    twenty seconds forwards, a long grind backwards. <b>That gap is the lock.</b></p>
+    <p>Now scale it up. For a real 617-digit key there are about
+    <b class="err">10<sup>305</sup> primes</b> to grind through instead of 45.</p>
+  </div>
+
+  <div class="figure">
+    <div class="fighead"><h3>Multiply vs. factor, as the numbers grow</h3>
+      <span class="credit">log scale · best known classical factoring</span></div>
+    <canvas id="owCan" role="img" aria-label="Log-scale chart. The cost of multiplying two numbers grows gently with their size. The cost of factoring the product explodes, passing the age of the universe well before real key sizes."></canvas>
+    <div class="controls">
+      <label>key size <input type="range" id="owBits" min="16" max="2048" value="256" step="16" aria-label="key size in bits"></label>
+      <span class="readout" style="margin:0; border:0; background:none; padding:0" id="owRead"></span>
+    </div>
+    <p class="caption">The orange line is the attacker's cost. It does not rise — it
+    <b>explodes</b>. Real keys sit far to the right of the "age of the universe" line, on purpose.</p>
+  </div>
+</section>
+
+<!-- ============ CH4 RSA ============ -->
+<section id="ch4">
+  <div class="kicker">Chapter 4 · the lock, fully open</div>
+  <h2>RSA, end to end, with numbers you can check</h2>
+  <p class="lead">Real RSA uses 617-digit numbers. The maths is <em>identical</em> with tiny
+  ones, so let us use a lock small enough to verify by hand.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>Build the key, lock a message, open it again</h3>
+      <span class="credit">p = 3, q = 11 · everything computed live</span></div>
+    <canvas id="rsaCan" role="img" aria-label="RSA pipeline: two primes make the modulus, the public exponent and private exponent are derived, a message is raised to the public exponent to encrypt, and to the private exponent to decrypt, returning the original message."></canvas>
+    <div class="controls">
+      <label>message m <input type="range" id="rsaM" min="2" max="31" value="4" step="1" aria-label="message number"></label>
+      <button class="play" id="rsaPeek" aria-pressed="false">show the private side</button>
+    </div>
+    <div class="readout" id="rsaRead"></div>
+  </div>
+
+  <ol class="steps">
+    <li>Pick two primes and multiply: <b>p = 3, q = 11 → n = 33</b>. Publish n. Burn p and q.</li>
+    <li>Count the "usable" clock positions: <b>φ = (3−1)(11−1) = 20</b>. This needs p and q —
+      so only the owner can compute it.</li>
+    <li>Choose a public exponent <b>e = 3</b>. Publish it. <b class="pub">Public key = (33, 3)</b>.</li>
+    <li>Find d that undoes e on the φ-clock: <b>3 × d ≡ 1 mod 20 → d = 7</b> (3×7 = 21 = 20+1 ✓).
+      <b class="sec">Private key = 7.</b> Never leaves your machine.</li>
+    <li>Lock: <b>c = m<sup>3</sup> mod 33</b>. Open: <b>m = c<sup>7</sup> mod 33</b>.</li>
+  </ol>
+
+  <div class="eg"><div class="t">Example — one full round trip</div>
+    <div class="math">message  m = 4
+lock     c = 4³ mod 33 = 64 mod 33 = <b>31</b>        ← this is what travels
+open     m = 31⁷ mod 33
+         31 ≡ −2 (mod 33),  so  31⁷ ≡ (−2)⁷ = −128
+         −128 + 132 = <b>4</b>   ✓ back to the message</div>
+    <p>Anyone can lock, because 33 and 3 are public. Only the holder of <b>7</b> can open.
+    And 7 came from φ = 20, which came from <b>3 and 11</b>. So:
+    <b class="err">factor n, and the private key falls out.</b></p>
+  </div>
+
+  <div class="tw"><table>
+    <caption style="text-align:left; color:var(--faint); font-size:12px; padding-bottom:6px">
+      The same pipeline, toy versus real</caption>
+    <thead><tr><th>Piece</th><th>This page</th><th>Real RSA-2048</th></tr></thead>
+    <tbody>
+      <tr><td>primes p, q</td><td class="m">3, 11</td><td class="m">two ~308-digit primes</td></tr>
+      <tr><td>modulus n</td><td class="m">33</td><td class="m">617 decimal digits</td></tr>
+      <tr><td>public exponent e</td><td class="m">3</td><td class="m">usually 65537</td></tr>
+      <tr><td>private exponent d</td><td class="m">7</td><td class="m">~617 digits, kept secret</td></tr>
+      <tr><td>break it by</td><td class="m">33 = 3 × 11, instant</td><td class="m">factoring — nobody can, classically</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ CH5 THE WALL ============ -->
+<section id="ch5">
+  <div class="kicker">Chapter 5 · why normal computers give up</div>
+  <h2>The wall</h2>
+  <p class="lead">The attacker's job is simple to state: find the two primes inside n.
+  The trouble is <em>how many</em> candidates there are.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>Seconds needed, against things you can picture</h3>
+      <span class="credit">10<sup>18</sup> divisions per second — a fantasy exascale machine</span></div>
+    <canvas id="wallCan" role="img" aria-label="A logarithmic ladder comparing how long factoring takes for different key sizes against a coffee break, a human lifetime, and the age of the universe. Real key sizes sit vastly above the age of the universe."></canvas>
+    <div class="controls">
+      <label>key size <input type="range" id="wallBits" min="32" max="2048" value="2048" step="32" aria-label="key size in bits for the wall chart"></label>
+      <span class="readout" style="margin:0; border:0; background:none; padding:0" id="wallRead"></span>
+    </div>
+    <p class="caption">Every extra bit doubles the attacker's work and costs you almost nothing.
+    That asymmetry is why RSA survived 45 years.</p>
+  </div>
+
+  <div class="eg"><div class="t">Example — the real record, honestly</div>
+    <p>The biggest RSA number ever factored by normal computers is <b>RSA-250</b>: 250 digits
+    (829 bits), cracked in 2020 using roughly <b>2,700 core-years</b> of computing.</p>
+    <p>Today's standard is <b>2048 bits</b> — 617 digits. Not twice as hard.
+    Around <b class="err">10<sup>270</sup> times</b> harder. No amount of ordinary computers
+    closes that gap; you would need more machines than there are atoms available.</p>
+  </div>
+
+  <div class="decoder"><div class="t">Careful — "unbreakable" means something narrow</div>
+    <p>Nobody has <em>proved</em> factoring is hard. We only know that after decades of trying,
+    no fast classical method was found. RSA rests on that failure, not on a theorem.</p>
+    <p>And notice what we have <b>not</b> assumed: that the attacker uses a
+    <em>classical</em> computer. Chapter 6 removes that assumption.</p>
+  </div>
+</section>
+
+<!-- ============ CH6 THE CRACK ============ -->
+<section id="ch6">
+  <div class="kicker">Chapter 6 · the crack in the wall</div>
+  <h2>Factoring is secretly a repeat-finding problem</h2>
+  <p class="lead">This is the beautiful step, and it is pure ordinary maths — no quantum yet.
+  <b>If you know how long the clock-walk from chapter 1 takes to come home, you can factor n.</b></p>
+
+  <div class="figure">
+    <div class="fighead"><h3>Find the repeat length r, get the factors</h3>
+      <span class="credit">n = 33 · pick a and watch · stage 8 does the same for 15</span></div>
+    <canvas id="perCan" role="img" aria-label="Dots showing successive powers of a modulo 33 repeating with period r, the period bracketed, then the greatest common divisor step turning the period into the two prime factors."></canvas>
+    <div class="controls">
+      <span style="font-size:12.5px; color:var(--dim)">choose a:</span>
+      <span id="perBtns" role="group" aria-label="choose the base a"></span>
+    </div>
+    <div class="readout" id="perRead"></div>
+    <p class="caption">Some choices of a are unlucky (odd repeat, or it lands on −1) —
+    then you just <b>pick another a and retry</b>. Half of all choices work, so a few tries
+    are always enough.</p>
+  </div>
+
+  <div class="eg"><div class="t">Example — why a repeat gives factors (the whole secret, in three lines)</div>
+    <p>Take a = 5, n = 33. The walk comes home after <b>r = 10</b> steps: <code>5¹⁰ ≡ 1 mod 33</code>.
+    So 33 divides <code>5¹⁰ − 1</code>. And any "something − 1" splits:</p>
+    <div class="math">5¹⁰ − 1 = 9,765,624 = (5⁵ − 1) × (5⁵ + 1) = 3,124 × 3,126
+
+33 divides 3,124 × 3,126 — but 33 = 3 × 11 cannot fit in either bracket alone,
+so its factors must be <b>split between them</b>:
+
+gcd(3,124, 33) = <b>11</b>        gcd(3,126, 33) = <b>3</b>        →  33 = 3 × 11  ✓</div>
+    <p>That is the entire mathematical bridge from "find a repeat" to "break RSA".
+    Euclid's gcd does the last step in microseconds, even on 617-digit numbers.</p>
+  </div>
+
+  <details>
+    <summary>Then why can't a normal computer just find r?</summary>
+    <p>Because it must walk the clock <b>one step at a time</b>, and r can be about as large as
+    n itself. For a 617-digit n that is up to ~10<sup>617</sup> steps — worse than the factoring
+    we were trying to avoid.</p>
+    <p>So the crack is real, but classically it is a locked door with the key inside.
+    A quantum computer walks <b>every step at once</b>.</p>
+  </details>
+</section>
+
+<!-- ============ CH7 SHOR ============ -->
+<section id="ch7">
+  <div class="kicker">Chapter 7 · the payoff</div>
+  <h2>How the quantum computer finds r</h2>
+  <p class="lead">Two quantum abilities, used exactly once each: <b class="qua">superposition</b>
+  (be in every x at the same time) and <b class="qua">interference</b> (make wrong answers cancel).</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>Shor's pipeline, stage by stage</h3>
+      <span class="credit">n = 33, a = 5, r = 10 · the spikes are really computed</span></div>
+    <canvas id="shorCan" role="img" aria-label="Four stages: a flat superposition over all inputs, the modular exponentiation colouring them by a repeating value, the collapse to one repeating comb after measurement, and the quantum Fourier transform turning the comb into sharp spikes whose spacing reveals the period."></canvas>
+    <div class="controls">
+      <button class="play" id="shStep">▶ next stage</button>
+      <button class="play" id="shReset">restart</button>
+      <span class="readout" style="margin:0; border:0; background:none; padding:0" id="shRead"></span>
+    </div>
+    <p class="caption">The last panel is the magic: a repeating pattern turns into
+    <b>evenly spaced spikes</b>, and their spacing is <b>Q / r</b>. Measure one spike, do a little
+    arithmetic, and you have r — from <em>one</em> run of the machine.</p>
+  </div>
+
+  <ol class="steps">
+    <li><b>Superpose.</b> Put the input register into every value x = 0…Q−1 at once.
+      Cost: one layer of H gates.</li>
+    <li><b>Compute a<sup>x</sup> mod n</b> for all of them simultaneously, into a second register.
+      This is the expensive part of the circuit — plain arithmetic, done quantumly.</li>
+    <li><b>Measure the second register.</b> You get some value, and you do not care which.
+      The point: the first register collapses to only those x that produce it — a
+      <b>comb spaced exactly r apart</b>.</li>
+    <li><b>Quantum Fourier transform</b> the comb. Spacing r in → spikes at multiples of Q/r out.
+      Measure once: you land on a spike.</li>
+    <li><b>Classical finish.</b> Turn the spike position into r (continued fractions), then
+      <b>gcd(a<sup>r/2</sup> ± 1, n)</b> → the primes. Same three lines as chapter 6.</li>
+  </ol>
+
+  <div class="eg"><div class="t">Example — the same job, both machines</div>
+    <div class="tw"><table>
+      <thead><tr><th></th><th>Normal computer</th><th>Quantum computer</th></tr></thead>
+      <tbody>
+        <tr><td>method</td><td>try divisors, one by one</td><td>find the repeat, all x at once</td></tr>
+        <tr><td>work for 2048-bit n</td><td class="m">~10<sup>308</sup> steps</td><td class="m">~10<sup>10</sup> steps</td></tr>
+        <tr><td>time</td><td class="m">10<sup>272</sup> × age of universe</td><td class="m">hours</td></tr>
+        <tr><td>hardware needed</td><td>exists today</td><td class="m">~20 million good qubits</td></tr>
+        <tr><td>status</td><td>safe… by luck</td><td><b class="err">not built yet</b></td></tr>
+      </tbody>
+    </table></div>
+    <p>Today's best machines run a few hundred noisy qubits. The gap to 20 million error-corrected
+    ones is enormous — that is <a href="stage09-error-correction.html">stage 9</a>'s whole story.
+    <b>The threat is a schedule problem, not a maths problem.</b></p>
+  </div>
+
+  <div class="decoder"><div class="t">Jargon decoder</div>
+    <p><b>Shor's algorithm</b> (1994) — period-finding + gcd. Breaks RSA <em>and</em>
+    Diffie–Hellman <em>and</em> elliptic curves, because all three hide the same repeat structure.</p>
+    <p><b>Grover's algorithm</b> — a different tool: searches N things in √N tries. Weakens
+    symmetric keys, does not shatter them. (Chapter 8.)</p>
+    <p><b>Q</b> — the size of the input register, a power of 2 bigger than n².</p>
+  </div>
+</section>
+
+<!-- ============ CH8 AFTERMATH ============ -->
+<section id="ch8">
+  <div class="kicker">Chapter 8 · what actually dies</div>
+  <h2>Not everything breaks</h2>
+  <p class="lead">The headline "quantum breaks encryption" is half true. One family collapses.
+  The other just needs a bigger key.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>The damage report</h3>
+      <span class="credit">Shor = fatal · Grover = square-root dent</span></div>
+    <canvas id="dmgCan" role="img" aria-label="Bar comparison. Shor reduces RSA and elliptic curve security from astronomically hard to easy. Grover only square-roots symmetric key strength, so AES-128 drops to 64-bit effort while AES-256 stays far out of reach."></canvas>
+    <div class="caption">Shor cuts the exponent down to nothing. Grover only takes the
+    <b>square root</b> — so doubling your AES key completely repairs it.</div>
+  </div>
+
+  <div class="tw"><table>
+    <thead><tr><th>What you use</th><th>Quantum attack</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr class="bad"><td>RSA</td><td class="m">Shor — factoring</td><td>Broken. Replace it.</td></tr>
+      <tr class="bad"><td>Diffie–Hellman</td><td class="m">Shor — discrete log</td><td>Broken. Replace it.</td></tr>
+      <tr class="bad"><td>Elliptic curves (ECDSA, ECDH)</td><td class="m">Shor — discrete log</td><td>Broken, and needs the <em>fewest</em> qubits of the three.</td></tr>
+      <tr class="good"><td>AES-128</td><td class="m">Grover — 2<sup>64</sup> effort</td><td>Weakened. Uncomfortable, not fatal.</td></tr>
+      <tr class="good"><td>AES-256</td><td class="m">Grover — 2<sup>128</sup> effort</td><td>Fine. Out of reach forever.</td></tr>
+      <tr class="good"><td>SHA-256 / SHA-3 hashing</td><td class="m">mild speedups only</td><td>Fine with normal sizes.</td></tr>
+      <tr class="good"><td>Lattice crypto (ML-KEM, ML-DSA)</td><td class="m">no known quantum attack</td><td>The replacement. Standardised 2024.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="eg"><div class="t">Example — why AES-256 sleeps soundly</div>
+    <p>AES-128 has 2<sup>128</sup> ≈ 3.4 × 10<sup>38</sup> keys. Grover finds one in about
+    2<sup>64</sup> ≈ 1.8 × 10<sup>19</sup> steps. Sounds terrifying — but at a billion quantum
+    steps per second that is still <b>about 580 years</b>, and those steps must all run
+    <em>in sequence</em> (Grover barely parallelises).</p>
+    <p>AES-256 lands at 2<sup>128</sup> steps: <b class="sec">hopeless for any attacker, forever.</b>
+    The fix is one config line.</p>
+  </div>
+
+  <div class="figure">
+    <div class="fighead"><h3>Why the deadline is already here</h3></div>
+    <canvas id="hndlCan" role="img" aria-label="Timeline showing an attacker recording encrypted traffic today, storing it for years, and decrypting it once a quantum computer arrives. Data that must stay secret longer than that gap is already exposed."></canvas>
+    <div class="caption"><b>Harvest now, decrypt later.</b> If your secret must survive
+    longer than "years until a quantum computer", recording it today is already enough.
+    Medical records, state secrets and long-lived identities are the real targets.</div>
+  </div>
+
+  <div class="eg"><div class="t">What is being done about it</div>
+    <p>In 2024 the US standards body NIST published post-quantum replacements:
+    <b>ML-KEM</b> (key exchange, was Kyber) and <b>ML-DSA</b> (signatures, was Dilithium),
+    built on lattice problems with no known quantum shortcut.</p>
+    <p>Browsers already ship <b>hybrid</b> key exchange — classical + post-quantum together, so
+    it stays safe if either one holds. If you use an up-to-date Chrome or Firefox,
+    <b class="sec">some of your traffic is already protected.</b></p>
+  </div>
+</section>
+
+<!-- ============ RECAP ============ -->
+<section id="recap">
+  <div class="kicker">Recap</div>
+  <h2>The chain, in one picture</h2>
+  <div class="figure">
+    <canvas id="recapCan" role="img" aria-label="Chain of ideas: clock arithmetic leads to one-way functions, which build RSA, whose security rests on factoring being hard, which turns out to be repeat-finding, which a quantum computer solves with superposition and the Fourier transform, breaking RSA but only denting AES."></canvas>
+    <div class="caption">Every link is ordinary maths except one. Quantum only supplies
+    <b class="qua">step 6</b> — but that single step is enough to collapse the whole chain.</div>
+  </div>
+
+  <ol class="steps">
+    <li>Encryption maths lives <b>on a clock</b> — remainders, not real numbers.</li>
+    <li>It needs sums that are <b>easy one way, brutal the other</b>: multiply vs factor.</li>
+    <li><b>RSA</b> publishes n = p×q, keeps p and q. The private key is built from p and q.</li>
+    <li>So <b>factoring n = breaking RSA</b>. Classically that needs ~10<sup>308</sup> steps.</li>
+    <li>But factoring is really <b>repeat-finding</b>: r, then gcd(a<sup>r/2</sup>±1, n) → the primes.</li>
+    <li>A quantum computer finds r in <b>one run</b>: superpose every x, then let the QFT turn the
+      repeat into spikes.</li>
+    <li>So <b class="err">RSA, DH and elliptic curves fall</b> — while <b class="sec">AES-256 and
+      lattice crypto stand</b>. Migration, not panic.</li>
+  </ol>
+
+  <div class="decoder"><div class="t">Left out on purpose</div>
+    <p><b>Padding and real protocols.</b> Textbook RSA as shown here is unsafe even classically —
+    real systems add OAEP padding, and never encrypt raw bulk data with RSA.</p>
+    <p><b>The QFT circuit itself</b> (H gates plus controlled rotations) and continued fractions
+    — see <a href="stage08-quantum-algorithms.html">stage 8</a> and the
+    <a href="../infographics/fourier.html">Fourier page</a>.</p>
+    <p><b>Lattice maths.</b> Why ML-KEM resists quantum attack is a whole page of its own.</p>
+  </div>
+
+  <div class="pager">
+    <a href="stage08-quantum-algorithms.html"><span class="d">Playable next</span>
+      <span class="to">Stage 8 · Shor, Grover, QFT ▸</span></a>
+    <a href="stage09-error-correction.html"><span class="d">The real obstacle</span>
+      <span class="to">Stage 9 · why 20 million qubits ▸</span></a>
+    <a href="stage13-research.html"><span class="d">The other side</span>
+      <span class="to">Stage 13 · BB84, quantum keys ▸</span></a>
+  </div>
+</section>
+
+<div class="footer">
+  <span class="pill">self-contained · works offline</span>
+  <span class="pill">every number computed live in your browser</span>
+  <span class="pill">defensive / educational — no attack tooling</span>
+  <p style="margin-top:10px">Companion to the quantum computing path · built 2026-07-28 for the curator's wiki.</p>
+</div>
+
+</main>
+
+<script>
+'use strict';
+(function(){
+/* ---------------- shared helpers ---------------- */
+var TAU = Math.PI*2;
+var COL = {
+  pub:'#5bc8f5', sec:'#7ee0a3', work:'#ffc94d', qua:'#c39bff',
+  cls:'#ffa06e', err:'#ff6b6b', text:'#e9edf6', dim:'#9aa7c4',
+  faint:'#6b7896', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.26)'
+};
+var SANS = 'px system-ui, -apple-system, Segoe UI, sans-serif';
+var MONO = 'px ui-monospace, Consolas, Menlo, monospace';
+var $ = function(id){ return document.getElementById(id); };
+var FIGS = [];
+
+function fig(id, ratioFn, drawFn){
+  var c = $(id); if(!c) return null;
+  var ctx = c.getContext('2d');
+  var o = { c:c, ctx:ctx, w:0, h:0, narrow:false };
+  o.draw = function(){ ctx.clearRect(0,0,o.w,o.h); drawFn(o, ctx); };
+  o.size = function(){
+    var dpr = Math.min(window.devicePixelRatio||1, 2);
+    o.w = c.clientWidth || 320;
+    o.narrow = o.w < 560;
+    var r = (typeof ratioFn === 'function') ? ratioFn(o.w) : ratioFn;
+    o.h = Math.max(120, Math.round(o.w * r));
+    c.width = Math.round(o.w*dpr); c.height = Math.round(o.h*dpr);
+    c.style.height = o.h + 'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    o.draw();
+  };
+  o.size();
+  FIGS.push(o);
+  return o;
+}
+var rsT;
+window.addEventListener('resize', function(){
+  clearTimeout(rsT);
+  rsT = setTimeout(function(){ for(var i=0;i<FIGS.length;i++) FIGS[i].size(); }, 140);
+});
+
+function txt(ctx, s, x, y, col, sz, align, bold){
+  ctx.fillStyle = col; ctx.font = (bold?'600 ':'') + sz + SANS;
+  ctx.textAlign = align||'left'; ctx.textBaseline='middle';
+  ctx.fillText(s, x, y);
+}
+function mtxt(ctx, s, x, y, col, sz, align, bold){
+  ctx.fillStyle = col; ctx.font = (bold?'600 ':'') + sz + MONO;
+  ctx.textAlign = align||'left'; ctx.textBaseline='middle';
+  ctx.fillText(s, x, y);
+}
+/* clamped text — never draws outside [minX,maxX] */
+function ctxt(ctx, s, x, y, col, sz, align, bold, minX, maxX, mono){
+  ctx.font = (bold?'600 ':'') + sz + (mono?MONO:SANS);
+  var w = ctx.measureText(s).width;
+  var left = align==='center' ? x-w/2 : (align==='right' ? x-w : x);
+  if(left+w > maxX) left = maxX-w;
+  if(left < minX) left = minX;
+  ctx.fillStyle = col; ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.fillText(s, left, y);
+}
+/* word-wrapped text; returns number of lines drawn */
+function wrapTxt(ctx, s, x, y, maxW, lineH, col, sz, align, bold){
+  ctx.font = (bold?'600 ':'') + sz + SANS;
+  var words = String(s).split(' '), lines=[], cur='';
+  for(var i=0;i<words.length;i++){
+    var t = cur ? cur+' '+words[i] : words[i];
+    if(ctx.measureText(t).width > maxW && cur){ lines.push(cur); cur = words[i]; }
+    else cur = t;
+  }
+  if(cur) lines.push(cur);
+  for(var j=0;j<lines.length;j++) txt(ctx, lines[j], x, y+j*lineH, col, sz, align, bold);
+  return lines.length;
+}
+function ln(ctx,x0,y0,x1,y1,col,w,dash){
+  ctx.strokeStyle=col; ctx.lineWidth=w||1; ctx.setLineDash(dash||[]);
+  ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx,x,y,r,col){ ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill(); }
+function rr(ctx,x,y,w,h,r){
+  w = Math.max(w,0.5); h = Math.max(h,0.5);
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+}
+function box(ctx,x,y,w,h,stroke,fill){
+  rr(ctx,x,y,w,h,9);
+  if(fill){ ctx.fillStyle=fill; ctx.fill(); }
+  ctx.strokeStyle=stroke; ctx.lineWidth=1.3; ctx.stroke();
+}
+function arrow(ctx,x0,y0,x1,y1,col,w){
+  ln(ctx,x0,y0,x1,y1,col,w||1.6);
+  var a = Math.atan2(y1-y0, x1-x0), s = 6;
+  ctx.fillStyle = col; ctx.beginPath();
+  ctx.moveTo(x1,y1);
+  ctx.lineTo(x1-s*Math.cos(a-0.42), y1-s*Math.sin(a-0.42));
+  ctx.lineTo(x1-s*Math.cos(a+0.42), y1-s*Math.sin(a+0.42));
+  ctx.closePath(); ctx.fill();
+}
+
+/* ---------------- number theory ---------------- */
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ var t=a%b; a=b; b=t; } return a; }
+function powmod(base, exp, m){
+  var r = 1, b = base % m;
+  while(exp > 0){ if(exp & 1) r = (r*b) % m; b = (b*b) % m; exp = exp >> 1; }
+  return r;
+}
+function order(a, n){
+  if(gcd(a,n) !== 1) return 0;
+  var r = 1, x = a % n, guard = 0;
+  while(x !== 1 && guard < 5000){ x = (x*a) % n; r++; guard++; }
+  return x === 1 ? r : 0;
+}
+function modInv(e, phi){ for(var d=1; d<phi; d++){ if((e*d) % phi === 1) return d; } return 0; }
+
+/* seconds (log10) -> human phrase. Age of universe = 10^17.64 s */
+var UNI_LOG = 17.64;
+function humanSecs(l){
+  if(l <= 0) return 'under a second';
+  if(l < 1.9) return Math.round(Math.pow(10,l)) + ' seconds';
+  if(l < 4.6) return (Math.pow(10,l)/3600).toFixed(1) + ' hours';
+  if(l < 9.6) return (Math.pow(10,l)/3.15e7).toFixed(1) + ' years';
+  if(l < UNI_LOG) return '10^' + Math.round(l-7.5) + ' years';
+  var m = l - UNI_LOG;
+  if(m < 1) return Math.round(Math.pow(10,m)) + ' × the age of the universe';
+  return '10^' + Math.round(m) + ' × the age of the universe';
+}
+
+/* ================= HERO ================= */
+(function(){
+  var N=33, E=3, PHI=20, D=modInv(E,PHI);
+  var slider=$('hSlider'), cracked=false;
+  function paint(){
+    var m = parseInt(slider.value,10);
+    var c = powmod(m,E,N);
+    $('hMsg').textContent = m;
+    $('hEnc').innerHTML = 'locked: '+m+'<sup>3</sup> mod 33 = <b style="color:var(--pub)">'+c+'</b>';
+    $('hWire').textContent = c + ' travels across the internet — anyone can copy it';
+    var back = powmod(c,D,N);
+    if(cracked){
+      $('hQua').textContent = 'period of 5 mod 33 = 10 → 33 = 3 × 11';
+      $('hQuaSub').innerHTML = 'so φ = 2 × 10 = 20, and the private key d = '+D+
+        ' — <b style="color:var(--err)">rebuilt from public data alone</b>';
+      $('hOutBox').style.opacity = '1';
+      $('hOut').textContent = 'your message: ' + back;
+      $('hOutSub').innerHTML = c+'<sup>'+D+'</sup> mod 33 = '+back+' — the attacker reads it exactly.';
+    } else {
+      $('hQua').textContent = 'press the button →';
+      $('hQuaSub').textContent = 'finds a hidden repeat, and the key falls out';
+      $('hOutBox').style.opacity = '.45';
+      $('hOut').textContent = '— still locked —';
+      $('hOutSub').textContent = 'the secret is safe while the lock holds';
+    }
+  }
+  slider.addEventListener('input', paint);
+  $('hRun').addEventListener('click', function(){
+    cracked = true; this.setAttribute('aria-pressed','true'); paint();
+  });
+  $('hReset').addEventListener('click', function(){
+    cracked = false; $('hRun').setAttribute('aria-pressed','false'); paint();
+  });
+  paint();
+})();
+
+/* ================= CH1 CLOCK ================= */
+(function(){
+  var shown = 4, showAll = false;
+  function vals(n,a){
+    var out=[], x=1, guard=0;
+    do { x = (x*a)%n; out.push(x); guard++; } while(x!==1 && guard<n+3);
+    return out;
+  }
+  var f = fig('clockCan', function(w){ return (w<560 ? 330 : 250)/w; }, function(o,ctx){
+    var n = parseInt($('ckN').value,10), a = parseInt($('ckA').value,10);
+    var seq = vals(n,a);
+    var lim = showAll ? seq.length : Math.min(shown, seq.length);
+    var cx, cy, R;
+    if(o.narrow){ cx=o.w*0.5; cy=94; R=Math.min(o.w*0.28, 64); }
+    else { cx=118; cy=o.h/2; R=Math.min(84, o.h/2-32); }
+    /* clock face */
+    ctx.strokeStyle='rgba(200,215,255,.22)'; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,TAU); ctx.stroke();
+    var every = n<=16 ? 1 : Math.ceil(n/11);
+    for(var i=0;i<n;i++){
+      var ang = -Math.PI/2 + TAU*i/n;
+      dot(ctx, cx+R*Math.cos(ang), cy+R*Math.sin(ang), 1.7,'rgba(200,215,255,.3)');
+      if(i%every===0) mtxt(ctx, String(i), cx+(R+12)*Math.cos(ang), cy+(R+12)*Math.sin(ang), COL.faint, 9,'center');
+    }
+    /* walk lines then dots */
+    var prevx=null, prevy=null;
+    for(var k=0;k<lim;k++){
+      var ang2 = -Math.PI/2 + TAU*seq[k]/n;
+      var x = cx+R*Math.cos(ang2), y = cy+R*Math.sin(ang2);
+      if(prevx!==null) ln(ctx,prevx,prevy,x,y,'rgba(195,155,255,.5)',1.3);
+      prevx=x; prevy=y;
+    }
+    for(var k2=0;k2<lim;k2++){
+      var v=seq[k2], ang3 = -Math.PI/2 + TAU*v/n;
+      var x2 = cx+R*Math.cos(ang3), y2 = cy+R*Math.sin(ang3);
+      var last=(k2===lim-1), home=(v===1 && k2===seq.length-1);
+      dot(ctx,x2,y2, last?6:4, home?COL.sec:(last?COL.work:COL.qua));
+      if(last) ctxt(ctx,'a^'+(k2+1)+' = '+v, x2, y2-15, home?COL.sec:COL.work, 11,'center',true, 4, o.w-4, true);
+    }
+    txt(ctx,'clock of size n = '+n, cx, cy+R+18, COL.dim, 11,'center');
+    /* sequence panel — kept clear of the clock caption on narrow screens */
+    var bx = o.narrow ? 14 : 232;
+    var by = o.narrow ? cy+R+44 : 26;
+    var bw = o.w - bx - 14;
+    txt(ctx,'the walk: a¹, a², a³, …   (a = '+a+')', bx, by, COL.text, 12,'left',true);
+    var cols = o.narrow ? 6 : 5, cw = bw/cols, chh = 21;
+    var maxShow = Math.min(seq.length, o.narrow ? 18 : 20);
+    for(var j=0;j<maxShow;j++){
+      var r0=Math.floor(j/cols), c0=j%cols;
+      var x3 = bx + c0*cw, y3 = by+22 + r0*chh;
+      var isEnd = (j===seq.length-1);
+      var col = isEnd ? COL.sec : (j<lim ? COL.qua : 'rgba(154,167,196,.35)');
+      mtxt(ctx, String(seq[j]), x3, y3, col, 12,'left', isEnd);
+      if(j<maxShow-1 && c0<cols-1) mtxt(ctx,'→', x3+cw-14, y3,'rgba(154,167,196,.3)',10,'left');
+    }
+    var rows = Math.ceil(maxShow/cols);
+    var yEnd = by+22+rows*chh+4;
+    if(seq.length>maxShow) txt(ctx,'… ('+seq.length+' in total)', bx, yEnd, COL.faint, 10.5,'left');
+    else txt(ctx,'…then it repeats, forever.', bx, yEnd, COL.dim, 11,'left');
+    txt(ctx,'loop length r = '+seq.length, bx, yEnd+18, COL.sec, 12.5,'left',true);
+  });
+  function read(){
+    var n=parseInt($('ckN').value,10), a=parseInt($('ckA').value,10);
+    var g=gcd(a,n), seq=vals(n,a);
+    $('ckRead').innerHTML = (g!==1)
+      ? 'a = '+a+' and n = '+n+' share the factor '+g+' — the walk never returns to 1. '+
+        '<b>Lucky accident: gcd already handed you a factor of '+n+'.</b>'
+      : 'a = '+a+', n = '+n+' → the walk comes home after <b>r = '+seq.length+'</b> steps. '+
+        a+'<sup>'+seq.length+'</sup> mod '+n+' = 1.';
+  }
+  function refresh(){ f.draw(); read(); }
+  $('ckN').addEventListener('input', function(){ shown=4; showAll=false; refresh(); });
+  $('ckA').addEventListener('input', function(){ shown=4; showAll=false; refresh(); });
+  $('ckStep').addEventListener('click', function(){ showAll=false; shown++; refresh(); });
+  $('ckAll').addEventListener('click', function(){ showAll=true; refresh(); });
+  $('ckReset').addEventListener('click', function(){ shown=1; showAll=false; refresh(); });
+  read();
+})();
+
+/* ================= CH2 LOCKS ================= */
+fig('locksCan', function(w){ return (w<560 ? 380 : 200)/w; }, function(o,ctx){
+  function panel(ox, pw, oy, title, sub, symmetric){
+    var pad = 12;
+    var minX = ox+4, maxX = ox+pw-4;
+    txt(ctx, title, ox+pad, oy+13, symmetric?COL.sec:COL.pub, 13,'left',true);
+    txt(ctx, sub, ox+pad, oy+30, COL.faint, 11,'left');
+    txt(ctx,'👁 the attacker sees everything on the wire', ox+pw/2, oy+52, COL.faint, 10.5,'center');
+    var bh=32, bw=Math.min(70,(pw-2*pad-56)/2);
+    var by = oy+72;
+    var ax = ox+pad, bx2 = ox+pw-pad-bw;
+    box(ctx, ax, by, bw, bh, 'rgba(126,224,163,.45)','rgba(126,224,163,.06)');
+    txt(ctx,'Alice', ax+bw/2, by+bh/2, COL.sec, 12,'center',true);
+    box(ctx, bx2, by, bw, bh, 'rgba(126,224,163,.45)','rgba(126,224,163,.06)');
+    txt(ctx,'Bob', bx2+bw/2, by+bh/2, COL.sec, 12,'center',true);
+    var wx0=ax+bw+7, wx1=bx2-7;
+    arrow(ctx, wx0, by+bh/2, wx1, by+bh/2, 'rgba(91,200,245,.75)', 1.6);
+    txt(ctx,'locked message', (wx0+wx1)/2, by+bh/2-12, COL.pub, 10.5,'center');
+    var ky = by+bh+16;
+    if(symmetric){
+      ctxt(ctx,'🔑 same secret key', ax+bw/2, ky, COL.sec, 10.5,'center',true, minX, ox+pw/2-6);
+      ctxt(ctx,'🔑 same secret key', bx2+bw/2, ky, COL.sec, 10.5,'center',true, ox+pw/2+6, maxX);
+      txt(ctx,'⚠ but how did they both get it?', ox+pw/2, ky+22, COL.err, 11,'center',true);
+    } else {
+      ctxt(ctx,'🔒 Bob’s PUBLIC key', ax+bw/2, ky, COL.pub, 10.5,'center',true, minX, ox+pw/2-6);
+      ctxt(ctx,'🔑 Bob’s PRIVATE key', bx2+bw/2, ky, COL.sec, 10.5,'center',true, ox+pw/2+6, maxX);
+      txt(ctx,'✔ nothing secret was ever shared', ox+pw/2, ky+22, COL.sec, 11,'center',true);
+    }
+  }
+  if(o.narrow){
+    panel(0, o.w, 6, 'Symmetric · AES', 'one key locks AND unlocks', true);
+    ln(ctx, 14, o.h/2, o.w-14, o.h/2, COL.grid, 1);
+    panel(0, o.w, o.h/2+8, 'Asymmetric · RSA', 'public key locks, private unlocks', false);
+  } else {
+    panel(0, o.w/2, 6, 'Symmetric · AES', 'one key locks AND unlocks', true);
+    ln(ctx, o.w/2, 12, o.w/2, o.h-12, COL.grid, 1);
+    panel(o.w/2, o.w/2, 6, 'Asymmetric · RSA', 'public key locks, private key unlocks', false);
+  }
+});
+
+/* ================= CH2b HTTPS ================= */
+fig('httpsCan', function(w){ return (w<560 ? 340 : 220)/w; }, function(o,ctx){
+  var steps = [
+    ['1 · hello','browser and server meet',COL.dim],
+    ['2 · key exchange','RSA / DH / ECDH',COL.pub],
+    ['3 · session key','both hold the same AES key',COL.sec],
+    ['4 · your data','AES encrypts everything',COL.sec]
+  ];
+  var pad=13;
+  if(o.narrow){
+    txt(ctx,'break step 2 and everything after it opens', o.w/2, 14, COL.err, 11,'center',true);
+    var top=30, bh=(o.h-top-14)/4;
+    for(var i=0;i<4;i++){
+      var y=top+i*bh, kx=(i===1);
+      box(ctx,pad,y,o.w-2*pad,bh-7, kx?'rgba(255,107,107,.6)':'rgba(200,215,255,.16)',
+          kx?'rgba(255,107,107,.08)':'rgba(255,255,255,.02)');
+      txt(ctx,steps[i][0], pad+11, y+(bh-7)/2-8, steps[i][2], 12,'left',true);
+      txt(ctx,steps[i][1], pad+11, y+(bh-7)/2+9, COL.faint, 10.5,'left');
+      if(kx) ctxt(ctx,'← Shor kills this', o.w-pad-8, y+(bh-7)/2, COL.err, 10.5,'right',true, pad, o.w-pad-6);
+    }
+    return;
+  }
+  var bw=(o.w-2*pad-3*10)/4, bh2=56, y0=76;
+  for(var j=0;j<4;j++){
+    var x=pad+j*(bw+10), kx2=(j===1);
+    box(ctx,x,y0,bw,bh2, kx2?'rgba(255,107,107,.6)':'rgba(200,215,255,.16)',
+        kx2?'rgba(255,107,107,.08)':'rgba(255,255,255,.02)');
+    txt(ctx,steps[j][0], x+bw/2, y0+18, steps[j][2], 12.5,'center',true);
+    wrapTxt(ctx, steps[j][1], x+bw/2, y0+37, bw-14, 13, COL.faint, 10.5,'center');
+    if(j<3) arrow(ctx, x+bw+2, y0+bh2/2, x+bw+8, y0+bh2/2, COL.faint, 1.4);
+  }
+  var kxX = pad+(bw+10)+bw/2, dataX = pad+3*(bw+10)+bw/2, skX = pad+2*(bw+10)+bw/2;
+  arrow(ctx, kxX, 40, kxX, y0-6, COL.err, 1.5);
+  txt(ctx,'Shor breaks the handshake', kxX, 28, COL.err, 12,'center',true);
+  var uy = y0+bh2+14;
+  ln(ctx, kxX, uy, dataX, uy, 'rgba(255,107,107,.5)', 1.4, [4,4]);
+  ln(ctx, skX, y0+bh2, skX, uy, 'rgba(255,107,107,.45)', 1.2, [3,3]);
+  ln(ctx, dataX, y0+bh2, dataX, uy, 'rgba(255,107,107,.45)', 1.2, [3,3]);
+  txt(ctx,'…so the session key is exposed — and every AES-encrypted byte with it',
+      o.w/2, uy+16, COL.err, 11,'center',true);
+  txt(ctx,'strong AES protects nothing if the key was handed over', o.w/2, uy+33, COL.faint, 10.5,'center');
+});
+
+/* ================= CH3 ONE-WAY ================= */
+(function(){
+  var MAXLOG = 320;
+  var f = fig('owCan', function(w){ return (w<560 ? 330 : 340)/w; }, function(o,ctx){
+    var bits = parseInt($('owBits').value,10);
+    var padL = o.narrow?32:58, padR=14, padT=40, padB=34;
+    var x0=padL, x1=o.w-padR, y0=padT, y1=o.h-padB;
+    function X(b){ return x0 + (b-16)/(2048-16)*(x1-x0); }
+    function Y(l){ return y1 - Math.min(Math.max(l,0),MAXLOG)/MAXLOG*(y1-y0); }
+    txt(ctx, o.narrow?'y = log₁₀ of steps needed':'steps needed (log₁₀ scale)',
+        padL-(o.narrow?18:24), 15, COL.dim, 11,'left',true);
+    for(var l=0;l<=300;l+=60){
+      ln(ctx,x0,Y(l),x1,Y(l),COL.grid,1);
+      mtxt(ctx, o.narrow?String(l):('10^'+l), x0-6, Y(l), COL.faint, 9.5,'right');
+    }
+    ln(ctx,x0,y1,x1,y1,COL.axis,1.2);
+    txt(ctx,'key size (bits)', (x0+x1)/2, o.h-12, COL.dim, 11,'center');
+    for(var bb=256; bb<=2048; bb+=256) mtxt(ctx,String(bb), X(bb), y1+13, COL.faint, 9,'center');
+    function mulLog(b){ return Math.log10(Math.max(1,b*b)); }
+    function facLog(b){ return b/2*Math.log10(2); }
+    /* universe threshold, in OPS an exascale machine could ever do */
+    var uni = UNI_LOG + 18;
+    ln(ctx,x0,Y(uni),x1,Y(uni),'rgba(255,107,107,.55)',1.4,[6,4]);
+    ctxt(ctx,'above this line: more work than the universe has had time for',
+         x1-4, Y(uni)-11, COL.err, 10.5,'right',true, x0+2, x1-2);
+    /* curves */
+    ctx.strokeStyle=COL.cls; ctx.lineWidth=2; ctx.beginPath();
+    for(var b2=16;b2<=2048;b2+=8){ var p2=X(b2), q2=Y(facLog(b2)); if(b2===16)ctx.moveTo(p2,q2); else ctx.lineTo(p2,q2); }
+    ctx.stroke();
+    ctx.strokeStyle=COL.sec; ctx.lineWidth=2; ctx.beginPath();
+    for(var b=16;b<=2048;b+=8){ var p=X(b), q=Y(mulLog(b)); if(b===16)ctx.moveTo(p,q); else ctx.lineTo(p,q); }
+    ctx.stroke();
+    /* marker */
+    var mx=X(bits);
+    ln(ctx,mx,y0,mx,y1,'rgba(255,201,77,.5)',1.2,[4,3]);
+    dot(ctx,mx,Y(mulLog(bits)),4.5,COL.sec);
+    var fy=facLog(bits);
+    if(fy<=MAXLOG) dot(ctx,mx,Y(fy),4.5,COL.cls);
+    /* curve labels */
+    ctxt(ctx,'factor — the attacker', X(o.narrow?900:700), Y(facLog(o.narrow?900:700))-12,
+         COL.cls, 11.5, 'left', true, x0+2, x1-2);
+    ctxt(ctx,'multiply — you', X(1500), Y(mulLog(1500))-12, COL.sec, 11.5,'center',true, x0+2, x1-2);
+  });
+  function read(){
+    var b = parseInt($('owBits').value,10);
+    var digits = Math.ceil(b*Math.log10(2));
+    var fl = b/2*Math.log10(2);
+    $('owRead').innerHTML = '<b>'+b+' bits</b> = '+digits+' digits · you multiply in ~'+
+      (b*b<1000? (b*b)+' ops' : Math.round(b*b/1000)+'k ops')+
+      ' · attacker needs ~10<sup>'+fl.toFixed(0)+'</sup> steps → <b style="color:var(--cls)">'+
+      humanSecs(fl-18)+'</b>';
+  }
+  $('owBits').addEventListener('input', function(){ f.draw(); read(); });
+  read();
+})();
+
+/* ================= CH4 RSA ================= */
+(function(){
+  var N=33, PHI=20, E=3, D=modInv(E,PHI), peek=false;
+  var f = fig('rsaCan', function(w){ return (w<560 ? 350 : 215)/w; }, function(o,ctx){
+    var m = parseInt($('rsaM').value,10);
+    var c = powmod(m,E,N), back = powmod(c,D,N);
+    var pad=13;
+    if(o.narrow){
+      var rows = [
+        ['primes (secret)','p = 3, q = 11', COL.sec],
+        ['modulus (public)','n = p × q = 33', COL.pub],
+        ['φ = (p−1)(q−1)','φ = 2 × 10 = 20', peek?COL.sec:'rgba(126,224,163,.4)'],
+        ['public exponent','e = 3', COL.pub],
+        ['private exponent', peek?('d = '+D):'d = ●● hidden', peek?COL.sec:'rgba(126,224,163,.4)'],
+        ['LOCK', m+'³ mod 33 = '+c, COL.pub],
+        ['OPEN', peek?(c+'^'+D+' mod 33 = '+back):(c+'^d mod 33 = ?'), peek?COL.sec:'rgba(126,224,163,.4)']
+      ];
+      var bh=(o.h-2*pad)/rows.length;
+      for(var i=0;i<rows.length;i++){
+        var y=pad+i*bh, isKey=(i===4);
+        box(ctx,pad,y,o.w-2*pad,bh-6, (isKey&&peek)?'rgba(255,107,107,.5)':'rgba(200,215,255,.14)','rgba(255,255,255,.02)');
+        txt(ctx,rows[i][0], pad+10, y+(bh-6)/2-8, COL.faint, 10.5,'left');
+        mtxt(ctx,rows[i][1], pad+10, y+(bh-6)/2+9, rows[i][2], 12,'left',true);
+      }
+      return;
+    }
+    /* wide */
+    txt(ctx,'building the key — only the owner can do the green steps', pad, 14, COL.dim, 11.5,'left',true);
+    var laneY=28, bh2=44, n=5, gap=20;
+    var bw=(o.w-2*pad-(n-1)*gap)/n;
+    var labels=[
+      ['p = 3, q = 11','two secret primes',COL.sec],
+      ['n = 33','public modulus',COL.pub],
+      ['φ = 20','needs p and q', peek?COL.sec:'rgba(126,224,163,.4)'],
+      ['e = 3','public exponent',COL.pub],
+      ['d = '+(peek?D:'●'),'private exponent', peek?COL.sec:'rgba(126,224,163,.4)']
+    ];
+    for(var j=0;j<n;j++){
+      var x=pad+j*(bw+gap);
+      box(ctx,x,laneY,bw,bh2, (j===4&&peek)?'rgba(255,107,107,.55)':'rgba(200,215,255,.16)','rgba(255,255,255,.02)');
+      mtxt(ctx,labels[j][0], x+bw/2, laneY+16, labels[j][2], 13,'center',true);
+      txt(ctx,labels[j][1], x+bw/2, laneY+33, COL.faint, 10,'center');
+      if(j<n-1) arrow(ctx, x+bw+3, laneY+bh2/2, x+bw+gap-4, laneY+bh2/2, COL.faint, 1.4);
+    }
+    /* encrypt / decrypt */
+    var ey=laneY+bh2+42, ebh=50, egap=54;
+    var ebw=(o.w-2*pad-2*egap)/3;
+    var xs=[pad, pad+ebw+egap, pad+2*(ebw+egap)];
+    box(ctx,xs[0],ey,ebw,ebh,'rgba(126,224,163,.5)','rgba(126,224,163,.06)');
+    mtxt(ctx,'m = '+m, xs[0]+ebw/2, ey+18, COL.sec, 15,'center',true);
+    txt(ctx,'your message', xs[0]+ebw/2, ey+36, COL.faint, 10.5,'center');
+    box(ctx,xs[1],ey,ebw,ebh,'rgba(91,200,245,.5)','rgba(91,200,245,.06)');
+    mtxt(ctx,'c = '+c, xs[1]+ebw/2, ey+18, COL.pub, 15,'center',true);
+    mtxt(ctx,m+'³ mod 33', xs[1]+ebw/2, ey+36, COL.faint, 10.5,'center');
+    box(ctx,xs[2],ey,ebw,ebh, peek?'rgba(126,224,163,.5)':'rgba(200,215,255,.16)',
+        peek?'rgba(126,224,163,.06)':'rgba(255,255,255,.02)');
+    mtxt(ctx, peek?('m = '+back):'m = ?', xs[2]+ebw/2, ey+18, peek?COL.sec:COL.dim, 15,'center',true);
+    mtxt(ctx, peek?(c+'^'+D+' mod 33'):(c+'^d mod 33'), xs[2]+ebw/2, ey+36, COL.faint, 10.5,'center');
+    /* arrows with labels above */
+    var a1x0=xs[0]+ebw+5, a1x1=xs[1]-5, a2x0=xs[1]+ebw+5, a2x1=xs[2]-5;
+    arrow(ctx, a1x0, ey+ebh/2, a1x1, ey+ebh/2, COL.pub, 1.6);
+    txt(ctx,'lock', (a1x0+a1x1)/2, ey+ebh/2-13, COL.pub, 10.5,'center',true);
+    arrow(ctx, a2x0, ey+ebh/2, a2x1, ey+ebh/2, peek?COL.sec:COL.faint, 1.6);
+    txt(ctx,'open', (a2x0+a2x1)/2, ey+ebh/2-13, peek?COL.sec:COL.faint, 10.5,'center',true);
+  });
+  function read(){
+    var m=parseInt($('rsaM').value,10);
+    var c=powmod(m,E,N), back=powmod(c,D,N);
+    var s='public key <b style="color:var(--pub)">(n=33, e=3)</b> · lock: '+m+
+          '³ mod 33 = <b style="color:var(--pub)">'+c+'</b>';
+    s += peek
+      ? '<br>private key <b>d = '+D+'</b> · open: '+c+'^'+D+' mod 33 = <b>'+back+'</b>'+
+        (back===m?' ✓ same as the message':'')
+      : '<br>without d, the ciphertext '+c+' is just a number. Press the button to see the private side.';
+    $('rsaRead').innerHTML = s;
+  }
+  $('rsaM').addEventListener('input', function(){ f.draw(); read(); });
+  $('rsaPeek').addEventListener('click', function(){
+    peek=!peek; this.setAttribute('aria-pressed',String(peek));
+    this.textContent = peek?'hide the private side':'show the private side';
+    f.draw(); read();
+  });
+  read();
+})();
+
+/* ================= CH5 WALL ================= */
+(function(){
+  var MAXLOG=300;
+  var f = fig('wallCan', function(w){ return (w<560 ? 330 : 330)/w; }, function(o,ctx){
+    var bits = parseInt($('wallBits').value,10);
+    var padL=o.narrow?16:20, padR=14, padT=42, padB=30;
+    var y0=padT, y1=o.h-padB;
+    function Y(l){ return y1 - Math.min(Math.max(l,0),MAXLOG)/MAXLOG*(y1-y0); }
+    txt(ctx,'seconds of computing needed to factor an n-bit key', padL+6, 15, COL.dim, 11.5,'left',true);
+    var axX = padL+18;
+    /* the "human time" zone: everything below this line fits inside the universe's lifetime */
+    var bandTop = Y(UNI_LOG);
+    ctx.fillStyle='rgba(126,224,163,.07)';
+    rr(ctx, axX, bandTop, o.w-padR-axX, y1-bandTop, 3); ctx.fill();
+    ln(ctx, axX, bandTop, o.w-padR, bandTop, 'rgba(255,107,107,.6)', 1.3, [6,4]);
+    ctxt(ctx,'above this line: longer than the universe has existed',
+         axX+6, bandTop-12, COL.err, 10.5,'left',true, axX+2, o.w-padR-2);
+    if(!o.narrow) ctxt(ctx,'below: human time', axX+6, bandTop+13, 'rgba(126,224,163,.8)', 10,'left',false, axX+2, o.w-padR-2);
+    ln(ctx, axX, y0, axX, y1, COL.axis, 1.2);
+    ln(ctx, axX, y1, o.w-padR, y1, COL.axis, 1.2);
+    var sizes = o.narrow ? [64,512,1024,2048] : [64,128,512,1024,2048];
+    var avail = o.w-axX-padR-6;
+    var bw = Math.min(62, avail/sizes.length - 14);
+    var gap = (avail - sizes.length*bw)/(sizes.length+1);
+    for(var j=0;j<sizes.length;j++){
+      var b=sizes[j];
+      var l=b/2*Math.log10(2)-18;
+      var x=axX+6+gap+j*(bw+gap);
+      var isSel=(Math.abs(b-bits) < 40);
+      var overUni = l > UNI_LOG;
+      var col = overUni ? COL.err : COL.cls;
+      /* floor tiny bars at 4px so short keys stay visible instead of vanishing */
+      var yTop = Math.min(Y(l), y1-4);
+      ctx.fillStyle = isSel ? col : (overUni?'rgba(255,107,107,.4)':'rgba(255,160,110,.4)');
+      rr(ctx,x,yTop,bw,y1-yTop,4); ctx.fill();
+      if(isSel){ ctx.strokeStyle=COL.text; ctx.lineWidth=1.2; rr(ctx,x,yTop,bw,y1-yTop,4); ctx.stroke(); }
+      mtxt(ctx,String(b), x+bw/2, y1+14, isSel?COL.text:COL.faint, 10.5,'center',isSel);
+      /* short bars label BELOW the axis so nothing lands on the band text */
+      var lbl = l<=0 ? '<1 s' : '10^'+Math.round(l)+' s';
+      if(yTop > bandTop-18){
+        ctxt(ctx, lbl, x+bw/2, y1+28, isSel?col:'rgba(255,160,110,.7)', 10,'center',isSel, axX, o.w-padR-2, true);
+      } else {
+        ctxt(ctx, lbl, x+bw/2, yTop-10, isSel?col:'rgba(255,160,110,.7)', 10.5,'center',isSel, axX, o.w-padR-2, true);
+      }
+    }
+    mtxt(ctx,'key size (bits) →', o.w-padR, y1+(o.narrow?42:42), COL.faint, 10,'right');
+  });
+  function read(){
+    var b=parseInt($('wallBits').value,10);
+    var l=b/2*Math.log10(2)-18;
+    $('wallRead').innerHTML = '<b>'+b+'-bit key</b> → about <b style="color:var(--cls)">'+
+      humanSecs(l)+'</b>'+(b>=1024?' <span style="color:var(--err)">— this is why RSA still works</span>':'');
+  }
+  $('wallBits').addEventListener('input', function(){ f.draw(); read(); });
+  read();
+})();
+
+/* ================= CH6 THE CRACK ================= */
+(function(){
+  var N=33, A=5;
+  var wrap=$('perBtns');
+  [2,4,5,7,10].forEach(function(a){
+    var b=document.createElement('button');
+    b.className='play'; b.textContent='a = '+a; b.dataset.a=a;
+    b.setAttribute('aria-pressed', String(a===A));
+    b.addEventListener('click', function(){
+      A=a;
+      Array.prototype.forEach.call(wrap.children, function(el){
+        if(el.dataset && el.dataset.a) el.setAttribute('aria-pressed', String(parseInt(el.dataset.a,10)===A));
+      });
+      f.size(); read();
+    });
+    wrap.appendChild(b);
+    wrap.appendChild(document.createTextNode(' '));
+  });
+  function seqOf(a){
+    var out=[], x=1, g=0;
+    do{ x=(x*a)%N; out.push(x); g++; }while(x!==1 && g<40);
+    return out;
+  }
+  function layout(w){
+    var narrow = w<560, r = seqOf(A).length;
+    var showN = narrow ? Math.min(r+2, 12) : Math.min(2*r, 16);
+    var cols = narrow ? 6 : showN;
+    var rows = Math.ceil(showN/cols);
+    return { narrow:narrow, r:r, showN:showN, cols:cols, rows:rows,
+             rowH: narrow?46:50, panelH: narrow?70:58 };
+  }
+  var f = fig('perCan', function(w){
+    var L=layout(w);
+    return (30 + L.rows*L.rowH + 34 + L.panelH + 12)/w;
+  }, function(o,ctx){
+    var L=layout(o.w), seq=seqOf(A), r=L.r;
+    var padL=14, padR=14;
+    var cw=(o.w-padL-padR)/L.cols;
+    txt(ctx,'powers of a = '+A+' on the clock of 33 — watch it repeat', padL, 15, COL.text, 12,'left',true);
+    var top=30;
+    for(var i=0;i<L.showN;i++){
+      var rw=Math.floor(i/L.cols), cl=i%L.cols;
+      var x=padL+cl*cw+cw/2, y=top+rw*L.rowH+L.rowH/2;
+      var v=seq[i%r], cycle=Math.floor(i/r);
+      var col = cycle===0 ? COL.qua : 'rgba(195,155,255,.38)';
+      var isHome=(v===1);
+      if(cl>0) ln(ctx, x-cw+8, y, x-8, y, 'rgba(195,155,255,.25)', 1);
+      dot(ctx,x,y,5, isHome?COL.sec:col);
+      mtxt(ctx,String(v), x, y-15, isHome?COL.sec:col, 11.5,'center',isHome);
+      mtxt(ctx,'a'+(i+1), x, y+16, 'rgba(107,120,150,.85)', 8.5,'center');
+    }
+    /* bracket UNDER all the rows */
+    var by = top + L.rows*L.rowH + 8;
+    var span = Math.min(r, L.cols)*cw;
+    ln(ctx, padL+3, by, padL+3+span-6, by, COL.sec, 2);
+    ln(ctx, padL+3, by-5, padL+3, by, COL.sec, 2);
+    ln(ctx, padL+3+span-6, by-5, padL+3+span-6, by, COL.sec, 2);
+    ctxt(ctx,'one full loop — repeat length r = '+r, padL+3+span/2, by+13, COL.sec, 11.5,'center',true,
+         padL, o.w-padR, true);
+    /* gcd panel below */
+    var gy = by + 26;
+    var lines=[];
+    if(r%2===1){
+      lines.push(['r = '+r+' is ODD — a^r − 1 cannot be split in half.', COL.err]);
+      lines.push(['→ discard this a, pick another. Costs nothing.', COL.dim]);
+    } else {
+      var h=powmod(A,r/2,N);
+      lines.push(['a^(r/2) = '+A+'^'+(r/2)+' mod 33 = '+h, COL.work]);
+      if(h===N-1){
+        lines.push(['that is ≡ −1 mod 33 → both gcds give 1 and 33. Unlucky — re-roll.', COL.err]);
+      } else {
+        var f1=gcd(h-1,N), f2=gcd(h+1,N);
+        lines.push(['gcd('+(h-1)+', 33) = '+f1+'     gcd('+(h+1)+', 33) = '+f2, COL.sec]);
+        lines.push(['33 = '+f1+' × '+f2+'  ✓  the private key is now computable', COL.sec]);
+      }
+    }
+    box(ctx, padL, gy, o.w-padL-padR, L.panelH, 'rgba(200,215,255,.14)','rgba(255,255,255,.02)');
+    for(var k=0;k<lines.length;k++){
+      mtxt(ctx, lines[k][0], padL+11, gy+16+k*(L.narrow?18:16), lines[k][1], L.narrow?10:11.5,'left', k>0);
+    }
+  });
+  function read(){
+    var seq=seqOf(A), r=seq.length;
+    var s='a = '+A+' → '+seq.slice(0,r).join(', ')+' → <b>r = '+r+'</b>. ';
+    if(r%2===1) s+='<span style="color:var(--err)">Odd r — retry with another a.</span>';
+    else {
+      var h=powmod(A,r/2,N);
+      if(h===N-1) s+='<span style="color:var(--err)">a^(r/2) = '+h+' ≡ −1 — unlucky, retry.</span>';
+      else s+='a^(r/2) = '+h+' → gcd('+(h-1)+', 33) = <b>'+gcd(h-1,N)+'</b>, gcd('+(h+1)+
+              ', 33) = <b>'+gcd(h+1,N)+'</b> — both factors found.';
+    }
+    $('perRead').innerHTML=s;
+  }
+  read();
+})();
+
+/* ================= CH7 SHOR ================= */
+(function(){
+  var Q=64, N=33, A=5, R=order(A,N), X0=3;
+  var stage=3;
+  var TITLES=[
+    '1 · superposition — every input x at once',
+    '2 · compute a^x mod 33 for all of them at once',
+    '3 · measure the 2nd register → a comb spaced r apart',
+    '4 · quantum Fourier transform → spikes at multiples of Q/r'
+  ];
+  var SUBS=[
+    ['all 64 inputs, equal amplitude — one layer of H gates','all 64 inputs at once'],
+    ['colour = the value a^x mod 33 · the colours repeat every '+R+' steps','colour = a^x mod 33, repeats every '+R],
+    ['only the x that gave the measured value survive — gaps of exactly r = '+R,'gaps of exactly r = '+R],
+    ['spikes every Q/r = 64/'+R+' = 6.4 → read r = '+R,'spikes every 64/'+R+' = 6.4 → r = '+R]
+  ];
+  function combSet(){ var s=[]; for(var x=X0;x<Q;x+=R) s.push(x); return s; }
+  var MAG=(function(){
+    var comb=combSet(), out=[], max=0;
+    for(var k=0;k<Q;k++){
+      var re=0, im=0;
+      for(var j=0;j<comb.length;j++){ var ang=TAU*k*comb[j]/Q; re+=Math.cos(ang); im+=Math.sin(ang); }
+      var m=re*re+im*im; out.push(m); if(m>max) max=m;
+    }
+    for(var i=0;i<Q;i++) out[i]/=max;
+    return out;
+  })();
+  var f = fig('shorCan', function(w){ return (w<560 ? 300 : 290)/w; }, function(o,ctx){
+    var padL=o.narrow?18:26, padR=12, padT=52, padB=28;
+    var x0=padL, x1=o.w-padR, y1=o.h-padB, y0=padT;
+    var bw=(x1-x0)/Q;
+    wrapTxt(ctx, TITLES[stage-1], padL, 15, o.w-padL-padR, 15, stage===4?COL.qua:COL.text, 12,'left',true);
+    var sub = SUBS[stage-1][o.narrow?1:0];
+    wrapTxt(ctx, sub, padL, 36, o.w-padL-padR, 13,
+            stage===3?COL.sec:(stage===4?COL.qua:COL.dim), 10.5,'left', stage===4);
+    ln(ctx,x0,y1,x1,y1,COL.axis,1.2);
+    mtxt(ctx,'x = 0', x0, y1+13, COL.faint, 9.5,'left');
+    mtxt(ctx,(stage===4?'k = ':'x = ')+(Q-1), x1, y1+13, COL.faint, 9.5,'right');
+    var comb=combSet(), H=y1-y0;
+    if(stage===1){
+      for(var x=0;x<Q;x++){
+        ctx.fillStyle='rgba(195,155,255,.55)';
+        rr(ctx, x0+x*bw+0.6, y1-H*0.62, Math.max(1,bw-1.2), H*0.62, 1); ctx.fill();
+      }
+    } else if(stage===2){
+      for(var x2=0;x2<Q;x2++){
+        var t=(x2%R)/R;
+        ctx.fillStyle='hsla('+Math.round(200+t*130)+',70%,64%,.75)';
+        rr(ctx, x0+x2*bw+0.6, y1-H*0.62, Math.max(1,bw-1.2), H*0.62, 1); ctx.fill();
+        if(!o.narrow && x2<R) mtxt(ctx, String(powmod(A,x2,N)), x0+x2*bw+bw/2, y1-H*0.62-9,'rgba(233,237,246,.8)',8.5,'center');
+      }
+    } else if(stage===3){
+      for(var x3=0;x3<Q;x3++){
+        if(comb.indexOf(x3)>=0){
+          ctx.fillStyle=COL.qua;
+          rr(ctx, x0+x3*bw+0.6, y1-H*0.72, Math.max(1.6,bw-1.2), H*0.72, 1); ctx.fill();
+        } else ln(ctx, x0+x3*bw+bw/2, y1, x0+x3*bw+bw/2, y1-3, 'rgba(154,167,196,.25)',1);
+      }
+      for(var i2=0;i2<comb.length-1;i2++){
+        var xa=x0+comb[i2]*bw+bw/2, xb=x0+comb[i2+1]*bw+bw/2, yb=y1-H*0.72-11;
+        ln(ctx,xa,yb,xb,yb,COL.sec,1.2);
+        mtxt(ctx,String(R),(xa+xb)/2,yb-8,COL.sec,9.5,'center',true);
+      }
+    } else {
+      for(var k=0;k<Q;k++){
+        var hh=H*0.82*MAG[k];
+        ctx.fillStyle = MAG[k]>0.45 ? COL.qua : 'rgba(195,155,255,.28)';
+        rr(ctx, x0+k*bw+0.6, y1-Math.max(hh,0.8), Math.max(1.2,bw-1.2), Math.max(hh,0.8), 1); ctx.fill();
+        if(MAG[k]>0.45) mtxt(ctx,String(k), x0+k*bw+bw/2, y1-hh-9, COL.qua, 8.5,'center',true);
+      }
+    }
+  });
+  function read(){
+    var msgs=[
+      'Cost: one layer of gates. The register now holds all 64 inputs simultaneously.',
+      'The expensive part of the circuit — but it is only ordinary arithmetic, on a superposition.',
+      'We do not care WHICH value we measured. What matters: the surviving x are spaced <b>r = '+R+'</b> apart.',
+      'Spike spacing 64/'+R+' = 6.4. Arithmetic turns that into <b>r = '+R+
+        '</b>, then gcd(5⁵±1, 33) = <b>11</b> and <b>3</b>. RSA-33 is open.'
+    ];
+    $('shRead').innerHTML='stage '+stage+' of 4 · '+msgs[stage-1];
+  }
+  $('shStep').addEventListener('click', function(){ stage=stage%4+1; f.draw(); read(); });
+  $('shReset').addEventListener('click', function(){ stage=1; f.draw(); read(); });
+  read();
+})();
+
+/* ================= CH8 DAMAGE ================= */
+fig('dmgCan', function(w){ return (w<560 ? 300 : 260)/w; }, function(o,ctx){
+  /* [label, classical log10, quantum log10, tool] */
+  var rows=[
+    ['RSA-2048', 308, 10, 'Shor'],
+    ['ECC-256',   38,  8, 'Shor'],
+    ['AES-128',   38, 19, 'Grover'],
+    ['AES-256',   77, 38, 'Grover']
+  ];
+  var padL=o.narrow?66:86, padR=o.narrow?48:120, padT=52, padB=32;
+  var y0=padT, y1=o.h-padB, rowH=(y1-y0)/rows.length, MAXLOG=310;
+  function X(l){ return padL + Math.min(l,MAXLOG)/MAXLOG*(o.w-padL-padR); }
+  wrapTxt(ctx,'work an attacker needs — log scale, each step right is 10× harder',
+          padL-(o.narrow?50:70), 14, o.w-20, 14, COL.dim, 11,'left',true);
+  var safe=X(30);
+  ln(ctx,safe,y0-6,safe,y1+4,'rgba(255,201,77,.5)',1.3,[5,4]);
+  ctxt(ctx,'← breakable   |   out of reach →', safe, 34, COL.work, 10.5,'center',false, 4, o.w-4);
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i], yy=y0+i*rowH+rowH/2;
+    ctxt(ctx, r[0], padL-8, yy, COL.text, o.narrow?11:12.5,'right',true, 2, padL-4);
+    var bh=Math.min(11,rowH*0.26);
+    /* classical */
+    ctx.fillStyle='rgba(255,160,110,.55)';
+    rr(ctx,padL,yy-bh-2,X(r[1])-padL,bh,3); ctx.fill();
+    ctxt(ctx,'10^'+r[1], X(r[1])+5, yy-bh/2-2, COL.cls, 9.5,'left',false, padL, o.w-4, true);
+    /* quantum: 3 states — broken / weakened / safe */
+    var state = r[2]<=12 ? 0 : (r[2]<=20 ? 1 : 2);
+    var qcol = [COL.err, COL.work, COL.sec][state];
+    var qfill = ['rgba(255,107,107,.75)','rgba(255,201,77,.7)','rgba(126,224,163,.7)'][state];
+    ctx.fillStyle=qfill;
+    rr(ctx,padL,yy+2,Math.max(X(r[2])-padL,3),bh,3); ctx.fill();
+    ctxt(ctx,'10^'+r[2], X(r[2])+5, yy+2+bh/2, qcol, 9.5,'left',false, padL, o.w-4, true);
+    if(!o.narrow){
+      var verdict = ['broken','weakened','safe'][state];
+      ctxt(ctx, r[3]+': '+verdict, o.w-6, yy, qcol, 10.5,'right',true, o.w-padR+4, o.w-4);
+    } else {
+      ctxt(ctx, ['broken','weak','safe'][state], o.w-4, yy, qcol, 9.5,'right',true, padL, o.w-3);
+    }
+  }
+  var ly=y1+16;
+  txt(ctx,'■ classical effort', padL-(o.narrow?50:70), ly, COL.cls, 10,'left');
+  txt(ctx,'■ broken', padL+(o.narrow?42:66), ly, COL.err, 10,'left');
+  txt(ctx,'■ weakened', padL+(o.narrow?110:146), ly, COL.work, 10,'left');
+  txt(ctx,'■ still safe', padL+(o.narrow?190:246), ly, COL.sec, 10,'left');
+});
+
+/* ================= CH8b HARVEST ================= */
+fig('hndlCan', function(w){ return (w<560 ? 250 : 190)/w; }, function(o,ctx){
+  var padL=16, padR=16, y=o.h*0.42;
+  var x0=padL+8, x1=o.w-padR-8;
+  var pts=[
+    [0.02,'today','attacker records your encrypted traffic',COL.err,'left'],
+    [0.5,'the wait','stored on a disk, costing almost nothing',COL.faint,'center'],
+    [0.96,'Q-day','a quantum computer exists → decrypt',COL.err,'right']
+  ];
+  ctx.fillStyle='rgba(255,107,107,.10)';
+  rr(ctx, x0, y-11, x1-x0, 22, 6); ctx.fill();
+  ln(ctx,x0,y,x1,y,COL.axis,1.5);
+  for(var i=0;i<pts.length;i++){
+    var px=x0+(x1-x0)*pts[i][0];
+    dot(ctx,px,y,6, pts[i][3]);
+    ctxt(ctx, pts[i][1], px, y-26, pts[i][3], 12.5, pts[i][4], true, padL, o.w-padR);
+    ctx.font='10.5'+SANS;
+    var maxW = o.narrow ? 116 : 200;
+    var lx = pts[i][4]==='left' ? px : (pts[i][4]==='right' ? px : px);
+    var lines = (function(s){
+      var words=s.split(' '), out=[], cur='';
+      for(var j=0;j<words.length;j++){
+        var t=cur?cur+' '+words[j]:words[j];
+        if(ctx.measureText(t).width>maxW && cur){ out.push(cur); cur=words[j]; } else cur=t;
+      }
+      if(cur) out.push(cur); return out;
+    })(pts[i][2]);
+    for(var k=0;k<lines.length;k++){
+      ctxt(ctx, lines[k], lx, y+22+k*14, COL.dim, 10.5, pts[i][4], false, padL, o.w-padR);
+    }
+  }
+  ctxt(ctx,'any secret that must outlive this gap is ALREADY exposed',
+       o.w/2, o.h-14, COL.err, o.narrow?10.5:11.5,'center',true, padL, o.w-padR);
+});
+
+/* ================= RECAP ================= */
+fig('recapCan', function(w){ return (w<560 ? 400 : 165)/w; }, function(o,ctx){
+  var chain=[
+    ['clock','arithmetic',COL.dim],
+    ['one-way','function',COL.work],
+    ['RSA','n = p × q',COL.pub],
+    ['safe if factoring','is hard',COL.sec],
+    ['factoring =','repeat-finding',COL.work],
+    ['quantum finds','the repeat',COL.qua],
+    ['RSA broken,','AES survives',COL.err]
+  ];
+  var pad=12, n=chain.length;
+  if(o.narrow){
+    var bh=(o.h-2*pad)/n;
+    for(var i=0;i<n;i++){
+      var y=pad+i*bh, isQ=(i===5);
+      box(ctx,pad,y,o.w-2*pad,bh-9, isQ?'rgba(195,155,255,.6)':'rgba(200,215,255,.16)',
+          isQ?'rgba(195,155,255,.08)':'rgba(255,255,255,.02)');
+      mtxt(ctx,String(i+1), pad+9, y+(bh-9)/2, COL.faint, 9.5,'left');
+      txt(ctx, chain[i][0]+' '+chain[i][1], o.w/2, y+(bh-9)/2, chain[i][2], 11.5,'center',true);
+      if(i<n-1) arrow(ctx,o.w/2,y+bh-9,o.w/2,y+bh-2,COL.faint,1.3);
+    }
+    return;
+  }
+  var gap=8, bw=(o.w-2*pad-(n-1)*gap)/n, bh2=76, y0=30;
+  for(var j=0;j<n;j++){
+    var x=pad+j*(bw+gap), isQ2=(j===5);
+    box(ctx,x,y0,bw,bh2, isQ2?'rgba(195,155,255,.65)':'rgba(200,215,255,.16)',
+        isQ2?'rgba(195,155,255,.09)':'rgba(255,255,255,.02)');
+    mtxt(ctx,String(j+1), x+7, y0+12, COL.faint, 9.5,'left');
+    txt(ctx, chain[j][0], x+bw/2, y0+bh2/2-8, chain[j][2], 10.5,'center',true);
+    txt(ctx, chain[j][1], x+bw/2, y0+bh2/2+7, chain[j][2], 10.5,'center',true);
+    if(j<n-1) arrow(ctx, x+bw+1, y0+bh2/2, x+bw+gap-2, y0+bh2/2, COL.faint, 1.3);
+  }
+  txt(ctx,'only ONE link is quantum — and it collapses the whole chain',
+      o.w/2, y0+bh2+20, COL.qua, 11.5,'center',true);
+});
+
+})();
+</script>
+</body>
+</html>

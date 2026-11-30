@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The electronic circuits path — hub</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --volt:#ffc94d; --curr:#5bc8f5; --ptype:#ffa06e; --ntype:#8fa3c8;
+    --sig:#ff7fb2; --imp:#c39bff; --pwr:#7ee0a3;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  .hero-head{padding:52px 0 8px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(24px,3.6vw,34px); line-height:1.15; margin:44px 0 8px}
+  .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:66ch}
+  .sub b{color:var(--text)}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:12px; border:1px solid var(--line)}
+  .banner{margin-top:22px}
+  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:12px}
+  .legend span::before{content:"●"; margin-right:6px}
+  .lg-v::before{color:var(--volt)} .lg-i::before{color:var(--curr)} .lg-s::before{color:var(--sig)}
+  .lg-w::before{color:var(--pwr)}
+  .stages{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px}
+  @media (max-width:800px){ .stages{grid-template-columns:1fr} }
+  a.stage{display:block; background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:16px 18px; text-decoration:none; color:var(--text); position:relative; overflow:hidden;
+      transition:border-color .15s}
+  a.stage:hover, a.stage:focus-visible{border-color:rgba(140,180,255,.45)}
+  a.stage .num{position:absolute; top:2px; right:10px; font-family:var(--serif);
+      font-size:54px; color:rgba(160,180,230,.10); line-height:1}
+  a.stage h3{font-size:16px; font-weight:600; margin-bottom:4px}
+  a.stage h3 .tag{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); display:block; margin-bottom:3px}
+  a.stage p{font-size:13px; color:var(--dim); max-width:52ch}
+  a.stage .course{display:inline-block; font-size:11px; border:1px solid rgba(126,224,163,.4); color:var(--pwr);
+      border-radius:999px; padding:1px 8px; margin-top:6px}
+  .routebox{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-top:18px}
+  .routebox p{font-size:14px; color:var(--dim); max-width:76ch}
+  .routebox p b{color:var(--text)}
+  .routebox ol{margin:10px 0 0 22px; font-size:14px; color:var(--dim)}
+  .routebox ol li{margin-bottom:6px}
+  .routebox ol b{color:var(--text)}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:12px}
+  th,td{border:1px solid var(--line); padding:8px 12px; text-align:left}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  td a{color:var(--curr); text-decoration:none}
+  td a:hover{text-decoration:underline}
+  .tablewrap{overflow-x:auto}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .footer{margin-top:60px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .footer a{color:var(--dim)}
+  .conv{display:flex; gap:8px 22px; flex-wrap:wrap; font-size:13px; color:var(--dim); margin-top:14px}
+  .conv span b{color:var(--text)}
+</style>
+</head>
+<body>
+<main>
+
+<header class="hero-head">
+  <div class="kicker">A visual field guide · 15 interactive pages · aligned with your course syllabus</div>
+  <h1>The electronic circuits path:<br>from Ohm's line to analog design</h1>
+  <p class="sub">Following the ChatGPT roadmap, stages 1–15: circuit grammar → semiconductor physics →
+  diodes, BJTs, MOSFETs → CMOS logic → op-amps, feedback, oscillators → power, IC blocks, the lab,
+  and the professional summit. Every page is self-contained, offline, and playable — and the stages
+  matching your <b>university course syllabus</b> carry a green 📚 badge.</p>
+</header>
+
+<div class="banner">
+  <canvas id="bnCan" aria-label="An animated banner: a small input sine being amplified into a large output sine through a transistor symbol" role="img"></canvas>
+  <div class="legend" aria-hidden="true">
+    <span class="lg-s">signal in</span><span class="lg-w">signal out</span>
+    <span class="lg-v">voltage</span><span class="lg-i">current</span>
+  </div>
+</div>
+
+<h2>Your course syllabus → the stages</h2>
+<div class="tablewrap"><table aria-label="Mapping from the university course syllabus modules to the stages of this path">
+  <tr><th>course module</th><th>where it lives here</th></tr>
+  <tr><td>Semiconductor device physics — materials, P-N junction, I-V, models</td>
+      <td><a href="stage02-semiconductors.html">stage 2</a> · <a href="stage03-diodes.html">stage 3</a></td></tr>
+  <tr><td>Transistors &amp; small-signal analysis — BJT, FET, single-stage amplifiers</td>
+      <td><a href="stage04-bjt.html">stage 4</a> · <a href="stage05-mosfet.html">stage 5</a></td></tr>
+  <tr><td>Operational amplifiers — models, linear &amp; non-linear applications</td>
+      <td><a href="stage08-opamps.html">stage 8</a> (+ <a href="stage09-frequency-response.html">9</a>, <a href="stage10-feedback.html">10</a> for depth)</td></tr>
+  <tr><td>Oscillators &amp; regulators — relaxation, Colpitts, Hartley; series/shunt regulators</td>
+      <td><a href="stage11-oscillators.html">stage 11</a> · <a href="stage12-power-supplies.html">stage 12</a></td></tr>
+  <tr><td>Digital applications — transistor switches, logic gates</td>
+      <td><a href="stage06-cmos.html">stage 6</a></td></tr>
+</table></div>
+<p class="sub" style="font-size:13.5px">Stage 1 is the prerequisite your course assumes; stages 7, 13–15 are the
+"beyond the course" enrichment.</p>
+
+<h2>The stages</h2>
+<div class="stages">
+  <a class="stage" href="stage01-circuit-theory.html"><span class="num">1</span>
+    <h3><span class="tag">the grammar</span>Basic circuit theory</h3>
+    <p>Ohm · KVL/KCL audited live · dividers · Thévenin &amp; max power · phasors &amp; impedance · RC clocks &amp; RLC bells.</p></a>
+  <a class="stage" href="stage02-semiconductors.html"><span class="num">2</span>
+    <h3><span class="tag">the material</span>Semiconductor physics</h3>
+    <p>Bands &amp; the 1.12 eV gap · electron-hole pairs, live · doping · drift vs diffusion · the PN junction building its own valve.</p>
+    <span class="course">📚 in your course</span></a>
+  <a class="stage" href="stage03-diodes.html"><span class="num">3</span>
+    <h3><span class="tag">the valve</span>Diodes</h3>
+    <p>The exponential I–V explorer · four models · rectifiers with live ripple · clip &amp; clamp · Zener &amp; LED rites of passage.</p>
+    <span class="course">📚 in your course</span></a>
+  <a class="stage" href="stage04-bjt.html"><span class="num">4</span>
+    <h3><span class="tag">the tap · current-operated</span>BJT</h3>
+    <p>β amplification animated · load lines &amp; the Q point · the bias lottery · hybrid-π computed live · CE/CC/CB · gain-bandwidth.</p>
+    <span class="course">📚 in your course</span></a>
+  <a class="stage" href="stage05-mosfet.html"><span class="num">5</span>
+    <h3><span class="tag">the tap · voltage-operated</span>MOSFET</h3>
+    <p>Conjuring the channel · triode/saturation curves · the square law &amp; g_m · CS amplifier · the great "saturation" naming trap.</p>
+    <span class="course">📚 in your course (FET)</span></a>
+  <a class="stage" href="stage06-cmos.html"><span class="num">6</span>
+    <h3><span class="tag">the digital turn</span>CMOS</h3>
+    <p>The inverter VTC solved live · noise margins · P = CV²f · a clickable 4-transistor NAND.</p>
+    <span class="course">📚 in your course (digital)</span></a>
+  <a class="stage" href="stage07-bicmos.html"><span class="num">7</span>
+    <h3><span class="tag">interlude</span>BiCMOS</h3>
+    <p>CMOS brains + BJT muscles: the delay-vs-load crossover, the hybrid inverter, where SiGe lives today.</p></a>
+  <a class="stage" href="stage08-opamps.html"><span class="num">8</span>
+    <h3><span class="tag">the toolkit</span>Op-amps</h3>
+    <p>Golden rules · inverting/non-inverting live · integrator, comparator, Schmitt · slew rate &amp; GBW taxes.</p>
+    <span class="course">📚 in your course</span></a>
+  <a class="stage" href="stage09-frequency-response.html"><span class="num">9</span>
+    <h3><span class="tag">the s-plane returns</span>Frequency response</h3>
+    <p>Bode builder (pole + zero) · phase margin vs ringing, live · dominant-pole compensation — your Laplace page, employed.</p></a>
+  <a class="stage" href="stage10-feedback.html"><span class="num">10</span>
+    <h3><span class="tag">the big idea</span>Feedback</h3>
+    <p>The desensitivity machine · four gifts of (1+Aβ) · the Barkhausen knife-edge, integrated live.</p></a>
+  <a class="stage" href="stage11-oscillators.html"><span class="num">11</span>
+    <h3><span class="tag">self-singing circuits</span>Oscillators</h3>
+    <p>A Wien bridge born from noise · Hartley vs Colpitts · relaxation charge-trip-flip · the crystal's absurd Q.</p>
+    <span class="course">📚 in your course</span></a>
+  <a class="stage" href="stage12-power-supplies.html"><span class="num">12</span>
+    <h3><span class="tag">feeding everything</span>Power supplies</h3>
+    <p>The full AC→DC pipeline with live ripple · linear regulators &amp; their heat bill · the buck converter chopping at 92%.</p>
+    <span class="course">📚 in your course (regulators)</span></a>
+  <a class="stage" href="stage13-analog-ic.html"><span class="num">13</span>
+    <h3><span class="tag">silicon lego</span>Analog IC blocks</h3>
+    <p>The diff pair see-saw (CMRR born) · current mirrors · the cascode gain ladder · mixing a bandgap to flat 1.22 V.</p></a>
+  <a class="stage" href="stage14-lab-skills.html"><span class="num">14</span>
+    <h3><span class="tag">theory meets smoke</span>Laboratory skills</h3>
+    <p>An unbreakable oscilloscope simulator · the bench tour · breadboard secrets · measuring a Bode plot · SPICE netlists.</p></a>
+  <a class="stage" href="stage15-advanced-analog.html"><span class="num">15</span>
+    <h3><span class="tag">the summit</span>Advanced analog</h3>
+    <p>The √(4kTRB) noise floor · Friis' LNA rule · a PLL locking before your eyes · the speed-precision-power triangle.</p></a>
+  <a class="stage" href="../infographics/fourier.html"><span class="num">✦</span>
+    <h3><span class="tag">siblings · earlier journeys</span>Fourier · Laplace · Stochastic · EM wave</h3>
+    <p>The other field guides: transforms (phasors and poles feed stages 1 &amp; 9 directly), stochastic calculus (noise!), and the EM wave path (impedance matching, Friis).</p></a>
+</div>
+
+<h2>How to walk it</h2>
+<div class="routebox">
+  <p><b>Prerequisites:</b> comfortable algebra; the <a href="../infographics/fourier.html" style="color:var(--curr)">Fourier</a>
+  and <a href="../infographics/laplace.html" style="color:var(--imp)">Laplace</a> pages pay off directly in
+  stages 1 and 9 (phasors, poles, Bode).</p>
+  <ol>
+    <li><b>The device ladder (in order):</b> 1 → 2 → 3 → 4 → 5. Each device is built from the previous page's physics. This is also your course's core.</li>
+    <li><b>Pick your branch:</b> digital → 6 (→ 7); analog → 8 → 9 → 10 (a trilogy — read together), then 11 and 12 as applications.</li>
+    <li><b>The deep end (any order):</b> 13 (inside ICs), 14 (the bench — do this alongside everything), 15 (the outlook).</li>
+  </ol>
+  <p style="margin-top:10px">Suite conventions: <b>same colors mean the same things on every page</b> —
+  yellow voltage, cyan current, orange holes/P, slate electrons/N, pink AC signal, purple impedance/frequency,
+  green power/output. All numbers computed live; ▶/🎲 buttons animate and re-roll.</p>
+  <div class="conv">
+    <span>built: <b>2026-07-12</b></span>
+    <span>sources: <b>ChatGPT circuits roadmap (stages 1–15) + university course syllabus</b></span>
+    <span><b>works offline</b> — every page self-contained</span>
+  </div>
+</div>
+
+<div class="footer">
+  <span class="pill"><a href="../infographics/fourier.html">Fourier</a></span>
+  <span class="pill"><a href="../infographics/laplace.html">Laplace</a></span>
+  <span class="pill"><a href="../infographics/stochastic.html">Stochastic calculus</a></span>
+  <span class="pill"><a href="../EM%20wave/index.html">EM wave path</a></span>
+  <p style="margin-top:10px">Built for the learning-workspace wiki · the electronic circuits path · start at
+  <a href="stage01-circuit-theory.html">stage 1</a> or jump to a 📚 course stage above.</p>
+</div>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const c = document.getElementById('bnCan');
+const ctx = c.getContext('2d');
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W = 0, H = 0;
+function size(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = c.clientWidth || 300; H = Math.max(140, Math.round(W * 0.22));
+  c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+  c.style.height = H + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw(tG);
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(size, 140); });
+let tG = reduced ? 0.7 : 0;
+function draw(t){
+  ctx.clearRect(0, 0, W, H);
+  const mid = H * 0.5;
+  const ax = W * 0.46;
+  // transistor triangle
+  ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(ax, mid - 26); ctx.lineTo(ax, mid + 26); ctx.lineTo(ax + 44, mid); ctx.closePath(); ctx.stroke();
+  ctx.fillStyle = '#9aa7c4'; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('amplify', ax + 16, mid + 40);
+  // input small sine
+  ctx.strokeStyle = '#ff7fb2'; ctx.lineWidth = 2; ctx.beginPath();
+  for(let px = 16; px < ax - 6; px += 2){
+    const tt = t * 2 + px / 26;
+    const y = mid - Math.sin(tt * TAU / 2.2) * H * 0.09;
+    if(px === 16) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+  }
+  ctx.stroke();
+  // output big sine (inverted)
+  ctx.strokeStyle = '#7ee0a3'; ctx.lineWidth = 2.4; ctx.beginPath();
+  for(let px = ax + 48; px < W - 14; px += 2){
+    const tt = t * 2 + px / 26;
+    const y = mid + Math.sin(tt * TAU / 2.2) * H * 0.34;
+    if(px === ax + 48) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+  }
+  ctx.stroke();
+}
+function loop(ts){
+  if(!reduced){ tG = ts / 1000; draw(tG); }
+  requestAnimationFrame(loop);
+}
+size();
+if(!reduced) requestAnimationFrame(loop); else draw(tG);
+})();
+</script>
+</body>
+</html>

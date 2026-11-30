@@ -1,0 +1,32 @@
+<nav class="sidebar">
+  <div class="sidebar-brand">&#9919; Auth Explorer</div>
+  <ul class="nav-list">
+    <li><a href="/" class="<%= active==='home' ? 'active' : '' %>">&#127968; Home</a></li>
+
+    <li class="nav-section">HTTP Standards</li>
+    <li><a href="/basic"  class="<%= active==='basic'  ? 'active' : '' %>">1. Basic Auth</a></li>
+    <li><a href="/digest" class="<%= active==='digest' ? 'active' : '' %>">2. Digest Auth</a></li>
+
+    <li class="nav-section">Token-Based</li>
+    <li><a href="/apikey"  class="<%= active==='apikey'  ? 'active' : '' %>">3. API Keys</a></li>
+    <li><a href="/session" class="<%= active==='session' ? 'active' : '' %>">4. Sessions</a></li>
+    <li><a href="/jwt"     class="<%= active==='jwt'     ? 'active' : '' %>">5. JWT / Bearer</a></li>
+    <li><a href="/refresh" class="<%= active==='refresh' ? 'active' : '' %>">6. Refresh Tokens</a></li>
+
+    <li class="nav-section">Federated</li>
+    <li><a href="/oauth" class="<%= active==='oauth' ? 'active' : '' %>">7. OAuth 2.0</a></li>
+    <li><a href="/oidc"  class="<%= active==='oidc'  ? 'active' : '' %>">8. OpenID Connect</a></li>
+    <li><a href="/sso"   class="<%= active==='sso'   ? 'active' : '' %>">9. SSO</a></li>
+
+    <li class="nav-section">Reference</li>
+    <li><a href="/comparison" class="<%= active==='comparison' ? 'active' : '' %>">10. SAML vs OIDC</a></li>
+  </ul>
+
+  <div class="sidebar-footer">
+    <div class="cred-box">
+      <div class="cred-title">Demo Credentials</div>
+      <div class="cred-row"><code>alice</code> / <code>password123</code></div>
+      <div class="cred-row"><code>bob</code> / <code>letmein</code></div>
+    </div>
+  </div>
+</nav>

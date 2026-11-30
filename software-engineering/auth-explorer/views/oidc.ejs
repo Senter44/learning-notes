@@ -1,0 +1,136 @@
+<%- include('partials/head', { title: 'OpenID Connect' }) %>
+<%- include('partials/nav', { active: 'oidc' }) %>
+
+<main class="main-content">
+  <div class="page-header">
+    <h1>&#128100; OpenID Connect (OIDC)</h1>
+    <span class="badge badge-federated">Identity Layer on OAuth2</span>
+  </div>
+
+  <!-- Concept -->
+  <section class="card explain-card">
+    <h2>OAuth2 vs OIDC — The Key Difference</h2>
+    <div class="comparison-mini">
+      <div class="pro-con" style="background:#1a1f2e; border-color:#4c63ff">
+        <h4>&#128101; OAuth 2.0</h4>
+        <p>Answers: <strong>"What can this app DO?"</strong></p>
+        <ul>
+          <li>Issues: <strong>Access Token</strong></li>
+          <li>Proves authorization to call APIs</li>
+          <li>Does NOT tell you who the user is</li>
+          <li>Example: "This app can read your GitHub repos"</li>
+        </ul>
+      </div>
+      <div class="pro-con" style="background:#1a1f2e; border-color:#22c55e">
+        <h4>&#128100; OpenID Connect</h4>
+        <p>Answers: <strong>"WHO is this user?"</strong></p>
+        <ul>
+          <li>Issues: <strong>ID Token</strong> (a JWT with identity claims)</li>
+          <li>Proves identity — who logged in</li>
+          <li>Standardized user profile claims</li>
+          <li>Example: "The logged-in user is alice@example.com"</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="info-box tip">
+      &#128161; OIDC adds just <strong>one thing</strong> to OAuth2: the <strong>ID Token</strong>.
+      It's a JWT that contains who the user is. Google, Auth0, Okta, Microsoft all support OIDC.
+      GitHub supports OAuth2 but NOT full OIDC (no ID token) — that's why we simulate it below.
+    </div>
+  </section>
+
+  <!-- ID Token Structure -->
+  <section class="card explain-card">
+    <h2>ID Token Structure — What Each Claim Means</h2>
+    <div class="claim-grid">
+      <div class="claim-item"><code class="claim-name">iss</code><div class="claim-desc">Issuer — URL of the identity provider (e.g., <code>https://accounts.google.com</code>)</div></div>
+      <div class="claim-item"><code class="claim-name">sub</code><div class="claim-desc">Subject — unique, stable user ID. Use this as your primary key, NOT email (emails can change)</div></div>
+      <div class="claim-item"><code class="claim-name">aud</code><div class="claim-desc">Audience — your app's client_id. Reject tokens with a different aud to prevent token reuse attacks</div></div>
+      <div class="claim-item"><code class="claim-name">iat</code><div class="claim-desc">Issued At — Unix timestamp of when this token was created</div></div>
+      <div class="claim-item"><code class="claim-name">exp</code><div class="claim-desc">Expiration — reject tokens after this time to prevent replay attacks</div></div>
+      <div class="claim-item"><code class="claim-name">name</code><div class="claim-desc">Full display name — for UI only</div></div>
+      <div class="claim-item"><code class="claim-name">email</code><div class="claim-desc">User's email — for display, NOT as a unique key</div></div>
+      <div class="claim-item"><code class="claim-name">picture</code><div class="claim-desc">Profile photo URL — for avatar display</div></div>
+    </div>
+  </section>
+
+  <!-- Simulate ID Token -->
+  <section class="card demo-card">
+    <h2>&#127918; Simulate an ID Token</h2>
+
+    <% if (!isConfigured) { %>
+      <div class="info-box warning">
+        &#9888;&#65039; Configure GitHub OAuth first (see <a href="/oauth">OAuth page</a>) to use this demo.
+      </div>
+    <% } else if (!user) { %>
+      <div class="info-box warning">
+        &#128274; You need to be logged in via GitHub OAuth first.
+        <a href="/oauth/login" class="btn-primary btn-sm" style="text-decoration:none; margin-left:0.75rem">Login with GitHub</a>
+      </div>
+    <% } else { %>
+      <p>Logged in as <strong><%= user.displayName || user.username %></strong> via GitHub OAuth.</p>
+      <p>Click below to see what an OIDC provider would return as an ID Token:</p>
+      <button id="btn-simulate" class="btn-primary">Simulate OIDC ID Token</button>
+
+      <div id="id-token-section" class="hidden" style="margin-top:1.5rem">
+        <h3>Your Simulated ID Token</h3>
+        <div class="token-display" id="id-token-colored"></div>
+
+        <div class="jwt-decoded-grid">
+          <div class="jwt-decoded-pane header-pane">
+            <div class="pane-label jwt-header-label">HEADER</div>
+            <pre id="id-header" class="inspector-pre"></pre>
+          </div>
+          <div class="jwt-decoded-pane payload-pane">
+            <div class="pane-label jwt-payload-label">PAYLOAD — Identity Claims</div>
+            <pre id="id-payload" class="inspector-pre"></pre>
+          </div>
+        </div>
+
+        <h3 style="margin-top:1.5rem">Claim Explanations</h3>
+        <div id="claim-explanations" class="claim-grid"></div>
+
+        <div class="info-box warning" style="margin-top:1rem">
+          &#128204; This is a <strong>simulation</strong>. In a real app using Google/Auth0/Okta,
+          you would receive a real ID token in the callback. The structure is identical — the values are just from a real IdP.
+        </div>
+      </div>
+    <% } %>
+  </section>
+</main>
+
+<script>
+function colorizeToken(token) {
+  const parts = token.split('.');
+  if (parts.length !== 3) return `<span>${token}</span>`;
+  return `<span class="jwt-header">${parts[0]}</span><span class="jwt-dot">.</span><span class="jwt-payload">${parts[1]}</span><span class="jwt-dot">.</span><span class="jwt-sig">${parts[2]}</span>`;
+}
+
+const btn = document.getElementById('btn-simulate');
+if (btn) {
+  btn.addEventListener('click', async () => {
+    const res  = await fetch('/oidc/api/simulate');
+    const data = await res.json();
+
+    if (data.ok) {
+      document.getElementById('id-token-colored').innerHTML = colorizeToken(data.idToken);
+      document.getElementById('id-header').textContent  = JSON.stringify(data.decoded.header, null, 2);
+      document.getElementById('id-payload').textContent = JSON.stringify(data.decoded.payload, null, 2);
+
+      const claimGrid = document.getElementById('claim-explanations');
+      claimGrid.innerHTML = Object.entries(data.explanation).map(([claim, desc]) => `
+        <div class="claim-item">
+          <code class="claim-name">${claim}</code>
+          <div class="claim-value"><code>${JSON.stringify(data.decoded.payload[claim])}</code></div>
+          <div class="claim-desc">${desc}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('id-token-section').classList.remove('hidden');
+    }
+  });
+}
+</script>
+
+<%- include('partials/foot') %>

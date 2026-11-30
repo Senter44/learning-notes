@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 15 · Performance — measure, don't guess</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --mem:#5bc8f5; --cpu:#ffc94d; --conc:#ff7fb2; --abs:#c39bff;
+    --net:#ffa06e; --ok:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono:Consolas, Menlo, "Courier New", monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:160px; accent-color:var(--cpu); cursor:pointer}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .gatebtns{display:flex; gap:6px; flex-wrap:wrap}
+  .gatebtns button{background:var(--panel); color:var(--dim); border:1px solid var(--line);
+      border-radius:999px; padding:5px 13px; font-size:12.5px; cursor:pointer}
+  .gatebtns button:hover{color:var(--text); border-color:var(--dim)}
+  .gatebtns button.on{color:var(--text); background:var(--panel2); border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text)}
+  pre.code{font-family:var(--mono); font-size:12.6px; line-height:1.6; background:var(--panel2);
+      border:1px solid var(--line); border-radius:9px; padding:13px 15px; overflow-x:auto; color:#cdd8ee; margin-top:10px}
+  pre.code .k{color:var(--conc)} pre.code .f{color:var(--mem)} pre.code .s{color:var(--ok)}
+  pre.code .c{color:var(--faint)} pre.code .n{color:var(--cpu)} pre.code .bad{color:var(--err)}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px}
+  @media (max-width:760px){ .duo{grid-template-columns:1fr} }
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:22px}
+  @media (max-width:900px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:560px){ .cards{grid-template-columns:1fr} }
+  .cards .card:nth-child(4):last-child{grid-column:1 / -1}
+  @media (max-width:900px){ .cards .card:nth-child(4):last-child{grid-column:auto} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px}
+  .card h3{font-size:14px; margin-bottom:5px}
+  .card p{font-size:13px; color:var(--dim)}
+  .card p b{color:var(--text)}
+  table.mini{width:100%; border-collapse:collapse; font-size:13px; margin-top:10px}
+  table.mini th, table.mini td{border:1px solid var(--line); padding:7px 10px; text-align:left;
+      color:var(--dim); vertical-align:top}
+  table.mini th{color:var(--text); font-weight:600; background:var(--panel2); font-size:12.5px}
+  table.mini td b{color:var(--text)}
+  .tablewrap{overflow-x:auto}
+  .chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+  .chips span{font-family:var(--mono); font-size:13px; border:1px solid var(--line);
+      background:var(--panel2); border-radius:8px; padding:4px 10px; color:var(--text)}
+  .chips span.slow{color:var(--err); border-color:rgba(255,107,107,.55); font-weight:600}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:40ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ok)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .lbl{font-size:12px; color:var(--dim); letter-spacing:.08em; text-transform:uppercase; margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>SWE</b>&nbsp;hub</a>
+  <a href="stage14-system-design.html">←&nbsp;Stage&nbsp;14</a>
+  <a href="#warmup"><b>0</b>&nbsp;Basics</a>
+  <a href="#ch1"><b>1</b>&nbsp;Profile first</a>
+  <a href="#ch2"><b>2</b>&nbsp;N+1</a>
+  <a href="#ch3"><b>3</b>&nbsp;Amdahl</a>
+  <a href="#ch4"><b>4</b>&nbsp;Percentiles</a>
+  <a href="#recap">Recap</a>
+  <a href="stage16-languages.html">Stage&nbsp;16&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Software engineering path · stage 15 of 18</div>
+  <h1>Performance:<br>your intuition is wrong</h1>
+  <p class="sub">Rule #1: <b>you cannot guess what is slow — you must measure it.</b>
+  Below is where one real request's 340 ms actually went. <b>Find the fat bar.</b></p>
+
+  <div class="figure">
+    <div class="fighead"><h3>Where 340 ms of one request actually went</h3><span class="credit">the 80/20 rule, made visible</span></div>
+    <canvas id="heroCan" aria-label="A horizontal breakdown of one request's time showing that a single database query dominates while the CPU-heavy code everyone worries about is a tiny sliver" role="img"></canvas>
+    <div class="controls" style="margin-top:0">
+      <button class="play" id="heroReveal">▶ reveal what most people would have optimized</button>
+    </div>
+    <div class="readout" id="heroRead"></div>
+    <p class="caption">The whole habit in one line: <b>measure → fix the fattest bar →
+    measure again</b>. Fixing anything else feels like work but changes nothing.</p>
+  </div>
+</header>
+
+<section id="why" style="margin-top:10px; padding-top:10px">
+  <div class="kicker">Why this matters to you</div>
+  <div class="cards">
+    <div class="card">
+      <h3>Fast in the demo, slow in real life</h3>
+      <p>Test data is tiny. A hidden bug that fires 3 queries in dev fires 500 in
+      production. <b>Chapter 2</b> shows the exact bug.</p>
+    </div>
+    <div class="card">
+      <h3>You add servers — nothing changes</h3>
+      <p>If one part of the job can't be split up, more machines don't touch it.
+      <b>Chapter 3</b> puts a number on that ceiling.</p>
+    </div>
+    <div class="card">
+      <h3>"Average looks fine" — users still complain</h3>
+      <p>Averages hide the slowest 1%. At scale, that 1% hits almost everyone.
+      <b>Chapter 4</b> shows why.</p>
+    </div>
+    <div class="card">
+      <h3>The fix is often one line</h3>
+      <p>Very often the big win is a single database index or one batched query.
+      But only <b>measuring</b> (Chapter 1) tells you which line.</p>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="warmup">
+  <div class="kicker">Before we start · the one thing to remember</div>
+  <h2>A request is a sum of waits</h2>
+  <p class="lead">One click spends time in three places: your code, the database, and the
+  network. The total is just the sum of the parts. So making it faster means finding the
+  <b>biggest</b> part.</p>
+  <div class="figure">
+    <div class="fighead"><h3>One request, split into its parts</h3><span class="credit">this is all "find the fat bar" means</span></div>
+    <canvas id="preCan" aria-label="Three horizontal bars showing time spent in app code, database and network, which add up to the total request time" role="img"></canvas>
+    <p class="caption">The parts always add up to the total. Shrinking the small bars barely
+    moves the total — shrinking the big one does.</p>
+  </div>
+
+  <div class="figure" style="margin-top:16px">
+    <div class="fighead"><h3>Jargon decoder</h3><span class="credit">different costumes, one idea: where does the time go?</span></div>
+    <div class="tablewrap"><table class="mini">
+      <tr><th style="width:9em">word</th><th>plain meaning</th></tr>
+      <tr><td><b>profile</b></td><td>measure where the time actually goes</td></tr>
+      <tr><td><b>bottleneck</b></td><td>the slowest part — the fat bar</td></tr>
+      <tr><td><b>latency</b></td><td>wait time / response time — two names, same thing</td></tr>
+      <tr><td><b>throughput</b></td><td>how many requests per second you can serve (latency = how long <b>one</b> takes)</td></tr>
+      <tr><td><b>p99</b></td><td>the time 99 out of 100 requests beat — the slowest 1% don't</td></tr>
+      <tr><td><b>N+1</b></td><td>firing one database query per row, by accident</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker">Chapter 1 · profiling — the tools that don't lie</div>
+  <h2>Every layer has a measuring tool</h2>
+  <p class="lead">A profiler is just a timer for your whole program. Start crude, get
+  fancier only when you need to.</p>
+  <div class="duo">
+    <div><div class="lbl">the quick-and-dirty (start here)</div>
+<pre class="code"><span class="c">// wrap the suspect, print the truth</span>
+<span class="k">const</span> t0 = performance.<span class="f">now</span>();
+<span class="k">await</span> <span class="f">suspiciousFunction</span>();
+<span class="f">console.log</span>(<span class="s">`took ${performance.now() - t0} ms`</span>);
+
+<span class="c"># shell: time any command (stage 11)</span>
+time node script.js
+<span class="c"># DB: the query planner (stage 5)</span>
+EXPLAIN ANALYZE SELECT ...;</pre></div>
+    <div><div class="lbl">the real profilers (when you're serious)</div>
+<pre class="code"><span class="c">// CPU flame graph — WHERE the cycles go</span>
+node --prof app.js        <span class="c">// then --prof-process</span>
+py-spy / cProfile         <span class="c">// Python</span>
+Chrome DevTools ▸ Performance   <span class="c">// frontend</span>
+
+<span class="c">// memory — WHAT is leaking</span>
+heap snapshots, --inspect
+<span class="c">// distributed — WHICH service (stage 12 traces)</span></pre></div>
+  </div>
+  <div class="tablewrap"><table class="mini">
+    <tr><th style="width:11em">profiler type</th><th>how it works</th><th>cost</th></tr>
+    <tr><td><b>sampling</b></td><td>peeks at the program many times per second</td><td>cheap — safe even in production</td></tr>
+    <tr><td><b>instrumenting</b></td><td>times every single function call</td><td>exact, but slows the app down</td></tr>
+  </table></div>
+  <p class="caption" style="margin-top:10px">The output is a <b>flame graph</b>: the wider
+  the bar, the more time spent there. For memory leaks, take two heap snapshots and compare —
+  whatever keeps growing is the leak.</p>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker">Chapter 2 · the N+1 query — the most common real bug</div>
+  <h2>1 query to find them, N queries to load them</h2>
+  <p class="lead">Load a post and its 50 comments the naive way and you fire <b>51 separate
+  queries</b> — each one a round trip to the database. Slide the count and watch it blow up.</p>
+  <div class="figure">
+    <div class="fighead"><h3>N+1 vs batched — query count &amp; latency</h3><span class="credit">the bug hiding in every ORM</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <span class="ctl">comments to load <input type="range" id="nqN" min="1" max="200" step="1" value="50"><output id="nqNO">50</output></span>
+      <div class="gatebtns" id="nqBtns" role="group" aria-label="query strategy"></div>
+    </div>
+    <canvas id="nqCan" aria-label="Comparison of the naive N plus one approach firing one query per comment against the batched approach using two queries, with total latency computed from per-query round trip time" role="img"></canvas>
+    <div class="readout" id="nqRead"></div>
+    <div class="duo">
+      <div><div class="lbl" style="color:var(--err)">✗ N+1 — a query per comment</div>
+<pre class="code"><span class="k">const</span> post = <span class="k">await</span> <span class="f">getPost</span>(id);        <span class="c">// 1 query</span>
+<span class="k">for</span> (<span class="k">const</span> c <span class="k">of</span> post.commentIds)
+  c.author = <span class="k">await</span> <span class="f">getUser</span>(c.uid);  <span class="c">// +1 EACH — the trap</span></pre></div>
+      <div><div class="lbl" style="color:var(--ok)">✓ batched — 2 queries total</div>
+<pre class="code"><span class="k">const</span> post = <span class="k">await</span> <span class="f">getPost</span>(id);              <span class="c">// 1</span>
+<span class="k">const</span> ids = post.comments.<span class="f">map</span>(c =&gt; c.uid);
+<span class="k">const</span> users = <span class="k">await</span> <span class="f">getUsers</span>(ids);          <span class="c">// 1 (WHERE id IN (...))</span>
+<span class="c">// or: a single JOIN (stage 5). ORMs: .include()/.prefetch()</span></pre></div>
+    </div>
+    <p class="caption">In dev you test with 3 comments, so it feels fine. In production with
+    500 it melts — that's why nobody catches it early. Most ORMs fix it with one word:
+    <code style="color:var(--ok)">include</code> / <code style="color:var(--ok)">prefetch</code>.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker">Chapter 3 · Amdahl's law — the ceiling on parallelism</div>
+  <h2>Why 16 cores don't make it 16× faster</h2>
+  <p class="lead">Some part of every job can't be split up. Add all the cores you want —
+  that part still runs alone, and it sets a hard ceiling on your speedup.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Speedup vs cores, for different parallel fractions</h3><span class="credit">Amdahl: speedup = 1 / ((1−p) + p/N)</span></div>
+    <canvas id="amCan" aria-label="Speedup curves flattening as cores increase, each curve capped by its sequential fraction, showing diminishing returns from parallelism" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">parallelizable fraction <input type="range" id="amP" min="50" max="99" step="1" value="90"><output id="amPO">90%</output></span>
+      <span class="ctl">cores <input type="range" id="amN" min="1" max="64" step="1" value="16"><output id="amNO">16</output></span>
+    </div>
+    <div class="readout" id="amRead"></div>
+    <div class="tablewrap"><table class="mini">
+      <tr><th style="width:9.5em">word</th><th>kitchen picture</th><th>good for</th></tr>
+      <tr><td><b>concurrency</b></td><td>one cook juggling many pans — switch to another while one simmers</td><td>waiting work: database calls, network (I/O)</td></tr>
+      <tr><td><b>parallelism</b></td><td>many cooks, each at their own pan</td><td>heavy computing (CPU)</td></tr>
+    </table></div>
+    <p class="caption">Web servers mostly <b>wait</b>, so they want concurrency
+    (async/await). Amdahl's ceiling is about parallelism — that's why "just add threads"
+    disappoints.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker">Chapter 4 · percentiles — the average lies</div>
+  <h2>Your average user isn't average</h2>
+  <p class="lead">The average hides the users in pain. Look at <b>p95 and p99</b> instead —
+  the slow tail is what people remember.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The latency distribution — mean vs p50 vs p99</h3><span class="credit">why you measure the tail</span></div>
+    <canvas id="pctCan" aria-label="A right-skewed latency histogram where the mean sits well above the median because of a long slow tail, with p50, p95 and p99 markers far apart" role="img"></canvas>
+    <div class="readout" id="pctRead"></div>
+    <div class="duo" style="margin-top:14px">
+      <div>
+        <div class="lbl">tiny example: 10 real request times (ms)</div>
+        <div class="chips">
+          <span>26</span><span>30</span><span>34</span><span>38</span><span>40</span>
+          <span>42</span><span>44</span><span>46</span><span>50</span><span class="slow">900</span>
+        </div>
+        <p class="caption" style="margin-top:8px">Nine quick requests and one terrible one.
+        Now compute the three numbers people quote — from these exact values.</p>
+      </div>
+      <div class="tablewrap">
+        <table class="mini">
+          <tr><th>number</th><th>value</th><th>what it tells you</th></tr>
+          <tr><td>median (p50)</td><td><b>41 ms</b></td><td>the middle of 40 and 42 — half the users were faster</td></tr>
+          <tr><td>mean (average)</td><td><b>125 ms</b></td><td>1250 ÷ 10 — one bad request tripled it</td></tr>
+          <tr><td>p99 (≈ worst)</td><td><b>900 ms</b></td><td>what the unluckiest user actually waited</td></tr>
+        </table>
+      </div>
+    </div>
+    <p class="caption">One page makes about 50 backend calls. If each call has a 1% chance of
+    being slow, the chance that <b>at least one</b> is slow is 1 − 0.99⁵⁰ ≈ <b>39%</b>. So
+    "rare" slowness is what many users actually feel — alert on p95/p99, not the mean.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Measure before touching. Kill the N+1. Respect Amdahl's ceiling.
+    Watch the tail. Next: what the language itself does <b>under</b> your code.</p>
+    <p style="margin-top:14px"><a href="stage16-languages.html" style="color:var(--ok)">Stage 16: how languages work →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>Never guess — profile</b>; the slow part is rarely the part you'd optimize. (<a href="#top" style="color:var(--dim)">hero</a>, <a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>N+1 is invisible in dev, fatal in prod</b> — batch or join. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Amdahl caps parallel speedup</b> at 1/(sequential fraction). (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>Concurrency for I/O, parallelism for CPU</b> — different tools. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>Optimize the tail (p95/p99)</b>; the mean hides the pain. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 15 topics)</span></h3>
+  <p class="caption">Covered: <b>profiling · memory optimization · CPU optimization ·
+  database tuning (N+1, stage 5's EXPLAIN) · caching strategies (stage 7/14) · concurrency ·
+  parallel programming</b>. The one rule: <b>measure, fix the biggest thing, measure again.</b>
+  Everything else you'll profile your way into when you need it.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">SWE hub</a></span>
+    <span class="pill"><a href="stage14-system-design.html" style="color:var(--dim)">← stage 14</a> · <a href="stage16-languages.html" style="color:var(--dim)">stage 16 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Software engineering path · stage 15 · built 2026-07-12.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {mem:'#5bc8f5', cpu:'#ffc94d', conc:'#ff7fb2', abs:'#c39bff', net:'#ffa06e',
+  ok:'#7ee0a3', err:'#ff6b6b', slate:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function mono(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px Consolas, Menlo, monospace';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+const fmt = (v,d) => v.toFixed(d===undefined?2:d);
+
+/* ============ HERO: flame breakdown ============ */
+const SEGS = [
+  {n:'DB query (unindexed)', ms:250, col:COL.err, guess:false},
+  {n:'JSON serialize', ms:12, col:COL.cpu, guess:false},
+  {n:'template render', ms:18, col:COL.net, guess:false},
+  {n:'your "slow" business logic', ms:8, col:COL.abs, guess:true},
+  {n:'network + misc', ms:52, col:COL.slate, guess:false}
+];
+let heroReveal = false;
+const heroFig = fig('heroCan', 0.3, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const total = SEGS.reduce((s,x)=>s+x.ms,0);
+  const x0 = o.w*0.04, x1 = o.w*0.96, y = o.h*0.35, bh = o.h*0.24;
+  let acc = 0;
+  SEGS.forEach(s => {
+    const xa = x0 + acc/total*(x1-x0), w = s.ms/total*(x1-x0);
+    ctx.fillStyle = s.col; ctx.globalAlpha = 0.8;
+    ctx.fillRect(xa, y, w-1.5, bh);
+    ctx.globalAlpha = 1;
+    if(w > 76) text(ctx, s.n, xa+w/2, y+bh/2, '#0c1322', 10.5, 'center', true);
+    if(w > 30) mono(ctx, s.ms+'ms', xa+w/2, y+bh+14, s.col, 10, 'center');
+    if(heroReveal && s.guess){
+      lineAt(ctx, xa+w/2, y-8, xa+w/2, y-30, COL.abs, 1.6);
+      text(ctx, 'what a guess would optimize: 8 ms (2.4%) →', xa+w/2-6, y-36, COL.abs, 11, 'right', true);
+    }
+    acc += s.ms;
+  });
+  // label the fat bar
+  const fat = SEGS[0];
+  text(ctx, Math.round(fat.ms/total*100) + '% = one DB query. Fix that first (add an index).',
+    o.w*0.5, o.h*0.82, COL.err, 11.5, 'center', true);
+  $('heroRead').innerHTML = heroReveal ?
+    'The "slow" logic everyone blamed: <b>8 ms (2.4%)</b>. The database query: <b>74%</b>. That is why you measure first.' :
+    'Total: <b>' + total + ' ms</b>. Most people would rewrite the business logic. Press reveal to see what that wins.';
+});
+$('heroReveal').addEventListener('click', () => { heroReveal = true; heroFig.draw(); });
+
+/* ============ WARM-UP: request = sum of parts ============ */
+fig('preCan', 0.22, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const parts = [
+    {n:'your app code', ms:25, col:COL.cpu},
+    {n:'database', ms:90, col:COL.err},
+    {n:'network', ms:35, col:COL.net}
+  ];
+  const total = 150;
+  const x0 = o.w*0.27, x1 = o.w*0.82;
+  parts.forEach((p,i) => {
+    const y = o.h*(0.16 + i*0.22);
+    const w = p.ms/total*(x1-x0);
+    text(ctx, p.n, x0-10, y, COL.dim, 11.5, 'right');
+    ctx.fillStyle = p.col; ctx.globalAlpha = 0.85;
+    ctx.fillRect(x0, y-8, w, 16); ctx.globalAlpha = 1;
+    mono(ctx, p.ms+' ms', x0+w+8, y, p.col, 11, 'left', true);
+  });
+  const yT = o.h*0.84;
+  lineAt(ctx, x0, yT-15, x1, yT-15, COL.axis, 1);
+  ctx.fillStyle = 'rgba(233,237,246,.14)';
+  ctx.fillRect(x0, yT-8, x1-x0, 16);
+  text(ctx, 'total', x0-10, yT, COL.text, 11.5, 'right', true);
+  mono(ctx, '25 + 90 + 35 = 150 ms', (x0+x1)/2, yT, COL.text, 10.5, 'center', true);
+});
+
+/* ============ CH2: N+1 ============ */
+let nqBatch = false;
+const nb = $('nqBtns');
+[['✗ naive (N+1)', false], ['✓ batched', true]].forEach((m,i) => {
+  const b = document.createElement('button');
+  b.textContent = m[0]; b.dataset.b = m[1];
+  if(!m[1]) b.classList.add('on');
+  b.addEventListener('click', () => {
+    nqBatch = m[1];
+    nb.querySelectorAll('button').forEach(x=>x.classList.toggle('on', (x.dataset.b==='true')===nqBatch));
+    nqFig.draw();
+  });
+  nb.appendChild(b);
+});
+const nqFig = fig('nqCan', 0.36, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const N = +$('nqN').value;
+  const RTT = 2; // ms per query
+  const naiveQ = N+1, batchQ = 2;
+  const naiveMs = naiveQ*RTT, batchMs = batchQ*RTT;
+  // draw query dots: label at left, dots on top line, counts on a second line below
+  function row(y, count, col, label, ms, dimmed){
+    ctx.globalAlpha = dimmed ? 0.45 : 1;
+    text(ctx, label, o.w*0.04, y, col, 11.5, 'left', true);
+    const perRow = 24, shown = Math.min(count, 48);
+    for(let i=0;i<shown;i++){
+      dot(ctx, o.w*0.28 + (i%perRow)*(o.w*0.027), y - 7 + Math.floor(i/perRow)*13, 3.2, col);
+    }
+    const line2 = y + 24;
+    if(count > shown) text(ctx, '+' + (count-shown) + ' more…', o.w*0.28, line2, col, 10, 'left');
+    mono(ctx, count + ' queries → ' + ms + ' ms', o.w*0.96, line2, col, 11.5, 'right', true);
+    ctx.globalAlpha = 1;
+  }
+  row(o.h*0.20, naiveQ, COL.err, 'N+1:', naiveMs, nqBatch);
+  row(o.h*0.58, batchQ, COL.ok, 'batched:', batchMs, !nqBatch);
+  text(ctx, 'each dot = one DB round trip (' + RTT + ' ms)', o.w*0.5, o.h*0.92, COL.dim, 11, 'center');
+  $('nqRead').innerHTML = 'Loading <b>' + N + '</b> comments. Naive: <b style="color:var(--err)">' + naiveQ +
+    '</b> queries = ' + naiveMs + ' ms. Batched: <b style="color:var(--ok)">2</b> queries = ' + batchMs +
+    ' ms — <b>' + Math.round(naiveMs/batchMs) + '× faster</b>.';
+});
+$('nqN').addEventListener('input', () => { $('nqNO').value = $('nqN').value; nqFig.draw(); });
+
+/* ============ CH3: Amdahl ============ */
+const amFig = fig('amCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const p = +$('amP').value/100, N = +$('amN').value;
+  const pl = 50, pr = 20, pt = 18, pb = 34;
+  const Nmax = 64, Smax = 20;
+  const X = n => pl + (n-1)/(Nmax-1)*(o.w-pl-pr);
+  const Y = s => pt + (1 - (s-1)/(Smax-1))*(o.h-pt-pb);
+  lineAt(ctx, pl, Y(1), o.w-pr, Y(1), COL.axis, 1);
+  lineAt(ctx, pl, pt, pl, Y(1), COL.axis, 1);
+  for(const s of [1,5,10,15,20]){ lineAt(ctx, pl, Y(s), o.w-pr, Y(s), COL.grid, 1); text(ctx, s+'×', pl-6, Y(s), COL.dim, 10, 'right'); }
+  for(const n of [16,32,48]) text(ctx, n, X(n), o.h-pb+13, COL.dim, 10.5, 'center');
+  text(ctx, 'cores →', o.w-pr, o.h-pb+13, COL.dim, 10.5, 'right');
+  text(ctx, 'speedup', pl+8, pt+8, COL.dim, 10.5);
+  // curves for a few p (stop plotting when a curve leaves the top of the chart)
+  const curves = [{p:0.5, col:COL.slate}, {p:0.9, col:COL.cpu}, {p:0.99, col:COL.ok}];
+  curves.forEach(c => {
+    ctx.strokeStyle = c.col; ctx.lineWidth = 1.8; ctx.globalAlpha = 0.5; ctx.beginPath();
+    let exitX = 0;
+    for(let n=1;n<=Nmax;n++){
+      const s = 1/((1-c.p) + c.p/n);
+      if(s > Smax){ exitX = X(n); break; }
+      if(n===1) ctx.moveTo(X(n), Y(s)); else ctx.lineTo(X(n), Y(s));
+    }
+    ctx.stroke(); ctx.globalAlpha = 1;
+    // ceiling
+    const ceil = 1/(1-c.p);
+    if(ceil <= Smax){ lineAt(ctx, pl, Y(ceil), o.w-pr, Y(ceil), c.col, 1, [3,4]);
+      text(ctx, 'p=' + c.p + ' ceiling ' + fmt(ceil,0) + '×', o.w-pr-4, Y(ceil)-8, c.col, 10, 'right'); }
+    else text(ctx, 'p=' + c.p + ' (off the chart)', exitX+6, pt+10, c.col, 10, 'left');
+  });
+  // selected point
+  const s = 1/((1-p) + p/N);
+  ctx.strokeStyle = COL.conc; ctx.lineWidth = 2.6; ctx.beginPath();
+  for(let n=1;n<=Nmax;n++){ const ss = 1/((1-p)+p/n); if(n===1) ctx.moveTo(X(n),Y(Math.min(Smax,ss))); else ctx.lineTo(X(n),Y(Math.min(Smax,ss))); }
+  ctx.stroke();
+  dot(ctx, X(N), Y(Math.min(Smax,s)), 6, COL.conc);
+  $('amRead').innerHTML = '<b>' + Math.round(p*100) + '%</b> of the work can be split, on <b>' + N +
+    '</b> cores → only <b>' + fmt(s,2) + '×</b> faster (not ' + N + '×). Best possible, ever: <b>' +
+    fmt(1/(1-p),1) + '×</b>. The unsplittable ' + Math.round((1-p)*100) + '% is the wall.';
+});
+$('amP').addEventListener('input', () => { $('amPO').value = $('amP').value + '%'; amFig.draw(); });
+$('amN').addEventListener('input', () => { $('amNO').value = $('amN').value; amFig.draw(); });
+
+/* ============ CH4: percentiles ============ */
+const pctFig = fig('pctCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  // log-normal-ish latency samples (deterministic)
+  const samples = [];
+  let s = 12345;
+  function rnd(){ s = (s*1664525+1013904223)>>>0; return s/4294967296; }
+  for(let i=0;i<4000;i++){
+    // box-muller → lognormal
+    const u1 = Math.max(1e-9, rnd()), u2 = rnd();
+    const z = Math.sqrt(-2*Math.log(u1))*Math.cos(TAU*u2);
+    samples.push(Math.exp(3.4 + 0.7*z)); // ms
+  }
+  samples.sort((a,b)=>a-b);
+  const mean = samples.reduce((a,b)=>a+b,0)/samples.length;
+  const p50 = samples[Math.floor(0.5*samples.length)];
+  const p95 = samples[Math.floor(0.95*samples.length)];
+  const p99 = samples[Math.floor(0.99*samples.length)];
+  const maxMs = 200;
+  const pl = 40, pr = 16, pt = 16, pb = 34;
+  const X = ms => pl + Math.min(1, ms/maxMs)*(o.w-pl-pr);
+  // histogram
+  const bins = 60;
+  const counts = new Array(bins).fill(0);
+  samples.forEach(v => { const b = Math.min(bins-1, Math.floor(v/maxMs*bins)); counts[b]++; });
+  const maxC = Math.max(...counts);
+  const yBase = o.h-pb;
+  counts.forEach((c,i) => {
+    const x = pl + i/bins*(o.w-pl-pr);
+    const h = c/maxC*(o.h-pt-pb);
+    ctx.fillStyle = 'rgba(91,200,245,.4)';
+    ctx.fillRect(x, yBase-h, (o.w-pl-pr)/bins-1, h);
+  });
+  lineAt(ctx, pl, yBase, o.w-pr, yBase, COL.axis, 1);
+  function marker(ms, col, lbl, up){
+    lineAt(ctx, X(ms), pt, X(ms), yBase, col, 1.8, [4,3]);
+    text(ctx, lbl + ' ' + Math.round(ms) + 'ms', X(ms)+4, pt+ (up?8:22), col, 10.5, 'left', true);
+  }
+  marker(p50, COL.ok, 'p50', true);
+  marker(mean, COL.cpu, 'mean', false);
+  marker(p95, COL.net, 'p95', true);
+  marker(p99, COL.err, 'p99', false);
+  for(const ms of [50,100,150,200]) text(ctx, ms+'ms', X(ms), yBase+13, COL.dim, 10, 'center');
+  $('pctRead').innerHTML = 'Half of all requests finish under <b>' + Math.round(p50) +
+    ' ms</b> (p50). The mean is <b>' + Math.round(mean) + ' ms</b> — dragged up by the tail. The slowest 1% wait <b style="color:var(--err)">' +
+    Math.round(p99) + ' ms or more</b>.';
+});
+
+sizeAll();
+})();
+</script>
+</body>
+</html>
