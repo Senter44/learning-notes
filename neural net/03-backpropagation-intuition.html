@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page 3 · Backpropagation, intuitively — the network's wish lists</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --act:#5bc8f5; --wt:#ffc94d; --grad:#7ee0a3; --cost:#ff7fb2;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  .kicker .swatch{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:baseline}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .duo{display:grid; grid-template-columns:1.1fr 1fr; gap:12px; align-items:start}
+  @media (max-width:740px){ .duo{grid-template-columns:1fr} }
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:4.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--grad); cursor:pointer}
+  input[type=range].t-a{accent-color:var(--act)} input[type=range].t-w{accent-color:var(--wt)}
+  input[type=range].t-c{accent-color:var(--cost)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover, button.play:focus-visible{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .formula{font-family:var(--serif); font-size:clamp(19px,3vw,25px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .formula sup{font-size:.62em} .formula sub{font-size:.62em}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-a{color:var(--act)} .c-w{color:var(--wt)} .c-g{color:var(--grad)} .c-c{color:var(--cost)}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13px; margin-top:0}
+  th,td{border:1px solid var(--line); padding:6px 8px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  td.dimrow{color:var(--faint)}
+  tr.avg td{color:var(--grad); font-weight:600; background:rgba(126,224,163,.06)}
+  .tablewrap{overflow-x:auto}
+  .decoder{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:22px}
+  .decoder h3{font-family:var(--serif); font-weight:400; font-size:22px}
+  .decoder .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 22px; margin-top:12px}
+  @media (max-width:740px){ .decoder .grid{grid-template-columns:1fr} }
+  .decoder .row{font-size:13.5px; color:var(--dim); border-left:2px solid var(--line); padding-left:12px}
+  .decoder .row b{color:var(--text); font-family:var(--serif)}
+  .bridge{background:linear-gradient(160deg, rgba(126,224,163,.10), rgba(91,200,245,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:38ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--grad)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
+  .legend span::before{content:"●"; margin-right:6px}
+  .lg-a::before{color:var(--act)} .lg-w::before{color:var(--wt)}
+  .lg-g::before{color:var(--grad)} .lg-c::before{color:var(--cost)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Neural nets</b>&nbsp;hub</a>
+  <a href="02-gradient-descent.html">←&nbsp;Page&nbsp;2</a>
+  <a href="#why">Why care</a>
+  <a href="#warmup">Warm-up</a>
+  <a href="#ch1"><b>1</b>&nbsp;Wishes</a>
+  <a href="#ch2"><b>2</b>&nbsp;Three routes</a>
+  <a href="#ch3"><b>3</b>&nbsp;Backward</a>
+  <a href="#ch4"><b>4</b>&nbsp;Average</a>
+  <a href="#ch5"><b>5</b>&nbsp;Mini-batch</a>
+  <a href="#recap">Recap</a>
+  <a href="04-backpropagation-calculus.html">Page&nbsp;4&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Neural nets path · page 3 of 10 · 3Blue1Brown ch. 3</div>
+  <h1>Backpropagation:<br>the network's wish lists</h1>
+  <p class="sub">Page 2 said learning = walk downhill on the cost surface. But who computes the
+  13,002-number gradient? <b>Backprop</b>: show the network one example, let every neuron say what it
+  <b>wishes</b> had happened, pass the wishes backward, average over all examples. That's the whole trick.</p>
+  <div class="legend" aria-hidden="true">
+    <span class="lg-a">activations (data flowing forward)</span><span class="lg-w">weights &amp; biases (knobs)</span>
+    <span class="lg-g">wishes / gradient (learning signal)</span><span class="lg-c">cost (how wrong)</span>
+  </div>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>The whole page in one loop</h3>
+    <span class="credit">forward: data · backward: wishes</span></div>
+  <canvas id="heroCan" aria-label="A small four-layer network: blue activations flow forward, the output is scored against the target, then green wish arrows sweep backward layer by layer" role="img"></canvas>
+  <div class="controls">
+    <button class="play" id="heroPlay" type="button">⏸ pause</button>
+  </div>
+  <div class="readout" id="heroRead"></div>
+  <p class="caption"><b class="c-a">Blue</b> flows forward: pixels → activations → a guess.
+  <b class="c-c">Pink</b> scores the guess against the truth. Then <b class="c-g">green</b> flows
+  backward: every neuron gets an arrow saying "the cost would drop if you'd been brighter ↑ (or dimmer ↓)".
+  Those arrows, turned into knob-nudges, ARE the gradient page 2 rolled downhill on.</p>
+</div>
+
+<section id="why">
+  <div class="kicker">Why this is everywhere</div>
+  <h2>Four things that are secretly this page</h2>
+  <div class="cards">
+    <div class="card"><div class="big">💬</div><h3>Every chatbot ever trained</h3>
+      <p>GPT-scale models learn by exactly this wish-bookkeeping — just with billions of knobs instead of 13,002. Nothing smarter happens during training.</p></div>
+    <div class="card"><div class="big">📱</div><h3>Face unlock &amp; photo search</h3>
+      <p>The net that spots your face was never programmed — it was nudged, one averaged wish list at a time, over millions of photos.</p></div>
+    <div class="card"><div class="big">⌨️</div><h3>Autocorrect that adapts</h3>
+      <p>Your keyboard's next-word guesser keeps taking tiny backprop steps on the phrases you actually type.</p></div>
+    <div class="card"><div class="big">⚡</div><h3>Why training needs GPUs</h3>
+      <p>One wish list per example, per step, for millions of examples — trillions of tiny nudge computations. Chapter 5 is why it's still affordable.</p></div>
+  </div>
+</section>
+
+<section id="warmup">
+  <div class="kicker"><span class="swatch" style="background:var(--grad)"></span>Warm-up · one step below (recap of page 2)</div>
+  <h2>The gradient is a to-do list for knobs</h2>
+  <p class="lead">One entry per knob: <b>"how much does the cost care about you?"</b> Big entry = touchy
+  knob, nudge it a lot; tiny entry = barely matters. Downhill = nudge every knob <b>against</b> its entry.
+  This page is about where those numbers come from.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Six knobs of the 13,002</h3><span class="credit">sensitivity number → nudge arrow</span></div>
+    <canvas id="preCan" aria-label="Six weight knobs, each with its cost-sensitivity number and a green arrow showing which way and how far to nudge it" role="img"></canvas>
+    <p class="caption">Same list twice: as <b>numbers</b> (∂C/∂w, how the cost reacts) and as
+    <b class="c-g">arrows</b> (the nudge: opposite sign, proportional size). Backprop's only job is
+    filling in this list — for all 13,002 knobs, cheaply.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker"><span class="swatch" style="background:var(--cost)"></span>Chapter 1 · one example, one wish list</div>
+  <h2>A "2" image wants 2 up — and everything else down</h2>
+  <p class="lead">Show the untrained net one image of a 2. The output layer is a mess. The training label
+  says exactly what it <b>wishes</b>: output-2 → 1, all others → 0. And wish strength is
+  <b>proportional to how wrong</b> each output is — the worst offenders get the loudest wishes.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Drag the bars — the wishes react</h3><span class="credit">wish = target − activation, live</span></div>
+    <canvas id="w1Can" aria-label="Ten output bars for digits zero to nine with green wish arrows pointing each bar toward its target value; arrow length grows with the error" role="img" style="touch-action:none; cursor:ns-resize"></canvas>
+    <div class="controls">
+      <span class="ctl">the image actually shows <input type="range" class="t-c" id="w1Digit" min="0" max="9" step="1" value="2"><output id="w1DigitO">2</output></span>
+      <button class="play" id="w1New" type="button">🎲 new untrained guess</button>
+    </div>
+    <div class="readout" id="w1Read"></div>
+    <p class="caption">Drag any bar (or reroll) and watch: an output that's nearly right gets a whisper of
+    a wish; an output that's badly wrong gets a shout. Change the label slider — <b>same bars, totally
+    different wish list</b>. The wishes belong to the (image, label) pair, not to the network alone.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker"><span class="swatch" style="background:var(--wt)"></span>Chapter 2 · granting a wish</div>
+  <h2>Three ways to brighten one neuron</h2>
+  <p class="lead">Say output-2 wishes to be brighter. Its value is σ(w·a + b), so there are exactly three
+  routes: <b>raise the bias</b>, <b>raise the weights</b> — most effective on connections from
+  <b class="c-a">bright</b> inputs — or <b>brighten the previous neurons</b> — most effective where the
+  <b class="c-w">weight</b> is big (and dim them where it's negative!).</p>
+  <div class="figure">
+    <div class="fighead"><h3>Pull each route separately</h3><span class="credit">z = w·a + b, recomputed live</span></div>
+    <canvas id="r3Can" aria-label="Three input neurons connected to one target neuron; sliders apply a bias nudge, weight nudges proportional to each input activation, and activation nudges proportional to each weight" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">route 1 · bias +ε <input type="range" class="t-w" id="r3B" min="0" max="0.6" step="0.02" value="0"><output id="r3BO">0.00</output></span>
+      <span class="ctl">route 2 · weights +ε·aᵢ <input type="range" class="t-w" id="r3W" min="0" max="0.6" step="0.02" value="0"><output id="r3WO">0.00</output></span>
+      <span class="ctl">route 3 · activations +ε·wᵢ <input type="range" class="t-a" id="r3A" min="0" max="0.6" step="0.02" value="0"><output id="r3AO">0.00</output></span>
+    </div>
+    <div class="readout" id="r3Read"></div>
+    <p class="caption">Route 2 is <b>"neurons that fire together, wire together"</b>: the weight from the
+    brightest input gets the biggest nudge, because that's where a weight change buys the most.
+    Route 3 is the strange one — the neuron can't reach back and edit other neurons, <b>but the wish
+    still gets written down</b>. That wish is what chapter 3 passes backward. (Note a₂'s weight is
+    negative: route 3 wishes it <b>dimmer</b>.)</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker"><span class="swatch" style="background:var(--grad)"></span>Chapter 3 · the backward wave</div>
+  <h2>Every output votes; each layer sums its votes; repeat</h2>
+  <p class="lead">Output-2 wants some layer-2 neurons brighter; output-7 wants some of the <b>same</b>
+  neurons dimmer. No neuron gets its way alone — <b>add up all the votes</b> and layer 2 has its own
+  wish list. Now recurse: layer 2's wishes vote on layer 1. That backward recursion is the "back" in backprop.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Watch the wishes travel — then interrogate a neuron</h3><span class="credit">votes summed live from the real weights</span></div>
+    <canvas id="bwCan" aria-label="A four-layer network where green wish arrows appear at the output and sweep backward layer by layer; selecting a hidden neuron highlights the individual votes it receives from the layer after it" role="img"></canvas>
+    <div class="controls">
+      <button class="play" id="bwReplay" type="button">↺ replay the wave</button>
+      <button class="play" id="bwStep" type="button">⏭ step</button>
+      <span class="ctl">inspect a layer-2 neuron <input type="range" id="bwSel" min="0" max="6" step="1" value="0"><output id="bwSelO">off</output></span>
+    </div>
+    <div class="readout" id="bwRead"></div>
+    <p class="caption">Slide "inspect" to any layer-2 neuron: solid <b class="c-g">green</b> edges are
+    outputs voting "brighten", dashed ones vote "dim" — the net wish is just their sum. The pixel layer
+    gets wishes too, but you can't repaint the training image; its wishes only mattered as bookkeeping
+    on the way to the <b class="c-w">weight</b> nudges.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker"><span class="swatch" style="background:var(--grad)"></span>Chapter 4 · average the wish lists</div>
+  <h2>One example shouts; the gradient is the choir's average</h2>
+  <p class="lead">A lone "2" image would warp the net into a 2-detector. So collect <b>every</b> training
+  example's wish list for <b>every</b> knob, and average. That averaged column IS ∇C — the exact arrow
+  page 2 rolled downhill on.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Same data, two costumes</h3><span class="credit">picture = table, entry by entry</span></div>
+    <div class="duo">
+      <div><canvas id="avCan" aria-label="For three weights, each training example's wish drawn as a faint arrow on a number line, with the bold average arrow on top" role="img"></canvas></div>
+      <div class="tablewrap"><table id="avTable" aria-label="Table of each example's wish per weight, with the average row at the bottom"></table></div>
+    </div>
+    <div class="controls">
+      <span class="ctl">examples included <input type="range" id="avN" min="2" max="8" step="1" value="8"><output id="avNO">8</output></span>
+    </div>
+    <p class="caption">Each faint arrow = one example's wish for that weight (one <b>row</b> of the table).
+    They disagree — that's normal. The bold <b class="c-g">average</b> (the green table row) is the only
+    thing the knob ever feels. Slide the count down and watch the average twitch: few examples = a
+    jumpy, opinionated estimate.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch5">
+  <div class="chapnum" aria-hidden="true">5</div>
+  <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Chapter 5 · mini-batches (recap of page 2's drunk man)</div>
+  <h2>Don't poll everyone — poll a random handful</h2>
+  <p class="lead">Averaging <b>all</b> examples for every single step is slow. A random mini-batch's
+  average is a noisy but honest estimate — roughly the right direction, computed thousands of times
+  faster. That's <b>stochastic</b> gradient descent.</p>
+  <div class="figure">
+    <div class="fighead"><h3>True average vs a random batch</h3><span class="credit">64 wish lists for two knobs, resampled live</span></div>
+    <canvas id="sgCan" aria-label="Sixty-four faint per-example gradient arrows for two weights, the bold true average arrow, and a dashed mini-batch estimate arrow that changes on each resample" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">batch size <input type="range" class="t-a" id="sgK" min="1" max="32" step="1" value="8"><output id="sgKO">8</output></span>
+      <button class="play" id="sgNew" type="button">🎲 draw a new batch</button>
+    </div>
+    <div class="readout" id="sgRead"></div>
+    <p class="caption">Every faint arrow is one example's opinion about knobs (w<sub>a</sub>, w<sub>b</sub>).
+    Batch of 1 → the dashed estimate lurches anywhere. Batch of 32 → it hugs the true arrow. Each
+    training step only needs "roughly downhill" — noisy-but-fast wins.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Backprop is not magic — it's <b>careful bookkeeping</b>: every neuron's wishes,
+    passed backward as votes, averaged over the data. The ledger's total is the gradient.</p>
+    <p style="margin-top:14px"><a href="04-backpropagation-calculus.html" style="color:var(--grad)">Page 4 makes the ledger exact — with the chain rule →</a></p>
+  </div>
+
+  <div class="decoder">
+    <h3>Jargon decoder — different costumes, one idea</h3>
+    <div class="grid">
+      <div class="row"><b>Backpropagation</b> — computing every knob's wish efficiently, output layer first, then backward. "Propagate the error backward" = pass the votes.</div>
+      <div class="row"><b>δ, "the error signal"</b> — textbook name for a neuron's wish: how much the cost would drop if its input sum nudged up.</div>
+      <div class="row"><b>∂C/∂w, ∇C</b> — one knob's sensitivity; the full 13,002-entry wish list. Backprop fills it in; gradient descent (page 2) uses it.</div>
+      <div class="row"><b>"Fire together, wire together"</b> — chapter 2's route 2: weight nudges scale with the incoming activation. An old neuroscience slogan, echoed in the algebra.</div>
+      <div class="row"><b>SGD</b> — stochastic gradient descent: descend using mini-batch estimates instead of the full average (chapter 5).</div>
+      <div class="row"><b>Mini-batch / epoch</b> — one random handful of examples / one full pass through all of them, handful by handful.</div>
+      <div class="row"><b>Learning rate η</b> — how far you actually move along the wishes each step. Too big: overshoot. Too small: forever.</div>
+      <div class="row"><b>Chain rule</b> — the calculus that turns "pass the votes backward" into exact formulas. That's the whole of page 4.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>One example writes a wish list</b>: push the true output up, the rest down — loudness ∝ wrongness. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Three routes grant a wish</b>: bias, weights (∝ incoming activation), previous activations (∝ weight). (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Wishes travel backward as summed votes</b>, layer by layer — that recursion is backprop. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>The gradient = the average wish list</b> over all training examples. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+    <li><b>Mini-batches approximate the average</b> — noisy, fast, good enough: SGD. (<a href="#ch5" style="color:var(--dim)">ch. 5</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">What this page left out</h3>
+  <p class="caption">Everything here was <b>intuition</b>: the votes were weighted only by the raw weights,
+  not by the exact σ-slope factors a real implementation multiplies in — the precise recipe
+  (∂C/∂w = ∂z/∂w · ∂a/∂z · ∂C/∂a) is <b>page 4</b>. Also skipped: the learning-rate schedule, why
+  backprop is cheap (it reuses shared sub-results instead of re-deriving each knob), and modern
+  activation functions (ReLU) that change the slopes but not the story.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">neural nets hub</a></span>
+    <span class="pill"><a href="02-gradient-descent.html" style="color:var(--dim)">← page 2</a> · <a href="04-backpropagation-calculus.html" style="color:var(--dim)">page 4 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Neural nets path · page 3 · 3Blue1Brown "Backpropagation, intuitively" · built 2026-08-18.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {a:'#5bc8f5', w:'#ffc94d', g:'#7ee0a3', c:'#ff7fb2',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', faint:'#6b7896', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300;
+    const asp = (typeof o.aspect === 'function') ? o.aspect(w) : o.aspect;
+    const h = Math.max(120, Math.round(w * asp));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function tagText(ctx, s, x, y, color, size, bold){
+  ctx.font = (bold ? '600 ' : '') + size + 'px system-ui, sans-serif';
+  const tw = ctx.measureText(s).width;
+  ctx.fillStyle = 'rgba(15,22,38,.86)';
+  ctx.fillRect(x - tw/2 - 4, y - size*0.75, tw + 8, size*1.5);
+  text(ctx, s, x, y, color, size, 'center', bold);
+}
+function arrow(ctx, x0, y0, x1, y1, color, width, dash){
+  lineAt(ctx, x0, y0, x1, y1, color, width || 2, dash);
+  const ang = Math.atan2(y1 - y0, x1 - x0), L = Math.min(9, 3.4 + (width || 2) * 1.8);
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - L * Math.cos(ang - 0.44), y1 - L * Math.sin(ang - 0.44));
+  ctx.lineTo(x1 - L * Math.cos(ang + 0.44), y1 - L * Math.sin(ang + 0.44));
+  ctx.closePath(); ctx.fill();
+}
+const fmt = (v, d) => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+const fmtU = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const sig = z => 1/(1+Math.exp(-z));
+const anims = [];
+let lastT = null;
+function loop(ts){
+  if(lastT !== null){
+    const dt = Math.min(0.05, (ts - lastT) / 1000);
+    for(const a of anims) if(a.playing){ a.t += dt; if(a.step) a.step(dt); a.o.draw(); }
+  }
+  lastT = ts; requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ===== the shared toy network (used by hero + chapter 3) — all values COMPUTED ===== */
+const NET = (function(){
+  const r = mulberry32(20260818);
+  const sizes = [8, 6, 6, 4];
+  const W = [], B = [];
+  for(let l = 1; l < 4; l++){
+    const Wl = [], Bl = [];
+    for(let k = 0; k < sizes[l]; k++){
+      const row = [];
+      for(let j = 0; j < sizes[l-1]; j++) row.push((r()*2-1)*1.6);
+      Wl.push(row); Bl.push((r()*2-1)*0.8);
+    }
+    W.push(Wl); B.push(Bl);
+  }
+  const a = [[]];
+  for(let j = 0; j < 8; j++) a[0].push(0.1 + r()*0.8);
+  for(let l = 1; l < 4; l++){
+    const al = [];
+    for(let k = 0; k < sizes[l]; k++){
+      let z = B[l-1][k];
+      for(let j = 0; j < sizes[l-1]; j++) z += W[l-1][k][j]*a[l-1][j];
+      al.push(sig(z));
+    }
+    a.push(al);
+  }
+  const target = 2, y = [0,0,0,0]; y[target] = 1;
+  const wish = [null, null, null, null];
+  wish[3] = a[3].map((v,k) => y[k]-v);
+  for(let l = 3; l >= 2; l--){
+    const prev = [];
+    for(let j = 0; j < sizes[l-1]; j++){
+      let s = 0;
+      for(let k = 0; k < sizes[l]; k++) s += W[l-1][k][j]*wish[l][k];
+      prev.push(s);
+    }
+    wish[l-1] = prev;
+  }
+  const wn = wish.map(ws => {
+    if(!ws) return null;
+    const m = Math.max(...ws.map(Math.abs)) || 1;
+    return ws.map(v => v/m);
+  });
+  let cost = 0; for(let k = 0; k < 4; k++) cost += (a[3][k]-y[k])*(a[3][k]-y[k]);
+  return {sizes, W, B, a, y, target, wish, wn, cost};
+})();
+function netPos(o){
+  const fr = o.w < 560 ? [0.09, 0.35, 0.60, 0.80] : [0.10, 0.365, 0.63, 0.875];
+  const xs = fr.map(f => f*o.w);
+  const P = [];
+  for(let l = 0; l < 4; l++){
+    const n = NET.sizes[l], col = [];
+    for(let k = 0; k < n; k++){
+      const t = n === 1 ? 0.5 : k/(n-1);
+      col.push({x: xs[l], y: o.h*(0.15 + 0.70*t)});
+    }
+    P.push(col);
+  }
+  return P;
+}
+function drawNeuron(ctx, x, y, r, act, revealed){
+  ctx.strokeStyle = 'rgba(154,167,196,.55)'; ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
+  if(revealed){
+    ctx.fillStyle = 'rgba(91,200,245,' + (0.10 + 0.85*act).toFixed(3) + ')';
+    ctx.beginPath(); ctx.arc(x, y, r-1.2, 0, TAU); ctx.fill();
+  }
+}
+function drawWishArrow(ctx, x, y, wnVal, len){
+  if(Math.abs(wnVal) < 0.03) { dot(ctx, x, y, 1.5, 'rgba(126,224,163,.5)'); return; }
+  const L = wnVal*len;
+  arrow(ctx, x, y + L/2, x, y - L/2, COL.g, 1.8);
+}
+
+/* ================= HERO — forward data, backward wishes ================= */
+const HERO = {t: 7.6};   // start fully revealed = meaningful static default
+const heroFig = fig('heroCan', w => w < 560 ? 0.74 : 0.5, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const P = netPos(o), t = HERO.t % 8;
+  const fwdSeg = Math.min(3, t/1.2);            // 0..3 over 0..3.6s
+  const costOn = t >= 3.6;
+  const bwProg = Math.max(0, Math.min(3, (t-4.4)/1.0));  // wish reveal 0..3 over 4.4..7.4
+  // edges
+  ctx.strokeStyle = 'rgba(200,215,255,.06)'; ctx.lineWidth = 1;
+  for(let l = 0; l < 3; l++)
+    for(const pj of P[l]) for(const pk of P[l+1]){
+      ctx.beginPath(); ctx.moveTo(pj.x, pj.y); ctx.lineTo(pk.x, pk.y); ctx.stroke();
+    }
+  // forward pulse dots
+  const seg = Math.floor(fwdSeg), p = fwdSeg - seg;
+  if(seg < 3 && p > 0.02){
+    for(const pj of P[seg]) for(const pk of P[seg+1]){
+      dot(ctx, pj.x + (pk.x-pj.x)*p, pj.y + (pk.y-pj.y)*p, 1.7, 'rgba(91,200,245,.55)');
+    }
+  }
+  // backward pulse dots
+  const bseg = Math.floor(bwProg), bp = bwProg - bseg;
+  if(t >= 4.4 && bseg < 3 && bp > 0.02){
+    const lFrom = 3 - bseg, lTo = lFrom - 1;
+    if(lTo >= 0)
+      for(const pk of P[lFrom]) for(const pj of P[lTo]){
+        dot(ctx, pk.x + (pj.x-pk.x)*bp, pk.y + (pj.y-pk.y)*bp, 1.7, 'rgba(126,224,163,.6)');
+      }
+  }
+  // neurons
+  for(let l = 0; l < 4; l++){
+    const revealed = l <= fwdSeg + 1e-6 || l === 0;
+    for(let k = 0; k < NET.sizes[l]; k++){
+      const q = P[l][k];
+      drawNeuron(ctx, q.x, q.y, l === 3 ? 10 : 8, NET.a[l][k], revealed);
+    }
+  }
+  // wish arrows appear at the output after the cost flash, then travel backward
+  if(t >= 3.9){
+    for(let l = 3; l >= 1; l--){
+      if(bwProg < 3 - l) continue;
+      for(let k = 0; k < NET.sizes[l]; k++){
+        const q = P[l][k];
+        drawWishArrow(ctx, q.x + (l === 3 ? Math.min(30, o.w*0.045) : 16), q.y, NET.wn[l][k], 22);
+      }
+    }
+  }
+  // output targets + cost
+  const narrow = o.w < 560;
+  for(let k = 0; k < 4; k++){
+    const q = P[3][k];
+    text(ctx, 'want ' + NET.y[k], o.w - 6, q.y, NET.y[k] ? COL.g : COL.faint, narrow ? 9.5 : 10.5, 'right', NET.y[k] === 1);
+  }
+  text(ctx, 'activations →', o.w*0.05, o.h*0.05, COL.a, 11.5, 'left', true);
+  text(ctx, '← wishes', o.w - 6, o.h*0.05, COL.g, 11.5, 'right', true);
+  text(ctx, 'pixels (8 of 784 shown)', P[0][0].x - 6, o.h - 10, COL.faint, 10, 'left');
+  if(costOn) text(ctx, 'cost C = ' + fmtU(NET.cost, 2), o.w - 6, o.h - 10, COL.c, 12, 'right', true);
+});
+(function(){
+  const a = {o: heroFig, playing: !reduced, t: 0, step: dt => { HERO.t += dt; }};
+  const b = $('heroPlay');
+  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing){ HERO.t = 7.6; heroFig.draw(); } });
+  upd(); anims.push(a);
+})();
+$('heroRead').innerHTML = 'this run, computed live: cost C = <b>' + fmtU(NET.cost, 3) +
+  '</b> · loudest output wish: <b>output ' + NET.target + ', ' + fmt(NET.wish[3][NET.target], 2) +
+  '</b> ("brighten!") · every green arrow above is a real summed vote, not decoration';
+
+/* ================= WARM-UP — gradient as a to-do list ================= */
+const PRE = [1.8, -0.6, 0.1, -1.4, 0.3, -0.05];
+fig('preCan', w => w < 560 ? 0.52 : 0.34, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const n = PRE.length, narrow = o.w < 560;
+  const gut = narrow ? 54 : 78;
+  const colW = (o.w - gut - 8)/n;
+  const maxAbs = Math.max(...PRE.map(Math.abs));
+  const yNum = o.h*0.10, yArr = o.h*0.38, yKnob = o.h*0.78, yNudge = o.h*0.945;
+  text(ctx, '∂C/∂w', gut - 10, yNum, COL.dim, 10, 'right');
+  text(ctx, 'nudge', gut - 10, yArr, COL.g, 10, 'right');
+  text(ctx, 'knob', gut - 10, yKnob, COL.w, 10, 'right');
+  for(let i = 0; i < n; i++){
+    const cx = gut + colW*i + colW/2;
+    // sensitivity number (how much the cost cares)
+    text(ctx, fmt(PRE[i], 2), cx, yNum, COL.text, narrow ? 10 : 11.5, 'center');
+    // nudge arrow = MINUS the sensitivity (step downhill)
+    const L = (-PRE[i]/maxAbs)*o.h*0.40;
+    if(Math.abs(L) > 3) arrow(ctx, cx, yArr + L/2, cx, yArr - L/2, COL.g, 2.2);
+    else dot(ctx, cx, yArr, 2, COL.g);
+    text(ctx, fmt(-PRE[i], 2), cx, yArr + o.h*0.255, COL.g, narrow ? 9.5 : 10.5, 'center');
+    // the knob itself
+    ctx.strokeStyle = 'rgba(255,201,77,.85)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, yKnob, 9, 0, TAU); ctx.stroke();
+    lineAt(ctx, cx, yKnob, cx + 6.5*Math.cos(-1.1 + i*0.8), yKnob + 6.5*Math.sin(-1.1 + i*0.8), COL.w, 2);
+    text(ctx, 'w' + (i+1), cx, yNudge, COL.dim, 10, 'center');
+  }
+});
+
+/* ================= CH1 — one example's wish list ================= */
+const W1 = {
+  digit: 2,
+  acts: [0.28, 0.45, 0.62, 0.81, 0.07, 0.33, 0.05, 0.72, 0.11, 0.24],
+  rng: mulberry32(424242)
+};
+const w1Fig = fig('w1Can', w => w < 560 ? 0.62 : 0.52, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const x0 = 34, x1 = o.w - 10, y0 = 24, y1 = o.h - 44;
+  const H = y1 - y0, colW = (x1 - x0)/10;
+  // axis
+  lineAt(ctx, x0, y0, x0, y1, COL.axis, 1); lineAt(ctx, x0, y1, x1, y1, COL.axis, 1);
+  for(const v of [0, 0.5, 1]){
+    const yy = y1 - v*H;
+    lineAt(ctx, x0, yy, x1, yy, COL.grid, 1, [3, 4]);
+    text(ctx, v.toFixed(1), x0 - 5, yy, COL.faint, 10, 'right');
+  }
+  let cost = 0, loud = 0, loudV = 0;
+  for(let i = 0; i < 10; i++){
+    const a = W1.acts[i], y = i === W1.digit ? 1 : 0, wish = y - a;
+    cost += wish*wish;
+    if(Math.abs(wish) > Math.abs(loudV)){ loudV = wish; loud = i; }
+    const cx = x0 + colW*i + colW/2, bw = colW*0.46;
+    const top = y1 - a*H;
+    // bar
+    ctx.fillStyle = i === W1.digit ? 'rgba(91,200,245,.85)' : 'rgba(91,200,245,.45)';
+    ctx.fillRect(cx - bw/2, top, bw, y1 - top);
+    // target tick
+    const ty = y1 - y*H;
+    lineAt(ctx, cx - colW*0.42, ty, cx + colW*0.42, ty, i === W1.digit ? COL.c : 'rgba(255,127,178,.45)', 1.6, [4, 3]);
+    // wish arrow
+    if(Math.abs(wish) > 0.015){
+      const ay1 = Math.max(y0 - 4, Math.min(y1 + 4, top - wish*H));
+      arrow(ctx, cx, top, cx, ay1, COL.g, 2);
+    }
+    // labels
+    text(ctx, String(i), cx, y1 + 12, i === W1.digit ? COL.text : COL.dim, 11.5, 'center', i === W1.digit);
+    text(ctx, fmt(wish, 2).replace('0.', '.'), cx, y1 + 27, COL.g, 9.5, 'center');
+  }
+  text(ctx, 'activation', x0 + 6, y0 - 10, COL.a, 10.5, 'left');
+  text(ctx, '– – target', x1 - 4, y0 - 10, COL.c, 10.5, 'right');
+  $('w1Read').innerHTML = 'cost of this example: <b style="color:var(--cost)">C = ' + fmtU(cost, 3) +
+    '</b> · loudest wish: <b>output ' + loud + ' → ' + fmt(loudV, 2) +
+    '</b> · quiet wishes are outputs already close to their dashed target';
+});
+function w1SetFromEvent(e){
+  const r = w1Fig.c.getBoundingClientRect();
+  const x = e.clientX - r.left, y = e.clientY - r.top;
+  const x0 = 34, x1 = w1Fig.w - 10, y0 = 24, y1 = w1Fig.h - 44;
+  const i = Math.max(0, Math.min(9, Math.floor((x - x0)/((x1 - x0)/10))));
+  W1.acts[i] = Math.max(0.01, Math.min(0.99, (y1 - y)/(y1 - y0)));
+  w1Fig.draw();
+}
+let w1Drag = false;
+w1Fig.c.addEventListener('pointerdown', e => { w1Drag = true; w1Fig.c.setPointerCapture(e.pointerId); w1SetFromEvent(e); });
+w1Fig.c.addEventListener('pointermove', e => { if(w1Drag) w1SetFromEvent(e); });
+w1Fig.c.addEventListener('pointerup', () => { w1Drag = false; });
+$('w1Digit').addEventListener('input', () => {
+  W1.digit = +$('w1Digit').value; $('w1DigitO').value = W1.digit; w1Fig.draw();
+});
+$('w1New').addEventListener('click', () => {
+  for(let i = 0; i < 10; i++) W1.acts[i] = 0.03 + W1.rng()*0.92;
+  w1Fig.draw();
+});
+
+/* ================= CH2 — three routes to brighten one neuron ================= */
+const R3 = {a: [0.90, 0.50, 0.05], w: [1.0, -0.5, 2.0], b: -0.3};
+function r3Z(w, a, b){ let z = b; for(let i = 0; i < 3; i++) z += w[i]*a[i]; return z; }
+const r3Fig = fig('r3Can', w => w < 560 ? 0.68 : 0.44, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const narrow = o.w < 560;
+  const eb = +$('r3B').value, ew = +$('r3W').value, ea = +$('r3A').value;
+  const z0 = r3Z(R3.w, R3.a, R3.b), a0 = sig(z0);
+  const wNew = R3.w.map((w, i) => w + ew*R3.a[i]);
+  const aNew = R3.a.map((a, i) => Math.max(0, Math.min(1, a + ea*R3.w[i])));
+  const zAll = r3Z(wNew, aNew, R3.b + eb), aAll = sig(zAll);
+  const lx = o.w*(narrow ? 0.27 : 0.20), rx = o.w*(narrow ? 0.70 : 0.74), ry = o.h*0.50;
+  const lys = [0.22, 0.50, 0.78].map(f => f*o.h);
+  // edges
+  for(let i = 0; i < 3; i++){
+    const wv = wNew[i];
+    ctx.strokeStyle = COL.w; ctx.lineWidth = 0.8 + 2.6*Math.abs(wv);
+    ctx.setLineDash(wv < 0 ? [6, 5] : []);
+    ctx.globalAlpha = 0.75;
+    ctx.beginPath(); ctx.moveTo(lx, lys[i]); ctx.lineTo(rx, ry); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.setLineDash([]);
+    const mx = lx + (rx - lx)*0.44, my = lys[i] + (ry - lys[i])*0.44;
+    tagText(ctx, 'w' + '₁₂₃'[i] + ' = ' + fmt(R3.w[i], 2), mx, my - 10, COL.w, 10.5);
+    if(ew > 0) tagText(ctx, 'Δw = ε·a' + '₁₂₃'[i] + ' = ' + fmt(ew*R3.a[i], 2), mx, my + 7, COL.g, 10);
+  }
+  // input neurons
+  for(let i = 0; i < 3; i++){
+    drawNeuron(ctx, lx, lys[i], 15, aNew[i], true);
+    text(ctx, 'a' + '₁₂₃'[i] + ' = ' + fmtU(R3.a[i], 2), lx - 20, lys[i] - 6, COL.a, 11, 'right');
+    if(ea > 0) text(ctx, 'Δ ' + fmt(ea*R3.w[i], 2), lx - 20, lys[i] + 10, COL.g, 10, 'right');
+  }
+  // target neuron
+  drawNeuron(ctx, rx, ry, 21, aAll, true);
+  tagText(ctx, 'wants to be brighter ↑', rx, ry - 36, COL.g, 11, true);
+  text(ctx, 'a = σ(z) = ' + fmtU(aAll, 3), rx, ry + 38, COL.text, 12, 'center', true);
+  text(ctx, 'z = ' + fmtU(zAll, 3), rx, ry + 54, COL.dim, 10.5, 'center');
+  // bias tag
+  text(ctx, 'bias b = ' + fmtU(R3.b, 2) + (eb > 0 ? '  (+' + eb.toFixed(2) + ')' : ''), rx, o.h*0.13, eb > 0 ? COL.g : COL.w, 11, 'center');
+  const dB = sig(z0 + eb) - a0;
+  const dW = sig(r3Z(R3.w.map((w, i) => w + ew*R3.a[i]), R3.a, R3.b)) - a0;
+  const dA = sig(r3Z(R3.w, R3.a.map((a, i) => Math.max(0, Math.min(1, a + ea*R3.w[i]))), R3.b)) - a0;
+  $('r3Read').innerHTML = 'start: a = <b>' + fmtU(a0, 3) + '</b> · route 1 alone: Δa = <b>' + fmt(dB, 3) +
+    '</b> · route 2 alone: Δa = <b>' + fmt(dW, 3) + '</b> · route 3 alone: Δa = <b>' + fmt(dA, 3) +
+    '</b> · all together: a = <b style="color:var(--grad)">' + fmtU(aAll, 3) + '</b>';
+});
+for(const [id, out] of [['r3B', 'r3BO'], ['r3W', 'r3WO'], ['r3A', 'r3AO']])
+  $(id).addEventListener('input', () => { $(out).value = (+$(id).value).toFixed(2); r3Fig.draw(); });
+
+/* ================= CH3 — the backward wave ================= */
+const BW = {prog: 2, sel: 0};   // prog 0..2 (fully revealed by default), sel 0 = off
+const bwFig = fig('bwCan', w => w < 560 ? 0.8 : 0.55, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const P = netPos(o);
+  // edges
+  ctx.strokeStyle = 'rgba(200,215,255,.06)'; ctx.lineWidth = 1;
+  for(let l = 0; l < 3; l++)
+    for(const pj of P[l]) for(const pk of P[l+1]){
+      ctx.beginPath(); ctx.moveTo(pj.x, pj.y); ctx.lineTo(pk.x, pk.y); ctx.stroke();
+    }
+  // inspected neuron's vote edges (layer 3 → selected layer-2 neuron)
+  if(BW.sel > 0){
+    const j = BW.sel - 1, q = P[2][j];
+    const votes = NET.W[2].map((row, k) => row[j]*NET.wish[3][k]);
+    const vMax = Math.max(...votes.map(Math.abs)) || 1;
+    votes.forEach((v, k) => {
+      const pk = P[3][k];
+      ctx.strokeStyle = COL.g; ctx.lineWidth = 0.8 + 3.2*Math.abs(v)/vMax;
+      ctx.setLineDash(v < 0 ? [5, 5] : []);
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath(); ctx.moveTo(pk.x, pk.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.setLineDash([]);
+    });
+    ctx.strokeStyle = COL.g; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(q.x, q.y, 13, 0, TAU); ctx.stroke();
+    const net = votes.reduce((s, v) => s + v, 0);
+    $('bwRead').innerHTML = 'neuron ' + BW.sel + ' (layer 2) receives votes: ' +
+      votes.map(v => '<b>' + fmt(v, 2) + '</b>').join(' · ') +
+      ' → net <b style="color:var(--grad)">' + fmt(net, 2) + '</b> → its wish: ' +
+      (net >= 0 ? '"brighten"' : '"dim"');
+  } else {
+    $('bwRead').innerHTML = 'layer-2 wishes, summed from all output votes: ' +
+      NET.wish[2].map(v => '<b>' + fmt(v, 2) + '</b>').join(' · ') +
+      ' — one number per neuron, computed from the real weights above';
+  }
+  // traveling vote dots while the wave is in flight
+  const seg = Math.floor(BW.prog), p = BW.prog - seg;
+  if(BW.prog < 2 && p > 0.02){
+    const lFrom = 3 - seg, lTo = lFrom - 1;
+    for(const pk of P[lFrom]) for(const pj of P[lTo]){
+      dot(ctx, pk.x + (pj.x-pk.x)*p, pk.y + (pj.y-pk.y)*p, 1.7, 'rgba(126,224,163,.6)');
+    }
+  }
+  // neurons
+  for(let l = 0; l < 4; l++)
+    for(let k = 0; k < NET.sizes[l]; k++){
+      const q = P[l][k];
+      drawNeuron(ctx, q.x, q.y, l === 3 ? 10 : 8, NET.a[l][k], true);
+    }
+  // wish arrows by reveal progress: output always, layer2 at prog>=1, layer1 at prog>=2
+  for(let l = 3; l >= 1; l--){
+    if(BW.prog < 3 - l) continue;
+    for(let k = 0; k < NET.sizes[l]; k++){
+      const q = P[l][k];
+      drawWishArrow(ctx, q.x + (l === 3 ? Math.min(30, o.w*0.045) : 16), q.y, NET.wn[l][k], 22);
+    }
+  }
+  for(let k = 0; k < 4; k++)
+    text(ctx, 'want ' + NET.y[k], o.w - 6, P[3][k].y, NET.y[k] ? COL.g : COL.faint, o.w < 560 ? 9.5 : 10.5, 'right', NET.y[k] === 1);
+  text(ctx, 'pixels', P[0][0].x, o.h - 10, COL.faint, 10, 'left');
+  text(ctx, 'layer 1', P[1][0].x, o.h - 10, COL.faint, 10, 'center');
+  text(ctx, 'layer 2', P[2][0].x, o.h - 10, COL.faint, 10, 'center');
+  text(ctx, 'outputs', P[3][0].x, o.h - 10, COL.faint, 10, 'center');
+  const stage = BW.prog >= 2 ? 'wave complete: every neuron has its wish' :
+    BW.prog >= 1 ? 'layer 2 has its wishes — voting on layer 1…' : 'outputs voting on layer 2…';
+  text(ctx, stage, o.w/2, o.h*0.055, COL.g, 11.5, 'center', true);
+});
+anims.push({o: bwFig, playing: true, t: 0,
+  step: dt => { if(BW.prog < 2) BW.prog = Math.min(2, BW.prog + dt*0.55); }});
+$('bwReplay').addEventListener('click', () => { BW.prog = reduced ? 2 : 0; bwFig.draw(); });
+$('bwStep').addEventListener('click', () => {
+  BW.prog = BW.prog >= 2 ? 0 : Math.min(2, Math.floor(BW.prog + 1e-6) + 1);
+  bwFig.draw();
+});
+$('bwSel').addEventListener('input', () => {
+  BW.sel = +$('bwSel').value;
+  $('bwSelO').value = BW.sel === 0 ? 'off' : String(BW.sel);
+  bwFig.draw();
+});
+
+/* ================= CH4 — average the wish lists ================= */
+const AV = (function(){
+  const r = mulberry32(77);
+  const labels = ['2', '7', '0', '4', '2', '9', '5', '1'];
+  const trueW = [0.42, -0.18, 0.05];
+  const rows = labels.map(() => trueW.map(t => t + (r()*2-1)*0.45));
+  return {labels, rows};
+})();
+function avMeans(n){
+  const m = [0, 0, 0];
+  for(let e = 0; e < n; e++) for(let j = 0; j < 3; j++) m[j] += AV.rows[e][j]/n;
+  return m;
+}
+const avFig = fig('avCan', 0.62, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const n = +$('avN').value, means = avMeans(n);
+  const maxAbs = Math.max(0.9, ...AV.rows.flat().map(Math.abs));
+  const cx = o.w*0.52, span = o.w*0.40;
+  for(let j = 0; j < 3; j++){
+    const y = o.h*(0.18 + 0.30*j);
+    lineAt(ctx, cx - span, y, cx + span, y, COL.grid, 1);
+    lineAt(ctx, cx, y - 9, cx, y + 9, COL.axis, 1);
+    text(ctx, 'w' + '¹²³'[j], cx - span - 8, y, COL.w, 12, 'right', true);
+    text(ctx, '0', cx, y + 17, COL.faint, 9.5, 'center');
+    for(let e = 0; e < n; e++){
+      const v = AV.rows[e][j];
+      arrow(ctx, cx, y - 6 + (e%3)*2 - 2, cx + (v/maxAbs)*span, y - 6 + (e%3)*2 - 2, 'rgba(126,224,163,.28)', 1.4);
+    }
+    arrow(ctx, cx, y, cx + (means[j]/maxAbs)*span, y, COL.g, 3);
+    text(ctx, fmt(means[j], 2), cx + (means[j]/maxAbs)*span + (means[j] >= 0 ? 14 : -14),
+      y - 12, COL.g, 10.5, means[j] >= 0 ? 'left' : 'right', true);
+  }
+  text(ctx, 'faint = one example\'s wish · bold = average of ' + n, o.w/2, o.h - 12, COL.dim, 11, 'center');
+});
+function avTable(){
+  const n = +$('avN').value, means = avMeans(n);
+  let html = '<thead><tr><th>example</th><th>wish for w¹</th><th>w²</th><th>w³</th></tr></thead><tbody>';
+  AV.rows.forEach((row, e) => {
+    const off = e >= n ? ' class="dimrow"' : '';
+    html += '<tr><td' + off + '>a "' + AV.labels[e] + '"</td>' +
+      row.map(v => '<td' + off + '>' + fmt(v, 2) + '</td>').join('') + '</tr>';
+  });
+  html += '<tr class="avg"><td>average (' + n + ')</td>' +
+    means.map(v => '<td>' + fmt(v, 2) + '</td>').join('') + '</tr></tbody>';
+  $('avTable').innerHTML = html;
+}
+$('avN').addEventListener('input', () => { $('avNO').value = $('avN').value; avTable(); avFig.draw(); });
+avTable();
+
+/* ================= CH5 — mini-batch estimate ================= */
+const SG = (function(){
+  const r = mulberry32(90210);
+  const pts = [];
+  for(let e = 0; e < 64; e++){
+    pts.push([0.5 + (r()+r()+r()-1.5)*0.55, 0.25 + (r()+r()+r()-1.5)*0.55]);
+  }
+  const mean = [0, 0];
+  for(const p of pts){ mean[0] += p[0]/64; mean[1] += p[1]/64; }
+  return {pts, mean, pick: mulberry32(1234), batch: []};
+})();
+function sgResample(){
+  const k = +$('sgK').value, idx = [];
+  const pool = SG.pts.map((_, i) => i);
+  for(let i = 0; i < k; i++){
+    const j = Math.floor(SG.pick()*pool.length);
+    idx.push(pool.splice(j, 1)[0]);
+  }
+  SG.batch = idx;
+}
+const sgFig = fig('sgCan', 0.6, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const ox = o.w*0.32, oy = o.h*0.60, sc = Math.min(o.w, o.h)*0.46;
+  lineAt(ctx, 10, oy, o.w - 10, oy, COL.grid, 1);
+  lineAt(ctx, ox, 10, ox, o.h - 10, COL.grid, 1);
+  text(ctx, 'wish for w_a →', o.w - 12, oy + 13, COL.faint, 10, 'right');
+  const px = p => ({x: ox + p[0]*sc, y: oy - p[1]*sc});
+  for(let i = 0; i < 64; i++){
+    const q = px(SG.pts[i]);
+    const inB = SG.batch.includes(i);
+    lineAt(ctx, ox, oy, q.x, q.y, inB ? 'rgba(91,200,245,.5)' : 'rgba(126,224,163,.13)', inB ? 1.6 : 1);
+    dot(ctx, q.x, q.y, inB ? 2.6 : 1.6, inB ? COL.a : 'rgba(126,224,163,.35)');
+  }
+  // batch mean
+  const k = SG.batch.length;
+  const bm = [0, 0];
+  for(const i of SG.batch){ bm[0] += SG.pts[i][0]/k; bm[1] += SG.pts[i][1]/k; }
+  const qm = px(SG.mean), qb = px(bm);
+  arrow(ctx, ox, oy, qm.x, qm.y, COL.g, 3.4);
+  arrow(ctx, ox, oy, qb.x, qb.y, COL.a, 2.4, [7, 5]);
+  // fixed legend (labels at the arrow tips collide — keep them here)
+  ctx.fillStyle = 'rgba(15,22,38,.82)'; ctx.fillRect(8, 6, 186, 46);
+  lineAt(ctx, 16, 19, 42, 19, COL.g, 3.4); text(ctx, 'true average (all 64)', 48, 19, COL.g, 11, 'left', true);
+  lineAt(ctx, 16, 39, 42, 39, COL.a, 2.4, [6, 4]); text(ctx, 'mini-batch estimate', 48, 39, COL.a, 11, 'left', true);
+  const wbY = Math.max(oy - sc + 6, 62);
+  ctx.fillStyle = 'rgba(15,22,38,.82)'; ctx.fillRect(ox + 2, wbY - 8, 82, 16);
+  text(ctx, '↑ wish for w_b', ox + 6, wbY, COL.faint, 10, 'left');
+  const angT = Math.atan2(SG.mean[1], SG.mean[0]), angB = Math.atan2(bm[1], bm[0]);
+  let dAng = Math.abs(angT - angB)*180/Math.PI; if(dAng > 180) dAng = 360 - dAng;
+  $('sgRead').innerHTML = 'batch estimate: (<b>' + fmt(bm[0], 2) + '</b>, <b>' + fmt(bm[1], 2) +
+    '</b>) vs true (<b>' + fmt(SG.mean[0], 2) + '</b>, <b>' + fmt(SG.mean[1], 2) +
+    '</b>) · direction off by <b>' + fmtU(dAng, 1) + '°</b> — press 🎲 a few times, then raise the batch size';
+});
+$('sgK').addEventListener('input', () => { $('sgKO').value = $('sgK').value; sgResample(); sgFig.draw(); });
+$('sgNew').addEventListener('click', () => { sgResample(); sgFig.draw(); });
+sgResample();
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

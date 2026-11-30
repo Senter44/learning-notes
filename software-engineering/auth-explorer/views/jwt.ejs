@@ -1,0 +1,248 @@
+<%- include('partials/head', { title: 'JWT / Bearer' }) %>
+<%- include('partials/nav', { active: 'jwt' }) %>
+
+<main class="main-content">
+  <div class="page-header">
+    <h1>&#128196; JWT / Bearer Token Authentication</h1>
+    <span class="badge badge-token">Stateless Token</span>
+  </div>
+
+  <!-- How it works -->
+  <section class="card explain-card">
+    <h2>How It Works</h2>
+    <p>A JWT is a <strong>self-contained, signed token</strong> — the server can verify it without any database lookup.</p>
+
+    <div class="jwt-anatomy">
+      <div class="jwt-part header-part">
+        <div class="jwt-part-label">HEADER</div>
+        <pre>{"alg":"HS256","typ":"JWT"}</pre>
+        <div class="jwt-part-desc">Algorithm + token type</div>
+      </div>
+      <div class="jwt-dot">.</div>
+      <div class="jwt-part payload-part">
+        <div class="jwt-part-label">PAYLOAD</div>
+        <pre>{"sub":"alice","name":"Alice Johnson","role":"admin","iat":1234,"exp":5678}</pre>
+        <div class="jwt-part-desc">Claims (user data)</div>
+      </div>
+      <div class="jwt-dot">.</div>
+      <div class="jwt-part sig-part">
+        <div class="jwt-part-label">SIGNATURE</div>
+        <pre>HMACSHA256(base64(header)+"."+base64(payload), secret)</pre>
+        <div class="jwt-part-desc">Tamper-proof seal</div>
+      </div>
+    </div>
+
+    <div class="info-box tip">
+      &#128161; <strong>Stateless:</strong> The server doesn't store tokens — it just verifies the signature.
+      Any server with the same secret can verify any token. Great for microservices!
+    </div>
+  </section>
+
+  <!-- Section 1: Get a JWT -->
+  <section class="card demo-card">
+    <h2>1&#65038; Get a JWT</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Username</label>
+        <input id="username" type="text" value="alice" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="password" type="password" value="password123" />
+      </div>
+      <button id="btn-login" class="btn-primary">Get Token</button>
+    </div>
+
+    <div id="token-display-section" class="hidden">
+      <h3>&#127921; Your JWT (color-coded by part)</h3>
+      <div class="token-display" id="token-colored"></div>
+      <div class="jwt-decoded-grid">
+        <div class="jwt-decoded-pane header-pane">
+          <div class="pane-label jwt-header-label">HEADER</div>
+          <pre id="decoded-header" class="inspector-pre"></pre>
+        </div>
+        <div class="jwt-decoded-pane payload-pane">
+          <div class="pane-label jwt-payload-label">PAYLOAD</div>
+          <pre id="decoded-payload" class="inspector-pre"></pre>
+        </div>
+        <div class="jwt-decoded-pane sig-pane">
+          <div class="pane-label jwt-sig-label">SIGNATURE</div>
+          <pre id="decoded-sig" class="inspector-pre"></pre>
+        </div>
+      </div>
+    </div>
+    <div id="login-result" class="result-box hidden"></div>
+  </section>
+
+  <!-- Section 2: Access Protected Route -->
+  <section class="card demo-card">
+    <h2>2&#65038; Access a Protected Route</h2>
+    <p>Uses the token from section 1. The server verifies the signature — no database call!</p>
+    <div style="display:flex; gap:0.75rem">
+      <button id="btn-protected" class="btn-secondary">Access Protected Route</button>
+      <button id="btn-clear-token" class="btn-outline">Clear Token</button>
+    </div>
+    <div id="protected-result" class="result-box hidden" style="margin-top:1rem"></div>
+  </section>
+
+  <!-- Section 3: Tamper Tester -->
+  <section class="card demo-card">
+    <h2>3&#65038; Tamper Tester</h2>
+    <p>Paste any JWT and see it decoded. Try changing the payload part and see exactly what error you get!</p>
+    <textarea id="tamper-input" class="token-textarea" placeholder='Paste a JWT here, e.g. eyJhbGci...
+Tip: change the middle section (payload) to see a signature verification failure!'></textarea>
+    <div style="display:flex; gap:0.75rem; margin-top:0.75rem">
+      <button id="btn-decode" class="btn-primary">Decode &amp; Verify</button>
+      <button id="btn-use-current" class="btn-outline">Use Current Token</button>
+    </div>
+    <div id="tamper-result" class="hidden" style="margin-top:1rem">
+      <div class="inspector-grid">
+        <div class="inspector-pane">
+          <div class="pane-label">DECODED CONTENT</div>
+          <pre id="tamper-decoded" class="inspector-pre"></pre>
+        </div>
+        <div class="inspector-pane">
+          <div class="pane-label">VERIFICATION RESULT</div>
+          <pre id="tamper-verify" class="inspector-pre"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Inspector -->
+  <section class="card inspector-card">
+    <h2>&#128269; HTTP Inspector</h2>
+    <div class="inspector-grid">
+      <div class="inspector-pane">
+        <div class="pane-label">REQUEST</div>
+        <pre id="req-display" class="inspector-pre">Click "Get Token" to see the Bearer token flow</pre>
+      </div>
+      <div class="inspector-pane">
+        <div class="pane-label">RESPONSE</div>
+        <pre id="res-display" class="inspector-pre"></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let currentToken = null;
+const reqDisplay = document.getElementById('req-display');
+const resDisplay = document.getElementById('res-display');
+
+function setInspector(method, url, headers, body, resStatus, resStatusText, resHeadersMap, resBody) {
+  const reqLines = [`${method} ${url} HTTP/1.1`, `Host: localhost:3002`];
+  for (const [k, v] of Object.entries(headers)) reqLines.push(`${k}: ${v}`);
+  if (body) reqLines.push('', JSON.stringify(body, null, 2));
+  reqDisplay.textContent = reqLines.join('\n');
+
+  const resLines = [`HTTP/1.1 ${resStatus} ${resStatusText}`];
+  resHeadersMap.forEach((v, k) => resLines.push(`${k}: ${v}`));
+  resLines.push('', JSON.stringify(resBody, null, 2));
+  resDisplay.textContent = resLines.join('\n');
+}
+
+function colorizeToken(token) {
+  const parts = token.split('.');
+  if (parts.length !== 3) return `<span>${token}</span>`;
+  return `<span class="jwt-header">${parts[0]}</span><span class="jwt-dot">.</span><span class="jwt-payload">${parts[1]}</span><span class="jwt-dot">.</span><span class="jwt-sig">${parts[2]}</span>`;
+}
+
+// Login / Get Token
+document.getElementById('btn-login').addEventListener('click', async () => {
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+
+  const res  = await fetch('/jwt/api/login', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ username, password }),
+  });
+  const data = await res.json();
+  setInspector('POST', '/jwt/api/login', {'Content-Type':'application/json'}, {username, password:'***'}, res.status, res.statusText, res.headers, data);
+
+  const loginResult = document.getElementById('login-result');
+  if (data.ok) {
+    currentToken = data.token;
+    // Show colored token
+    document.getElementById('token-colored').innerHTML = colorizeToken(data.token);
+    // Show decoded parts
+    document.getElementById('decoded-header').textContent  = JSON.stringify(data.decoded.header,  null, 2);
+    document.getElementById('decoded-payload').textContent = JSON.stringify(data.decoded.payload, null, 2);
+    document.getElementById('decoded-sig').textContent     = data.decoded.signature + '\n\n// This signature seals the header+payload.\n// Changing ANY byte in header or payload\n// invalidates this signature.';
+    document.getElementById('token-display-section').classList.remove('hidden');
+
+    loginResult.className = 'result-box success';
+    loginResult.textContent = `✓ Token issued! Valid for 15 minutes. Expires: ${new Date(data.decoded.payload.exp * 1000).toLocaleTimeString()}`;
+    loginResult.classList.remove('hidden');
+  } else {
+    loginResult.className = 'result-box error';
+    loginResult.textContent = `✗ ${data.error} — ${data.hint}`;
+    loginResult.classList.remove('hidden');
+  }
+});
+
+// Access Protected
+document.getElementById('btn-protected').addEventListener('click', async () => {
+  if (!currentToken) {
+    document.getElementById('protected-result').className = 'result-box error';
+    document.getElementById('protected-result').textContent = 'No token! Login first in section 1.';
+    document.getElementById('protected-result').classList.remove('hidden');
+    return;
+  }
+
+  const res  = await fetch('/jwt/api/protected', {
+    headers: { 'Authorization': `Bearer ${currentToken}` },
+  });
+  const data = await res.json();
+  setInspector('GET', '/jwt/api/protected', {'Authorization': `Bearer ${currentToken.slice(0,20)}...`}, null, res.status, res.statusText, res.headers, data);
+
+  const r = document.getElementById('protected-result');
+  r.className = data.ok ? 'result-box success' : 'result-box error';
+  r.innerHTML = data.ok
+    ? `&#10003; Access granted to <strong>${data.name}</strong> (role: ${data.role})<br><small>Expires: ${data.tokenInfo?.expiresAt}</small>`
+    : `&#10007; ${data.error}: ${data.message}<br><small>${data.hint}</small>`;
+  r.classList.remove('hidden');
+});
+
+document.getElementById('btn-clear-token').addEventListener('click', () => {
+  currentToken = null;
+  document.getElementById('token-display-section').classList.add('hidden');
+  document.getElementById('protected-result').className = 'result-box hidden';
+});
+
+document.getElementById('btn-use-current').addEventListener('click', () => {
+  if (currentToken) document.getElementById('tamper-input').value = currentToken;
+});
+
+// Tamper Tester
+document.getElementById('btn-decode').addEventListener('click', async () => {
+  const token = document.getElementById('tamper-input').value.trim();
+  if (!token) return;
+
+  const res  = await fetch('/jwt/api/decode', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ token }),
+  });
+  const data = await res.json();
+
+  document.getElementById('tamper-decoded').textContent = JSON.stringify({
+    header:  data.header,
+    payload: data.payload,
+  }, null, 2);
+
+  const verifyPre = document.getElementById('tamper-verify');
+  if (data.valid) {
+    verifyPre.textContent = '✓ VALID\n\n' + data.explanation;
+    verifyPre.style.color = '#22c55e';
+  } else if (data.error) {
+    verifyPre.textContent = `✗ INVALID\n\nType: ${data.error.type}\nMessage: ${data.error.message}\nHint: ${data.error.hint}\n\n${data.explanation}`;
+    verifyPre.style.color = '#ff4d6d';
+  }
+
+  document.getElementById('tamper-result').classList.remove('hidden');
+});
+</script>
+
+<%- include('partials/foot') %>

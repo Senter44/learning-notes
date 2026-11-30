@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What I'm learning — Thanasorn Techasen</title>
+<meta name="description" content="Visual, interactive learning notes by Thanasorn Techasen: software engineering, neural nets, quantum computing, electronics, EM waves and more.">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c1322;--panel:#131b2e;--panel2:#0f1626;--line:rgba(200,215,255,.10);
+  --text:#e9edf6;--muted:#9aa7c4;--faint:#6b7896;
+  --c1:#5bc8f5;--c2:#ffc94d;--c3:#7ee0a3;--c4:#ff7fb2;--c5:#c39bff;--c6:#ffa06e;--c7:#8fb2ff;
+  --radius:14px;--maxw:1080px;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --serif:Georgia,Cambria,"Times New Roman",serif;
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55;font-size:16px}
+main{max-width:var(--maxw);margin:0 auto;padding:64px 20px 72px}
+.kicker{font-size:.78rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--c2)}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.05;margin:12px 0 14px}
+.lede{color:var(--muted);max-width:60ch;font-size:1.08rem}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:44px}
+.card{grid-column:span 2;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;
+  background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:var(--radius);padding:20px 20px 18px;transition:transform .18s ease,background .18s ease}
+.card.wide{grid-column:span 3}
+.card:hover,.card:focus-visible{transform:translateY(-3px);background:var(--panel2)}
+.card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.card .meta{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.card h2{font-family:var(--serif);font-weight:400;font-size:1.45rem;line-height:1.15}
+.card p{color:var(--muted);font-size:.93rem}
+.card .go{margin-top:auto;padding-top:6px;font-size:.85rem;color:var(--text)}
+.sub{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.sub a{font-size:.8rem;color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.sub a:hover,.sub a:focus-visible{color:var(--text);background:var(--panel2)}
+footer{max-width:var(--maxw);margin:0 auto;padding:0 20px 48px;color:var(--faint);font-size:.85rem;display:flex;gap:18px;flex-wrap:wrap}
+footer a{color:var(--muted)}
+@media(max-width:860px){.card,.card.wide{grid-column:span 3}}
+@media(max-width:560px){.card,.card.wide{grid-column:span 6}}
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Learning notes · Thanasorn Techasen</p>
+  <h1>What I'm curious about</h1>
+  <p class="lede">Visual, interactive pages I build while learning something new — staged paths from first principles up, with diagrams, worked examples and small hands-on labs.</p>
+
+  <section class="grid" aria-label="Topics">
+    <a class="card wide" style="--accent:var(--c1)" href="software-engineering/">
+      <span class="meta">18 stages · labs</span>
+      <h2>Software Engineering</h2>
+      <p>From computer fundamentals to system design, plus an API battle arena (REST, GraphQL, gRPC, SOAP, tRPC) and an auth explorer.</p>
+      <span class="go">Open the path →</span>
+    </a>
+    <a class="card wide" style="--accent:var(--c5)" href="neural%20net/">
+      <span class="meta">10-part series</span>
+      <h2>Neural Nets</h2>
+      <p>Gradient descent, backpropagation, transformers, attention, how LLMs store facts, and diffusion image generation.</p>
+      <span class="go">Open the series →</span>
+    </a>
+    <a class="card" style="--accent:var(--c3)" href="compression-is-intelligence/">
+      <span class="meta">5-part series</span>
+      <h2>Compression is Intelligence</h2>
+      <p>Entropy, cross-entropy and KL divergence — and why predicting well means compressing well.</p>
+      <span class="go">Open the series →</span>
+    </a>
+    <a class="card" style="--accent:var(--c4)" href="quantum-computing/">
+      <span class="meta">13 stages</span>
+      <h2>Quantum Computing</h2>
+      <p>Classical CS and physics, qubits, gates, algorithms, error correction, hardware and quantum vs encryption.</p>
+      <span class="go">Open the path →</span>
+    </a>
+    <a class="card" style="--accent:var(--c2)" href="electronic-circuits/">
+      <span class="meta">15 stages</span>
+      <h2>Electronic Circuits</h2>
+      <p>Circuit theory, diodes, BJTs, MOSFETs, CMOS, op-amps, feedback, oscillators and analog IC design.</p>
+      <span class="go">Open the path →</span>
+    </a>
+    <a class="card wide" style="--accent:var(--c6)" href="EM%20wave/">
+      <span class="meta">Staged path</span>
+      <h2>Electromagnetic Waves</h2>
+      <p>Electrostatics to Maxwell's equations, transmission lines, waveguides, antennas, optics and a glimpse of QED.</p>
+      <span class="go">Open the path →</span>
+    </a>
+    <div class="card wide" style="--accent:var(--c7)">
+      <span class="meta">Infographics</span>
+      <h2>Visual field guides</h2>
+      <p>One-page guides to transforms and randomness.</p>
+      <nav class="sub" aria-label="Infographics">
+        <a href="infographics/fourier-and-laplace.html">Fourier &amp; Laplace</a>
+        <a href="infographics/fourier.html">Fourier transform</a>
+        <a href="infographics/laplace.html">Laplace transform</a>
+        <a href="infographics/stochastic.html">Stochastic calculus</a>
+      </nav>
+    </div>
+  </section>
+</main>
+<footer>
+  <span>© 2026 Thanasorn Techasen</span>
+  <a href="https://senter44.github.io/thanasorn-techasen/">Portfolio ↗</a>
+  <a href="https://github.com/Senter44">GitHub ↗</a>
+</footer>
+</body>
+</html>

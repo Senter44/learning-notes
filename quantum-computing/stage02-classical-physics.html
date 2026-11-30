@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 2 · Classical physics — oscillations, waves, interference</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --a0:#5bc8f5; --a1:#ff7fb2; --prob:#ffc94d; --ph:#c39bff;
+    --cls:#ffa06e; --ent:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--prob); cursor:pointer}
+  input[type=range].t-ph{accent-color:var(--ph)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:38ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ent)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Quantum</b>&nbsp;hub</a>
+  <a href="stage01-classical-cs.html">←&nbsp;Stage&nbsp;1</a>
+  <a href="#ch1"><b>1</b>&nbsp;Waves</a>
+  <a href="#ch2"><b>2</b>&nbsp;Interference</a>
+  <a href="#ch3"><b>3</b>&nbsp;Standing waves</a>
+  <a href="#recap">Recap</a>
+  <a href="stage03-modern-physics.html">Stage&nbsp;3&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Quantum computing path · stage 2 of 13</div>
+  <h1>Oscillations &amp; waves:<br>the physics quantum will recycle</h1>
+  <p class="sub">Quantum mechanics is built out of two classical habits: <b>things that
+  oscillate go in circles</b> (phase), and <b>waves add up</b> (interference). Learn these
+  two pictures well and stage 4 will feel half-familiar.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>Simple harmonic motion — a circle in disguise</h3><span class="credit">every oscillation hides a rotating arrow</span></div>
+    <canvas id="heroCan" aria-label="A dot moving around a circle on the left, and its vertical shadow tracing a sine wave in time on the right" role="img"></canvas>
+    <div class="controls">
+      <button class="play" id="heroPlay">▶ play</button>
+      <span class="ctl">frequency <input type="range" id="heroF" min="20" max="120" step="5" value="60"><output id="heroFO">0.60 Hz</output></span>
+    </div>
+    <p class="caption">A mass on a spring, a pendulum, a swaying bridge — all trace a sine.
+    And every sine is <b>the shadow of a dot going around a circle</b>. The dot's angle is
+    called the <b>phase</b> (purple). In quantum mechanics every state carries exactly this kind of
+    rotating phase — stage 4, chapter 4. Same circle, new job.</p>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="big">🌀</div><h3>Phase = angle</h3>
+      <p>"Where in the cycle are you?" — one angle answers it. Qubits carry a phase angle too.</p></div>
+    <div class="card"><div class="big">🌊</div><h3>Waves add</h3>
+      <p>Two waves in the same place just sum. That innocent fact becomes quantum's entire super-power.</p></div>
+    <div class="card"><div class="big">🎸</div><h3>Boxes quantize</h3>
+      <p>Confine a wave and only special frequencies survive — the seed of "energy levels."</p></div>
+    <div class="card"><div class="big">⚡</div><h3>EM already done</h3>
+      <p>Basic electromagnetism? You built a whole path for it — see the EM wave suite in docs.</p></div>
+  </div>
+</header>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker">Chapter 1 · waves</div>
+  <h2>A wave is an oscillation that travels</h2>
+  <p class="lead">y = A·sin(kx − ωt). Three numbers describe it: amplitude A (how tall),
+  wavelength λ (how long), frequency f (how fast). They obey <b>v = f·λ</b>.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The traveling wave machine</h3><span class="credit">v = f·λ, computed live</span></div>
+    <canvas id="wvCan" aria-label="A sine wave traveling to the right, with wavelength and amplitude marked by arrows" role="img"></canvas>
+    <div class="controls">
+      <button class="play" id="wvPlay">▶ play</button>
+      <span class="ctl">frequency f <input type="range" id="wvF" min="5" max="30" step="1" value="10"><output id="wvFO">1.0 Hz</output></span>
+      <span class="ctl">wavelength λ <input type="range" id="wvL" min="10" max="40" step="1" value="20"><output id="wvLO">2.0 m</output></span>
+    </div>
+    <div class="readout" id="wvRead"></div>
+    <p class="caption">Watch one crest: it moves <b>one wavelength per period</b> — that IS
+    v = fλ. In stage 3, de Broglie will hand every particle a wavelength, and this whole
+    toolkit comes along for the ride.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker">Chapter 2 · superposition &amp; interference ★ the big one</div>
+  <h2>Waves add — and sometimes cancel</h2>
+  <p class="lead">Put two waves in the same place and the medium simply adds them, point by
+  point. Slide the phase difference between these two equal waves and watch the sum.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The interference mixer</h3><span class="credit">wave 1 + wave 2 = ?</span></div>
+    <canvas id="ifCan" aria-label="Two sine waves and their sum below; when in phase the sum is double height, when opposite the sum is flat zero" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">phase difference Δφ <input type="range" class="t-ph" id="ifPh" min="0" max="360" step="5" value="0"><output id="ifPhO">0°</output></span>
+    </div>
+    <div class="readout" id="ifRead"></div>
+    <p class="caption">Δφ = 0°: crests meet crests → <b>double</b> (constructive). Δφ = 180°:
+    crest meets trough → <b>zero</b> (destructive). Two real waves can add up to <b>nothing</b>.
+    Quantum algorithms (stage 8) are choreography that makes every <b>wrong answer</b>
+    interfere destructively — this slider is the whole trick.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker">Chapter 3 · confinement quantizes</div>
+  <h2>Trap a wave, get a menu</h2>
+  <p class="lead">Pin a string at both ends. Only waves whose half-wavelengths fit exactly
+  survive — mode 1, 2, 3… Nothing in between. A <b>continuous</b> string, a <b>discrete</b> menu.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Standing waves on a string (L = 1 m, v = 100 m/s)</h3><span class="credit">why guitars play notes, and atoms have levels</span></div>
+    <canvas id="swCan" aria-label="A vibrating string showing standing wave modes; higher mode numbers add more humps and nodes" role="img"></canvas>
+    <div class="controls">
+      <button class="play" id="swPlay">▶ play</button>
+      <span class="ctl">mode n <input type="range" id="swN" min="1" max="6" step="1" value="2"><output id="swNO">2</output></span>
+    </div>
+    <div class="readout" id="swRead"></div>
+    <p class="caption">fₙ = n·v/(2L): allowed frequencies come in integer steps — the word
+    <b>"quantum" means exactly this menu-ness</b>. In stage 3 the Bohr atom, and in stage 4
+    the Schrödinger equation, are "electron waves trapped around a nucleus" — same
+    fitting-condition, deeper theory.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Phase is an angle. Waves add and cancel. Trapped waves come in
+    integer modes. Now watch these three innocent facts <b>break physics</b> —</p>
+    <p style="margin-top:14px"><a href="stage03-modern-physics.html" style="color:var(--ent)">Stage 3: modern physics — where the classical story cracks →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>Every oscillation is a circle's shadow</b>; the angle is the phase. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>v = fλ</b> — a crest travels one wavelength per period. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Waves superpose</b>: Δφ = 0 doubles, Δφ = 180° annihilates. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Confined waves are quantized</b>: fₙ = n·v/2L, integer menu only. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 2 topics)</span></h3>
+  <p class="caption">Covered: <b>oscillations</b> · <b>waves</b> · <b>energy and momentum</b>
+  (carried by every wave — amplitude² sets energy; that square returns as the Born rule).
+  Pointed elsewhere: <b>Newtonian mechanics</b> (any first-year text) and
+  <b>electromagnetism</b> — you already built the entire <b>EM wave path</b> in this
+  workspace; its stages 3–6 are this roadmap item, done properly.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">quantum hub</a></span>
+    <span class="pill"><a href="stage01-classical-cs.html" style="color:var(--dim)">← stage 1</a> · <a href="stage03-modern-physics.html" style="color:var(--dim)">stage 3 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Quantum computing path · stage 2 · built 2026-07-12.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {a0:'#5bc8f5', a1:'#ff7fb2', prob:'#ffc94d', ph:'#c39bff', cls:'#ffa06e',
+  ent:'#7ee0a3', err:'#ff6b6b', slate:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+function mkAnim(o, btnId, step){
+  const btn = $(btnId);
+  let on = false, raf = 0, tp = 0;
+  function loop(ts){
+    if(!tp) tp = ts;
+    const dt = Math.min(0.05, (ts - tp)/1000); tp = ts;
+    step(dt); o.draw(); raf = requestAnimationFrame(loop);
+  }
+  function set(v){
+    on = v; btn.textContent = on ? '⏸ pause' : '▶ play';
+    cancelAnimationFrame(raf); tp = 0;
+    if(on) raf = requestAnimationFrame(loop);
+  }
+  btn.addEventListener('click', () => set(!on));
+  if(!RM) set(true);
+  return {set};
+}
+
+/* ============ HERO: SHM circle + sine ============ */
+let hT = 0.7;
+const heroFig = fig('heroCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const f = +$('heroF').value/100;
+  const cx = o.w*0.17, cy = o.h*0.5, R = Math.min(o.h*0.32, o.w*0.11);
+  const th = TAU * f * hT;
+  ctx.strokeStyle = COL.grid; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+  lineAt(ctx, cx-R-8, cy, cx+R+8, cy, COL.grid, 1);
+  // phase arm
+  const px = cx + R*Math.cos(-th), py = cy + R*Math.sin(-th);
+  lineAt(ctx, cx, cy, px, py, COL.ph, 2.4);
+  dot(ctx, px, py, 6, COL.ph);
+  ctx.strokeStyle = COL.ph; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(cx, cy, R*0.34, 0, -th, true); ctx.stroke();
+  text(ctx, 'phase θ', cx + R*0.42, cy - R*0.4, COL.ph, 11.5, 'left', true);
+  text(ctx, 'the circle', cx, cy + R + 16, COL.dim, 11.5, 'center');
+  // projection line
+  const x0 = o.w*0.32;
+  lineAt(ctx, px, py, x0, py, COL.ghost, 1, [4,4]);
+  // sine trace: y(t') for t' in [t-window, t]
+  const win = 4;
+  lineAt(ctx, x0, cy, o.w-14, cy, COL.grid, 1);
+  ctx.strokeStyle = COL.a0; ctx.lineWidth = 2.4; ctx.beginPath();
+  const N = 240;
+  for(let i=0;i<=N;i++){
+    const tt = hT - (i/N)*win;
+    const x = x0 + (i/N)*(o.w-14-x0);
+    const y = cy + R*Math.sin(-TAU*f*tt);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  dot(ctx, x0, py, 5.5, COL.a0);
+  text(ctx, 'its shadow vs time  →  a sine wave', (x0+o.w)/2, o.h*0.1, COL.a0, 12, 'center', true);
+  text(ctx, 'time →', o.w-16, cy+14, COL.dim, 10.5, 'right');
+});
+mkAnim(heroFig, 'heroPlay', dt => { hT += dt; });
+$('heroF').addEventListener('input', () => { $('heroFO').value = fmt(+$('heroF').value/100,2) + ' Hz'; heroFig.draw(); });
+
+/* ============ CH1: traveling wave ============ */
+let wT = 0;
+const wvFig = fig('wvCan', 0.4, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const f = +$('wvF').value/10;          // Hz
+  const lam = +$('wvL').value/10;        // m
+  const v = f*lam;
+  const cy = o.h*0.46, A = o.h*0.26;
+  const xmax = 8;                        // meters shown
+  const X = xm => 14 + xm/xmax*(o.w-28);
+  lineAt(ctx, 14, cy, o.w-14, cy, COL.grid, 1);
+  ctx.strokeStyle = COL.a0; ctx.lineWidth = 2.6; ctx.beginPath();
+  const N = 300;
+  for(let i=0;i<=N;i++){
+    const xm = i/N*xmax;
+    const y = cy - A*Math.sin(TAU*(xm/lam - f*wT));
+    if(i===0) ctx.moveTo(X(xm), y); else ctx.lineTo(X(xm), y);
+  }
+  ctx.stroke();
+  // marked crest: solve for crest position x = lam*(0.25 + f*t) shifted into view
+  let xc = lam*(0.25 + f*wT) % xmax; if(xc < 0) xc += xmax;
+  dot(ctx, X(xc), cy - A, 6, COL.prob);
+  text(ctx, 'watch this crest', X(xc), cy - A - 14, COL.prob, 11, 'center', true);
+  // wavelength bracket
+  const bx0 = X(1), bx1 = X(1+lam), by = cy + A + 14;
+  lineAt(ctx, bx0, by, bx1, by, COL.ent, 1.6);
+  lineAt(ctx, bx0, by-5, bx0, by+5, COL.ent, 1.6);
+  lineAt(ctx, bx1, by-5, bx1, by+5, COL.ent, 1.6);
+  text(ctx, 'λ = ' + fmt(lam,1) + ' m', (bx0+bx1)/2, by+13, COL.ent, 11.5, 'center', true);
+  $('wvRead').innerHTML = 'v = f·λ = ' + fmt(f,1) + ' Hz × ' + fmt(lam,1) + ' m = <b>' +
+    fmt(v,2) + ' m/s</b> — the crest covers one λ every 1/f = ' + fmt(1/f,2) + ' s.';
+});
+mkAnim(wvFig, 'wvPlay', dt => { wT += dt; });
+$('wvF').addEventListener('input', () => { $('wvFO').value = fmt(+$('wvF').value/10,1) + ' Hz'; wvFig.draw(); });
+$('wvL').addEventListener('input', () => { $('wvLO').value = fmt(+$('wvL').value/10,1) + ' m'; wvFig.draw(); });
+
+/* ============ CH2: interference ============ */
+const ifFig = fig('ifCan', 0.52, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const dphi = +$('ifPh').value * Math.PI/180;
+  const rows = [
+    {cy:o.h*0.18, A:o.h*0.10, ph:0, col:COL.a0, lbl:'wave 1'},
+    {cy:o.h*0.45, A:o.h*0.10, ph:dphi, col:COL.ph, lbl:'wave 2 (shifted Δφ)'},
+  ];
+  const k = 3; // cycles across
+  for(const r of rows){
+    lineAt(ctx, 14, r.cy, o.w-14, r.cy, COL.grid, 1);
+    ctx.strokeStyle = r.col; ctx.lineWidth = 2.2; ctx.beginPath();
+    for(let i=0;i<=300;i++){
+      const u = i/300, x = 14 + u*(o.w-28);
+      const y = r.cy - r.A*Math.sin(TAU*k*u + r.ph);
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    text(ctx, r.lbl, 18, r.cy - r.A - 10, r.col, 11.5, 'left', true);
+  }
+  // sum
+  const sy = o.h*0.78, A = o.h*0.10;
+  lineAt(ctx, 14, sy, o.w-14, sy, COL.grid, 1);
+  // amplitude of sum = 2cos(dphi/2)
+  const sumAmp = 2*Math.cos(dphi/2);
+  ctx.strokeStyle = COL.prob; ctx.lineWidth = 2.8; ctx.beginPath();
+  for(let i=0;i<=300;i++){
+    const u = i/300, x = 14 + u*(o.w-28);
+    const y = sy - A*(Math.sin(TAU*k*u) + Math.sin(TAU*k*u + dphi));
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  text(ctx, 'sum', 18, sy - 2.15*A - 10, COL.prob, 11.5, 'left', true);
+  lineAt(ctx, 14, o.h*0.62, o.w-14, o.h*0.62, COL.axis, 1);
+  text(ctx, '+', o.w/2, o.h*0.615, COL.dim, 15, 'center', true);
+  const mag = Math.abs(sumAmp);
+  $('ifRead').innerHTML = 'Δφ = <b>' + $('ifPh').value + '°</b> → sum amplitude = 2·cos(Δφ/2) = <b>' +
+    fmt(mag,2) + '×</b> a single wave. ' +
+    (mag > 1.9 ? '<b style="color:var(--ent)">Constructive — they reinforce.</b>' :
+     mag < 0.12 ? '<b style="color:var(--err)">Destructive — two waves, zero result.</b>' :
+     'Partial interference.');
+});
+$('ifPh').addEventListener('input', () => { $('ifPhO').value = $('ifPh').value + '°'; ifFig.draw(); });
+
+/* ============ CH3: standing waves ============ */
+let sT = 0;
+const swFig = fig('swCan', 0.4, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const n = +$('swN').value;
+  const L = 1, v = 100;                 // m, m/s
+  const fn = n*v/(2*L);                 // Hz
+  const cy = o.h*0.44, A = o.h*0.26;
+  const x0 = o.w*0.08, x1 = o.w*0.92;
+  // walls
+  lineAt(ctx, x0, cy-A-12, x0, cy+A+12, COL.slate, 3);
+  lineAt(ctx, x1, cy-A-12, x1, cy+A+12, COL.slate, 3);
+  lineAt(ctx, x0, cy, x1, cy, COL.grid, 1);
+  // envelope (ghost)
+  ctx.strokeStyle = 'rgba(233,237,246,.18)'; ctx.lineWidth = 1.2;
+  for(const s of [1,-1]){
+    ctx.beginPath();
+    for(let i=0;i<=200;i++){
+      const u = i/200, x = x0 + u*(x1-x0);
+      const y = cy - s*A*Math.sin(Math.PI*n*u);
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+  // string (animation slowed: visual frequency ∝ n, not fn)
+  const osc = Math.cos(TAU*0.4*n*sT);
+  ctx.strokeStyle = COL.a0; ctx.lineWidth = 2.8; ctx.beginPath();
+  for(let i=0;i<=200;i++){
+    const u = i/200, x = x0 + u*(x1-x0);
+    const y = cy - A*Math.sin(Math.PI*n*u)*osc;
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  // nodes
+  for(let m=0; m<=n; m++){
+    const x = x0 + (m/n)*(x1-x0);
+    dot(ctx, x, cy, 4, COL.err);
+  }
+  text(ctx, 'nodes never move', x0 + (x1-x0)*0.5, cy + A + 22, COL.err, 11, 'center');
+  text(ctx, 'mode n = ' + n, o.w/2, o.h*0.09, COL.text, 13, 'center', true);
+  $('swRead').innerHTML = 'fₙ = n·v/(2L) = ' + n + ' × 100/(2×1) = <b>' + fmt(fn,0) +
+    ' Hz</b>. Allowed menu: 50, 100, 150, 200… Hz — <b>nothing in between fits</b>.';
+});
+mkAnim(swFig, 'swPlay', dt => { sT += dt; });
+$('swN').addEventListener('input', () => { $('swNO').value = $('swN').value; swFig.draw(); });
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

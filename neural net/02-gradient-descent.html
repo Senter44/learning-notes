@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch. 2 · Gradient descent — learning as rolling downhill</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --act:#5bc8f5; --wt:#ffc94d; --grad:#7ee0a3; --cost:#ff7fb2; --emb:#c39bff;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  .kicker .swatch{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:baseline}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  em.m{font-family:var(--serif); font-style:italic}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media (max-width:740px){ .duo{grid-template-columns:1fr} }
+  .duo3d{display:grid; grid-template-columns:1.7fr 1fr; gap:12px; align-items:start}
+  @media (max-width:740px){ .duo3d{grid-template-columns:1fr} }
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--grad); cursor:pointer}
+  input[type=range].t-w{accent-color:var(--wt)} input[type=range].t-c{accent-color:var(--cost)}
+  input[type=range].t-a{accent-color:var(--act)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover, button.play:focus-visible{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .formula{font-family:var(--serif); font-size:clamp(19px,3vw,25px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .formula sup{font-size:.62em} .formula sub{font-size:.62em}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-a{color:var(--act)} .c-w{color:var(--wt)} .c-g{color:var(--grad)} .c-c{color:var(--cost)}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  .tablewrap{overflow-x:auto}
+  .decoder{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:22px}
+  .decoder h3{font-family:var(--serif); font-weight:400; font-size:22px}
+  .decoder .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 22px; margin-top:12px}
+  @media (max-width:740px){ .decoder .grid{grid-template-columns:1fr} }
+  .decoder .row{font-size:13.5px; color:var(--dim); border-left:2px solid var(--line); padding-left:12px}
+  .decoder .row b{color:var(--text); font-family:var(--serif)}
+  .bridge{background:linear-gradient(160deg, rgba(126,224,163,.10), rgba(255,127,178,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:38ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--grad)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
+  .legend span::before{content:"●"; margin-right:6px}
+  .lg-a::before{color:var(--act)} .lg-w::before{color:var(--wt)}
+  .lg-g::before{color:var(--grad)} .lg-c::before{color:var(--cost)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Neural nets</b>&nbsp;hub</a>
+  <a href="01-what-is-a-neural-network.html">←&nbsp;Ch.&nbsp;1</a>
+  <a href="#why">Why care</a>
+  <a href="#warmup">Warm-up</a>
+  <a href="#ch1"><b>1</b>&nbsp;Cost</a>
+  <a href="#ch2"><b>2</b>&nbsp;Downhill</a>
+  <a href="#ch3"><b>3</b>&nbsp;The surface</a>
+  <a href="#ch4"><b>4</b>&nbsp;Gradient</a>
+  <a href="#ch5"><b>5</b>&nbsp;Mini-batches</a>
+  <a href="#recap">Recap</a>
+  <a href="03-backpropagation-intuition.html">Ch.&nbsp;3&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Neural networks · page 2 of 10 · 3Blue1Brown deep learning ch. 2</div>
+  <h1>Gradient descent:<br>learning is rolling downhill</h1>
+  <p class="sub">Page 1 ended with a network of <b>13,002 unset knobs</b>. This page: score how
+  wrong the network is with <b>one number</b> (the cost), then nudge every knob a tiny bit in
+  whichever direction lowers that number. Repeat thousands of times. That is the whole trick.</p>
+  <div class="legend" aria-hidden="true">
+    <span class="lg-w">weights &amp; biases (the knobs)</span><span class="lg-c">cost (how wrong)</span>
+    <span class="lg-g">gradient (which way is downhill)</span><span class="lg-a">activations (data)</span>
+  </div>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>Play: watch 12 knobs learn</h3>
+    <span class="credit">gradient descent, live — real steps, real cost</span></div>
+  <canvas id="heroCan" aria-label="Twelve knob dials being nudged toward better settings while a cost curve below falls toward zero" role="img"></canvas>
+  <div class="controls">
+    <button class="play" id="hPlay" type="button">⏸ pause</button>
+    <button class="play" id="hStep" type="button">⏵ 10 nudges</button>
+    <button class="play" id="hScr" type="button">↺ scramble the knobs</button>
+  </div>
+  <div class="readout" id="hRead"></div>
+  <p class="caption">Each dial is one <b class="c-w">knob</b> (a weight or bias). Every instant, each
+  knob gets a tiny <b class="c-g">nudge</b> (green arrow) in whichever direction lowers the
+  <b class="c-c">cost</b> — and the cost curve falls. Nobody tells the knobs their final setting;
+  they just keep stepping downhill. The real network does exactly this with <b>13,002 knobs at once</b>.</p>
+</div>
+
+<section id="why">
+  <div class="kicker">Why this is everywhere</div>
+  <h2>Four things trained by exactly this loop</h2>
+  <div class="cards">
+    <div class="card"><div class="big">📷</div><h3>Face unlock</h3>
+      <p>Nobody wrote rules for your face. A cost said "wrong person = bad", and millions of knob-nudges did the rest.</p></div>
+    <div class="card"><div class="big">⌨️</div><h3>Your keyboard's next-word guess</h3>
+      <p>Its suggestions are knob settings found by descending a "predicted the wrong word" cost over billions of sentences.</p></div>
+    <div class="card"><div class="big">🎧</div><h3>Recommendations</h3>
+      <p>"Skipped the song = high cost." Every skip nudges the knobs so tomorrow's playlist scores lower cost.</p></div>
+    <div class="card"><div class="big">🤖</div><h3>ChatGPT</h3>
+      <p>Same loop, scaled up: not 13,002 knobs but hundreds of billions — still nudged downhill one gradient step at a time.</p></div>
+  </div>
+</section>
+
+<section id="warmup">
+  <div class="kicker"><span class="swatch" style="background:var(--grad)"></span>Warm-up · one step below the topic</div>
+  <h2>One curve, one ball: step opposite the slope</h2>
+  <p class="lead">With <b>one</b> knob, "which way is downhill?" is just the <b>slope</b>. Positive
+  slope → step left. Negative → step right. Steep → step big. Flat → you have arrived.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Slide the ball, read the slope</h3><span class="credit">the only calculus this page needs</span></div>
+    <canvas id="slopeCan" aria-label="A single valley curve with a ball on it; a tangent line shows the slope and an arrow shows the downhill step direction" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">ball position <input type="range" class="t-w" id="sX" min="-2.7" max="2.7" step="0.05" value="1.8"><output id="sXO">1.80</output></span>
+    </div>
+    <div class="readout" id="sRead"></div>
+    <p class="caption">The rule a ball already knows: <b>move opposite the slope, proportional to the
+    slope</b>. Notice the arrow shrinking near the bottom — steps get careful automatically, no brakes needed.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker"><span class="swatch" style="background:var(--cost)"></span>Chapter 1 · the cost</div>
+  <h2>One number that scores the whole network</h2>
+  <p class="lead">Show the network a "3". Compare its 10 <b class="c-a">outputs</b> to what you
+  <b class="c-g">wanted</b> (a clean 1 on the "3" lamp, 0 elsewhere). Square every gap, add them up:
+  that sum is the <b class="c-c">cost</b> of this example. Small = good. Average it over thousands of
+  examples and the whole 13,002-knob network gets <b>one grade</b>.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Drag the output bars — watch the cost</h3><span class="credit">the network saw a "3" · cost computed live</span></div>
+    <canvas id="costCan" aria-label="Ten output bars for digits zero to nine compared against target values, with squared differences shown in pink and a live cost total" role="img" style="touch-action:none"></canvas>
+    <div class="controls">
+      <span class="ctl">digit <input type="range" class="t-a" id="cDigit" min="0" max="9" step="1" value="7"><output id="cDigitO">7</output></span>
+      <span class="ctl">its output <input type="range" class="t-a" id="cVal" min="0" max="1" step="0.01" value="0.6"><output id="cValO">0.60</output></span>
+      <button class="play" id="cPerfect" type="button">✓ perfect network</button>
+      <button class="play" id="cMess" type="button">↺ messy again</button>
+    </div>
+    <div class="readout" id="cRead"></div>
+    <p class="caption">Drag directly on the bars (or use the two sliders). Each pink stub is one
+    squared gap <b class="c-c">(output − target)²</b> — squaring makes every miss positive and
+    punishes big misses extra. Press <b>perfect network</b>: cost hits 0. The whole goal of learning
+    is now one sentence: <b>make this number small on average</b>.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker"><span class="swatch" style="background:var(--grad)"></span>Chapter 2 · downhill in 1D</div>
+  <h2>Repeat the slope rule — and meet local minima</h2>
+  <p class="lead">Pretend the network had <b>one</b> knob. Cost vs knob is a bumpy curve. Apply the
+  warm-up rule again and again: the ball settles in <b>a</b> valley — whichever one it started
+  above. Not always the deepest.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Drop a ball, then drop it somewhere else</h3><span class="credit">step = −slope × learning rate, repeated</span></div>
+    <canvas id="descCan" aria-label="A bumpy cost curve with two valleys; a ball repeatedly steps opposite the slope and settles into the valley nearest its start" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">start position <input type="range" class="t-w" id="dStart" min="-2" max="2" step="0.05" value="1.9"><output id="dStartO">1.90</output></span>
+      <button class="play" id="dDrop" type="button">⚽ drop the ball</button>
+    </div>
+    <div class="readout" id="dRead"></div>
+    <p class="caption">Steps shrink as the slope flattens — the ball glides to a stop by itself.
+    But start at <b>+1.9</b> and it settles in the shallow right valley; start at <b>−0.5</b> and it
+    finds the deep one. Gradient descent finds <b>a local minimum</b>, and for giant networks that
+    turns out to be good enough.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker"><span class="swatch" style="background:var(--cost)"></span>Chapter 3 · the cost surface</div>
+  <h2>Two knobs make a landscape — drag it</h2>
+  <p class="lead">With two knobs w₁, w₂ the cost becomes a <b>surface</b>: your position is the
+  current knob settings, the height is how wrong you are. "Which way is downhill?" is now a full
+  direction — the negative <b class="c-g">gradient</b> −∇C.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The landscape of wrongness — rotate it</h3>
+      <span class="credit">C(w₁, w₂), live 3D · ball follows −∇C</span></div>
+    <div class="duo3d">
+      <div><canvas id="surfCan" aria-label="A rotatable three-dimensional cost surface over two knob axes with two valleys; a ball rolls downhill along the negative gradient leaving a trail" role="img" style="cursor:grab; touch-action:none" tabindex="0"></canvas></div>
+      <div>
+        <div class="tablewrap"><table aria-label="Live numbers for the rolling ball">
+          <tr><th colspan="2">the same picture, as numbers</th></tr>
+          <tr><td class="c-w">knob w₁</td><td id="tw1">—</td></tr>
+          <tr><td class="c-w">knob w₂</td><td id="tw2">—</td></tr>
+          <tr><td class="c-c">cost C</td><td id="tC">—</td></tr>
+          <tr><td class="c-g">nudge w₁ (−∂C/∂w₁)</td><td id="tg1">—</td></tr>
+          <tr><td class="c-g">nudge w₂ (−∂C/∂w₂)</td><td id="tg2">—</td></tr>
+          <tr><td>steps taken</td><td id="tStep">—</td></tr>
+        </table></div>
+        <p class="caption">Every frame of the rolling ball <b>is</b> this tiny table: read the two
+        green nudges, add them to the knobs, repeat. Nothing else happens.</p>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="ctl">start w₁ <input type="range" class="t-w" id="s1" min="-1.7" max="1.7" step="0.05" value="1.4"><output id="s1O">1.40</output></span>
+      <span class="ctl">start w₂ <input type="range" class="t-w" id="s2" min="-1.7" max="1.7" step="0.05" value="1.2"><output id="s2O">1.20</output></span>
+      <button class="play" id="sDrop" type="button">⚽ drop the ball</button>
+      <button class="play" id="sSpin" type="button">⏸ spin</button>
+    </div>
+    <p class="caption"><b>Drag the surface to rotate it</b> (or focus it and use the arrow keys).
+    This landscape has two valleys too: the default start rolls into the shallow one — set
+    <b>start w₁ to −1.5</b> and drop again to reach the deep one (the faint dashed trail shows such a
+    run). The real cost surface lives over <b>13,002 axes</b>, one per knob — undrawable, but the
+    move is identical: read −∇C, step, repeat.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker"><span class="swatch" style="background:var(--grad)"></span>Chapter 4 · the gradient</div>
+  <h2>The gradient is just a list of sensitivities</h2>
+  <p class="lead">−∇C sounds fancy. It is a <b>list with one entry per knob</b>: "nudge this one up
+  this much, that one down that much." Below: a real 9-knob network, its gradient computed live —
+  once as arrows on the knobs, once as the plain list. Same thing.</p>
+  <div class="figure">
+    <div class="fighead"><h3>One picture, one list — same arrow</h3><span class="credit">2-2-1 network · gradient measured live by wiggling each knob</span></div>
+    <canvas id="gradCan" aria-label="A tiny network whose nine knobs each carry a green arrow showing their nudge, next to the same nine numbers written as a column vector" role="img"></canvas>
+    <div class="controls">
+      <button class="play" id="gShuf" type="button">🎲 new random knobs</button>
+    </div>
+    <div class="readout" id="gRead"></div>
+    <p class="caption">Each green arrow = one row of the list: which way that <b class="c-w">knob</b>
+    should move, and how much it matters (some knobs barely matter — short arrows). The full network's
+    −∇C is the same object with <b>13,002 rows</b>: one arrow in 13,002-dimensional space, written
+    out as a very long shopping list of nudges.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch5">
+  <div class="chapnum" aria-hidden="true">5</div>
+  <div class="kicker"><span class="swatch" style="background:var(--wt)"></span>Chapter 5 · stochastic mini-batches</div>
+  <h2>The careful man and the drunk man both get downhill</h2>
+  <p class="lead">The exact gradient needs <b>all 60,000 training images per step</b> — slow.
+  Trick: use a random <b>mini-batch</b> of ~100 images. Each step is sloppy but ~600× cheaper, so
+  you take hundreds of them in the same time.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Race to the bottom of the bowl</h3><span class="credit">same landscape, two walking styles · contours = equal cost</span></div>
+    <canvas id="sgdCan" aria-label="A contour map of a cost bowl with two descent paths: a smooth exact full-batch path and a jittery stochastic mini-batch path, both reaching the minimum" role="img"></canvas>
+    <div class="controls">
+      <button class="play" id="mBtn" type="button">▶ replay the race</button>
+    </div>
+    <div class="readout" id="mRead"></div>
+    <p class="caption">The <b class="c-g">careful man</b> computes the exact downhill direction from
+    every example before each deliberate step. The <b>drunk man</b> glances at 100 examples, lurches
+    roughly downhill, repeats. He wobbles — but each lurch is so cheap he reaches the valley for a
+    tiny fraction of the work. That's <b>stochastic gradient descent</b>, and it's how real networks train.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Learning = compute the cost, read −∇C, nudge all 13,002 knobs a tiny step
+    downhill, repeat. One question is left: <b>how do you get that gradient without wiggling
+    13,002 knobs one by one?</b> That's backpropagation.</p>
+    <p style="margin-top:14px"><a href="03-backpropagation-intuition.html" style="color:var(--grad)">Ch. 3: backpropagation, intuitively →</a></p>
+  </div>
+
+  <div class="decoder">
+    <h3>Jargon decoder — different costumes, one idea</h3>
+    <div class="grid">
+      <div class="row"><b>Cost / loss / objective / error</b> — four names for the same single number that scores the network. This page: sum of squared differences, averaged over examples.</div>
+      <div class="row"><b>∇C ("nabla C", the gradient)</b> — the list of every knob's slope: how much cost rises if that knob goes up. Downhill = −∇C.</div>
+      <div class="row"><b>Learning rate (η)</b> — the "tiny" in "tiny step": step = −η∇C. Too big → you leap across valleys; too small → training takes forever.</div>
+      <div class="row"><b>Local vs global minimum</b> — a valley vs the deepest valley. Descent only promises a valley (chapter 2) — in huge networks that's usually fine.</div>
+      <div class="row"><b>Step / iteration / epoch</b> — one nudge of all knobs / same thing / one full pass through the training data.</div>
+      <div class="row"><b>SGD / mini-batch / stochastic</b> — estimating the gradient from a small random batch. "Stochastic" is just "random" in a suit.</div>
+      <div class="row"><b>Converge</b> — the steps have shrunk to nothing; the ball has stopped in some valley.</div>
+      <div class="row"><b>Training vs backprop</b> — training is this page's downhill loop; backpropagation (next page) is only the fast way to compute ∇C inside it.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>Cost = one grade</b> for all 13,002 knobs: average of (output − target)² over examples. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>The slope rule</b>: step opposite the slope, proportional to it — steps auto-shrink near the bottom. (<a href="#warmup" style="color:var(--dim)">warm-up</a>, <a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Descent finds a valley, not the valley</b> — different starts, different minima. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>, <a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>The cost surface</b>: knobs are axes, cost is height, learning is the ball's trail — same in 2D and in 13,002-D. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>−∇C is a list of nudges</b>, one per knob — a picture of arrows or a column of numbers, your choice. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+    <li><b>Mini-batches</b>: sloppy cheap steps beat exact slow ones — the drunk man wins. (<a href="#ch5" style="color:var(--dim)">ch. 5</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">What this page left out</h3>
+  <p class="caption">Smarter steppers (<b>momentum, Adam</b>) and <b>learning-rate schedules</b> —
+  refinements of the same downhill walk. <b>Saddle points</b> and why local minima scare people less
+  in 13,002 dimensions than in 2. And the big one: <b>how ∇C is actually computed</b> — wiggling
+  knobs one at a time (chapter 4's method) would take forever at real scale. That's
+  <a href="03-backpropagation-intuition.html" style="color:var(--grad)">page 3: backpropagation</a>.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">neural nets hub</a></span>
+    <span class="pill"><a href="01-what-is-a-neural-network.html" style="color:var(--dim)">← ch. 1</a> · <a href="03-backpropagation-intuition.html" style="color:var(--dim)">ch. 3 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Neural networks path · page 2 · built 2026-08-18.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {a:'#5bc8f5', w:'#ffc94d', g:'#7ee0a3', c:'#ff7fb2', e:'#c39bff',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300;
+    const asp = typeof o.aspect === 'function' ? o.aspect(w) : o.aspect;
+    const h = Math.max(120, Math.round(w * asp));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function arrow(ctx, x0, y0, x1, y1, color, width){
+  lineAt(ctx, x0, y0, x1, y1, color, width || 2);
+  const ang = Math.atan2(y1 - y0, x1 - x0), L = Math.min(9, 3 + (width || 2) * 2);
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - L * Math.cos(ang - 0.44), y1 - L * Math.sin(ang - 0.44));
+  ctx.lineTo(x1 - L * Math.cos(ang + 0.44), y1 - L * Math.sin(ang + 0.44));
+  ctx.closePath(); ctx.fill();
+}
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const anims = [];
+let lastT = null;
+function loop(ts){
+  if(lastT !== null){
+    const dt = Math.min(0.05, (ts - lastT) / 1000);
+    for(const a of anims) if(a.playing){ a.t += dt; if(a.step) a.step(dt); a.o.draw(); }
+  }
+  lastT = ts; requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function mkAnim(o, btnId, stepFn){
+  const a = {o, playing: !reduced, t: 0, step: stepFn};
+  const b = $(btnId);
+  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
+  upd(); anims.push(a); return a;
+}
+
+/* ================= HERO — 12 knobs learning ================= */
+const H = {n: 12, w: [], t: [], hist: [], acc: 0, nudges: 0};
+const hRng = mulberry32(11);
+function hCost(){
+  let s = 0;
+  for(let i = 0; i < H.n; i++) s += (H.w[i] - H.t[i]) * (H.w[i] - H.t[i]);
+  return s;                                   // sum of squared gaps
+}
+function hScramble(){
+  H.t = []; H.w = [];
+  for(let i = 0; i < H.n; i++){
+    H.t.push((hRng() - 0.5) * 1.3);
+    H.w.push((hRng() - 0.5) * 2);
+  }
+  H.hist = [hCost()]; H.nudges = 0;
+}
+hScramble();
+function hStep(dt){
+  const k = 1 - Math.exp(-0.55 * dt);         // gradient step on C = Σ(w−t)²
+  for(let i = 0; i < H.n; i++) H.w[i] += (H.t[i] - H.w[i]) * k;
+  H.nudges += dt * 30;
+  H.acc += dt;
+  while(H.acc > 0.08){ H.acc -= 0.08; H.hist.push(hCost()); if(H.hist.length > 300) H.hist.shift(); }
+}
+const heroFig = fig('heroCan', w => w > 700 ? 0.52 : 0.9, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const cols = o.w > 700 ? 12 : 6, rows = H.n / cols;
+  const slot = (o.w - 24) / cols, r = Math.min(slot / 2.7, 24);
+  const rowH = r * 2 + 30;
+  for(let i = 0; i < H.n; i++){
+    const cx = 12 + slot * (i % cols) + slot / 2;
+    const cy = 26 + Math.floor(i / cols) * rowH + r;
+    ctx.strokeStyle = 'rgba(154,167,196,.4)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
+    const angOf = v => Math.PI * 0.75 + (Math.max(-1, Math.min(1, v)) + 1) / 2 * Math.PI * 1.5;
+    const at = angOf(H.t[i]);                 // faint tick: the (secret) best setting
+    lineAt(ctx, cx + Math.cos(at) * r * 0.72, cy + Math.sin(at) * r * 0.72,
+      cx + Math.cos(at) * r, cy + Math.sin(at) * r, 'rgba(154,167,196,.35)', 1.6);
+    const aw = angOf(H.w[i]);                 // the needle = current knob value
+    lineAt(ctx, cx, cy, cx + Math.cos(aw) * r * 0.86, cy + Math.sin(aw) * r * 0.86, COL.w, 2.2);
+    dot(ctx, cx, cy, 2.2, COL.w);
+    const nud = H.t[i] - H.w[i];              // −∂C/∂w (up to a factor of 2)
+    const len = Math.min(r, 3 + Math.abs(nud) * 16);
+    if(Math.abs(nud) > 0.015)
+      arrow(ctx, cx - Math.sign(nud) * len / 2, cy + r + 9, cx + Math.sign(nud) * len / 2, cy + r + 9, COL.g, 1.8);
+  }
+  text(ctx, '12 of the 13,002 knobs', 14, 12, COL.w, 11.5, 'left', true);
+  text(ctx, 'green arrow = this knob’s nudge', o.w - 14, 12, COL.g, 11, 'right');
+  // cost curve
+  const gy0 = 26 + rows * rowH + 12, gy1 = o.h - 22, gx0 = 46, gx1 = o.w - 14;
+  lineAt(ctx, gx0, gy0, gx0, gy1, COL.axis, 1); lineAt(ctx, gx0, gy1, gx1, gy1, COL.axis, 1);
+  const yMax = Math.max(0.001, ...H.hist);
+  ctx.strokeStyle = COL.c; ctx.lineWidth = 2; ctx.beginPath();
+  const nPt = Math.max(2, H.hist.length);
+  for(let i = 0; i < H.hist.length; i++){
+    const px = gx0 + (gx1 - gx0) * i / (nPt - 1);
+    const py = gy1 - (gy1 - gy0 - 8) * (H.hist[i] / yMax);
+    if(i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  const last = H.hist[H.hist.length - 1];
+  dot(ctx, gx0 + (gx1 - gx0) * (H.hist.length - 1) / (nPt - 1), gy1 - (gy1 - gy0 - 8) * (last / yMax), 4, COL.c);
+  text(ctx, 'cost', gx0 - 8, gy0 + 6, COL.c, 11, 'right', true);
+  text(ctx, 'nudges →', (gx0 + gx1) / 2, gy1 + 11, COL.dim, 10.5, 'center');
+  $('hRead').innerHTML = 'cost now: <b>' + fmt(last, 3) + '</b> · started at <b>' +
+    fmt(H.hist[0], 3) + '</b> · every knob moved a tiny step downhill at once — no knob was ever told its final setting';
+});
+mkAnim(heroFig, 'hPlay', hStep);
+$('hScr').addEventListener('click', () => { hScramble(); heroFig.draw(); });
+$('hStep').addEventListener('click', () => {
+  for(let k = 0; k < 10; k++){
+    for(let i = 0; i < H.n; i++) H.w[i] += (H.t[i] - H.w[i]) * 0.06;
+    H.hist.push(hCost()); if(H.hist.length > 300) H.hist.shift();
+  }
+  heroFig.draw();
+});
+
+/* ================= WARM-UP — slope of one curve ================= */
+const sF  = x => 0.22 * x * x + 0.25;
+const sFp = x => 0.44 * x;
+const slopeFig = fig('slopeCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const x0 = 16, x1 = o.w - 16, yTop = 14, yBot = o.h - 26;
+  const X = v => x0 + (v + 3) / 6 * (x1 - x0);
+  const fMax = sF(3);
+  const Y = f => yBot - (f / fMax) * (yBot - yTop - 6);
+  lineAt(ctx, x0, yBot, x1, yBot, COL.axis, 1);
+  ctx.strokeStyle = COL.c; ctx.lineWidth = 2; ctx.beginPath();
+  for(let px = 0; px <= 160; px++){
+    const v = -3 + px * 6 / 160;
+    if(px === 0) ctx.moveTo(X(v), Y(sF(v))); else ctx.lineTo(X(v), Y(sF(v)));
+  }
+  ctx.stroke();
+  lineAt(ctx, X(0), Y(sF(0)), X(0), yBot, COL.grid, 1, [4, 4]);
+  text(ctx, 'the bottom', X(0), yBot + 10, COL.dim, 10.5, 'center');
+  const bx = +$('sX').value, by = sF(bx), sl = sFp(bx);
+  // tangent line
+  const dxT = 0.75;
+  lineAt(ctx, X(bx - dxT), Y(by - sl * dxT), X(bx + dxT), Y(by + sl * dxT), COL.w, 1.6, [6, 4]);
+  // downhill step arrow (opposite the slope, proportional to it)
+  const step = -sl, len = Math.abs(step) * 46;
+  if(len > 3) arrow(ctx, X(bx), Y(by) - 16, X(bx) + Math.sign(step) * len, Y(by) - 16, COL.g, 2.4);
+  dot(ctx, X(bx), Y(by), 7, COL.text);
+  text(ctx, 'cost', x0 + 4, yTop + 2, COL.c, 11, 'left', true);
+  text(ctx, 'the one knob →', x1, yBot + 10, COL.dim, 10.5, 'right');
+  text(ctx, 'slope ' + fmt(sl), X(bx), Y(by) + 18, COL.w, 11, 'center', true);
+  if(len > 3) text(ctx, 'step this way', X(bx) + Math.sign(step) * (len / 2), Y(by) - 28, COL.g, 11, 'center', true);
+  $('sRead').innerHTML = Math.abs(sl) < 0.03
+    ? 'slope ≈ <b>0</b> — flat ground: you are at the bottom, stay put'
+    : 'slope = <b>' + fmt(sl) + '</b> → step <b>' + (sl > 0 ? 'LEFT' : 'RIGHT') +
+      '</b>, size ∝ slope — steeper hill, bolder step';
+});
+$('sX').addEventListener('input', () => { $('sXO').value = fmt(+$('sX').value); slopeFig.draw(); });
+
+/* ================= CH1 — cost of one example ================= */
+const C1 = {y: [], tgt: [0, 0, 0, 1, 0, 0, 0, 0, 0, 0]};
+function c1Messy(){
+  const r = mulberry32(23);
+  C1.y = [];
+  for(let i = 0; i < 10; i++) C1.y.push(0.04 + 0.45 * r() * r());
+  C1.y[3] = 0.62; C1.y[7] = 0.60; C1.y[8] = 0.38;   // a confused network: 3 vs 7
+}
+c1Messy();
+function c1Cost(){
+  let s = 0;
+  for(let i = 0; i < 10; i++) s += (C1.y[i] - C1.tgt[i]) * (C1.y[i] - C1.tgt[i]);
+  return s;
+}
+const costFig = fig('costCan', 0.46, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const x0 = 34, x1 = o.w - 12, yTop = 30, yBase = o.h - 60;
+  const slot = (x1 - x0) / 10, bw = slot * 0.42;
+  o.geo = {x0, slot, yTop, yBase};
+  lineAt(ctx, x0, yBase, x1, yBase, COL.axis, 1);
+  text(ctx, '1', x0 - 8, yTop, COL.dim, 10.5, 'right');
+  text(ctx, '0', x0 - 8, yBase, COL.dim, 10.5, 'right');
+  const sel = +$('cDigit').value;
+  for(let i = 0; i < 10; i++){
+    const cx = x0 + slot * i + slot / 2;
+    const yV = yBase - C1.y[i] * (yBase - yTop);
+    const yT = yBase - C1.tgt[i] * (yBase - yTop);
+    if(i === sel){ ctx.fillStyle = 'rgba(91,200,245,.10)'; ctx.fillRect(cx - slot / 2 + 2, yTop - 12, slot - 4, yBase - yTop + 26); }
+    ctx.fillStyle = COL.a;                       // output bar
+    ctx.fillRect(cx - bw / 2 - 4, yV, bw, yBase - yV);
+    lineAt(ctx, cx - bw / 2 - 8, yT, cx + bw / 2, yT, COL.g, 2.4);  // target tick
+    const d2 = (C1.y[i] - C1.tgt[i]) * (C1.y[i] - C1.tgt[i]);
+    ctx.fillStyle = COL.c;                       // squared-gap stub
+    ctx.fillRect(cx + bw / 2 - 2, yBase - d2 * (yBase - yTop), bw * 0.45, d2 * (yBase - yTop));
+    text(ctx, String(i), cx, yBase + 12, i === 3 ? COL.g : COL.dim, 12, 'center', i === 3);
+    text(ctx, d2.toFixed(2), cx, yBase + 28, COL.c, 9.5, 'center');
+  }
+  const short = o.w < 560;
+  text(ctx, short ? 'output' : 'output (what it said)', x0 + 6, 12, COL.a, 11.5, 'left', true);
+  text(ctx, short ? 'target' : 'target (what you wanted)', (x0 + x1) / 2, 12, COL.g, 11.5, 'center', true);
+  text(ctx, '(out−target)²', x1 - 6, 12, COL.c, 11.5, 'right', true);
+  text(ctx, short ? 'each digit’s squared gap — they add up to the cost'
+    : 'row of numbers under the bars: each digit’s squared gap — they add up to the cost',
+    (x0 + x1) / 2, o.h - 12, COL.dim, 10.5, 'center');
+  $('cRead').innerHTML = 'cost of this one example: <b class="c-c">' + fmt(c1Cost(), 3) +
+    '</b> = sum of the 10 pink stubs · a confident correct network scores ≈ <b>0</b>; ' +
+    'this confused one is torn between 3 and 7';
+});
+function c1Sync(){
+  const d = +$('cDigit').value;
+  $('cDigitO').value = d; $('cVal').value = C1.y[d]; $('cValO').value = fmt(C1.y[d]);
+}
+$('cDigit').addEventListener('input', () => { c1Sync(); costFig.draw(); });
+$('cVal').addEventListener('input', () => {
+  C1.y[+$('cDigit').value] = +$('cVal').value;
+  $('cValO').value = fmt(+$('cVal').value); costFig.draw();
+});
+$('cPerfect').addEventListener('click', () => { C1.y = C1.tgt.slice(); c1Sync(); costFig.draw(); });
+$('cMess').addEventListener('click', () => { c1Messy(); c1Sync(); costFig.draw(); });
+function c1Pointer(e){
+  const rect = costFig.c.getBoundingClientRect(), g = costFig.geo;
+  if(!g) return;
+  const px = e.clientX - rect.left, py = e.clientY - rect.top;
+  const i = Math.max(0, Math.min(9, Math.floor((px - g.x0) / g.slot)));
+  const v = Math.max(0, Math.min(1, (g.yBase - py) / (g.yBase - g.yTop)));
+  C1.y[i] = v; $('cDigit').value = i; c1Sync(); costFig.draw();
+}
+costFig.c.addEventListener('pointerdown', e => { costFig.c.setPointerCapture(e.pointerId); c1Pointer(e); });
+costFig.c.addEventListener('pointermove', e => { if(e.buttons) c1Pointer(e); });
+c1Sync();
+
+/* ================= CH2 — 1D descent on a bumpy curve ================= */
+const dF  = x => x * x * x * x - 3 * x * x + 0.5 * x;
+const dFp = x => 4 * x * x * x - 6 * x + 0.5;
+function gd1d(x0){
+  const path = [x0]; let x = x0;
+  for(let k = 0; k < 400; k++){
+    const g = dFp(x);
+    if(Math.abs(g) < 0.01) break;
+    x -= 0.012 * g;
+    x = Math.max(-2.05, Math.min(2.05, x));
+    path.push(x);
+  }
+  return path;
+}
+const D2 = {path: gd1d(1.9), idx: 0, acc: 0};
+D2.idx = D2.path.length - 1;                    // meaningful static default: full run shown
+const descFig = fig('descCan', 0.46, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const x0 = 16, x1 = o.w - 16, yTop = 16, yBot = o.h - 26;
+  const X = v => x0 + (v + 2.05) / 4.1 * (x1 - x0);
+  const fMin = -3.1, fMax = 6.6;
+  const Y = f => yBot - (f - fMin) / (fMax - fMin) * (yBot - yTop);
+  ctx.strokeStyle = COL.c; ctx.lineWidth = 2; ctx.beginPath();
+  for(let px = 0; px <= 200; px++){
+    const v = -2.05 + px * 4.1 / 200;
+    if(px === 0) ctx.moveTo(X(v), Y(dF(v))); else ctx.lineTo(X(v), Y(dF(v)));
+  }
+  ctx.stroke();
+  text(ctx, 'deep valley', X(-1.26), Y(dF(-1.26)) + 16, COL.dim, 10.5, 'center');
+  text(ctx, 'shallow valley (local min)', X(1.17), Y(dF(1.17)) + 16, COL.dim, 10.5, 'center');
+  text(ctx, 'cost', x0 + 4, yTop + 2, COL.c, 11, 'left', true);
+  text(ctx, 'the one knob →', x1, yBot + 12, COL.dim, 10.5, 'right');
+  // trail up to idx
+  const P = D2.path, n = Math.min(D2.idx, P.length - 1);
+  ctx.strokeStyle = 'rgba(126,224,163,.75)'; ctx.lineWidth = 1.6; ctx.beginPath();
+  for(let i = 0; i <= n; i++){
+    const px = X(P[i]), py = Y(dF(P[i]));
+    if(i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  for(let i = 0; i <= n; i += 4) dot(ctx, X(P[i]), Y(dF(P[i])), 2.2, COL.g);
+  const bx = P[n], slope = dFp(bx);
+  const len = Math.min(60, Math.abs(slope) * 14);
+  if(len > 3) arrow(ctx, X(bx), Y(dF(bx)) - 14, X(bx) - Math.sign(slope) * len, Y(dF(bx)) - 14, COL.g, 2.2);
+  dot(ctx, X(bx), Y(dF(bx)), 7, COL.text);
+  dot(ctx, X(P[0]), Y(dF(P[0])), 4, COL.w);
+  text(ctx, 'start', X(P[0]), Y(dF(P[0])) - 12, COL.w, 10.5, 'center', true);
+  const settled = n === P.length - 1;
+  $('dRead').innerHTML = 'started at x = <b>' + fmt(P[0]) + '</b> · ' +
+    (settled ? 'settled at x = <b>' + fmt(bx) + '</b> after <b>' + (P.length - 1) +
+      '</b> steps — the <b>' + (bx > 0 ? 'shallow' : 'deep') + '</b> valley' +
+      (bx > 0 ? ' · a fine resting spot, but not the best one' : ' · the best this curve offers')
+    : 'rolling… x = <b>' + fmt(bx) + '</b>, slope = <b>' + fmt(slope) + '</b>');
+});
+anims.push({o: descFig, playing: !reduced, t: 0, step: dt => {
+  D2.acc += dt;
+  while(D2.acc > 1 / 24){ D2.acc -= 1 / 24; if(D2.idx < D2.path.length - 1) D2.idx++; }
+}});
+$('dStart').addEventListener('input', () => { $('dStartO').value = fmt(+$('dStart').value); });
+$('dDrop').addEventListener('click', () => {
+  D2.path = gd1d(+$('dStart').value);
+  D2.idx = reduced ? D2.path.length - 1 : 0;
+  descFig.draw();
+});
+
+/* ================= CH3 — the 3D cost surface ================= */
+const S3 = {yaw: -0.62, pitch: 0.40, spin: !reduced, drag: null, t: 0,
+  path: [], idx: 0, acc: 0, ghost: []};
+const sfC  = (x, y) => (x * x - 1) * (x * x - 1) + 0.3 * x + 0.6 * y * y;
+const sfGx = (x, y) => 4 * x * (x * x - 1) + 0.3;
+const sfGy = (x, y) => 1.2 * y;
+const SDOM = 1.75, NG = 30;
+let sCmin = 1e9, sCmax = -1e9;
+const sGridC = [];
+for(let i = 0; i <= NG; i++){
+  sGridC.push([]);
+  for(let j = 0; j <= NG; j++){
+    const x = -SDOM + 2 * SDOM * i / NG, y = -SDOM + 2 * SDOM * j / NG;
+    const c = sfC(x, y);
+    sGridC[i].push(c);
+    if(c < sCmin) sCmin = c; if(c > sCmax) sCmax = c;
+  }
+}
+const sNorm = c => (c - sCmin) / (sCmax - sCmin);
+function gd2d(x0, y0){
+  const path = [[x0, y0]]; let x = x0, y = y0;
+  for(let k = 0; k < 400; k++){
+    const gx = sfGx(x, y), gy = sfGy(x, y);
+    if(Math.hypot(gx, gy) < 0.02) break;
+    x -= 0.02 * gx; y -= 0.02 * gy;
+    x = Math.max(-SDOM, Math.min(SDOM, x));
+    y = Math.max(-SDOM, Math.min(SDOM, y));
+    path.push([x, y]);
+  }
+  return path;
+}
+S3.path = gd2d(1.4, 1.2);
+S3.idx = S3.path.length - 1;                    // static default: completed trail
+S3.ghost = gd2d(-1.45, -1.15);
+function sProj(o, x, y, c){
+  const X = x / SDOM, Z = y / SDOM, Yh = -(sNorm(c) - 0.35) * 1.05;
+  const cy = Math.cos(S3.yaw), sy = Math.sin(S3.yaw);
+  const cp = Math.cos(S3.pitch), sp = Math.sin(S3.pitch);
+  const x1 = X * cy + Z * sy, z1 = -X * sy + Z * cy;
+  const y1 = Yh * cp - z1 * sp, z2 = Yh * sp + z1 * cp;
+  const f = 3.3 / (3.3 - z2), s = Math.min(o.w, o.h) * 0.55;
+  return {x: o.w / 2 + x1 * s * f, y: o.h / 2 + y1 * s * f, z: z2};
+}
+function hcol(t, a){
+  const r = Math.round(126 + (255 - 126) * t);
+  const g = Math.round(224 + (127 - 224) * t);
+  const b = Math.round(163 + (178 - 163) * t);
+  return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+}
+const surfFig = fig('surfCan', 0.72, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  // project the grid
+  const P = [];
+  for(let i = 0; i <= NG; i++){
+    P.push([]);
+    for(let j = 0; j <= NG; j++){
+      const x = -SDOM + 2 * SDOM * i / NG, y = -SDOM + 2 * SDOM * j / NG;
+      P[i].push(sProj(o, x, y, sGridC[i][j]));
+    }
+  }
+  // quads, painter's order
+  const quads = [];
+  for(let i = 0; i < NG; i++) for(let j = 0; j < NG; j++){
+    const z = (P[i][j].z + P[i + 1][j].z + P[i + 1][j + 1].z + P[i][j + 1].z) / 4;
+    const cn = (sNorm(sGridC[i][j]) + sNorm(sGridC[i + 1][j]) +
+                sNorm(sGridC[i + 1][j + 1]) + sNorm(sGridC[i][j + 1])) / 4;
+    quads.push({i, j, z, cn});
+  }
+  quads.sort((u, v) => u.z - v.z);
+  for(const q of quads){
+    const a = P[q.i][q.j], b = P[q.i + 1][q.j], c = P[q.i + 1][q.j + 1], d = P[q.i][q.j + 1];
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.closePath();
+    ctx.fillStyle = 'rgba(15,22,38,.93)'; ctx.fill();
+    const depth = (q.z + 1) / 2;
+    ctx.strokeStyle = hcol(q.cn, 0.22 + 0.38 * depth);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  // axis labels at base corners (clamped inside the canvas)
+  const clamp2 = p => ({x: Math.max(34, Math.min(o.w - 34, p.x)), y: Math.max(12, Math.min(o.h - 12, p.y))});
+  const axW1 = clamp2(sProj(o, SDOM * 1.12, 0, sCmin));
+  const axW2 = clamp2(sProj(o, 0, SDOM * 1.12, sCmin));
+  text(ctx, 'knob w₁', axW1.x, axW1.y, COL.w, 11.5, 'center', true);
+  text(ctx, 'knob w₂', axW2.x, axW2.y, COL.w, 11.5, 'center', true);
+  text(ctx, 'height = cost', 14, 16, COL.c, 11.5, 'left', true);
+  text(ctx, '↻ drag to rotate', o.w - 14, 16, COL.dim, 11, 'right');
+  // valley markers
+  const vDeep = sProj(o, -1.05, 0, sfC(-1.05, 0)), vShal = sProj(o, 0.98, 0, sfC(0.98, 0));
+  text(ctx, 'deep valley', vDeep.x, vDeep.y + 14, COL.g, 10.5, 'center');
+  text(ctx, 'shallow valley', vShal.x, vShal.y + 14, COL.dim, 10.5, 'center');
+  // ghost trail (a different start)
+  ctx.strokeStyle = 'rgba(126,224,163,.35)'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  for(let i = 0; i < S3.ghost.length; i++){
+    const [gx, gy] = S3.ghost[i], p = sProj(o, gx, gy, sfC(gx, gy) + 0.06);
+    if(i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+  // live trail
+  const n = Math.min(S3.idx, S3.path.length - 1);
+  ctx.strokeStyle = COL.g; ctx.lineWidth = 2.2; ctx.beginPath();
+  for(let i = 0; i <= n; i++){
+    const [px, py] = S3.path[i], p = sProj(o, px, py, sfC(px, py) + 0.06);
+    if(i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+  }
+  ctx.stroke();
+  const [bx, by] = S3.path[n], bC = sfC(bx, by);
+  const bp = sProj(o, bx, by, bC + 0.09);
+  // −∇C arrow at the ball
+  const gx = sfGx(bx, by), gy = sfGy(bx, by), gl = Math.hypot(gx, gy);
+  if(gl > 0.03){
+    const ax = bx - gx / gl * 0.5, ay = by - gy / gl * 0.5;
+    const pa = sProj(o, ax, ay, sfC(ax, ay) + 0.09);
+    arrow(ctx, bp.x, bp.y, pa.x, pa.y, COL.g, 2);
+  }
+  dot(ctx, bp.x, bp.y, 6.5, COL.text);
+  dot(ctx, bp.x - 1.5, bp.y - 1.5, 2.2, 'rgba(12,19,34,.55)');
+  const sp = S3.path[0], p0 = sProj(o, sp[0], sp[1], sfC(sp[0], sp[1]) + 0.06);
+  text(ctx, 'start', p0.x, p0.y - 10, COL.w, 10.5, 'center', true);
+  // live table (the dual representation)
+  const z4 = v => Math.abs(v) < 5e-5 ? '0.0000' : fmt(v, 4);   // no “−0.0000”
+  $('tw1').textContent = fmt(bx, 3); $('tw2').textContent = fmt(by, 3);
+  $('tC').textContent = fmt(bC, 3);
+  $('tg1').textContent = z4(-0.02 * gx); $('tg2').textContent = z4(-0.02 * gy);
+  $('tStep').textContent = n + ' / ' + (S3.path.length - 1);
+});
+anims.push({o: surfFig, playing: !reduced, t: 0, step: dt => {
+  S3.t += dt;
+  if(S3.spin && !S3.drag) S3.yaw += dt * 0.16;
+  S3.acc += dt;
+  while(S3.acc > 0.045){ S3.acc -= 0.045; if(S3.idx < S3.path.length - 1) S3.idx++; }
+}});
+$('sSpin').addEventListener('click', function(){
+  S3.spin = !S3.spin; this.textContent = S3.spin ? '⏸ spin' : '▶ spin';
+});
+$('sDrop').addEventListener('click', () => {
+  S3.path = gd2d(+$('s1').value, +$('s2').value);
+  S3.idx = reduced ? S3.path.length - 1 : 0;
+  surfFig.draw();
+});
+$('s1').addEventListener('input', () => { $('s1O').value = fmt(+$('s1').value); });
+$('s2').addEventListener('input', () => { $('s2O').value = fmt(+$('s2').value); });
+surfFig.c.addEventListener('pointerdown', e => {
+  S3.drag = {x: e.clientX, y: e.clientY};
+  surfFig.c.setPointerCapture(e.pointerId); surfFig.c.style.cursor = 'grabbing';
+});
+surfFig.c.addEventListener('pointermove', e => {
+  if(!S3.drag) return;
+  S3.yaw += (e.clientX - S3.drag.x) * 0.008;
+  S3.pitch = Math.max(-1.4, Math.min(1.4, S3.pitch + (e.clientY - S3.drag.y) * 0.008));
+  S3.drag = {x: e.clientX, y: e.clientY}; surfFig.draw();
+});
+surfFig.c.addEventListener('pointerup', () => { S3.drag = null; surfFig.c.style.cursor = 'grab'; });
+surfFig.c.addEventListener('keydown', e => {
+  const k = e.key;
+  if(k === 'ArrowLeft') S3.yaw -= 0.12;
+  else if(k === 'ArrowRight') S3.yaw += 0.12;
+  else if(k === 'ArrowUp') S3.pitch = Math.min(1.4, S3.pitch + 0.1);
+  else if(k === 'ArrowDown') S3.pitch = Math.max(-1.4, S3.pitch - 0.1);
+  else return;
+  e.preventDefault(); surfFig.draw();
+});
+
+/* ================= CH4 — the gradient as a list ================= */
+const G4 = {seed: 42, p: [], a0: [0.35, 0.9], y: 1};
+const sig = z => 1 / (1 + Math.exp(-z));
+function g4Rand(){
+  const r = mulberry32(G4.seed);
+  G4.p = [];
+  for(let i = 0; i < 9; i++) G4.p.push((r() - 0.5) * 3);   // w1..w4, b1, b2, w5, w6, b3
+}
+g4Rand();
+function g4Forward(p){
+  const [w1, w2, w3, w4, b1, b2, w5, w6, b3] = p;
+  const h0 = sig(w1 * G4.a0[0] + w2 * G4.a0[1] + b1);
+  const h1 = sig(w3 * G4.a0[0] + w4 * G4.a0[1] + b2);
+  const out = sig(w5 * h0 + w6 * h1 + b3);
+  return {h0, h1, out, C: (out - G4.y) * (out - G4.y)};
+}
+function g4Grad(){
+  const g = [], EPS = 1e-4;
+  for(let i = 0; i < 9; i++){
+    const pp = G4.p.slice(), pm = G4.p.slice();
+    pp[i] += EPS; pm[i] -= EPS;
+    g.push((g4Forward(pp).C - g4Forward(pm).C) / (2 * EPS));
+  }
+  return g;
+}
+const G4LBL = ['w₁', 'w₂', 'w₃', 'w₄', 'b₁', 'b₂', 'w₅', 'w₆', 'b₃'];
+const gradFig = fig('gradCan', w => w < 560 ? 0.95 : 0.62, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const fw = g4Forward(G4.p), g = g4Grad();
+  const gmax = Math.max(1e-9, ...g.map(Math.abs));
+  const nx = [0.08, 0.33, 0.56].map(f => f * o.w);
+  const iy = [o.h * 0.30, o.h * 0.62], hy = [o.h * 0.30, o.h * 0.62], oy = o.h * 0.46;
+  // edges with weight squares: order w1(a0->h0) w2(a1->h0) w3(a0->h1) w4(a1->h1) w5(h0->out) w6(h1->out)
+  const edges = [
+    [nx[0], iy[0], nx[1], hy[0], 0, 0.44], [nx[0], iy[1], nx[1], hy[0], 1, 0.6],
+    [nx[0], iy[0], nx[1], hy[1], 2, 0.6],  [nx[0], iy[1], nx[1], hy[1], 3, 0.44],
+    [nx[1], hy[0], nx[2], oy, 6, 0.5],     [nx[1], hy[1], nx[2], oy, 7, 0.5]
+  ];
+  const knobPos = [];
+  for(const [xa, ya, xb, yb, pi, tt] of edges){
+    lineAt(ctx, xa, ya, xb, yb, 'rgba(154,167,196,.35)', 1.2);
+    knobPos[pi] = [xa + (xb - xa) * tt, ya + (yb - ya) * tt];
+  }
+  knobPos[4] = [nx[1], hy[0] + 30];             // b1
+  knobPos[5] = [nx[1], hy[1] + 30];             // b2
+  knobPos[8] = [nx[2], oy + 32];                // b3
+  // nodes
+  const nodeR = Math.max(11, Math.min(15, o.w * 0.022));
+  const nodes = [
+    [nx[0], iy[0], G4.a0[0], 'a'], [nx[0], iy[1], G4.a0[1], 'a'],
+    [nx[1], hy[0], fw.h0, 'h'], [nx[1], hy[1], fw.h1, 'h'], [nx[2], oy, fw.out, 'o']
+  ];
+  for(const [x, y, v] of nodes){
+    ctx.fillStyle = 'rgba(91,200,245,' + (0.12 + 0.75 * v) + ')';
+    ctx.beginPath(); ctx.arc(x, y, nodeR, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(91,200,245,.7)'; ctx.lineWidth = 1.2; ctx.stroke();
+    text(ctx, v.toFixed(2), x, y, v > 0.55 ? '#0c1322' : COL.text, 9.5, 'center', true);
+  }
+  text(ctx, 'inputs', nx[0], iy[1] + nodeR + 14, COL.a, 10.5, 'center');
+  text(ctx, 'target: 1.00', nx[2], oy - nodeR - 12, COL.g, 10.5, 'center', true);
+  // knobs + their nudge arrows
+  for(let i = 0; i < 9; i++){
+    const [kx, ky] = knobPos[i];
+    ctx.fillStyle = COL.w; ctx.fillRect(kx - 6, ky - 6, 12, 12);
+    text(ctx, G4LBL[i], kx, ky + 0.5, '#0c1322', 8.5, 'center', true);
+    const nud = -g[i], len = 5 + 20 * Math.abs(g[i]) / gmax;
+    const dir = nud >= 0 ? -1 : 1;            // canvas y grows downward
+    arrow(ctx, kx + 12, ky - dir * len / 2, kx + 12, ky + dir * len / 2, COL.g, 1.8);
+  }
+  // the same thing as a column
+  const colX = o.w * 0.72, colW = o.w * 0.25;
+  ctx.strokeStyle = COL.grid; ctx.lineWidth = 1;
+  ctx.strokeRect(colX, o.h * 0.06, colW, o.h * 0.88);
+  text(ctx, '−∇C  (the wish list)', colX + colW / 2, o.h * 0.06 + 12, COL.g, 11, 'center', true);
+  for(let i = 0; i < 9; i++){
+    const ry = o.h * 0.06 + 26 + i * (o.h * 0.88 - 34) / 9;
+    text(ctx, G4LBL[i], colX + 10, ry, COL.w, 11, 'left', true);
+    ctx.font = '11.5px Consolas, monospace'; ctx.fillStyle = COL.g; ctx.textAlign = 'right';
+    ctx.fillText((-g[i] >= 0 ? '+' : '−') + Math.abs(g[i]).toFixed(3), colX + colW - 10, ry);
+  }
+  text(ctx, 'same numbers as the arrows ←', colX + colW / 2, o.h * 0.97, COL.dim, 9.5, 'center');
+  const iBig = g.map(Math.abs).indexOf(gmax);
+  $('gRead').innerHTML = 'output <b>' + fw.out.toFixed(3) + '</b> · target <b>1</b> · cost = (' +
+    fw.out.toFixed(2) + '−1)² = <b class="c-c">' + fw.C.toFixed(3) +
+    '</b> · loudest wish: <b class="c-w">' + G4LBL[iBig] + '</b> ' +
+    (g[iBig] < 0 ? 'up' : 'down') + ' (longest green arrow = biggest row of the list)';
+});
+$('gShuf').addEventListener('click', () => { G4.seed += 1; g4Rand(); gradFig.draw(); });
+
+/* ================= CH5 — full batch vs mini-batch ================= */
+const M5 = {full: [], sgd: [], idx: 0, acc: 0, playing: false};
+const mGx = (x, y) => x, mGy = (x, y) => 4 * y;       // grad of C = 0.5x² + 2y²
+function m5Paths(){
+  const start = [-1.8, 1.05];
+  let x = start[0], y = start[1];
+  M5.full = [[x, y]];
+  for(let k = 0; k < 80; k++){
+    x -= 0.12 * mGx(x, y); y -= 0.12 * mGy(x, y);
+    M5.full.push([x, y]);
+    if(Math.hypot(x, y) < 0.03) break;
+  }
+  const r = mulberry32(77);
+  const randn = () => Math.sqrt(-2 * Math.log(1 - r() + 1e-12)) * Math.cos(TAU * r());
+  x = start[0]; y = start[1];
+  M5.sgd = [[x, y]];
+  for(let k = 0; k < 110; k++){
+    x -= 0.13 * (mGx(x, y) + randn() * 0.45);
+    y -= 0.13 * (mGy(x, y) + randn() * 0.45);
+    M5.sgd.push([x, y]);
+  }
+}
+m5Paths();
+function firstWithin(path, rr){
+  for(let i = 0; i < path.length; i++) if(Math.hypot(path[i][0], path[i][1]) < rr) return i;
+  return path.length - 1;
+}
+const M5F = firstWithin(M5.full, 0.1), M5S = firstWithin(M5.sgd, 0.2);
+M5.idx = 1e9;                                    // static default: both full paths
+const sgdFig = fig('sgdCan', 0.5, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const X = v => o.w / 2 + v / 2.3 * (o.w / 2 - 14);
+  const Y = v => o.h / 2 + v / 1.45 * (o.h / 2 - 14);
+  // contours of C = 0.5x² + 2y²  →  ellipse rx=√(2c), ry=√(c/2)
+  for(const c of [0.06, 0.2, 0.45, 0.85, 1.4, 2.1, 3.0]){
+    const rx = Math.sqrt(2 * c), ry = Math.sqrt(c / 2);
+    ctx.strokeStyle = 'rgba(255,127,178,' + (0.10 + 0.10 * c) + ')';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(X(0), Y(0), (X(rx) - X(0)), (Y(ry) - Y(0)), 0, 0, TAU);
+    ctx.stroke();
+  }
+  text(ctx, 'contours: equal cost', o.w - 14, o.h - 14, COL.c, 10.5, 'right');
+  // the minimum flag
+  lineAt(ctx, X(0), Y(0), X(0), Y(0) - 16, COL.text, 1.6);
+  ctx.fillStyle = COL.g; ctx.beginPath();
+  ctx.moveTo(X(0), Y(0) - 16); ctx.lineTo(X(0) + 11, Y(0) - 12); ctx.lineTo(X(0), Y(0) - 8);
+  ctx.closePath(); ctx.fill();
+  dot(ctx, X(0), Y(0), 2.5, COL.text);
+  const nF = Math.min(M5.idx, M5.full.length - 1);
+  const nS = Math.min(M5.idx * 3, M5.sgd.length - 1);   // drunk man steps 3× as often
+  ctx.strokeStyle = COL.g; ctx.lineWidth = 2.4; ctx.beginPath();
+  for(let i = 0; i <= nF; i++){
+    const p = M5.full[i];
+    if(i === 0) ctx.moveTo(X(p[0]), Y(p[1])); else ctx.lineTo(X(p[0]), Y(p[1]));
+  }
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(126,224,163,.8)'; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
+  ctx.beginPath();
+  for(let i = 0; i <= nS; i++){
+    const p = M5.sgd[i];
+    if(i === 0) ctx.moveTo(X(p[0]), Y(p[1])); else ctx.lineTo(X(p[0]), Y(p[1]));
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+  const pf = M5.full[nF], ps = M5.sgd[nS];
+  dot(ctx, X(pf[0]), Y(pf[1]), 5.5, COL.g);
+  dot(ctx, X(ps[0]), Y(ps[1]), 5.5, '#d6f5e3');
+  const p0 = M5.full[0];
+  dot(ctx, X(p0[0]), Y(p0[1]), 4, COL.w);
+  text(ctx, 'start', X(p0[0]), Y(p0[1]) - 12, COL.w, 10.5, 'center', true);
+  const shortM = o.w < 560;
+  text(ctx, shortM ? 'careful man — solid: all 60,000/step'
+    : 'careful man — solid: all 60,000 examples per step', 14, 16, COL.g, 11, 'left', true);
+  text(ctx, shortM ? 'drunk man — dashed: 100/lurch, 3× as often'
+    : 'drunk man — dashed: 100 examples per lurch, 3× as often', 14, 32, '#d6f5e3', 11, 'left', true);
+  $('mRead').innerHTML = 'work to reach the flag — careful: <b>' + M5F +
+    '</b> steps × 60,000 examples = <b>' + (M5F * 60000).toLocaleString('en-US') +
+    '</b> example-looks · drunk: <b>' + M5S + '</b> lurches × 100 = <b>' +
+    (M5S * 100).toLocaleString('en-US') + '</b> — about <b>' +
+    Math.round(M5F * 60000 / (M5S * 100)).toLocaleString('en-US') + '× cheaper</b>, and he never quite sits still (that’s fine)';
+});
+const m5Anim = {o: sgdFig, playing: false, t: 0, step: dt => {
+  M5.acc += dt;
+  while(M5.acc > 0.06){ M5.acc -= 0.06; M5.idx++; }
+  if(M5.idx >= M5.sgd.length){ M5.idx = 1e9; m5Anim.playing = false; $('mBtn').textContent = '▶ replay the race'; }
+}};
+anims.push(m5Anim);
+$('mBtn').addEventListener('click', () => {
+  if(reduced){ M5.idx = 1e9; sgdFig.draw(); return; }
+  M5.idx = 0; M5.acc = 0; m5Anim.playing = true;
+  $('mBtn').textContent = '…racing';
+});
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

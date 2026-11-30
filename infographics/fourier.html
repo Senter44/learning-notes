@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Fourier transform — a visual field guide</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --time:#ffc94d; --freq:#5bc8f5; --probe:#ff7fb2; --decay:#c39bff;
+    --good:#7ee0a3; --pole:#ffa06e; --neg:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+
+  /* ---------- nav ---------- */
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+
+  /* ---------- headings / sections ---------- */
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  .kicker .swatch{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:baseline}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  em.m{font-family:var(--serif); font-style:italic}
+
+  /* ---------- figure cards ---------- */
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .duo.wide-right{grid-template-columns:0.9fr 1.1fr}
+  @media (max-width:740px){ .duo, .duo.wide-right{grid-template-columns:1fr} }
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+
+  /* ---------- controls ---------- */
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--probe); cursor:pointer}
+  input[type=range].t-time{accent-color:var(--time)} input[type=range].t-freq{accent-color:var(--freq)}
+  input[type=range].t-good{accent-color:var(--good)} input[type=range].t-decay{accent-color:var(--decay)}
+  input[type=range].t-pole{accent-color:var(--pole)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+
+  /* ---------- formula strips ---------- */
+  .formula{font-family:var(--serif); font-size:clamp(19px,3vw,25px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .formula sup{font-size:.62em}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-time{color:var(--time)} .c-freq{color:var(--freq)} .c-probe{color:var(--probe)}
+  .c-decay{color:var(--decay)} .c-good{color:var(--good)} .c-pole{color:var(--pole)} .c-neg{color:var(--neg)}
+
+  /* ---------- cards / tables / misc ---------- */
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  td.hl{background:rgba(255,127,178,.12)}
+  .tablewrap{overflow-x:auto}
+
+  .decoder{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:22px}
+  .decoder h3{font-family:var(--serif); font-weight:400; font-size:22px}
+  .decoder .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 22px; margin-top:12px}
+  @media (max-width:740px){ .decoder .grid{grid-template-columns:1fr} }
+  .decoder .row{font-size:13.5px; color:var(--dim); border-left:2px solid var(--line); padding-left:12px}
+  .decoder .row b{color:var(--text); font-family:var(--serif)}
+
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:34ch; margin:0 auto}
+  .kernels{display:flex; justify-content:center; gap:10px 18px; flex-wrap:wrap; margin-top:16px; font-family:var(--serif); font-size:17px}
+  .kernels span{background:var(--panel2); border:1px solid var(--line); padding:7px 13px; border-radius:10px}
+
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--good)}
+  ul.clean li b{color:var(--text)}
+  ol.src{margin:12px 0 0 20px; font-size:13.5px; color:var(--dim)}
+  ol.src li{margin-bottom:7px}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:62ch}
+  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
+  .legend span::before{content:"●"; margin-right:6px}
+  .lg-time::before{color:var(--time)} .lg-freq::before{color:var(--freq)} .lg-probe::before{color:var(--probe)}
+  .lg-decay::before{color:var(--decay)} .lg-good::before{color:var(--good)} .lg-pole::before{color:var(--pole)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="#top"><b>Fourier</b></a>
+  <a href="#bridge3d">3D&nbsp;view</a>
+  <a href="#why">Why care</a>
+  <a href="#warmup">Warm-up</a>
+  <a href="#ch1"><b>1</b>&nbsp;Winding</a>
+  <a href="#ch2"><b>2</b>&nbsp;Series</a>
+  <a href="#ch3"><b>3</b>&nbsp;Pairs</a>
+  <a href="#recap">Recap</a>
+  <a href="laplace.html">Laplace&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<!-- ============================================================ HERO -->
+<header class="hero-head" id="top">
+  <div class="kicker">A visual field guide · part 1 of 2</div>
+  <h1>The Fourier transform:<br>how math hears the world</h1>
+  <p class="sub">Every sound, signal, and vibration is secretly a <b>chord</b> — a stack of simple
+  waves. This page shows how to un-mix them, build any shape from spins, and why sharp and wide
+  are enemies. <span style="color:var(--faint)">(หูเทพได้ โดยไม่ต้องฝึก — “god-tier ears, no training needed”.)</span>
+  When signals <b>fade or explode</b>, continue to <a href="laplace.html" style="color:var(--decay)">part 2: Laplace</a>.</p>
+  <div class="legend" aria-hidden="true">
+    <span class="lg-time">signal in time</span><span class="lg-freq">spectrum (frequencies)</span>
+    <span class="lg-probe">spinning probe</span><span class="lg-decay">decay / growth</span>
+    <span class="lg-good">rebuilt from waves</span>
+  </div>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>Play: mix a C-major chord, watch the transform un-mix it</h3>
+    <span class="credit">from: MLHF “Fourier Transform explained”</span></div>
+  <div class="duo">
+    <div><canvas id="heroTime" aria-label="Waveform of the mixed chord in time" role="img"></canvas></div>
+    <div><canvas id="heroFreq" aria-label="Spectrum showing peaks at C, E and G" role="img"></canvas></div>
+  </div>
+  <div class="controls">
+    <span class="ctl">C · 262 Hz <input type="range" class="t-time" id="hA0" min="0" max="1" step="0.01" value="1"><output id="hO0">1.00</output></span>
+    <span class="ctl">E · 330 Hz <input type="range" class="t-time" id="hA1" min="0" max="1" step="0.01" value="1"><output id="hO1">1.00</output></span>
+    <span class="ctl">G · 392 Hz <input type="range" class="t-time" id="hA2" min="0" max="1" step="0.01" value="1"><output id="hO2">1.00</output></span>
+  </div>
+  <p class="caption"><b>Left:</b> the wiggle your ear receives — three notes already blended into one messy curve.
+  <b>Right:</b> the Fourier transform of that exact curve, computed live: one peak per note, peak height = note volume.
+  Slide a note down and watch its peak melt. That right-hand view is what “having perfect pitch” computes.</p>
+</div>
+
+<div class="figure" id="bridge3d">
+  <div class="fighead"><h3>The whole idea in one picture: rotate time into frequency</h3>
+    <span class="credit">from: Integration Animation — “Fourier Transform” (2025)</span></div>
+  <canvas id="b3Can" aria-label="Rotatable 3D scene: a mixed signal in front, its pure sine ingredients parked along a receding frequency axis, and live-computed spectrum spikes above them" role="img"></canvas>
+  <div class="controls">
+    <span class="ctl">rotate the view <input type="range" class="t-freq" id="b3Yaw" min="0" max="90" step="1" value="55"><output id="b3YO">55°</output></span>
+    <button class="play" id="b3Time">⏱ time view · 0°</button>
+    <button class="play" id="b3Spec">📊 spectrum view · 90°</button>
+    <button class="play" id="b3Play" aria-pressed="false">▶ fly</button>
+  </div>
+  <div class="controls">
+    <span class="ctl">2 Hz volume <input type="range" class="t-good" id="b3A0" min="0" max="1" step="0.01" value="1"><output id="b3O0">1.00</output></span>
+    <span class="ctl">3.5 Hz volume <input type="range" class="t-good" id="b3A1" min="0" max="1" step="0.01" value="0.75"><output id="b3O1">0.75</output></span>
+    <span class="ctl">5 Hz volume <input type="range" class="t-good" id="b3A2" min="0" max="1" step="0.01" value="0.55"><output id="b3O2">0.55</output></span>
+  </div>
+  <div class="readout" id="b3Read"></div>
+  <p class="caption"><b>Drag the picture</b> (or press ▶ fly). At <b>0°</b> you see what a microphone records:
+  one tangled yellow curve. Rotating pulls it apart — each green wave is one pure ingredient, parked at its own
+  place on the <b>frequency axis</b>. The cyan spikes above them are computed live from the yellow curve; that
+  spike landscape <b>is</b> the Fourier transform. At <b>90°</b> the time view collapses and only spikes remain:
+  <b>the spectrum is the same object, seen from the side.</b> Slide a volume down and watch its wave flatten and
+  its spike melt together. (Same chord idea as above, slowed ~100× so you can count the wiggles.)</p>
+</div>
+
+<!-- ============================================================ WHY -->
+<section id="why">
+  <div class="kicker">Why this is everywhere</div>
+  <h2>Four things you used today that are secretly this page</h2>
+  <div class="cards">
+    <div class="card"><div class="big">🎧</div><h3>Tuners &amp; “what song is this?”</h3>
+      <p>An app hears a chord and names the notes: it runs the transform and reads the peaks — god-tier ears without the training.</p></div>
+    <div class="card"><div class="big">🗜️</div><h3>MP3 &amp; JPEG</h3>
+      <p>Transform the sound or image, keep the frequencies you notice, throw away the rest. That’s most of compression.</p></div>
+    <div class="card"><div class="big">🧹</div><h3>Noise removal</h3>
+      <p>An annoying whine is invisible in the time view but is a single spike in the spectrum. Erase the spike, transform back — gone.</p></div>
+    <div class="card"><div class="big">⚙️</div><h3>…and the physics cheat code</h3>
+      <p>When signals fade, ring down or blow up, Fourier goes blind. That story — poles, 3D
+      mountains, root locus — is <a href="laplace.html" style="color:var(--decay)">part 2: the Laplace page</a>.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ WARM-UP -->
+<section id="warmup">
+  <div class="kicker"><span class="swatch" style="background:var(--probe)"></span>Warm-up · the one thing to know first</div>
+  <h2>A wave is a spinning arrow, seen from the side</h2>
+  <p class="lead">Everything on this page is built from one object: an arrow spinning at a steady
+  speed. Its tip height, traced over time, <b>is</b> a wave. Three knobs describe it completely.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>The spinning arrow and its shadow</h3><span class="credit">the common language of all 5 videos</span></div>
+    <canvas id="warmCan" aria-label="A rotating arrow on a circle whose tip height traces a sine wave" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">spins per second <input type="range" id="warmF" min="0.5" max="4" step="0.25" value="1"><output id="warmO">1.00</output></span>
+      <button class="play" id="warmPlay" aria-pressed="false">▶ play</button>
+    </div>
+    <p class="caption"><b>Amplitude</b> = arrow length (loudness). <b>Frequency</b> = spins per second (pitch).
+    <b>Phase</b> = where the spin started (head start). Math writes this arrow as
+    <em class="m">e<sup>2πift</sup></em> — that scary exponential is literally just “spin <em class="m">f</em> times per second.”</p>
+  </div>
+
+  <div class="figure">
+    <div class="fighead"><h3>The same arrow in 3D: the corkscrew</h3><span class="credit">Euler’s formula, as an object</span></div>
+    <canvas id="hxCan" aria-label="A 3D helix through time whose floor shadow is a cosine and wall shadow is a sine" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">spins per second <input type="range" id="hxF" min="0.5" max="3" step="0.25" value="1"><output id="hxFO">1.00</output></span>
+      <span class="ctl">spin the view <input type="range" class="t-freq" id="hxYaw" min="-180" max="180" step="1" value="-20"><output id="hxYO">−20°</output></span>
+    </div>
+    <p class="caption"><b>Drag the picture</b> (or slide “spin the view” — full circle now). The spinning arrow,
+    stretched through time, is a <b>corkscrew</b>: <em class="m">e<sup>2πift</sup></em>. Its floor shadow is cos, its wall
+    shadow is sin — one object, both waves. Spin to ±90° and look straight down the barrel: <b>it’s just a
+    circle</b>. Every 2D wave on this page is secretly this spring viewed from the side.</p>
+  </div>
+</section>
+
+<!-- ============================================================ CH 1 -->
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker"><span class="swatch" style="background:var(--freq)"></span>Chapter 1 · the Fourier transform</div>
+  <h2>Finding a hidden note: probe, then wind</h2>
+  <p class="lead">Here is a mystery signal: <em class="m">g(t)</em> = a 3&nbsp;Hz wave <b>+</b> a quieter 5&nbsp;Hz wave
+  (volume 0.7) that started mid-spin. How would a machine discover what’s inside?</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>Attempt 1 — the match meter: multiply by a test wave, take the average</h3>
+      <span class="credit">from: MLHF — green area vs red area</span></div>
+    <canvas id="mCan" aria-label="Signal, probe wave, their product with shaded areas, and an average meter" role="img"></canvas>
+    <canvas id="mSpark" style="margin-top:10px" aria-label="Meter reading plotted against probe frequency" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">probe frequency (Hz) <input type="range" id="mF" min="0" max="7" step="0.05" value="3"><output id="mO">3.00</output></span>
+    </div>
+    <div class="readout" id="mRead"></div>
+    <div class="tablewrap"><table aria-label="Meter readings at whole-number probe frequencies">
+      <tr><th>probe frequency</th><td>1 Hz</td><td>2 Hz</td><td>3 Hz</td><td>4 Hz</td><td>5 Hz</td><td>6 Hz</td></tr>
+      <tr><th>meter ×2 (“volume heard”)</th><td id="mT1"></td><td id="mT2"></td><td id="mT3"></td><td id="mT4"></td><td id="mT5" class="hl"></td><td id="mT6"></td></tr>
+      <tr><th>true volume in the signal</th><td>0</td><td>0</td><td>1.0</td><td>0</td><td class="hl">0.7</td><td>0</td></tr>
+    </table></div>
+    <p class="caption">When the probe matches a hidden note, the product sits mostly <b>above zero</b>
+    (green beats slate) and the average jumps. <b>But look at 5&nbsp;Hz:</b> the note is there at volume 0.7,
+    yet the meter reads only ≈0.35 — the hidden wave started mid-spin, so our flat probe
+    half-misses it. Alignment (phase) breaks this trick. We need a probe that can’t be dodged.</p>
+  </div>
+
+  <div class="figure">
+    <div class="fighead"><h3>Attempt 2 — the winding machine: wrap the signal around a circle</h3>
+      <span class="credit">from: 3Blue1Brown — “center of mass”</span></div>
+    <div class="duo wide-right">
+      <div><canvas id="wPlane" aria-label="The signal wound around the origin with its balance point marked" role="img"></canvas></div>
+      <div><canvas id="wSpec" aria-label="Distance of the balance point from center, plotted for every winding frequency" role="img"></canvas></div>
+    </div>
+    <div class="controls">
+      <span class="ctl">winding speed (turns/sec) <input type="range" class="t-freq" id="wF" min="0" max="7" step="0.02" value="3"><output id="wO">3.00</output></span>
+    </div>
+    <div class="readout" id="wRead"></div>
+    <p class="caption">Multiply the signal by a <b>spinning arrow</b> instead of a flat wave: the graph wraps
+    around the origin. At most speeds it scribbles evenly — balance point ≈ center. Exactly at a hidden
+    note’s frequency the loops pile up on one side and the <b>balance point lunges away</b>.
+    Sweep the slider slowly through 3 and 5. Note: it reads the 5&nbsp;Hz note at its honest 0.35
+    (×2 = 0.7) <b>no matter its phase</b> — the spinning probe can’t be dodged.</p>
+    <div class="formula">ĝ(<span class="c-freq">f</span>) = ∫ <span class="c-time">g(t)</span> ·
+      <span class="c-probe">e<sup>−2πi f t</sup></span> dt</div>
+    <div class="fnote"><span><span class="c-time">g(t)</span> your signal</span>
+      <span><span class="c-probe">e<sup>−2πift</sup></span> counter-spinning probe arrow</span>
+      <span>∫…dt add it all up = find the balance point</span>
+      <span><span class="c-freq">ĝ(f)</span> how much of speed f is inside</span></div>
+  </div>
+
+  <div class="decoder">
+    <h3>Jargon decoder — different costumes, one idea</h3>
+    <div class="grid">
+      <div class="row"><b>ĝ(f) · F(ω) · f̂(ξ) · X(s)</b> — the same machine with different dials.
+        <em class="m">f</em> counts turns/sec; <em class="m">ω = 2πf</em> counts radians/sec;
+        <em class="m">ξ</em> is 1ucasvb’s name for <em class="m">f</em>; <em class="m">s = a + iω</em> adds a decay knob (<a href="laplace.html" style="color:var(--decay)">part 2</a>).</div>
+      <div class="row"><b>e<sup>iθ</sup> = cos θ + i sin θ</b> — Euler’s formula: a spinning arrow equals its two
+        shadows (cos = sideways, sin = up-down). Not magic, just geometry.</div>
+      <div class="row"><b>“spectrum” = “frequency domain” = “the transform”</b> — three names for the
+        right-hand plot: the recipe of a signal, note by note.</div>
+      <div class="row"><b>Negative frequency</b> — an arrow spinning the other way. A real wave is a
+        pair of opposite arrows, so half its volume sits at −f. That’s why our meters read ½ × volume.</div>
+      <div class="row"><b>i vs j</b> — mathematicians write i; electrical engineers write j (i was taken by current). Same imaginary unit.</div>
+      <div class="row"><b>Decay rate: a or σ</b> — this page and MLHF write <em class="m">a</em>; many textbooks write σ. Same knob.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ CH 2 -->
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker"><span class="swatch" style="background:var(--good)"></span>Chapter 2 · Fourier series</div>
+  <h2>Repeating signals: whole-number spins are enough</h2>
+  <p class="lead">If a signal repeats every second, you don’t need <b>every</b> frequency — only arrows
+  spinning 1, 2, 3, … times per second. Add enough of them and you can build <b>any</b> repeating
+  shape. Even one with corners.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>Build a square wave out of round waves</h3>
+      <span class="credit">from: 3Blue1Brown “Fourier series” (DE4)</span></div>
+    <div class="duo wide-right">
+      <div><canvas id="sqBars" aria-label="Bar chart of the square wave recipe: coefficient size at each odd harmonic" role="img"></canvas></div>
+      <div><canvas id="sqWave" aria-label="Square wave target and the partial sum of sine waves approaching it" role="img"></canvas></div>
+    </div>
+    <div class="controls">
+      <span class="ctl">arrows used <input type="range" class="t-good" id="sqN" min="1" max="25" step="1" value="4"><output id="sqO">4</output></span>
+    </div>
+    <div class="tablewrap"><table aria-label="Square wave coefficients">
+      <tr><th>spin speed n</th><td>1</td><td>3</td><td>5</td><td>7</td><td>9</td><th>even n</th></tr>
+      <tr><th>amount 4/(πn)</th><td id="cf1"></td><td id="cf3"></td><td id="cf5"></td><td id="cf7"></td><td id="cf9"></td><td>0</td></tr>
+    </table></div>
+    <p class="caption">The recipe is <b>spikes at whole numbers</b> — that’s the difference between a series and
+    a transform. Corners need the fast wiggles: each slider step adds a smaller, faster wave. The little
+    horns that refuse to die at the jumps are the famous <b>Gibbs overshoot</b> (~9%, forever).</p>
+    <div class="formula"><span class="c-time">f(t)</span> = Σ <span class="c-good">c<sub>n</sub></span>
+      <span class="c-probe">e<sup>2πi n t</sup></span> &nbsp;&nbsp;with&nbsp;&nbsp;
+      <span class="c-good">c<sub>n</sub></span> = ∫₀¹ <span class="c-time">f(t)</span> <span class="c-probe">e<sup>−2πi n t</sup></span> dt</div>
+    <div class="fnote"><span>same winding trick as chapter 1 —</span>
+      <span>counter-spin at n turns/sec, take the average, that’s ingredient n</span></div>
+  </div>
+
+  <div class="figure">
+    <div class="fighead"><h3>Drawing with circles: arrows stacked tip-to-tail</h3>
+      <span class="credit">from: 3Blue1Brown’s rotating-vector drawings</span></div>
+    <canvas id="epiCan" aria-label="A chain of rotating arrows whose tip draws a heart shape" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">circles used <input type="range" class="t-good" id="epiK" min="2" max="80" step="2" value="24"><output id="epiO">24</output></span>
+      <button class="play" id="epiPlay" aria-pressed="false">▶ play</button>
+    </div>
+    <p class="caption">Same theorem, played as art: each circle is one term of a Fourier series (this one’s
+    coefficients were computed live from a heart-shaped path). Two circles make a blob; eighty make a heart.
+    <b>Any</b> closed doodle is a sum of steady spins.</p>
+  </div>
+
+  <div class="figure">
+    <div class="fighead"><h3>Why Fourier invented this: heat</h3>
+      <span class="credit">from: 3B1B DE4 — the heat equation origin</span></div>
+    <canvas id="heatCan" aria-label="Three snapshots of a hot bar cooling: sharp edges smooth out first" role="img"></canvas>
+    <p class="caption">Fourier (1807) wanted to predict how heat spreads in a metal bar. Impossible for an
+    arbitrary temperature shape — but <b>trivial for one sine wave</b>: it just fades in place, and fast wiggles
+    fade fastest (n² faster). So: split any shape into sines, fade each one, add back up. The transform
+    was born as a <b>differential-equation cheat</b> — remember that — it becomes Laplace’s whole job in <a href="laplace.html" style="color:var(--decay)">part 2</a>.</p>
+  </div>
+</section>
+
+<!-- ============================================================ CH 3 -->
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker"><span class="swatch" style="background:var(--time)"></span>Chapter 3 · transform pairs</div>
+  <h2>Sharp in time ⇄ wide in frequency</h2>
+  <p class="lead">A plain rectangular blip — <em class="m">rect</em> — has the most famous transform of all:
+  the wavy <em class="m">sinc</em>. Squeeze one and the other spreads. You cannot be sharp in both worlds.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>rect ⇄ sinc, computed live</h3><span class="credit">from: 1ucasvb’s classic animation</span></div>
+    <div class="duo">
+      <div><canvas id="rectCan" aria-label="A rectangular pulse of adjustable width" role="img"></canvas></div>
+      <div><canvas id="sincCan" aria-label="The numerically computed Fourier transform: a sinc curve" role="img"></canvas></div>
+    </div>
+    <div class="controls">
+      <span class="ctl">pulse width T (s) <input type="range" class="t-time" id="rT" min="0.25" max="3" step="0.05" value="1"><output id="rO">1.00</output></span>
+    </div>
+    <div class="readout" id="rRead"></div>
+    <p class="caption">The right curve is the real integral, recomputed as you slide (not a drawing).
+    <b>Short click → wide smear; long tone → narrow spike.</b> First silence at <em class="m">f = 1/T</em>.
+    This tug-of-war is the uncertainty principle in work clothes — the same law that runs quantum mechanics.</p>
+    <canvas id="dualCan" style="margin-top:12px" aria-label="The reverse pair: a sinc in time transforms to a rect in frequency" role="img"></canvas>
+    <p class="caption">And it runs <b>both ways</b>: a sinc-shaped signal transforms into a perfect rect —
+    a “brick wall” of frequencies. That’s 1ucasvb’s two animations, and it’s why sinc shows up in every
+    audio resampler and brick-wall filter.</p>
+  </div>
+</section>
+
+<!-- ============================================================ RECAP -->
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>Signals are chords.</b> Time view and frequency view are two faces of the same thing. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>To find a note, probe and average.</b> Flat probes get dodged by phase; spinning probes don’t — that’s the winding machine, and that’s the whole transform formula. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Repeating shapes need only whole-number spins</b> — spikes, not curves; circles can draw hearts; heat made Fourier do it. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Sharp ⇄ wide.</b> rect ⇄ sinc, both directions, uncertainty included. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+  </ul>
+  <div class="bridge" style="margin-top:30px">
+    <p class="big">Fourier assumes the music plays forever. For signals that <i>start, fade, ring down
+    or explode</i> — and for turning calculus into algebra — give the probe a decay knob.</p>
+    <p style="margin-top:16px"><a href="laplace.html" style="color:var(--decay); font-size:17px"><b>Continue to part 2: the Laplace transform →</b></a><br>
+    <span style="color:var(--dim); font-size:13px">poles as 3D mountains · the settling spiral · สูตรโกง · root locus</span></p>
+  </div>
+  <h3 style="margin-top:28px">Roadmap check <span style="color:var(--faint); font-weight:400">(from the ChatGPT learning roadmap)</span></h3>
+  <p class="caption">This page covers roadmap steps <b>3 (Fourier series)</b> and most of <b>4 (Fourier transform)</b>,
+  plus the complex-number warm-up from step 1. Still ahead in step 4: <b>convolution</b> and <b>Parseval’s theorem</b>;
+  step 8 (<b>sampling, DFT, FFT</b>) is its own adventure.</p>
+  <h3 style="margin-top:22px">Sources behind this page (watch order)</h3>
+  <ol class="src">
+    <li>MLHF — <b>หูเทพได้ โดยไม่ต้องฝึก! | Fourier Transform explained</b> (2024-02-16) — the chord hook &amp; the match meter.</li>
+    <li>3Blue1Brown — <b>But what is the Fourier Transform? A visual introduction</b> (2018-01-26) — the winding machine.</li>
+    <li>3Blue1Brown — <b>But what is a Fourier series? From heat flow to drawing with circles</b>, DE4 (2019-06-30) — series, epicycles, heat.</li>
+    <li>1ucasvb — <b>The continuous Fourier Transform of rect and sinc</b> (2013-03-03) — 44 seconds of pure pair duality.</li>
+    <li>Integration Animation — <b>Fourier Transform</b> (2025-07-21) — the rotating 3D time⇄frequency bridge (the “3D view” figure).</li>
+  </ol>
+  <div class="footer">
+    <span class="pill">part 1 of 2 · <a href="laplace.html" style="color:var(--dim)">Laplace →</a></span>
+    <span class="pill">self-contained · works offline</span><span class="pill">all curves computed live</span>
+    <p style="margin-top:10px">Built for the learning-workspace wiki · 2026-07-11 · 3D bridge view added 2026-07-23 · figures re-derived from the videos’ ideas, not copied frames.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {
+  time:'#ffc94d', freq:'#5bc8f5', probe:'#ff7fb2', decay:'#c39bff',
+  good:'#7ee0a3', pole:'#ffa06e', neg:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'
+};
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+
+/* ---------- canvas registry ---------- */
+const figs = [];
+function fig(id, aspect, draw){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, draw, w:0, h:0};
+  figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300;
+    const h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+
+/* ---------- small drawing helpers ---------- */
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1;
+  ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  ctx.setLineDash([]);
+}
+function curve(ctx, pts, color, width){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 2;
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath();
+  for(let i = 0; i < pts.length; i += 2){
+    if(i === 0) ctx.moveTo(pts[0], pts[1]); else ctx.lineTo(pts[i], pts[i+1]);
+  }
+  ctx.stroke();
+}
+function arrow(ctx, x0, y0, x1, y1, color, width){
+  lineAt(ctx, x0, y0, x1, y1, color, width || 2);
+  const ang = Math.atan2(y1 - y0, x1 - x0), L = 7;
+  ctx.fillStyle = color; ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - L * Math.cos(ang - 0.42), y1 - L * Math.sin(ang - 0.42));
+  ctx.lineTo(x1 - L * Math.cos(ang + 0.42), y1 - L * Math.sin(ang + 0.42));
+  ctx.closePath(); ctx.fill();
+}
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+
+/* ============================================================ HERO */
+const NOTES = [{n:'C', f:261.63}, {n:'E', f:329.63}, {n:'G', f:392.00}];
+const hSliders = [$('hA0'), $('hA1'), $('hA2')];
+const hOuts = [$('hO0'), $('hO1'), $('hO2')];
+const heroAmp = () => hSliders.map(s => +s.value);
+function heroSig(t, a){ let v = 0; for(let i = 0; i < 3; i++) v += a[i] * Math.sin(TAU * NOTES[i].f * t); return v; }
+
+const heroTime = fig('heroTime', 0.52, function(){
+  const {ctx, w, h} = this, a = heroAmp();
+  ctx.clearRect(0, 0, w, h);
+  const px = 46, pr = 10, pt = 24, pb = 22;
+  const X = t => px + (w - px - pr) * t / 0.05;
+  const Y = v => pt + (h - pt - pb) * (1 - (v + 3.2) / 6.4);
+  lineAt(ctx, px, Y(0), w - pr, Y(0), COL.axis, 1);
+  const pts = [];
+  for(let i = 0; i <= 700; i++){ const t = 0.05 * i / 700; pts.push(X(t), Y(heroSig(t, a))); }
+  curve(ctx, pts, COL.time, 2);
+  text(ctx, 'the mixed signal g(t)', px + 4, 12, COL.time, 12, 'left', true);
+  text(ctx, '0 ms', px, h - 9, COL.dim, 11, 'left');
+  text(ctx, '50 ms of audio →', w - pr, h - 9, COL.dim, 11, 'right');
+  text(ctx, 'time view', w - pr, 12, COL.dim, 11, 'right');
+});
+
+const heroFreq = fig('heroFreq', 0.52, function(){
+  const {ctx, w, h} = this, a = heroAmp();
+  ctx.clearRect(0, 0, w, h);
+  const px = 46, pr = 10, pt = 24, pb = 22;
+  const F0 = 150, F1 = 450;
+  const X = f => px + (w - px - pr) * (f - F0) / (F1 - F0);
+  const Y = m => pt + (h - pt - pb) * (1 - Math.min(m, 1.3) / 1.3);
+  lineAt(ctx, px, Y(0), w - pr, Y(0), COL.axis, 1);
+  // live windowed transform: 2|mean(g e^{-2pi i F t})| over 50 ms
+  const N = 300, T = 0.05;
+  const pts = [];
+  for(let k = 0; k <= 200; k++){
+    const F = F0 + (F1 - F0) * k / 200;
+    let re = 0, im = 0;
+    for(let i = 0; i < N; i++){
+      const t = T * (i + 0.5) / N, g = heroSig(t, a);
+      re += g * Math.cos(TAU * F * t); im += g * Math.sin(TAU * F * t);
+    }
+    pts.push(X(F), Y(2 * Math.hypot(re, im) / N));
+  }
+  for(const nt of NOTES){
+    lineAt(ctx, X(nt.f), Y(0), X(nt.f), pt + 6, COL.grid, 1, [4, 4]);
+    text(ctx, nt.n + ' · ' + Math.round(nt.f), X(nt.f), h - 9, COL.freq, 11, 'center', true);
+  }
+  curve(ctx, pts, COL.freq, 2);
+  text(ctx, 'what the transform hears  |ĝ(f)|', px + 4, 12, COL.freq, 12, 'left', true);
+  text(ctx, 'frequency view', w - pr, 12, COL.dim, 11, 'right');
+  text(ctx, 'Hz', w - pr, h - 9, COL.dim, 10.5, 'right');
+});
+
+let heroRaf = 0;
+function heroUpdate(){
+  for(let i = 0; i < 3; i++) hOuts[i].textContent = fmt(+hSliders[i].value);
+  cancelAnimationFrame(heroRaf);
+  heroRaf = requestAnimationFrame(() => { heroTime.draw(); heroFreq.draw(); });
+}
+hSliders.forEach(s => s.addEventListener('input', heroUpdate));
+
+/* ============================================================ 3D BRIDGE (Integration Animation) */
+const B3 = {
+  comps: [{f:2, ph:0}, {f:3.5, ph:1.1}, {f:5, ph:2.3}],
+  T: 2, FMAX: 6.2, ZMAX: 1.45,
+  theta: 55 * Math.PI / 180, fly: false, animId: 0
+};
+const b3Yaw = $('b3Yaw'), b3YO = $('b3YO'), b3Read = $('b3Read'), b3Play = $('b3Play');
+const b3S = [$('b3A0'), $('b3A1'), $('b3A2')], b3Out = [$('b3O0'), $('b3O1'), $('b3O2')];
+const b3Amp = () => b3S.map(s => +s.value);
+function b3Sig(t, a){
+  let v = 0;
+  for(let i = 0; i < 3; i++) v += a[i] * Math.sin(TAU * B3.comps[i].f * t + B3.comps[i].ph);
+  return v;
+}
+let b3Cache = {key:'', pts:null};
+function b3Spectrum(a){ // live windowed transform 2|mean(g·e^{−2πiFt})| — honest, not a drawing
+  const key = a.join(',');
+  if(b3Cache.key === key) return b3Cache.pts;
+  const M = 170, N = 220, out = [];
+  for(let k = 0; k <= M; k++){
+    const F = 0.15 + (B3.FMAX - 0.15) * k / M;
+    let re = 0, im = 0;
+    for(let i = 0; i < N; i++){
+      const t = B3.T * (i + 0.5) / N, g = b3Sig(t, a);
+      re += g * Math.cos(TAU * F * t); im -= g * Math.sin(TAU * F * t);
+    }
+    out.push([F, 2 * Math.hypot(re, im) / N]);
+  }
+  b3Cache = {key, pts:out}; return out;
+}
+const b3Fig = fig('b3Can', 0.62, function(){
+  const {ctx, w, h} = this, a = b3Amp();
+  ctx.clearRect(0, 0, w, h);
+  const th = B3.theta, sT = Math.sin(th), cT = Math.cos(th);
+  const phi = 0.44 * Math.sin(2 * th), sP = Math.sin(phi), cP = Math.cos(phi);
+  const sc = Math.min(w * 0.31, h * 0.68);
+  const cx = w * (0.47 - 0.135 * sT), cy = h * 0.54;
+  const X0 = -1.02, X1 = 1.02;
+  const P = (X, Y, Z) => {
+    const x1 = X * cT + Z * sT, z1 = -X * sT + Z * cT;
+    return [cx + x1 * sc, cy - Y * cP * sc - z1 * sP * sc];
+  };
+  const zOf = f => f / B3.FMAX * B3.ZMAX;
+  const WS = 0.30, SS = 0.55; // wave & spike vertical scales
+  const deg = th * 180 / Math.PI;
+  const compA  = Math.min(1, sT * 1.7);
+  const spikeA = Math.max(0, Math.min(1, (deg - 12) / 45));
+  const mixA   = deg < 57 ? 1 : Math.max(0.18, 1 - (deg - 57) / 33 * 0.82);
+  const lblA   = compA * (deg > 75 ? Math.max(0, (90 - deg) / 15) : 1);
+
+  // frequency axis (left wall, receding) + Hz ticks
+  if(spikeA > 0.02 || compA > 0.02){
+    ctx.globalAlpha = Math.max(spikeA, compA * 0.7);
+    let p1 = P(X0, 0, 0), p2 = P(X0, 0, B3.ZMAX + 0.05);
+    lineAt(ctx, p1[0], p1[1], p2[0], p2[1], COL.axis, 1);
+    text(ctx, 'frequency →', p2[0] + 6, p2[1], COL.dim, 11, 'left');
+    for(let f = 1; f <= 6; f++){
+      const q = P(X0, -0.03, zOf(f));
+      const q2 = P(X0, 0.03, zOf(f));
+      lineAt(ctx, q[0], q[1], q2[0], q2[1], COL.grid, 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+  // magnitude axis (vertical at origin)
+  ctx.globalAlpha = 0.8;
+  let m0 = P(X0, 0, 0), m1 = P(X0, 0.80, 0);
+  lineAt(ctx, m0[0], m0[1], m1[0], m1[1], COL.grid, 1);
+  text(ctx, 'magnitude', m1[0], m1[1] - 9, COL.dim, 10.5, 'center');
+  ctx.globalAlpha = 1;
+
+  // spectrum spikes (cyan) on the left wall — live computed
+  if(spikeA > 0.02){
+    ctx.globalAlpha = spikeA;
+    const sp = b3Spectrum(a), pts = [];
+    for(const [F, mag] of sp){ const p = P(X0, mag * SS, zOf(F)); pts.push(p[0], p[1]); }
+    curve(ctx, pts, COL.freq, 2);
+    for(let k = 0; k < 3; k++){
+      const f = B3.comps[k].f, pk = P(X0, a[k] * SS, zOf(f)), pb = P(X0, 0, zOf(f));
+      lineAt(ctx, pk[0], pk[1], pb[0], pb[1], 'rgba(91,200,245,.35)', 1, [3, 3]);
+      text(ctx, f + ' Hz', pb[0], pb[1] + 12, COL.freq, 10.5, 'center');
+    }
+    ctx.globalAlpha = 1;
+  }
+  // pure components (green), farthest first
+  if(compA > 0.02){
+    for(let k = 2; k >= 0; k--){
+      const {f, ph} = B3.comps[k], Z = zOf(f), pts = [];
+      for(let i = 0; i <= 240; i++){
+        const t = B3.T * i / 240, X = X0 + (X1 - X0) * t / B3.T;
+        const p = P(X, a[k] * Math.sin(TAU * f * t + ph) * WS, Z);
+        pts.push(p[0], p[1]);
+      }
+      ctx.globalAlpha = compA * (1 - 0.14 * k);
+      curve(ctx, pts, COL.good, 1.8);
+      if(lblA > 0.02 && w > 560){
+        ctx.globalAlpha = lblA;
+        const e = P(X1 + 0.05, 0, Z);
+        text(ctx, f + ' Hz · vol ' + fmt(a[k]), e[0], e[1], COL.good, 11, 'left', true);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+  // time axis + mixed signal (yellow) in front
+  ctx.globalAlpha = Math.max(mixA, 0.45);
+  const t0 = P(X0 - 0.05, 0, 0), t1 = P(X1 + 0.12, 0, 0);
+  lineAt(ctx, t0[0], t0[1], t1[0], t1[1], COL.axis, 1);
+  if(deg < 80) text(ctx, 'time →', t1[0] + 4, t1[1] + 10, COL.dim, 11, 'left');
+  ctx.globalAlpha = mixA;
+  const mix = [];
+  for(let i = 0; i <= 340; i++){
+    const t = B3.T * i / 340, X = X0 + (X1 - X0) * t / B3.T;
+    const p = P(X, b3Sig(t, a) * WS, 0);
+    mix.push(p[0], p[1]);
+  }
+  curve(ctx, mix, COL.time, 2.4);
+  ctx.globalAlpha = 1;
+  // screen-fixed legend (top-right, away from the spike wall; caption carries it on phones)
+  if(w > 560){
+    const lx = w - 268;
+    lineAt(ctx, lx, 16, lx + 20, 16, COL.time, 2.4);
+    text(ctx, 'mixed signal — time view', lx + 26, 16, COL.time, 12, 'left', true);
+    lineAt(ctx, lx, 34, lx + 20, 34, COL.good, 1.8);
+    text(ctx, 'pure ingredients by frequency', lx + 26, 34, COL.good, 11.5, 'left', true);
+    lineAt(ctx, lx, 52, lx + 20, 52, COL.freq, 2);
+    text(ctx, 'spectrum |ĝ(f)| — frequency view', lx + 26, 52, COL.freq, 11.5, 'left', true);
+  }
+});
+function b3Update(){
+  const deg = Math.round(B3.theta * 180 / Math.PI);
+  b3Yaw.value = deg; b3YO.textContent = deg + '°';
+  for(let i = 0; i < 3; i++) b3Out[i].textContent = fmt(+b3S[i].value);
+  b3Read.innerHTML = deg <= 6
+    ? '<b>0° — the time view.</b> Exactly what a microphone records: the chord is one tangled curve. Now rotate.'
+    : deg >= 84
+    ? '<b>90° — the spectrum view.</b> Three spikes at 2, 3.5 and 5 Hz, heights = volumes. This <b>is</b> ĝ(f) — the same object, seen from the other side.'
+    : '<b>' + deg + '°</b> — one object, two shadows: the yellow mess in front is the sum of the green waves parked behind it.';
+  b3Fig.draw();
+}
+function b3Set(deg){
+  B3.theta = Math.max(0, Math.min(90, deg)) * Math.PI / 180;
+  b3Update();
+}
+function b3Glide(target){
+  cancelAnimationFrame(B3.animId); B3.fly = false; b3Play.textContent = '▶ fly'; b3Play.setAttribute('aria-pressed','false');
+  if(reduced){ b3Set(target); return; }
+  const from = B3.theta * 180 / Math.PI, t0 = performance.now(), D = 1200;
+  const step = now => {
+    const u = Math.min(1, (now - t0) / D), e = u < 0.5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2) / 2;
+    b3Set(from + (target - from) * e);
+    if(u < 1) B3.animId = requestAnimationFrame(step);
+  };
+  B3.animId = requestAnimationFrame(step);
+}
+$('b3Time').addEventListener('click', () => b3Glide(0));
+$('b3Spec').addEventListener('click', () => b3Glide(90));
+b3Play.addEventListener('click', () => {
+  if(reduced) return;
+  cancelAnimationFrame(B3.animId);
+  B3.fly = !B3.fly;
+  b3Play.textContent = B3.fly ? '⏸ pause' : '▶ fly';
+  b3Play.setAttribute('aria-pressed', String(B3.fly));
+  if(B3.fly){
+    const deg0 = B3.theta * 180 / Math.PI;
+    let phase = Math.acos(Math.max(-1, Math.min(1, (45 - deg0) / 45)));
+    let last = performance.now();
+    const tick = now => {
+      if(!B3.fly) return;
+      phase += (now - last) / 1000 * (TAU / 11); last = now;
+      b3Set(45 - 45 * Math.cos(phase));
+      B3.animId = requestAnimationFrame(tick);
+    };
+    B3.animId = requestAnimationFrame(tick);
+  }
+});
+if(reduced) b3Play.style.display = 'none';
+b3Yaw.addEventListener('input', () => { cancelAnimationFrame(B3.animId); B3.fly = false; b3Set(+b3Yaw.value); });
+b3S.forEach(s => s.addEventListener('input', b3Update));
+let b3Drag = null;
+b3Fig.c.style.touchAction = 'none';
+b3Fig.c.addEventListener('pointerdown', e => { b3Drag = e.clientX; b3Fig.c.setPointerCapture(e.pointerId); });
+b3Fig.c.addEventListener('pointermove', e => {
+  if(b3Drag === null) return;
+  cancelAnimationFrame(B3.animId); B3.fly = false;
+  b3Set(B3.theta * 180 / Math.PI + (e.clientX - b3Drag) * 0.35);
+  b3Drag = e.clientX;
+});
+b3Fig.c.addEventListener('pointerup', () => b3Drag = null);
+b3Update();
+
+/* ============================================================ WARM-UP */
+const warm = {t: 0.42, playing: false};
+const warmF = $('warmF'), warmO = $('warmO'), warmPlay = $('warmPlay');
+const warmFig = fig('warmCan', 0.5, function(){
+  const {ctx, w, h} = this;
+  ctx.clearRect(0, 0, w, h);
+  const f = +warmF.value;
+  const R = Math.min(h * 0.30, w * 0.13);
+  const cx = 18 + R + 8, cy = h * 0.47;
+  const wx0 = cx + R + 34, wx1 = w - 14;
+  const SPAN = 2; // seconds of wave shown
+  const Xw = s => wx0 + (wx1 - wx0) * s / SPAN;
+  const Yw = v => cy - v * R;
+  // circle + spokes
+  ctx.strokeStyle = COL.grid; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+  lineAt(ctx, cx - R - 6, cy, cx + R + 6, cy, COL.grid, 1);
+  lineAt(ctx, cx, cy - R - 6, cx, cy + R + 6, COL.grid, 1);
+  // wave
+  lineAt(ctx, wx0, cy, wx1, cy, COL.axis, 1);
+  const pts = [];
+  for(let i = 0; i <= 500; i++){ const s = SPAN * i / 500; pts.push(Xw(s), Yw(Math.sin(TAU * f * s))); }
+  curve(ctx, pts, COL.time, 2);
+  // arrow at angle
+  const th = TAU * f * warm.t;
+  const ax = cx + R * Math.cos(th), ay = cy - R * Math.sin(th);
+  const sMod = warm.t % SPAN;
+  lineAt(ctx, ax, ay, Xw(sMod), Yw(Math.sin(TAU * f * sMod)), COL.ghost, 1, [4, 4]);
+  arrow(ctx, cx, cy, ax, ay, COL.probe, 2.4);
+  ctx.fillStyle = COL.time; ctx.beginPath(); ctx.arc(Xw(sMod), Yw(Math.sin(TAU * f * sMod)), 4, 0, TAU); ctx.fill();
+  // labels inside figure (clamped so they never fall off the bottom)
+  const ly = Math.min(cy + R + 16, h - 38);
+  text(ctx, 'the spinning arrow', cx, ly, COL.probe, 12, 'center', true);
+  text(ctx, 'length = amplitude (loudness)', cx, ly + 15, COL.dim, 11, 'center');
+  text(ctx, 'spins/sec = frequency (pitch)', cx, ly + 29, COL.dim, 11, 'center');
+  text(ctx, 'tip height traces the wave →', wx0 + 6, 14, COL.time, 12, 'left', true);
+  text(ctx, 'start angle = phase (head start)', wx1, h - 10, COL.dim, 11, 'right');
+});
+function warmTick(now){
+  if(!warm.playing) return;
+  const dt = Math.min((now - warm.last) / 1000, 1 / 30); warm.last = now;
+  warm.t += dt; warmFig.draw();
+  requestAnimationFrame(warmTick);
+}
+function setPlay(state, btn, obj, tick){
+  obj.playing = state;
+  btn.textContent = state ? '⏸ pause' : '▶ play';
+  btn.setAttribute('aria-pressed', String(state));
+  if(state){ obj.last = performance.now(); requestAnimationFrame(tick); }
+}
+warmPlay.addEventListener('click', () => setPlay(!warm.playing, warmPlay, warm, warmTick));
+warmF.addEventListener('input', () => { warmO.textContent = fmt(+warmF.value); warmFig.draw(); });
+
+
+/* ============================================================ WARM-UP 3D helix */
+const hxF = $('hxF'), hxFO = $('hxFO'), hxYaw = $('hxYaw'), hxYO = $('hxYO');
+let hxYawV = -20 * Math.PI / 180, hxTilt = 0.34;
+const hxFig = fig('hxCan', 0.46, function(){
+  const {ctx, w, h} = this;
+  ctx.clearRect(0, 0, w, h);
+  const f = +hxF.value;
+  const cx = w * 0.5, cy = h * 0.50;
+  const sc = Math.min(w * 0.30, h * 0.62);
+  const cyw = Math.cos(hxYawV), syw = Math.sin(hxYawV);
+  const sph = Math.sin(hxTilt), cph = Math.cos(hxTilt);
+  function P(x, y, z){
+    const x1 = x * cyw - y * syw, y1 = x * syw + y * cyw;
+    return [cx + x1 * sc, cy - (y1 * sph + z * cph) * sc];
+  }
+  function poly(pts, color, width, dash){
+    ctx.setLineDash(dash || []);
+    curve(ctx, pts, color, width);
+    ctx.setLineDash([]);
+  }
+  const R = 0.40, X0 = -1.05, XS = 1.05, FLOOR = -R - 0.30, WALL = R + 0.26;
+  // floor + wall grids
+  for(let i = 0; i <= 4; i++){
+    const x = X0 + 2.1 * i / 4;
+    let p1 = P(x, -WALL, FLOOR), p2 = P(x, WALL, FLOOR);
+    lineAt(ctx, p1[0], p1[1], p2[0], p2[1], COL.grid, 1);
+    p1 = P(x, WALL, FLOOR); p2 = P(x, WALL, R + 0.1);
+    lineAt(ctx, p1[0], p1[1], p2[0], p2[1], COL.grid, 1);
+  }
+  // time axis
+  const a0 = P(X0 - 0.1, 0, 0), a1 = P(XS + 0.15, 0, 0);
+  lineAt(ctx, a0[0], a0[1], a1[0], a1[1], COL.axis, 1);
+  // shadows + helix
+  const N = 340, hel = [], flo = [], wal = [];
+  for(let i = 0; i <= N; i++){
+    const t = 2 * i / N, th = TAU * f * t;
+    const x = X0 + t * 1.05, yy = R * Math.cos(th), zz = R * Math.sin(th);
+    let p = P(x, yy, FLOOR); flo.push(p[0], p[1]);
+    p = P(x, WALL, zz); wal.push(p[0], p[1]);
+    p = P(x, yy, zz); hel.push(p[0], p[1]);
+  }
+  poly(wal, 'rgba(233,237,246,.42)', 1.4);
+  poly(flo, COL.time, 1.7);
+  // entry circle
+  const ring = [];
+  for(let i = 0; i <= 72; i++){ const th = TAU * i / 72; const p = P(X0, R * Math.cos(th), R * Math.sin(th)); ring.push(p[0], p[1]); }
+  poly(ring, 'rgba(255,127,178,.35)', 1.2, [3, 3]);
+  poly(hel, COL.probe, 2.2);
+  // projection rays: make the shadows read as shadows
+  ctx.setLineDash([2, 4]); ctx.lineWidth = 1;
+  for(let i = 0; i <= 8; i++){
+    const t = 2 * i / 8, th = TAU * f * t;
+    const x = X0 + t * 1.05, yy = R * Math.cos(th), zz = R * Math.sin(th);
+    const ph = P(x, yy, zz), pf = P(x, yy, FLOOR), pw = P(x, WALL, zz);
+    ctx.strokeStyle = 'rgba(255,201,77,.28)';
+    ctx.beginPath(); ctx.moveTo(ph[0], ph[1]); ctx.lineTo(pf[0], pf[1]); ctx.stroke();
+    ctx.strokeStyle = 'rgba(233,237,246,.20)';
+    ctx.beginPath(); ctx.moveTo(ph[0], ph[1]); ctx.lineTo(pw[0], pw[1]); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  // labels: screen-fixed legend (always readable at any rotation)
+  const L = P(XS + 0.14, 0, 0);
+  text(ctx, 'time →', L[0], L[1] + 12, COL.dim, 11, 'right');
+  lineAt(ctx, 14, 16, 34, 16, COL.probe, 2.4);
+  text(ctx, 'the corkscrew e^(2πift)', 40, 16, COL.probe, 12, 'left', true);
+  lineAt(ctx, 14, 34, 34, 34, COL.time, 2);
+  text(ctx, 'floor shadow = cos', 40, 34, COL.time, 11.5, 'left', true);
+  lineAt(ctx, 14, 52, 34, 52, 'rgba(233,237,246,.55)', 2);
+  text(ctx, 'wall shadow = sin', 40, 52, 'rgba(233,237,246,.75)', 11.5, 'left', true);
+});
+function hxUpdate(){
+  hxFO.textContent = fmt(+hxF.value);
+  hxYO.textContent = (hxYaw.value < 0 ? '−' : '') + Math.abs(hxYaw.value) + '°';
+  hxFig.draw();
+}
+hxF.addEventListener('input', hxUpdate);
+hxYaw.addEventListener('input', () => { hxYawV = +hxYaw.value * Math.PI / 180; hxUpdate(); });
+let hxDrag = null;
+hxFig.c.style.touchAction = 'none';
+hxFig.c.addEventListener('pointerdown', e => { hxDrag = [e.clientX, e.clientY]; hxFig.c.setPointerCapture(e.pointerId); });
+hxFig.c.addEventListener('pointermove', e => {
+  if(!hxDrag) return;
+  hxYawV += (e.clientX - hxDrag[0]) * 0.006;
+  if(hxYawV > Math.PI) hxYawV -= TAU;
+  if(hxYawV < -Math.PI) hxYawV += TAU;
+  hxTilt = Math.max(0.15, Math.min(1.2, hxTilt + (e.clientY - hxDrag[1]) * 0.004));
+  hxDrag = [e.clientX, e.clientY];
+  hxYaw.value = Math.round(hxYawV * 180 / Math.PI);
+  hxUpdate();
+});
+hxFig.c.addEventListener('pointerup', () => hxDrag = null);
+/* ============================================================ CH1 shared signal */
+function gSig(t){ return Math.sin(TAU * 3 * t) + 0.7 * Math.sin(TAU * 5 * t + Math.PI / 3); }
+const SIG_T = 2, SIG_N = 800;
+function meterAt(f){ // mean of g(t)·sin(2πft) — the flat-probe match meter
+  let s = 0;
+  for(let i = 0; i < SIG_N; i++){ const t = SIG_T * (i + 0.5) / SIG_N; s += gSig(t) * Math.sin(TAU * f * t); }
+  return s / SIG_N;
+}
+function windAt(f){ // |mean of g(t)·e^{−2πift}| — the winding machine
+  let re = 0, im = 0;
+  for(let i = 0; i < SIG_N; i++){
+    const t = SIG_T * (i + 0.5) / SIG_N, g = gSig(t);
+    re += g * Math.cos(TAU * f * t); im -= g * Math.sin(TAU * f * t);
+  }
+  return Math.hypot(re, im) / SIG_N;
+}
+
+/* ---------- CH1 A: match meter ---------- */
+const mF = $('mF'), mO = $('mO'), mRead = $('mRead');
+const mFig = fig('mCan', 0.6, function(){
+  const {ctx, w, h} = this;
+  ctx.clearRect(0, 0, w, h);
+  const f = +mF.value, px = 46, pr = 12;
+  const bands = [
+    {y0: 8,            y1: h * 0.34, amp: 1.85},
+    {y0: h * 0.38,     y1: h * 0.74, amp: 1.85},
+    {y0: h * 0.80,     y1: h - 6,    amp: 0}
+  ];
+  const X = t => px + (w - px - pr) * t / SIG_T;
+  // band 1: signal + probe
+  let b = bands[0];
+  let cy = (b.y0 + b.y1) / 2, sc = (b.y1 - b.y0) / 2 / b.amp;
+  lineAt(ctx, px, cy, w - pr, cy, COL.axis, 1);
+  let pp = [];
+  for(let i = 0; i <= 800; i++){ const t = SIG_T * i / 800; pp.push(X(t), cy - Math.sin(TAU * f * t) * sc * 0.9); }
+  curve(ctx, pp, COL.probe, 1.2);
+  pp = [];
+  for(let i = 0; i <= 800; i++){ const t = SIG_T * i / 800; pp.push(X(t), cy - gSig(t) * sc); }
+  curve(ctx, pp, COL.time, 1.8);
+  text(ctx, 'signal g(t)', px + 4, b.y0 + 7, COL.time, 12, 'left', true);
+  text(ctx, 'probe sin(2πft)', w - pr - 4, b.y0 + 7, COL.probe, 12, 'right', true);
+  // band 2: product with signed shading
+  b = bands[1]; cy = (b.y0 + b.y1) / 2; sc = (b.y1 - b.y0) / 2 / b.amp;
+  const N = 700, dx = (w - px - pr) / N;
+  for(let i = 0; i < N; i++){
+    const t = SIG_T * (i + 0.5) / N;
+    const p = gSig(t) * Math.sin(TAU * f * t);
+    ctx.fillStyle = p >= 0 ? 'rgba(126,224,163,.55)' : 'rgba(143,163,200,.5)';
+    const y = cy - p * sc;
+    ctx.fillRect(px + i * dx, Math.min(cy, y), Math.max(dx, 1), Math.abs(cy - y) || 0.5);
+  }
+  lineAt(ctx, px, cy, w - pr, cy, COL.axis, 1);
+  text(ctx, 'product: signal × probe', px + 4, b.y0 + 7, COL.text, 12, 'left', true);
+  text(ctx, '+ area', w - pr - 66, b.y0 + 7, COL.good, 12, 'right', true);
+  text(ctx, '− area', w - pr - 4, b.y0 + 7, COL.neg, 12, 'right', true);
+  // band 3: meter bar
+  b = bands[2]; cy = (b.y0 + b.y1) / 2;
+  const m = meterAt(f);
+  const mid = px + (w - px - pr) / 2, half = (w - px - pr) / 2 - 4;
+  lineAt(ctx, px, cy, w - pr, cy, COL.grid, 1);
+  lineAt(ctx, mid, b.y0, mid, b.y1, COL.axis, 1);
+  ctx.fillStyle = m >= 0 ? 'rgba(126,224,163,.85)' : 'rgba(143,163,200,.85)';
+  const bw = Math.max(Math.abs(m) / 0.6 * half, 1);
+  ctx.fillRect(m >= 0 ? mid : mid - bw, cy - 7, bw, 14);
+  text(ctx, 'average of the product:  ' + fmt(m, 3), mid, cy - 16, COL.text, 12.5, 'center', true);
+  text(ctx, '0', mid + 6, b.y1 - 2, COL.dim, 10, 'left');
+});
+const mSpark = fig('mSpark', 0.16, function(){
+  const {ctx, w, h} = this;
+  ctx.clearRect(0, 0, w, h);
+  const px = 46, pr = 12, pt = 6, pb = 16;
+  const X = f => px + (w - px - pr) * f / 7;
+  const Y = v => pt + (h - pt - pb) * (1 - (v + 0.1) / 0.72);
+  lineAt(ctx, px, Y(0), w - pr, Y(0), COL.axis, 1);
+  const pts = [];
+  for(let k = 0; k <= 280; k++){ const f = 7 * k / 280; pts.push(X(f), Y(meterAt(f))); }
+  curve(ctx, pts, COL.good, 1.6);
+  const f = +mF.value;
+  ctx.fillStyle = COL.probe; ctx.beginPath(); ctx.arc(X(f), Y(meterAt(f)), 4, 0, TAU); ctx.fill();
+  text(ctx, 'meter vs probe frequency', px + 4, pt + 6, COL.dim, 11, 'left');
+  for(let i = 0; i <= 7; i++) text(ctx, i + '', X(i), h - 7, COL.dim, 10, 'center');
+});
+function mUpdate(){
+  mO.textContent = fmt(+mF.value);
+  const m = meterAt(+mF.value);
+  mRead.innerHTML = 'meter × 2 = <b>' + fmt(2 * m, 2) + '</b> — ' +
+    (Math.abs(+mF.value - 3) < 0.12 ? 'found the 3 Hz note at full volume <b>1.0</b> ✓'
+    : Math.abs(+mF.value - 5) < 0.12 ? 'reads <b>0.35</b>… but the true volume is <b>0.7</b>. Phase dodged us!'
+    : Math.abs(m) < 0.06 ? 'nothing matches this speed.' : 'partial overlap (edges of a match).');
+  mFig.draw(); mSpark.draw();
+}
+mF.addEventListener('input', mUpdate);
+
+/* ---------- CH1 B: winding machine ---------- */
+const wF = $('wF'), wO = $('wO'), wRead = $('wRead');
+const wSpecData = [];
+for(let k = 0; k <= 350; k++) wSpecData.push(windAt(7 * k / 350));
+
+const wPlane = fig('wPlane', 1.0, function(){
+  const {ctx, w, h} = this;
+  ctx.clearRect(0, 0, w, h);
+  const f = +wF.value;
+  const cx = w / 2, cy = h / 2, sc = Math.min(w, h) / 2 / 2.0;
+  lineAt(ctx, 10, cy, w - 10, cy, COL.grid, 1);
+  lineAt(ctx, cx, 10, cx, h - 10, COL.grid, 1);
+  ctx.strokeStyle = COL.grid; ctx.beginPath(); ctx.arc(cx, cy, sc, 0, TAU); ctx.stroke();
+  const pts = []; let re = 0, im = 0;
+  const N = 1500;
+  for(let i = 0; i <= N; i++){
+    const t = SIG_T * i / N, g = gSig(t), a = -TAU * f * t;
+    const x = g * Math.cos(a), y = g * Math.sin(a);
+    if(i < N){ re += x; im += y; }
+    pts.push(cx + x * sc, cy - y * sc);
+  }
+  re /= N; im /= N;
+  curve(ctx, pts, COL.time, 1.1);
+  // balance point
+  const bx = cx + re * sc, by = cy - im * sc;
+  lineAt(ctx, cx, cy, bx, by, COL.probe, 1.4, [3, 3]);
+  ctx.fillStyle = COL.probe; ctx.beginPath(); ctx.arc(bx, by, 6, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(bx, by, 6, 0, TAU); ctx.stroke();
+  text(ctx, 'signal wound at ' + fmt(f) + ' turns/sec', 14, 14, COL.time, 12, 'left', true);
+  text(ctx, 'balance point', bx + 10, by - 8, COL.probe, 12, 'left', true);
+  text(ctx, 'distance from center = ' + fmt(Math.hypot(re, im), 3), 14, h - 12, COL.text, 12, 'left');
+});
+const wSpec = fig('wSpec', 0.62, function(){
+  const {ctx, w, h} = this;
+  ctx.clearRect(0, 0, w, h);
+  const px = 44, pr = 12, pt = 22, pb = 26;
+  const X = f => px + (w - px - pr) * f / 7;
+  const Y = v => pt + (h - pt - pb) * (1 - v / 0.6);
+  lineAt(ctx, px, Y(0), w - pr, Y(0), COL.axis, 1);
+  const pts = [];
+  for(let k = 0; k <= 350; k++) pts.push(X(7 * k / 350), Y(wSpecData[k]));
+  curve(ctx, pts, COL.freq, 2);
+  // annotate the two peaks
+  for(const pk of [{f: 3, v: windAt(3)}, {f: 5, v: windAt(5)}]){
+    lineAt(ctx, X(pk.f), Y(0), X(pk.f), Y(pk.v), COL.grid, 1, [3, 3]);
+    text(ctx, pk.f + ' Hz · ' + fmt(pk.v, 2), X(pk.f), Y(pk.v) - 10, COL.freq, 11.5, 'center', true);
+  }
+  const f = +wF.value;
+  ctx.fillStyle = COL.probe; ctx.beginPath(); ctx.arc(X(f), Y(windAt(f)), 4.5, 0, TAU); ctx.fill();
+  text(ctx, 'balance distance vs winding speed', px + 4, 11, COL.freq, 12, 'left', true);
+  for(let i = 0; i <= 6; i++) text(ctx, i + '', X(i), h - 10, COL.dim, 10.5, 'center');
+  text(ctx, 'turns/sec', w - pr, h - 10, COL.dim, 10.5, 'right');
+});
+function wUpdate(){
+  const f = +wF.value; wO.textContent = fmt(f);
+  const v = windAt(f);
+  wRead.innerHTML = 'balance distance <b>' + fmt(v, 3) + '</b> → volume of a ' + fmt(f, 2) +
+    '-turns/sec spin inside ≈ <b>' + fmt(2 * v, 2) + '</b>' +
+    (Math.abs(f - 5) < 0.1 ? ' — the full 0.7, phase and all ✓' : '');
+  wPlane.draw(); wSpec.draw();
+}
+wF.addEventListener('input', wUpdate);
+
+/* ============================================================ CH2 A: square wave */
+const sqN = $('sqN'), sqO = $('sqO');
+const sqWave = fig('sqWave', 0.6, function(){
+  const {ctx, w, h} = this;
+  ctx.clearRect(0, 0, w, h);
+  const k = +sqN.value;
+  const px = 14, pr = 12, pt = 20, pb = 20;
+  const X = t => px + (w - px - pr) * t / 2;
+  const Y = v => pt + (h - pt - pb) * (1 - (v + 1.5) / 3);
+  lineAt(ctx, px, Y(0), w - pr, Y(0), COL.axis, 1);
+  // target square wave (ghost)
+  ctx.setLineDash([5, 4]); ctx.strokeStyle = COL.ghost; ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  for(let seg = 0; seg < 4; seg++){
+    const t0 = seg * 0.5, v = (seg % 2 === 0) ? 1 : -1;
+    ctx.moveTo(X(t0), Y(v)); ctx.lineTo(X(t0 + 0.5), Y(v));
+    ctx.moveTo(X(t0 + 0.5), Y(1)); ctx.lineTo(X(t0 + 0.5), Y(-1));
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+  // partial sum
+  const pts = [];
+  for(let i = 0; i <= 1200; i++){
+    const t = 2 * i / 1200; let s = 0;
+    for(let j = 1; j <= k; j++){ const n = 2 * j - 1; s += 4 / (Math.PI * n) * Math.sin(TAU * n * t); }
+    pts.push(X(t), Y(s));
+  }
+  curve(ctx, pts, COL.good, 2);
+  text(ctx, 'target: square wave', w - pr - 4, pt - 8, COL.ghost, 11.5, 'right');
+  text(ctx, 'sum of ' + k + ' spinning arrow' + (k > 1 ? 's' : ''), px + 4, pt - 8, COL.good, 12, 'left', true);
+  if(k >= 10) text(ctx, '← Gibbs horns (~9%, never die)', X(0.53), Y(1.19), COL.dim, 11, 'left');
+});
+const sqBars = fig('sqBars', 0.6, function(){
+  const {ctx, w, h} = this;
+  ctx.clearRect(0, 0, w, h);
+  const k = +sqN.value;
+  const px = 40, pr = 12, pt = 24, pb = 26;
+  const X = n => px + (w - px - pr) * n / 50;
+  const Y = v => pt + (h - pt - pb) * (1 - v / 1.4);
+  lineAt(ctx, px, Y(0), w - pr, Y(0), COL.axis, 1);
+  for(let n = 1; n <= 49; n += 2){
+    const used = n <= 2 * k - 1;
+    ctx.fillStyle = used ? COL.good : 'rgba(154,167,196,.30)';
+    const bw = Math.max((w - px - pr) / 50 * 0.55, 2);
+    ctx.fillRect(X(n) - bw / 2, Y(4 / (Math.PI * n)), bw, Y(0) - Y(4 / (Math.PI * n)));
+  }
+  text(ctx, 'the recipe: amount of each spin speed', px + 4, 11, COL.good, 12, 'left', true);
+  text(ctx, 'spikes at whole numbers only', px + 4, pt + 2, COL.dim, 11, 'left');
+  for(const n of [1, 9, 19, 29, 39]) text(ctx, n + '', X(n), h - 10, COL.dim, 10.5, 'center');
+  text(ctx, 'spins/sec', w - pr, h - 10, COL.dim, 10.5, 'right');
+});
+sqN.addEventListener('input', () => { sqO.textContent = sqN.value; sqWave.draw(); sqBars.draw(); });
+for(const n of [1, 3, 5, 7, 9]) $('cf' + n).textContent = fmt(4 / (Math.PI * n), 3);
+
+/* ============================================================ CH2 B: epicycles */
+const epi = {u: 0.18, playing: false, K: 24, trace: []};
+const epiK = $('epiK'), epiO = $('epiO'), epiPlay = $('epiPlay');
+// heart path, then DFT
+const EN = 256, ePath = [];
+for(let i = 0; i < EN; i++){
+  const t = TAU * i / EN;
+  const x = 16 * Math.pow(Math.sin(t), 3);
+  const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+  ePath.push([x / 17, y / 17]);
+}
+const eTerms = [];
+for(let k = -EN / 2; k < EN / 2; k++){
+  let re = 0, im = 0;
+  for(let n = 0; n < EN; n++){
+    const a = -TAU * k * n / EN, c = Math.cos(a), s = Math.sin(a);
+    re += ePath[n][0] * c - ePath[n][1] * s;
+    im += ePath[n][0] * s + ePath[n][1] * c;
+  }
+  eTerms.push({k, re: re / EN, im: im / EN, mag: Math.hypot(re, im) / EN});
+}
+eTerms.sort((p, q) => q.mag - p.mag);
+function epiPos(u, K){ // sum of first K terms at parameter u ∈ [0,1)
+  let x = 0, y = 0;
+  for(let j = 0; j < K; j++){
+    const T = eTerms[j], a = TAU * T.k * u, c = Math.cos(a), s = Math.sin(a);
+    x += T.re * c - T.im * s; y += T.re * s + T.im * c;
+  }
+  return [x, y];
+}
+function epiTrace(){
+  epi.trace.length = 0;
+  for(let i = 0; i <= 256; i++) epi.trace.push(epiPos(i / 256, epi.K));
+}
+epiTrace();
+const epiFig = fig('epiCan', 0.55, function(){
+  const {ctx, w, h} = this;
+  ctx.clearRect(0, 0, w, h);
+  const cx = w / 2, cy = h / 2 - 4, sc = Math.min(w, h) * 0.40;
+  // trace
+  const pts = [];
+  for(const p of epi.trace) pts.push(cx + p[0] * sc, cy - p[1] * sc);
+  curve(ctx, pts, COL.good, 2);
+  // chain of arrows + circles at current u
+  let x = 0, y = 0;
+  for(let j = 0; j < epi.K; j++){
+    const T = eTerms[j], a = TAU * T.k * epi.u;
+    const nx = x + T.re * Math.cos(a) - T.im * Math.sin(a);
+    const ny = y + T.re * Math.sin(a) + T.im * Math.cos(a);
+    if(T.mag * sc > 2.5){
+      ctx.strokeStyle = 'rgba(233,237,246,.16)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(cx + x * sc, cy - y * sc, T.mag * sc, 0, TAU); ctx.stroke();
+    }
+    lineAt(ctx, cx + x * sc, cy - y * sc, cx + nx * sc, cy - ny * sc, COL.probe, 1.4);
+    x = nx; y = ny;
+  }
+  ctx.fillStyle = COL.time; ctx.beginPath(); ctx.arc(cx + x * sc, cy - y * sc, 4.5, 0, TAU); ctx.fill();
+  text(ctx, epi.K + ' circles, tip-to-tail', 14, 14, COL.probe, 12, 'left', true);
+  text(ctx, 'each circle spins at its own whole-number speed', 14, h - 12, COL.dim, 11.5, 'left');
+});
+function epiTick(now){
+  if(!epi.playing) return;
+  const dt = Math.min((now - epi.last) / 1000, 1 / 30); epi.last = now;
+  epi.u = (epi.u + dt / 14) % 1; epiFig.draw();
+  requestAnimationFrame(epiTick);
+}
+epiPlay.addEventListener('click', () => setPlay(!epi.playing, epiPlay, epi, epiTick));
+epiK.addEventListener('input', () => { epi.K = +epiK.value; epiO.textContent = epiK.value; epiTrace(); epiFig.draw(); });
+
+/* ============================================================ CH2 C: heat */
+fig('heatCan', 0.3, function(){
+  const {ctx, w, h} = this;
+  ctx.clearRect(0, 0, w, h);
+  const narrow = w < 640;
+  const panels = [{tau: 0, lab: narrow ? 'now: sharp' : 'now: hot bar, sharp edges'},
+                  {tau: 0.005, lab: narrow ? 'soon: smoother' : 'soon: fast wiggles die first'},
+                  {tau: 0.05, lab: narrow ? 'later: fading' : 'later: one slow wave, fading'}];
+  const pw = w / 3;
+  panels.forEach((p, i) => {
+    const x0 = i * pw + 14, x1 = (i + 1) * pw - 14;
+    const y0 = 26, y1 = h - 24;
+    const Y = v => y1 - (y1 - y0) * v / 1.25;
+    lineAt(ctx, x0, Y(0), x1, Y(0), COL.axis, 1);
+    const pts = [];
+    for(let j = 0; j <= 160; j++){
+      const xx = j / 160; let u = 0;
+      for(let n = 1; n <= 49; n += 2)
+        u += 4 / (Math.PI * n) * Math.exp(-Math.PI * Math.PI * n * n * p.tau) * Math.sin(Math.PI * n * xx);
+      pts.push(x0 + (x1 - x0) * xx, Y(u));
+    }
+    curve(ctx, pts, i === 0 ? COL.time : (i === 1 ? COL.good : COL.decay), 2);
+    text(ctx, p.lab, (x0 + x1) / 2, h - 10, COL.dim, 11, 'center');
+    text(ctx, 'T°', x0 - 1, y0 - 9, COL.dim, 10, 'left');
+  });
+  text(ctx, narrow ? 'a hot bar cooling — fast wiggles fade first'
+    : 'a hot bar cooling (each sine ingredient fades at its own rate — fast ones n² faster)', w / 2, 11, COL.dim, 11.5, 'center');
+});
+
+/* ============================================================ CH3: rect/sinc */
+const rT = $('rT'), rO = $('rO'), rRead = $('rRead');
+const rectFig = fig('rectCan', 0.55, function(){
+  const {ctx, w, h} = this;
+  ctx.clearRect(0, 0, w, h);
+  const T = +rT.value, px = 14, pr = 12, pt = 22, pb = 24;
+  const X = t => px + (w - px - pr) * (t + 2) / 4;
+  const Y = v => pt + (h - pt - pb) * (1 - (v + 0.25) / 1.6);
+  lineAt(ctx, px, Y(0), w - pr, Y(0), COL.axis, 1);
+  lineAt(ctx, X(0), pt, X(0), h - pb, COL.grid, 1);
+  curve(ctx, [X(-2), Y(0), X(-T/2), Y(0), X(-T/2), Y(1), X(T/2), Y(1), X(T/2), Y(0), X(2), Y(0)], COL.time, 2);
+  // width bracket
+  const yb = Y(1) - 12;
+  lineAt(ctx, X(-T/2), yb, X(T/2), yb, COL.dim, 1);
+  lineAt(ctx, X(-T/2), yb - 4, X(-T/2), yb + 4, COL.dim, 1);
+  lineAt(ctx, X(T/2), yb - 4, X(T/2), yb + 4, COL.dim, 1);
+  text(ctx, 'T = ' + fmt(T) + ' s', X(0), yb - 9, COL.text, 12, 'center', true);
+  text(ctx, 'a pulse in time: rect(t/T)', px + 4, 11, COL.time, 12, 'left', true);
+  text(ctx, 'seconds', w - pr, h - 10, COL.dim, 10.5, 'right');
+});
+const sincFig = fig('sincCan', 0.55, function(){
+  const {ctx, w, h} = this;
+  ctx.clearRect(0, 0, w, h);
+  const T = +rT.value, px = 14, pr = 12, pt = 22, pb = 24;
+  const X = f => px + (w - px - pr) * (f + 4) / 8;
+  const Y = v => pt + (h - pt - pb) * (1 - (v + 0.9) / 4.2);
+  lineAt(ctx, px, Y(0), w - pr, Y(0), COL.axis, 1);
+  lineAt(ctx, X(0), pt, X(0), h - pb, COL.grid, 1);
+  // numeric FT of the pulse: ∫ cos(2πft) dt over [−T/2, T/2]
+  const pts = [], NS = 320;
+  for(let k = 0; k <= 400; k++){
+    const f = -4 + 8 * k / 400;
+    let I = 0;
+    for(let i = 0; i < NS; i++){ const t = -T / 2 + T * (i + 0.5) / NS; I += Math.cos(TAU * f * t); }
+    I *= T / NS;
+    pts.push(X(f), Y(I));
+  }
+  curve(ctx, pts, COL.freq, 2);
+  const fz = 1 / T;
+  if(fz <= 4){
+    lineAt(ctx, X(fz), Y(0), X(fz), Y(0) + 14, COL.probe, 1.6);
+    text(ctx, 'first silence: 1/T = ' + fmt(fz) + ' Hz', Math.min(X(fz) + 6, w - 150), Y(0) + 22, COL.probe, 11.5, 'left', true);
+  }
+  text(ctx, 'its spectrum (computed live): T·sinc(fT)', px + 4, 11, COL.freq, 12, 'left', true);
+  text(ctx, 'peak = T = ' + fmt(T), X(0) + 6, Y(T) - 8, COL.dim, 11, 'left');
+  text(ctx, 'Hz', w - pr, h - 10, COL.dim, 10.5, 'right');
+});
+fig('dualCan', 0.26, function(){
+  const {ctx, w, h} = this;
+  ctx.clearRect(0, 0, w, h);
+  const half = w / 2, pt = 24, pb = 18, narrow = w < 640;
+  // left: sinc in time
+  let x0 = 16, x1 = half - 40;
+  let cy = (pt + h - pb) / 2 + 6, sc = (h - pt - pb) / 2.6;
+  lineAt(ctx, x0, cy, x1, cy, COL.axis, 1);
+  let pts = [];
+  for(let i = 0; i <= 300; i++){
+    const t = -6 + 12 * i / 300;
+    const v = t === 0 ? 1 : Math.sin(Math.PI * t) / (Math.PI * t);
+    pts.push(x0 + (x1 - x0) * i / 300, cy - v * sc * 1.15);
+  }
+  curve(ctx, pts, COL.time, 1.8);
+  text(ctx, 'sinc in time…', (x0 + x1) / 2, 12, COL.time, 12, 'center', true);
+  arrow(ctx, half - 26, cy, half + 26, cy, COL.dim, 1.6);
+  text(ctx, 'transform', half, cy - 12, COL.dim, 10.5, 'center');
+  // right: rect in frequency
+  x0 = half + 40; x1 = w - 16;
+  lineAt(ctx, x0, cy, x1, cy, COL.axis, 1);
+  const Xf = f => x0 + (x1 - x0) * (f + 1.5) / 3;
+  curve(ctx, [Xf(-1.5), cy, Xf(-0.5), cy, Xf(-0.5), cy - sc, Xf(0.5), cy - sc, Xf(0.5), cy, Xf(1.5), cy], COL.freq, 1.8);
+  text(ctx, narrow ? '…brick-wall spectrum' : '…a perfect brick wall of frequencies', (x0 + x1) / 2, 12, COL.freq, 12, 'center', true);
+});
+rT.addEventListener('input', () => {
+  rO.textContent = fmt(+rT.value);
+  rRead.innerHTML = 'width <b>' + fmt(+rT.value) + ' s</b> → main lobe reaches <b>' + fmt(1 / +rT.value) +
+    ' Hz</b>. Product of the two widths: constant. Squeeze one side, the other bulges.';
+  rectFig.draw(); sincFig.draw();
+});
+
+
+/* ============================================================ init */
+function fillMeterTable(){
+  for(let f = 1; f <= 6; f++) $('mT' + f).textContent = fmt(2 * meterAt(f), 2).replace('−0.00', '0.00');
+}
+function start(){
+  sizeAll();
+  heroUpdate(); mUpdate(); wUpdate(); hxUpdate();
+  sqO.textContent = sqN.value; epiO.textContent = epiK.value;
+  rT.dispatchEvent(new Event('input'));
+  fillMeterTable();
+  if(!reduced){
+    setPlay(true, warmPlay, warm, warmTick);
+    setPlay(true, epiPlay, epi, epiTick);
+  }
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+else start();
+})();
+</script>
+</body>
+</html>

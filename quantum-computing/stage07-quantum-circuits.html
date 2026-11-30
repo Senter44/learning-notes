@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 7 · Quantum circuits — the sheet music</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --a0:#5bc8f5; --a1:#ff7fb2; --prob:#ffc94d; --ph:#c39bff;
+    --cls:#ffa06e; --ent:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--prob); cursor:pointer}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:38ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ent)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Quantum</b>&nbsp;hub</a>
+  <a href="stage06-quantum-gates.html">←&nbsp;Stage&nbsp;6</a>
+  <a href="#ch1"><b>1</b>&nbsp;Builder</a>
+  <a href="#ch2"><b>2</b>&nbsp;Reversibility</a>
+  <a href="#ch3"><b>3</b>&nbsp;Shots</a>
+  <a href="#recap">Recap</a>
+  <a href="stage08-quantum-algorithms.html">Stage&nbsp;8&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Quantum computing path · stage 7 of 13</div>
+  <h1>Quantum circuits:<br>sheet music for qubits</h1>
+  <p class="sub">A quantum circuit is read like sheet music: each horizontal <b>wire</b> is a
+  qubit, <b>time flows left to right</b>, boxes are gates, and the meter at the end is a
+  measurement. Learn the notation once — every quantum paper and every stage ahead uses it.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>Anatomy of a circuit diagram</h3><span class="credit">the notation, labeled</span></div>
+    <canvas id="heroCan" aria-label="A labeled two-qubit circuit: wires as qubits, time flowing right, a Hadamard box, a CNOT with control dot and target circle, and measurement meters at the end" role="img"></canvas>
+    <p class="caption">This exact circuit — H then CNOT then measure — is the <b>Bell-state
+    circuit</b> you built by button in stage 6. Below, you get the full instrument.</p>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="big">🎼</div><h3>Time is horizontal</h3>
+      <p>Unlike stage 1's logic diagrams (where wires carry signals through space), here the wire IS one qubit, evolving.</p></div>
+    <div class="card"><div class="big">↩️</div><h3>Everything un-happens</h3>
+      <p>Every gate is reversible; run the score backwards and the state walks home. Only measurement is a one-way door.</p></div>
+    <div class="card"><div class="big">🎲</div><h3>The ending is statistics</h3>
+      <p>One run = one random outcome. The program's real output is the histogram over many "shots".</p></div>
+  </div>
+</header>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker">Chapter 1 · the circuit model — build one</div>
+  <h2>Click the score, watch the state</h2>
+  <p class="lead">Six time-slots, two qubits. <b>Click any slot to cycle</b> through gates
+  (H, X, Z, CNOT both ways). The amplitude bars below update instantly — the state vector
+  IS the music so far.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The circuit builder</h3><span class="credit">click a column to change its gate</span></div>
+    <canvas id="cbCan" aria-label="An editable two-qubit circuit whose columns cycle through gates when clicked, with live amplitude bars for the four basis states underneath" role="img"></canvas>
+    <div class="controls">
+      <button class="play" id="cbClear">clear</button>
+      <button class="play" id="cbBell">preset: Bell</button>
+      <button class="play" id="cbFlip">preset: X then Z</button>
+      <button class="play" id="cbUndo">▶ run it BACKWARDS (undo)</button>
+    </div>
+    <div class="readout" id="cbRead"></div>
+    <p class="caption"><b>State preparation</b> is the first thing real circuits do (we start
+    at |00⟩ — hardware does too, by cooling). Gates listed here all equal their own inverse,
+    so "backwards" just means reading the score right-to-left. Notice you can never make the
+    bars' squares sum to anything but 1 — unitarity is conservation of probability.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker">Chapter 2 · reversible computation</div>
+  <h2>Why quantum circuits can't forget</h2>
+  <p class="lead">Classical AND maps 4 inputs onto 2 outputs — two histories become one, and
+  the difference leaves as heat (Landauer's principle: ≥ kT·ln2 per erased bit!). A unitary
+  matrix is square and invertible: <b>every output remembers its input</b>.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Forgetting vs remembering</h3><span class="credit">why quantum arithmetic looks different</span></div>
+    <canvas id="rvCan" aria-label="Left: classical AND gate merging four input histories into two outputs. Right: a reversible Toffoli mapping showing every output traceable to exactly one input" role="img"></canvas>
+    <p class="caption">To compute AND quantumly, you use a <b>Toffoli</b> with a spare qubit:
+    (a, b, 0) → (a, b, a·AND·b) — the inputs ride along, nothing merges. This is why Shor's
+    circuit (stage 8) carries "workspace" qubits, and why <b>uncomputing</b> (running subroutines
+    backwards to clean the workspace) is a standard quantum trick.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker">Chapter 3 · measurement — the histogram is the answer</div>
+  <h2>Run your circuit for real</h2>
+  <p class="lead">The circuit from chapter 1 ends in measurement. One shot = one random
+  4-way outcome by the Born rule. Fire shots and watch the histogram lock onto the amplitude
+  squares.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The shot machine — runs whatever chapter 1 currently holds</h3><span class="credit">Born rule sampling, live</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="shOne">1 shot</button>
+      <button class="play" id="shMany">1000 shots</button>
+      <button class="play" id="shReset">reset</button>
+    </div>
+    <canvas id="shCan" aria-label="Histogram of measurement outcomes over many shots converging to the theoretical probabilities marked by dashed lines" role="img"></canvas>
+    <div class="readout" id="shRead"></div>
+    <p class="caption">This is <b>exactly what stage 11's Qiskit does</b>: build circuit →
+    <code style="color:var(--ent)">run(shots=1000)</code> → read the counts dictionary. The
+    art of quantum algorithms (next stage) is arranging the circuit so the histogram
+    <b>concentrates on the answer</b>.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Wires, gates, meters, shots — you can now read and write quantum
+    scores. Time to hear the famous symphonies: <b>the algorithms</b>.</p>
+    <p style="margin-top:14px"><a href="stage08-quantum-algorithms.html" style="color:var(--ent)">Stage 8: quantum algorithms — choreographed interference →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>Wire = qubit, time flows right</b>, boxes rotate, meters collapse. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>The state vector is the running total</b> of the score so far. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Unitaries can't forget</b>; quantum logic uses Toffoli + uncompute. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Output = histogram over shots</b>, converging to |amplitude|². (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 7 topics)</span></h3>
+  <p class="caption">Covered: <b>quantum circuit model</b> · <b>reversible computation</b> ·
+  <b>state preparation</b> · <b>measurement</b> · <b>controlled operations</b>. Left for
+  later stages: mid-circuit measurement &amp; feed-forward (used by stage 9's error
+  correction), and circuit depth/width as cost metrics (stage 10 cares).</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">quantum hub</a></span>
+    <span class="pill"><a href="stage06-quantum-gates.html" style="color:var(--dim)">← stage 6</a> · <a href="stage08-quantum-algorithms.html" style="color:var(--dim)">stage 8 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Quantum computing path · stage 7 · built 2026-07-12.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {a0:'#5bc8f5', a1:'#ff7fb2', prob:'#ffc94d', ph:'#c39bff', cls:'#ffa06e',
+  ent:'#7ee0a3', err:'#ff6b6b', slate:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+let seed = 777;
+function rnd(){ seed = (seed*1664525 + 1013904223) >>> 0; return seed/4294967296; }
+const SQ2 = Math.SQRT1_2;
+
+/* gate symbols drawing helpers */
+function gateBox(ctx, x, y, s, col){
+  ctx.fillStyle = 'rgba(255,201,77,.1)'; ctx.strokeStyle = col; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(x-16, y-16, 32, 32, 6); ctx.fill(); ctx.stroke();
+  text(ctx, s, x, y+0.5, col, 15, 'center', true);
+}
+function cnotSym(ctx, x, cy, ty, col){
+  lineAt(ctx, x, cy, x, ty, col, 2);
+  dot(ctx, x, cy, 5.5, col);
+  ctx.strokeStyle = col; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x, ty, 9, 0, TAU); ctx.stroke();
+  lineAt(ctx, x-9, ty, x+9, ty, col, 2);
+  lineAt(ctx, x, ty-9, x, ty+9, col, 2);
+}
+function meterSym(ctx, x, y){
+  ctx.fillStyle = 'rgba(255,160,110,.1)'; ctx.strokeStyle = COL.cls; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(x-16, y-14, 32, 28, 6); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y+6, 10, Math.PI, TAU); ctx.stroke();
+  lineAt(ctx, x, y+6, x+7, y-5, COL.cls, 2);
+}
+
+/* ============ HERO: anatomy ============ */
+fig('heroCan', 0.38, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const y0 = o.h*0.34, y1 = o.h*0.64;
+  const x0 = o.w*0.12, x1 = o.w*0.86;
+  lineAt(ctx, x0, y0, x1, y0, COL.text, 2);
+  lineAt(ctx, x0, y1, x1, y1, COL.text, 2);
+  text(ctx, 'q0 = |0⟩', x0-8, y0, COL.a0, 12, 'right', true);
+  text(ctx, 'q1 = |0⟩', x0-8, y1, COL.a0, 12, 'right', true);
+  gateBox(ctx, o.w*0.3, y0, 'H', COL.prob);
+  cnotSym(ctx, o.w*0.5, y0, y1, COL.cls);
+  meterSym(ctx, o.w*0.72, y0);
+  meterSym(ctx, o.w*0.72, y1);
+  // labels
+  text(ctx, 'wire = one qubit', x0 + (x1-x0)*0.02, o.h*0.15, COL.dim, 11.5, 'left');
+  lineAt(ctx, o.w*0.16, o.h*0.19, o.w*0.15, y0-8, COL.ghost, 1, [3,3]);
+  text(ctx, 'gate', o.w*0.3, o.h*0.13, COL.prob, 11.5, 'center', true);
+  lineAt(ctx, o.w*0.3, o.h*0.17, o.w*0.3, y0-20, COL.ghost, 1, [3,3]);
+  text(ctx, 'control ●', o.w*0.5, o.h*0.13, COL.cls, 11.5, 'center', true);
+  lineAt(ctx, o.w*0.5, o.h*0.17, o.w*0.5, y0-10, COL.ghost, 1, [3,3]);
+  text(ctx, 'target ⊕', o.w*0.56, o.h*0.85, COL.cls, 11.5, 'center');
+  lineAt(ctx, o.w*0.53, o.h*0.81, o.w*0.51, y1+12, COL.ghost, 1, [3,3]);
+  text(ctx, 'measure', o.w*0.72, o.h*0.13, COL.cls, 11.5, 'center', true);
+  lineAt(ctx, o.w*0.72, o.h*0.17, o.w*0.72, y0-18, COL.ghost, 1, [3,3]);
+  text(ctx, 'classical bits out', x1+4, (y0+y1)/2, COL.cls, 11.5, 'left');
+  lineAt(ctx, o.w*0.76, y0, x1, y0, COL.cls, 1.4, [5,3]);
+  lineAt(ctx, o.w*0.76, y1, x1, y1, COL.cls, 1.4, [5,3]);
+  text(ctx, 'time →', o.w*0.5, o.h*0.94, COL.dim, 12, 'center', true);
+});
+
+/* ============ CH1: builder ============ */
+const OPS = ['I','H0','H1','X0','X1','Z0','Z1','C01','C10'];
+const NCOL = 6;
+let cols = ['H0','C01','I','I','I','I'];
+function applyOp(a, op){
+  const r = a.slice();
+  switch(op){
+    case 'H0': return [(a[0]+a[2])*SQ2, (a[1]+a[3])*SQ2, (a[0]-a[2])*SQ2, (a[1]-a[3])*SQ2];
+    case 'H1': return [(a[0]+a[1])*SQ2, (a[0]-a[1])*SQ2, (a[2]+a[3])*SQ2, (a[2]-a[3])*SQ2];
+    case 'X0': return [a[2], a[3], a[0], a[1]];
+    case 'X1': return [a[1], a[0], a[3], a[2]];
+    case 'Z0': return [a[0], a[1], -a[2], -a[3]];
+    case 'Z1': return [a[0], -a[1], a[2], -a[3]];
+    case 'C01': return [a[0], a[1], a[3], a[2]];
+    case 'C10': return [a[0], a[3], a[2], a[1]];
+    default: return r;
+  }
+}
+function runCols(cs){
+  let a = [1,0,0,0];
+  for(const op of cs) a = applyOp(a, op);
+  return a;
+}
+let undone = false;
+const cbFig = fig('cbCan', 0.62, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const y0 = o.h*0.14, y1 = o.h*0.32;
+  const x0 = o.w*0.1, x1 = o.w*0.94;
+  lineAt(ctx, x0, y0, x1, y0, COL.text, 2);
+  lineAt(ctx, x0, y1, x1, y1, COL.text, 2);
+  text(ctx, 'q0=|0⟩', x0-6, y0, COL.a0, 11, 'right');
+  text(ctx, 'q1=|0⟩', x0-6, y1, COL.a0, 11, 'right');
+  o.colX = [];
+  const NC = cols.length;
+  for(let i=0;i<NC;i++){
+    const x = x0 + (i+0.5)/NC*(x1-x0);
+    o.colX.push(x);
+    // slot hint
+    ctx.strokeStyle = 'rgba(200,215,255,.08)'; ctx.lineWidth = 1;
+    ctx.strokeRect(x-20, y0-22, 40, (y1-y0)+44);
+    const op = cols[i];
+    if(op==='I') text(ctx, '·', x, (y0+y1)/2, COL.faint || COL.dim, 16, 'center');
+    else if(op==='H0') gateBox(ctx, x, y0, 'H', COL.prob);
+    else if(op==='H1') gateBox(ctx, x, y1, 'H', COL.prob);
+    else if(op==='X0') gateBox(ctx, x, y0, 'X', COL.a1);
+    else if(op==='X1') gateBox(ctx, x, y1, 'X', COL.a1);
+    else if(op==='Z0') gateBox(ctx, x, y0, 'Z', COL.ph);
+    else if(op==='Z1') gateBox(ctx, x, y1, 'Z', COL.ph);
+    else if(op==='C01') cnotSym(ctx, x, y0, y1, COL.cls);
+    else if(op==='C10') cnotSym(ctx, x, y1, y0, COL.cls);
+  }
+  text(ctx, 'click any slot to cycle: · H X Z ● (CNOT)', (x0+x1)/2, o.h*0.045, COL.ghost, 11, 'center');
+  // amplitude bars
+  const a = runCols(cols);
+  const base = o.h*0.72, maxH = o.h*0.2;
+  const lbl = ['|00⟩','|01⟩','|10⟩','|11⟩'];
+  lineAt(ctx, o.w*0.06, base, o.w*0.94, base, COL.axis, 1);
+  text(ctx, 'state so far (amplitudes)', o.w*0.5, o.h*0.44, COL.prob, 12, 'center', true);
+  const bw = Math.min(70, o.w*0.09);
+  a.forEach((v,i) => {
+    const x = o.w*(0.17 + i*0.22);
+    ctx.fillStyle = 'rgba(255,201,77,.6)';
+    if(v >= 0) ctx.fillRect(x-bw/2, base-maxH*v, bw, Math.max(0.5,maxH*v));
+    else ctx.fillRect(x-bw/2, base, bw, maxH*(-v));
+    text(ctx, fmt(v,2), x, v>=0 ? base-maxH*v-11 : base+maxH*(-v)+11, COL.prob, 11.5, 'center', true);
+    text(ctx, lbl[i] + '  P=' + fmt(v*v,2), x, o.h*0.93, COL.text, 11.5, 'center');
+  });
+  const isHome = Math.abs(a[0]-1) < 1e-9;
+  $('cbRead').innerHTML = (undone && isHome) ?
+    '<b style="color:var(--ent)">undone — walked straight home to |00⟩.</b> Reversibility, demonstrated.' :
+    'probabilities sum: <b>' + fmt(a.reduce((s,v)=>s+v*v,0),3) + '</b> (unitarity keeps it 1). ' +
+    'Click slots to compose; then try <b>run it BACKWARDS</b>.';
+});
+cbFig.c.addEventListener('click', ev => {
+  const r = cbFig.c.getBoundingClientRect();
+  const px = ev.clientX - r.left, py = ev.clientY - r.top;
+  if(py > cbFig.h*0.4) return;
+  let best = -1, bd = 1e9;
+  cbFig.colX.forEach((x,i) => { const d = Math.abs(px-x); if(d<bd){bd=d; best=i;} });
+  if(best>=0 && bd < 40){
+    undone = false;
+    cols[best] = OPS[(OPS.indexOf(cols[best])+1)%OPS.length];
+    cbFig.draw(); shFigReset();
+  }
+});
+$('cbClear').addEventListener('click', () => { cols = Array(NCOL).fill('I'); undone=false; cbFig.draw(); shFigReset(); });
+$('cbBell').addEventListener('click', () => { cols = ['H0','C01','I','I','I','I']; undone=false; cbFig.draw(); shFigReset(); });
+$('cbFlip').addEventListener('click', () => { cols = ['X0','Z0','H1','I','I','I']; undone=false; cbFig.draw(); shFigReset(); });
+$('cbUndo').addEventListener('click', () => {
+  const fwd = cols.filter(op => op!=='I');
+  const rev = fwd.slice().reverse();
+  cols = fwd.concat(rev);
+  while(cols.length < NCOL) cols.push('I');
+  undone = true;
+  cbFig.draw(); shFigReset();
+});
+
+/* ============ CH2: reversibility picture ============ */
+fig('rvCan', 0.4, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  // left: AND merging
+  const lx0 = o.w*0.08, lx1 = o.w*0.36;
+  text(ctx, 'classical AND — histories merge', (lx0+lx1)/2, o.h*0.08, COL.err, 12, 'center', true);
+  const ins = ['00','01','10','11'];
+  ins.forEach((s,i) => {
+    const y = o.h*(0.2 + i*0.18);
+    text(ctx, s, lx0, y, COL.text, 12.5, 'left', true);
+    const oy = s==='11' ? o.h*0.74 : o.h*0.38;
+    ctx.strokeStyle = s==='11' ? COL.a1 : COL.slate; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(lx0+28, y); ctx.quadraticCurveTo((lx0+lx1)/2, y, lx1-24, oy); ctx.stroke();
+  });
+  text(ctx, '0', lx1-10, o.h*0.38, COL.slate, 13.5, 'left', true);
+  text(ctx, '1', lx1-10, o.h*0.74, COL.a1, 13.5, 'left', true);
+  text(ctx, '3 histories → one "0": info erased (heat!)', (lx0+lx1)/2, o.h*0.92, COL.dim, 10.5, 'center');
+  // right: Toffoli
+  const rx0 = o.w*0.52, rx1 = o.w*0.94;
+  text(ctx, 'Toffoli — every history kept', (rx0+rx1)/2, o.h*0.08, COL.ent, 12, 'center', true);
+  const insT = ['00,0','01,0','10,0','11,0'];
+  const outsT = ['00,0','01,0','10,0','11,1'];
+  insT.forEach((s,i) => {
+    const y = o.h*(0.2 + i*0.18);
+    text(ctx, s, rx0, y, COL.text, 12.5, 'left', true);
+    ctx.strokeStyle = i===3 ? COL.ent : COL.slate; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(rx0+40, y); ctx.lineTo(rx1-46, y); ctx.stroke();
+    text(ctx, outsT[i], rx1-42, y, i===3?COL.ent:COL.text, 12.5, 'left', i===3);
+  });
+  text(ctx, '(a, b, 0) → (a, b, a·b): 1-to-1, reversible', (rx0+rx1)/2, o.h*0.92, COL.dim, 10.5, 'center');
+});
+
+/* ============ CH3: shots ============ */
+let shCounts = [0,0,0,0];
+function shFigReset(){ shCounts = [0,0,0,0]; if(shFig.w) shFig.draw(); }
+function fire(n){
+  const a = runCols(cols);
+  const p = a.map(v=>v*v);
+  for(let k=0;k<n;k++){
+    let r = rnd(), i = 0;
+    while(i<3 && r > p[i]){ r -= p[i]; i++; }
+    shCounts[i]++;
+  }
+}
+const shFig = fig('shCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const a = runCols(cols);
+  const p = a.map(v=>v*v);
+  const n = shCounts.reduce((s,v)=>s+v,0);
+  const base = o.h*0.74, maxH = o.h*0.52;
+  const lbl = ['00','01','10','11'];
+  lineAt(ctx, o.w*0.06, base, o.w*0.94, base, COL.axis, 1);
+  const bw = Math.min(80, o.w*0.11);
+  for(let i=0;i<4;i++){
+    const x = o.w*(0.17 + i*0.22);
+    const f = n ? shCounts[i]/n : 0;
+    ctx.fillStyle = 'rgba(255,160,110,.6)';
+    ctx.fillRect(x-bw/2, base-maxH*f, bw, maxH*f);
+    lineAt(ctx, x-bw/2-6, base-maxH*p[i], x+bw/2+6, base-maxH*p[i], COL.prob, 1.8, [5,4]);
+    text(ctx, lbl[i], x, base+14, COL.text, 12.5, 'center', true);
+    text(ctx, shCounts[i]+'', x, base-maxH*f-12, COL.cls, 11.5, 'center', true);
+  }
+  text(ctx, 'dashes = Born-rule prediction |amp|²', o.w*0.5, o.h*0.08, COL.prob, 11.5, 'center', true);
+  $('shRead').innerHTML = n===0 ? 'no shots yet — fire!' :
+    '<b>' + n + '</b> shots. Observed vs predicted: ' +
+    lbl.map((L,i)=> L + ': <b>' + fmt(n?shCounts[i]/n:0,3) + '</b>/' + fmt(p[i],3)).join(' · ');
+});
+$('shOne').addEventListener('click', () => { fire(1); shFig.draw(); });
+$('shMany').addEventListener('click', () => { fire(1000); shFig.draw(); });
+$('shReset').addEventListener('click', shFigReset);
+
+fire(200); // meaningful default before any click
+sizeAll();
+})();
+</script>
+</body>
+</html>

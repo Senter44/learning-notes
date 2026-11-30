@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 9 · Git — the time machine you already drive</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --mem:#5bc8f5; --cpu:#ffc94d; --conc:#ff7fb2; --abs:#c39bff;
+    --net:#ffa06e; --ok:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono:Consolas, Menlo, "Courier New", monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text)}
+  pre.code{font-family:var(--mono); font-size:12.6px; line-height:1.6; background:var(--panel2);
+      border:1px solid var(--line); border-radius:9px; padding:13px 15px; overflow-x:auto; color:#cdd8ee; margin-top:10px}
+  pre.code .k{color:var(--conc)} pre.code .f{color:var(--mem)} pre.code .s{color:var(--ok)}
+  pre.code .c{color:var(--faint)} pre.code .n{color:var(--cpu)} pre.code .bad{color:var(--err)}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px}
+  @media (max-width:760px){ .duo{grid-template-columns:1fr} }
+  table{border-collapse:collapse; width:100%; font-size:13px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:6px 9px; text-align:center}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  td.l{text-align:left}
+  .tablewrap{overflow-x:auto}
+  .gatebtns{display:flex; gap:8px; flex-wrap:wrap}
+  .gatebtns button{background:var(--panel2); color:var(--dim); border:1px solid var(--line);
+      border-radius:8px; padding:6px 14px; font-size:13px; cursor:pointer}
+  .gatebtns button.on{color:var(--ink); background:var(--cpu); border-color:var(--cpu); font-weight:600}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:40ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ok)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>SWE</b>&nbsp;hub</a>
+  <a href="stage08-software-design.html">←&nbsp;Stage&nbsp;8</a>
+  <a href="#ch1"><b>1</b>&nbsp;Three trees</a>
+  <a href="#ch2"><b>2</b>&nbsp;Merge vs rebase</a>
+  <a href="#ch3"><b>3</b>&nbsp;Conflicts &amp; PRs</a>
+  <a href="#recap">Recap</a>
+  <a href="stage10-testing.html">Stage&nbsp;10&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Software engineering path · stage 9 of 18</div>
+  <h1>Git: a graph of snapshots</h1>
+  <p class="sub">Git is not "save files to a server". It's a <b>directed graph of complete
+  snapshots</b>, where branches are just movable name-tags on nodes. Drive it: commit,
+  branch, merge, rebase — and watch what each command REALLY does to the graph.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>The commit-graph playground</h3><span class="credit">every git command is a graph operation</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="gCommit">commit</button>
+      <button class="play" id="gBranch">branch feature + switch</button>
+      <button class="play" id="gSwitch">switch branch</button>
+      <button class="play" id="gMerge">merge feature → main</button>
+      <button class="play" id="gRebase">rebase feature onto main</button>
+      <button class="play" id="gReset">start over</button>
+    </div>
+    <canvas id="gCan" aria-label="A live commit graph: commits appear as dots on branch lanes, branching forks the lane, merging joins them with a two-parent commit, and rebasing replays commits onto a new base leaving ghosts behind" role="img"></canvas>
+    <div class="readout" id="gRead"></div>
+    <p class="caption">Watch <b>rebase</b> closely: it doesn't "move" commits — it makes
+    <b>new copies</b> on the new base and abandons the originals (the ghosts). That's why
+    the golden rule exists: <b>never rebase commits others already pulled</b> — their history
+    points at your ghosts.</p>
+  </div>
+</header>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker">Chapter 1 · the three trees</div>
+  <h2>Working dir → staging → repository</h2>
+  <p class="lead">Every file edit travels through three places. <b>Step the file through</b>
+  and map each arrow to the command you type.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Life of a change</h3><span class="credit">why "git add" exists at all</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="ttStep">▶ next: edit the file</button>
+      <button class="play" id="ttReset">reset</button>
+    </div>
+    <canvas id="ttCan" aria-label="Three columns for working directory, staging area and repository; a file moves right with git add and git commit, each arrow labeled with its command" role="img"></canvas>
+    <div class="readout" id="ttRead"></div>
+    <p class="caption">The staging area is Git's <b>drafting table</b>: you can edit five
+    files but stage and commit only two — that's how you keep commits small and
+    story-shaped. Escape hatches, one each: unstage =
+    <code style="color:var(--ok)">git restore --staged f</code> · discard edit =
+    <code style="color:var(--err)">git restore f</code> (gone forever!) · undo a commit
+    safely = <code style="color:var(--ok)">git revert &lt;sha&gt;</code> (makes an
+    anti-commit; history stays true).</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker">Chapter 2 · merge vs rebase — same ingredients, two histories</div>
+  <h2>Braid it or rewrite it</h2>
+  <p class="lead">main and feature diverged: 2 commits each. Toggle how they come together.</p>
+  <div class="figure">
+    <div class="fighead"><h3>One divergence, two endings</h3><span class="credit">truth vs tidiness</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <div class="gatebtns" id="mrBtns" role="group" aria-label="merge or rebase"></div>
+    </div>
+    <canvas id="mrCan" aria-label="The same diverged history shown merged, producing a braid with a merge commit, or rebased, producing a straight line of replayed commits" role="img"></canvas>
+    <div class="readout" id="mrRead"></div>
+    <p class="caption">Working defaults that keep teams happy: <b>rebase your own unpushed
+    work</b> (tidy story, easy review) · <b>merge shared branches</b> (never rewrite public
+    history) · squash-merge PRs if your team likes one-commit-per-feature.
+    <b>cherry-pick</b> = copy one commit elsewhere (hotfix → release branch);
+    <b>tags</b> = permanent labels for releases (<code style="color:var(--ok)">git tag
+    v2.1.0</code>).</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker">Chapter 3 · conflicts, PRs &amp; team workflows</div>
+  <h2>When two truths collide</h2>
+  <p class="lead">A conflict is not an error — it's Git honestly saying "both of you edited
+  line 12; I refuse to guess". The markers are just text:</p>
+  <pre class="code">function shippingFee(order) {
+<span class="bad">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span>                      <span class="c">← your side (current branch)</span>
+  return 40;
+<span class="bad">=======</span>
+  return order.total &gt;= 1000 ? 0 : 60;
+<span class="bad">&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/free-shipping</span>     <span class="c">← their side</span>
+}
+<span class="c">// resolve = DELETE the markers, keep the truth (sometimes a blend of both),
+// run the tests (stage 10!), then: git add file && git commit</span></pre>
+  <div class="figure" style="margin-top:18px">
+    <div class="fighead"><h3>The pull-request loop</h3><span class="credit">how code actually ships in teams</span></div>
+    <canvas id="prCan" aria-label="Cycle diagram: branch, commit, push, open pull request, automated checks and review comments loop until approval, then merge and delete the branch" role="img"></canvas>
+    <p class="caption"><b>Git Flow</b> (develop/release/hotfix branches) suits versioned
+    releases; <b>trunk-based</b> (tiny branches, merge to main daily, deploy continuously)
+    suits web services and is where the industry has largely landed — stage 11's CI/CD
+    assumes it. Either way the PR is where stage 18's code-review culture lives.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">History is a graph you can shape — and the courage to refactor
+    (stage 8) comes from being able to <b>undo anything</b>. The other half of that
+    courage: <b>tests</b>.</p>
+    <p style="margin-top:14px"><a href="stage10-testing.html" style="color:var(--ok)">Stage 10: testing →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>Commits are snapshots in a graph; branches are name-tags.</b> (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>Rebase copies commits and orphans the originals</b> — never rewrite shared history. (<a href="#top" style="color:var(--dim)">hero</a>, <a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>add stages, commit snapshots</b>; revert undoes publicly, restore discards locally. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Merge preserves truth, rebase tells a cleaner story</b> — rebase private, merge public. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Conflicts are honest questions</b>; markers are just text to edit. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 9 topics)</span></h3>
+  <p class="caption">Covered: <b>branching · merging · rebase · cherry-pick · tags · Git
+  Flow (vs trunk-based) · pull requests · conflict resolution</b>. Worth adding to your kit
+  this month: <code style="color:var(--ok)">git bisect</code> (binary-searches history for
+  the commit that broke things — stage 3's algorithm, weaponized), <code style="color:var(--ok)">git stash</code>,
+  and <code style="color:var(--ok)">git reflog</code> — the safety net that makes almost
+  nothing in Git truly lost.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">SWE hub</a></span>
+    <span class="pill"><a href="stage08-software-design.html" style="color:var(--dim)">← stage 8</a> · <a href="stage10-testing.html" style="color:var(--dim)">stage 10 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Software engineering path · stage 9 · built 2026-07-12.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {mem:'#5bc8f5', cpu:'#ffc94d', conc:'#ff7fb2', abs:'#c39bff', net:'#ffa06e',
+  ok:'#7ee0a3', err:'#ff6b6b', slate:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function mono(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px Consolas, Menlo, monospace';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function curveTo(ctx, x0, y0, x1, y1, col, w2){
+  ctx.strokeStyle = col; ctx.lineWidth = w2||2;
+  ctx.beginPath(); ctx.moveTo(x0, y0);
+  ctx.bezierCurveTo((x0+x1)/2, y0, (x0+x1)/2, y1, x1, y1);
+  ctx.stroke();
+}
+function arrow(ctx, x0, y0, x1, y1, col, w){
+  lineAt(ctx, x0, y0, x1, y1, col, w||1.6);
+  const a = Math.atan2(y1-y0, x1-x0);
+  ctx.fillStyle = col; ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x1-9*Math.cos(a-0.4), y1-9*Math.sin(a-0.4));
+  ctx.lineTo(x1-9*Math.cos(a+0.4), y1-9*Math.sin(a+0.4));
+  ctx.fill();
+}
+
+/* ============ HERO: DAG playground ============ */
+let G;
+function gInit(){
+  // meaningful default: a small history with a diverged feature branch, ready to merge/rebase
+  G = {
+    commits: [
+      {id:'c1', parents:[], lane:0, ghost:false},
+      {id:'c2', parents:['c1'], lane:0, ghost:false},
+      {id:'c3', parents:['c2'], lane:1, ghost:false},
+      {id:'c4', parents:['c3'], lane:1, ghost:false}
+    ],
+    heads: {main:'c2', feature:'c4'},
+    cur: 'feature',
+    nextId: 5,
+    msg: 'main and feature have diverged. Try: switch → commit on main, then merge (braid) or rebase (watch the ghosts).'
+  };
+}
+gInit();
+function gFind(id){ return G.commits.find(c=>c.id===id); }
+function gAncestors(id){
+  const seen = new Set();
+  const stack = [id];
+  while(stack.length){
+    const cur = stack.pop();
+    if(seen.has(cur)) continue;
+    seen.add(cur);
+    const c = gFind(cur);
+    if(c) c.parents.forEach(p=>stack.push(p));
+  }
+  return seen;
+}
+const gFig = fig('gCan', 0.4, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const live = G.commits;
+  const n = live.length;
+  const x0 = o.w*0.07, x1 = o.w*0.88;
+  const X = i => x0 + (n===1 ? 0 : i/(n-1)*(x1-x0));
+  const laneY = [o.h*0.35, o.h*0.68];
+  // edges
+  live.forEach((c,i) => {
+    c.parents.forEach(pid => {
+      const pi = live.findIndex(cc=>cc.id===pid);
+      if(pi<0) return;
+      const p = live[pi];
+      ctx.globalAlpha = c.ghost ? 0.22 : 1;
+      curveTo(ctx, X(pi), laneY[p.lane], X(i), laneY[c.lane],
+        c.parents.length>1 ? COL.ok : (c.lane===0?COL.mem:COL.conc), 2);
+      ctx.globalAlpha = 1;
+    });
+  });
+  // commits
+  live.forEach((c,i) => {
+    ctx.globalAlpha = c.ghost ? 0.22 : 1;
+    dot(ctx, X(i), laneY[c.lane], 11, c.parents.length>1 ? COL.ok : (c.lane===0?COL.mem:COL.conc));
+    mono(ctx, c.id, X(i), laneY[c.lane], '#0c1322', 9.5, 'center', true);
+    if(c.ghost) text(ctx, 'ghost', X(i), laneY[c.lane]+20, COL.err, 9, 'center');
+    ctx.globalAlpha = 1;
+  });
+  // branch tags
+  for(const [name, head] of Object.entries(G.heads)){
+    const i = live.findIndex(c=>c.id===head);
+    if(i<0) continue;
+    const y = laneY[gFind(head).lane];
+    const isCur = G.cur===name;
+    ctx.fillStyle = isCur ? COL.cpu : 'rgba(143,163,200,.3)';
+    ctx.beginPath(); ctx.roundRect(X(i)-24, y-34, 48+(isCur?12:0), 17, 5); ctx.fill();
+    mono(ctx, name + (isCur?' ●':''), X(i)+(isCur?6:0)-24+ (48+(isCur?12:0))/2, y-25.5, '#0c1322', 9.5, 'center', true);
+  }
+  text(ctx, 'lane 1 = feature', o.w*0.94, laneY[1], COL.conc, 10, 'right');
+  text(ctx, 'lane 0 = main', o.w*0.94, laneY[0], COL.mem, 10, 'right');
+  $('gRead').innerHTML = 'HEAD → <b>' + G.cur + '</b>. ' + G.msg;
+});
+function gNewId(){ return 'c' + (G.nextId++); }
+$('gCommit').addEventListener('click', () => {
+  if(G.commits.filter(c=>!c.ghost).length > 13){ G.msg = 'graph full — start over.'; gFig.draw(); return; }
+  const head = G.heads[G.cur];
+  const lane = G.cur==='main' ? 0 : 1;
+  const id = gNewId();
+  G.commits.push({id, parents:[head], lane, ghost:false});
+  G.heads[G.cur] = id;
+  G.msg = 'committed <b>' + id + '</b> on ' + G.cur + ' — a new snapshot pointing at its parent.';
+  gFig.draw();
+});
+$('gBranch').addEventListener('click', () => {
+  if(G.heads.feature){ G.msg = 'feature already exists — use switch.'; gFig.draw(); return; }
+  G.heads.feature = G.heads[G.cur];
+  G.cur = 'feature';
+  G.msg = 'branch = just a new name-tag on the SAME commit. Zero copying. Now committing here forks the lane.';
+  gFig.draw();
+});
+$('gSwitch').addEventListener('click', () => {
+  if(!G.heads.feature){ G.msg = 'only main exists — branch first.'; gFig.draw(); return; }
+  G.cur = G.cur==='main' ? 'feature' : 'main';
+  G.msg = 'switched: HEAD now points at <b>' + G.cur + '</b>; your working directory snapped to its snapshot.';
+  gFig.draw();
+});
+$('gMerge').addEventListener('click', () => {
+  if(!G.heads.feature || G.heads.feature===G.heads.main){ G.msg = 'nothing to merge — feature must exist and differ.'; gFig.draw(); return; }
+  const anc = gAncestors(G.heads.main);
+  if(anc.has(G.heads.feature)){ G.msg = 'feature is already inside main.'; gFig.draw(); return; }
+  const id = gNewId();
+  G.commits.push({id, parents:[G.heads.main, G.heads.feature], lane:0, ghost:false});
+  G.heads.main = id; G.cur = 'main';
+  G.msg = 'merge commit <b>' + id + '</b> has TWO parents — both histories preserved, braid visible forever.';
+  gFig.draw();
+});
+$('gRebase').addEventListener('click', () => {
+  if(!G.heads.feature || G.heads.feature===G.heads.main){ G.msg = 'nothing to rebase.'; gFig.draw(); return; }
+  const mainAnc = gAncestors(G.heads.main);
+  if(mainAnc.has(G.heads.feature)){ G.msg = 'feature already inside main.'; gFig.draw(); return; }
+  // feature-only commits, in order
+  const featAnc = gAncestors(G.heads.feature);
+  const only = G.commits.filter(c => featAnc.has(c.id) && !mainAnc.has(c.id) && !c.ghost);
+  only.forEach(c => c.ghost = true);
+  let base = G.heads.main;
+  only.forEach(c => {
+    const id = c.id + "'";
+    G.commits.push({id, parents:[base], lane:1, ghost:false});
+    base = id;
+  });
+  G.heads.feature = base; G.cur = 'feature';
+  G.msg = 'rebase REPLAYED ' + only.length + ' commit(s) as new copies (note the primes) on top of main — the originals became unreachable ghosts.';
+  gFig.draw();
+});
+$('gReset').addEventListener('click', () => { gInit(); gFig.draw(); });
+
+/* ============ CH1: three trees ============ */
+const TT_STEPS = [
+  {loc:0, cmd:null, note:'a fresh clone: file identical in all three trees.'},
+  {loc:0, cmd:'(edit in your editor)', note:'you edited app.js — only the WORKING DIRECTORY changed. git status: "modified".', dirty:[true,false,false]},
+  {loc:1, cmd:'git add app.js', note:'snapshot of the change copied to STAGING. You choose exactly what the next commit contains.', dirty:[true,true,false]},
+  {loc:2, cmd:'git commit -m "fix fee"', note:'staging became a permanent snapshot in the REPOSITORY graph (the hero figure!).', dirty:[false,false,true]},
+  {loc:3, cmd:'git push', note:'your local graph synced to the remote (GitHub). Now teammates can see it — and rebasing it is forbidden.', dirty:[false,false,true]}
+];
+let ttI = 0;
+const ttFig = fig('ttCan', 0.36, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const st = TT_STEPS[ttI];
+  const cols = [
+    {name:'working directory', sub:'your real files', col:COL.conc, x:0.16},
+    {name:'staging area', sub:'the drafting table', col:COL.cpu, x:0.44},
+    {name:'repository (.git)', sub:'the snapshot graph', col:COL.mem, x:0.72},
+    {name:'remote', sub:'GitHub / GitLab', col:COL.ok, x:0.92}
+  ];
+  cols.forEach((c,i) => {
+    const x = o.w*c.x;
+    const w2 = i===3 ? o.w*0.13 : o.w*0.2;
+    ctx.strokeStyle = c.col; ctx.lineWidth = 2;
+    ctx.fillStyle = 'rgba(255,201,77,.03)';
+    ctx.beginPath(); ctx.roundRect(x-w2/2, o.h*0.2, w2, o.h*0.5, 10); ctx.fill(); ctx.stroke();
+    text(ctx, c.name, x, o.h*0.28, c.col, 11, 'center', true);
+    text(ctx, c.sub, x, o.h*0.36, COL.faint, 9.5, 'center');
+    // file chip
+    const has = ttI===0 ? true : (i <= (st.loc===3?3:st.loc));
+    const changed = st.dirty ? (i<3 && st.dirty[i]) : false;
+    if(has || i<3){
+      ctx.fillStyle = changed ? 'rgba(255,127,178,.3)' : 'rgba(143,163,200,.15)';
+      ctx.beginPath(); ctx.roundRect(x-34, o.h*0.46, 68, 24, 5); ctx.fill();
+      mono(ctx, 'app.js' + (changed?' *':''), x, o.h*0.46+12, changed?COL.conc:COL.dim, 10.5, 'center', changed);
+    }
+  });
+  // arrows with commands
+  const arrows = [
+    {from:0.16, to:0.44, cmd:'git add', active: ttI===2},
+    {from:0.44, to:0.72, cmd:'git commit', active: ttI===3},
+    {from:0.72, to:0.92, cmd:'git push', active: ttI===4}
+  ];
+  arrows.forEach(a => {
+    const y = o.h*0.82;
+    arrow(ctx, o.w*a.from+20, y, o.w*a.to-20, y, a.active ? COL.ok : 'rgba(143,163,200,.35)', a.active?2.2:1.4);
+    mono(ctx, a.cmd, o.w*(a.from+a.to)/2, y-13, a.active ? COL.ok : COL.faint, 10.5, 'center', a.active);
+  });
+  $('ttRead').innerHTML = 'step ' + ttI + '/4: ' + st.note;
+  $('ttStep').textContent = ttI>=4 ? 'done — reset to replay' :
+    '▶ next: ' + (TT_STEPS[ttI+1].cmd || 'edit the file');
+});
+$('ttStep').addEventListener('click', () => {
+  if(ttI>=4) return;
+  ttI++; ttFig.draw();
+});
+$('ttReset').addEventListener('click', () => { ttI = 0; ttFig.draw(); });
+
+/* ============ CH2: merge vs rebase ============ */
+let mrMode = 'merge';
+const mb = $('mrBtns');
+[['merge — braid, truth kept', 'merge'], ['rebase — straight line, rewritten', 'rebase']].forEach((m,i) => {
+  const b = document.createElement('button');
+  b.textContent = m[0]; b.dataset.m = m[1];
+  if(i===0) b.classList.add('on');
+  b.addEventListener('click', () => {
+    mrMode = m[1];
+    mb.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x.dataset.m===mrMode));
+    mrFig.draw();
+  });
+  mb.appendChild(b);
+});
+const mrFig = fig('mrCan', 0.34, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const y0 = o.h*0.32, y1 = o.h*0.66;
+  const xs = [0.08, 0.2, 0.32, 0.44, 0.56, 0.68, 0.8];
+  const X = i => o.w*xs[i];
+  if(mrMode==='merge'){
+    // main: c1 c2 m3 m4 M ; feature: f1 f2 branching from c2
+    curveTo(ctx, X(0), y0, X(1), y0, COL.mem, 2);
+    curveTo(ctx, X(1), y0, X(2), y0, COL.mem, 2);
+    curveTo(ctx, X(2), y0, X(3), y0, COL.mem, 2);
+    curveTo(ctx, X(1), y0, X(2), y1, COL.conc, 2);
+    curveTo(ctx, X(2), y1, X(3), y1, COL.conc, 2);
+    curveTo(ctx, X(3), y0, X(4), y0, COL.ok, 2);
+    curveTo(ctx, X(3), y1, X(4), y0, COL.ok, 2);
+    [[0,y0,'c1',COL.mem],[1,y0,'c2',COL.mem],[2,y0,'m3',COL.mem],[3,y0,'m4',COL.mem],
+     [2,y1,'f1',COL.conc],[3,y1,'f2',COL.conc],[4,y0,'M',COL.ok]].forEach(([i,y,id,c]) => {
+      dot(ctx, X(i), y, 11, c);
+      mono(ctx, id, X(i), y, '#0c1322', 9.5, 'center', true);
+    });
+    text(ctx, 'merge commit M: 2 parents — the braid records that parallel work happened', o.w*0.5, o.h*0.9, COL.ok, 11.5, 'center');
+    $('mrRead').innerHTML = '<b>merge</b>: nothing rewritten, every commit keeps its identity. Cost: history is a braid — bisecting and reading it is harder.';
+  } else {
+    for(let i=0;i<5;i++) curveTo(ctx, X(i), y0, X(i+1), y0, i<3?COL.mem:COL.conc, 2);
+    [[0,'c1',COL.mem],[1,'c2',COL.mem],[2,'m3',COL.mem],[3,'m4',COL.mem]].forEach(([i,id,c]) => {
+      dot(ctx, X(i), y0, 11, c); mono(ctx, id, X(i), y0, '#0c1322', 9.5, 'center', true);
+    });
+    [[4,"f1'"],[5,"f2'"]].forEach(([i,id]) => {
+      dot(ctx, X(i), y0, 11, COL.conc); mono(ctx, id, X(i), y0, '#0c1322', 9.5, 'center', true);
+    });
+    // ghosts
+    ctx.globalAlpha = 0.22;
+    curveTo(ctx, X(1), y0, X(2), y1, COL.conc, 2);
+    curveTo(ctx, X(2), y1, X(3), y1, COL.conc, 2);
+    [[2,'f1'],[3,'f2']].forEach(([i,id]) => {
+      dot(ctx, X(i), y1, 11, COL.conc); mono(ctx, id, X(i), y1, '#0c1322', 9.5, 'center', true);
+    });
+    ctx.globalAlpha = 1;
+    text(ctx, 'ghosts: the original f1, f2 — abandoned', X(2.5), y1+22, COL.err, 10.5, 'center');
+    text(ctx, "f1', f2' are NEW commits with new hashes replayed on top of m4", o.w*0.5, o.h*0.9, COL.conc, 11.5, 'center');
+    $('mrRead').innerHTML = '<b>rebase</b>: clean straight line — lovely to read and bisect. Cost: those are copies; anyone holding the originals now disagrees with you. <b>Private branches only.</b>';
+  }
+});
+
+/* ============ CH3: PR loop ============ */
+fig('prCan', 0.34, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const steps = [
+    {x:0.1, y:0.28, t:'branch', col:COL.conc},
+    {x:0.3, y:0.28, t:'commit + push', col:COL.mem},
+    {x:0.5, y:0.28, t:'open PR', col:COL.cpu},
+    {x:0.7, y:0.28, t:'CI checks', col:COL.abs},
+    {x:0.9, y:0.28, t:'review', col:COL.net},
+    {x:0.7, y:0.72, t:'fix + push again', col:COL.err},
+    {x:0.5, y:0.72, t:'✓ approve', col:COL.ok},
+    {x:0.3, y:0.72, t:'merge to main', col:COL.ok},
+    {x:0.1, y:0.72, t:'delete branch', col:COL.slate}
+  ];
+  steps.forEach(s => {
+    const bw = Math.min(120, o.w*0.15);
+    ctx.strokeStyle = s.col; ctx.lineWidth = 2;
+    ctx.fillStyle = 'rgba(255,201,77,.04)';
+    ctx.beginPath(); ctx.roundRect(o.w*s.x-bw/2, o.h*s.y-18, bw, 36, 8); ctx.fill(); ctx.stroke();
+    text(ctx, s.t, o.w*s.x, o.h*s.y, s.col, 11, 'center', true);
+  });
+  for(let i=0;i<4;i++) arrow(ctx, o.w*steps[i].x+Math.min(120,o.w*0.15)/2, o.h*0.28, o.w*steps[i+1].x-Math.min(120,o.w*0.15)/2-4, o.h*0.28, COL.slate, 1.6);
+  arrow(ctx, o.w*0.9, o.h*0.28+20, o.w*0.72, o.h*0.72-20, COL.err, 1.6);
+  text(ctx, 'changes requested', o.w*0.85, o.h*0.52, COL.err, 10, 'center');
+  arrow(ctx, o.w*0.7-Math.min(120,o.w*0.15)/2, o.h*0.72, o.w*0.5+Math.min(120,o.w*0.15)/2+4, o.h*0.72, COL.slate, 1.6);
+  arrow(ctx, o.w*0.7, o.h*0.72-20, o.w*0.72, o.h*0.28+20, COL.dim, 1.4, );
+  text(ctx, 're-run checks', o.w*0.64, o.h*0.5, COL.dim, 10, 'center');
+  arrow(ctx, o.w*0.5-Math.min(120,o.w*0.15)/2, o.h*0.72, o.w*0.3+Math.min(120,o.w*0.15)/2+4, o.h*0.72, COL.ok, 1.8);
+  arrow(ctx, o.w*0.3-Math.min(120,o.w*0.15)/2, o.h*0.72, o.w*0.1+Math.min(120,o.w*0.15)/2+4, o.h*0.72, COL.slate, 1.6);
+});
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 10 · Testing — the courage machine</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --mem:#5bc8f5; --cpu:#ffc94d; --conc:#ff7fb2; --abs:#c39bff;
+    --net:#ffa06e; --ok:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono:Consolas, Menlo, "Courier New", monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text)}
+  pre.code{font-family:var(--mono); font-size:12.6px; line-height:1.6; background:var(--panel2);
+      border:1px solid var(--line); border-radius:9px; padding:13px 15px; overflow-x:auto; color:#cdd8ee; margin-top:10px}
+  pre.code .k{color:var(--conc)} pre.code .f{color:var(--mem)} pre.code .s{color:var(--ok)}
+  pre.code .c{color:var(--faint)} pre.code .n{color:var(--cpu)} pre.code .bad{color:var(--err)}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px}
+  @media (max-width:760px){ .duo{grid-template-columns:1fr} }
+  .gatebtns{display:flex; gap:8px; flex-wrap:wrap}
+  .gatebtns button{background:var(--panel2); color:var(--dim); border:1px solid var(--line);
+      border-radius:8px; padding:6px 14px; font-size:13px; cursor:pointer}
+  .gatebtns button.on{color:var(--ink); background:var(--cpu); border-color:var(--cpu); font-weight:600}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:40ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ok)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .lbl{font-size:12px; color:var(--dim); letter-spacing:.08em; text-transform:uppercase; margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>SWE</b>&nbsp;hub</a>
+  <a href="stage09-git.html">←&nbsp;Stage&nbsp;9</a>
+  <a href="#ch1"><b>1</b>&nbsp;Live tests</a>
+  <a href="#ch2"><b>2</b>&nbsp;Mocking</a>
+  <a href="#ch3"><b>3</b>&nbsp;TDD</a>
+  <a href="#ch4"><b>4</b>&nbsp;Coverage trap</a>
+  <a href="#recap">Recap</a>
+  <a href="stage11-devops.html">Stage&nbsp;11&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Software engineering path · stage 10 of 18</div>
+  <h1>Testing:<br>the machine that makes you brave</h1>
+  <p class="sub">Tests aren't bureaucracy — they're what lets you refactor (stage 8) and
+  deploy on Friday (stage 11) without fear. First decision: <b>what shape</b> should your
+  test suite be? Toggle the two shapes teams actually end up with.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>Pyramid vs ice-cream cone</h3><span class="credit">the shape decides your feedback speed</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <div class="gatebtns" id="pyBtns" role="group" aria-label="pyramid or cone"></div>
+    </div>
+    <canvas id="pyCan" aria-label="The healthy testing pyramid with many fast unit tests, fewer integration tests and few end-to-end tests, toggled against the inverted ice cream cone antipattern" role="img"></canvas>
+    <div class="readout" id="pyRead"></div>
+    <p class="caption">The three layers, decoded: <b>unit</b> = one function/class in
+    isolation (milliseconds, thousands of them) · <b>integration</b> = your code + a real
+    collaborator (DB, HTTP — seconds) · <b>E2E</b> = a robot clicking the real app
+    (minutes, brittle, priceless for the 5 critical flows). <b>BDD</b> is a naming style on
+    top: "given X, when Y, then Z" — tests as behavior specs readable by non-engineers.</p>
+  </div>
+</header>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker">Chapter 1 · unit tests — run some, right here</div>
+  <h2>A real suite, really running</h2>
+  <p class="lead">This page contains a real <code style="color:var(--mem)">shippingFee()</code>
+  with a real bug. The tests below <b>actually execute in your browser</b>. Find the failure,
+  then apply the fix.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The live test runner</h3><span class="credit">arrange · act · assert — executed on the spot</span></div>
+    <div class="duo">
+      <div><div class="lbl">the code under test</div>
+<pre class="code" id="cutCode"><span class="k">function</span> <span class="f">shippingFee</span>(total) {
+  <span class="k">if</span> (total &lt; <span class="n">0</span>) <span class="k">throw new</span> <span class="f">Error</span>(<span class="s">"negative"</span>);
+  <span class="k">if</span> (total <span class="bad">&gt;</span> <span class="n">1000</span>) <span class="k">return</span> <span class="n">0</span>;   <span class="c">// spec says: free AT 1000 ⚠</span>
+  <span class="k">return</span> <span class="n">60</span>;
+}</pre></div>
+      <div><div class="lbl">the suite (AAA pattern)</div>
+<pre class="code"><span class="f">test</span>(<span class="s">"charges 60 below threshold"</span>, () =&gt;
+  <span class="f">expect</span>(<span class="f">shippingFee</span>(<span class="n">999</span>)).<span class="f">toBe</span>(<span class="n">60</span>));
+<span class="f">test</span>(<span class="s">"free exactly at 1000"</span>, () =&gt;
+  <span class="f">expect</span>(<span class="f">shippingFee</span>(<span class="n">1000</span>)).<span class="f">toBe</span>(<span class="n">0</span>));   <span class="c">// boundary!</span>
+<span class="f">test</span>(<span class="s">"free above 1000"</span>, () =&gt;
+  <span class="f">expect</span>(<span class="f">shippingFee</span>(<span class="n">1500</span>)).<span class="f">toBe</span>(<span class="n">0</span>));
+<span class="f">test</span>(<span class="s">"rejects negatives"</span>, () =&gt;
+  <span class="f">expect</span>(() =&gt; <span class="f">shippingFee</span>(-<span class="n">5</span>)).<span class="f">toThrow</span>());</pre></div>
+    </div>
+    <div class="controls">
+      <button class="play" id="trRun">▶ run tests</button>
+      <button class="play" id="trFix">apply fix: change &gt; to &gt;=</button>
+      <button class="play" id="trBreak">restore the bug</button>
+    </div>
+    <canvas id="trCan" aria-label="Test results list with green passes and red failures; the boundary test at exactly one thousand fails until the fix is applied" role="img"></canvas>
+    <div class="readout" id="trRead"></div>
+    <p class="caption">Notice <b>which</b> test caught it: the <b>boundary</b> (exactly
+    1000). Off-by-one boundaries are where bugs live — always test <i>at</i> the edge, one
+    <i>below</i>, one <i>above</i>. And notice what good unit tests need: a <b>pure
+    function</b> (stage 1's FP) with no database attached — testable design and good design
+    are the same thing.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker">Chapter 2 · mocking — cutting the wires</div>
+  <h2>Test the logic, fake the world</h2>
+  <p class="lead">Your handler calls Stripe and Postgres. Testing it as-is means slow, flaky,
+  costly tests. A <b>test double</b> stands in for each dependency — possible because of
+  stage 8's dependency inversion.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Real wiring vs test wiring</h3><span class="credit">same code under test, different collaborators</span></div>
+    <canvas id="mkCan" aria-label="The order service shown twice: in production wired to real Stripe and Postgres, in tests wired to a stub payment and an in-memory repository, with the service itself unchanged" role="img"></canvas>
+    <pre class="code"><span class="c">// the double: same interface, scripted behavior + a memory</span>
+<span class="k">const</span> fakePayments = {
+  charges: [],
+  <span class="f">charge</span>(amount) { <span class="k">this</span>.charges.<span class="f">push</span>(amount); <span class="k">return</span> {ok: <span class="n">true</span>}; }   <span class="c">// records the call</span>
+};
+<span class="k">const</span> svc = <span class="k">new</span> <span class="f">OrderService</span>(fakePayments, inMemoryRepo);
+<span class="k">await</span> svc.<span class="f">place</span>(order);
+<span class="f">expect</span>(fakePayments.charges).<span class="f">toEqual</span>([<span class="n">1200</span>]);   <span class="c">// assert the INTERACTION</span></pre>
+    <p class="caption">Vocabulary the docs assume: <b>stub</b> = returns canned answers ·
+    <b>mock</b> = also asserts how it was called · <b>fake</b> = working lightweight
+    implementation (in-memory repo). The trap: <b>over-mocking</b> — if you mock everything,
+    you're testing your mocks. Rule of thumb: mock things you don't own (Stripe, clock,
+    network); use real code for things you do.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker">Chapter 3 · TDD — red, green, refactor</div>
+  <h2>Write the test first, on purpose</h2>
+  <p class="lead">TDD inverts the order: failing test → minimal code → clean up → repeat.
+  Walk one real cycle of the leap-year kata:</p>
+  <div class="figure">
+    <div class="fighead"><h3>One lap of the wheel</h3><span class="credit">leap-year kata, step by step</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="tdStep">▶ next step</button>
+      <button class="play" id="tdReset">restart</button>
+    </div>
+    <canvas id="tdCan" aria-label="The red green refactor wheel with the current phase highlighted, alongside the evolving test list and implementation for the leap year kata" role="img"></canvas>
+    <div class="readout" id="tdRead"></div>
+    <p class="caption">Why bother: the failing test <b>proves the test can fail</b> (you'd
+    be amazed how many can't), the minimal step keeps you from gold-plating (YAGNI,
+    enforced), and the green bar makes refactoring safe. Honest note: TDD shines on logic
+    (parsers, pricing, rules) and feels forced on UI glue — use judgment, not religion.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker">Chapter 4 · code coverage — a useful liar</div>
+  <h2>100% covered, still broken</h2>
+  <p class="lead">Coverage measures which lines <b>executed</b> — not which behaviors were
+  <b>asserted</b>. This function has 100% line coverage and a bug the suite never asks about:</p>
+  <pre class="code"><span class="k">function</span> <span class="f">average</span>(nums) {
+  <span class="k">return</span> nums.<span class="f">reduce</span>((a,b) =&gt; a+b, <span class="n">0</span>) / nums.length;   <span class="c">// every line runs in the test ↓</span>
+}
+<span class="f">test</span>(<span class="s">"averages numbers"</span>, () =&gt; <span class="f">expect</span>(<span class="f">average</span>([<span class="n">2</span>,<span class="n">4</span>])).<span class="f">toBe</span>(<span class="n">3</span>));   <span class="c">// ✓ passes, 100% coverage</span>
+<span class="c">// …but average([]) returns NaN (0/0) and NOTHING tests it.</span>
+<span class="c">// Coverage: 100%. Behavior coverage: hole you could drive a truck through.</span></pre>
+  <p class="caption" style="margin-top:10px">Use coverage as a <b>smoke detector, not a
+  target</b>: low coverage definitely means untested code; high coverage means nothing by
+  itself (Goodhart's law — chase the number and people write assertion-free tests). The
+  better question in review (stage 18): "which <b>behaviors</b> are pinned down — including
+  the empty, the null, the boundary, and the error path?"</p>
+
+  <div class="bridge">
+    <p class="big">Fast unit floor, honest doubles, red-green-refactor, and a healthy
+    distrust of coverage. Next: the robot that runs all of it on every push —
+    <b>CI/CD and DevOps</b>.</p>
+    <p style="margin-top:14px"><a href="stage11-devops.html" style="color:var(--ok)">Stage 11: DevOps →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>Pyramid shape = fast feedback</b>; ice-cream cones melt in CI. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>Boundaries are where bugs live</b> — test at, below, above. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Mock what you don't own</b>; over-mocking tests your mocks. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>TDD: red proves the test, green stays minimal, refactor rides the safety net.</b> (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>Coverage counts execution, not assertions</b> — smoke detector, not target. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 10 topics)</span></h3>
+  <p class="caption">Covered: <b>unit · integration · E2E · mocking · TDD · BDD · code
+  coverage</b>. To make it real this week: add one test to the module you fear most at
+  work — fear is the best test-priority signal there is. Tools per language: Jest/Vitest
+  (JS), pytest (Python), JUnit (Java); E2E: Playwright.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">SWE hub</a></span>
+    <span class="pill"><a href="stage09-git.html" style="color:var(--dim)">← stage 9</a> · <a href="stage11-devops.html" style="color:var(--dim)">stage 11 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Software engineering path · stage 10 · built 2026-07-12.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {mem:'#5bc8f5', cpu:'#ffc94d', conc:'#ff7fb2', abs:'#c39bff', net:'#ffa06e',
+  ok:'#7ee0a3', err:'#ff6b6b', slate:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function mono(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px Consolas, Menlo, monospace';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function arrow(ctx, x0, y0, x1, y1, col, w){
+  lineAt(ctx, x0, y0, x1, y1, col, w||1.6);
+  const a = Math.atan2(y1-y0, x1-x0);
+  ctx.fillStyle = col; ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x1-9*Math.cos(a-0.4), y1-9*Math.sin(a-0.4));
+  ctx.lineTo(x1-9*Math.cos(a+0.4), y1-9*Math.sin(a+0.4));
+  ctx.fill();
+}
+
+/* ============ HERO: pyramid/cone ============ */
+let pyMode = 'pyramid';
+const pb = $('pyBtns');
+[['✓ the pyramid (healthy)', 'pyramid'], ['✗ the ice-cream cone (common)', 'cone']].forEach((m,i) => {
+  const b = document.createElement('button');
+  b.textContent = m[0]; b.dataset.m = m[1];
+  if(i===0) b.classList.add('on');
+  b.addEventListener('click', () => {
+    pyMode = m[1];
+    pb.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x.dataset.m===pyMode));
+    pyFig.draw();
+  });
+  pb.appendChild(b);
+});
+const pyFig = fig('pyCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const cx = o.w*0.42, top = o.h*0.12, bot = o.h*0.84;
+  const layers = pyMode==='pyramid' ?
+    [{n:'E2E · ~10 tests · minutes', w:0.16, col:COL.err},
+     {n:'integration · ~100 · seconds', w:0.42, col:COL.cpu},
+     {n:'unit · ~1000 · milliseconds', w:0.74, col:COL.ok}] :
+    [{n:'E2E · hundreds · HOURS in CI', w:0.74, col:COL.err},
+     {n:'integration · a few', w:0.3, col:COL.cpu},
+     {n:'unit · almost none', w:0.1, col:COL.ok}];
+  const lh = (bot-top)/3;
+  layers.forEach((L,i) => {
+    const y = top + i*lh;
+    const w2 = o.w*L.w;
+    ctx.fillStyle = L.col; ctx.globalAlpha = 0.5;
+    ctx.beginPath(); ctx.roundRect(cx-w2/2, y+4, w2, lh-8, 8); ctx.fill();
+    ctx.globalAlpha = 1;
+    text(ctx, L.n, cx, y+lh/2, COL.text, 12, 'center', true);
+  });
+  // annotations
+  text(ctx, pyMode==='pyramid' ? 'feedback in seconds → you run them constantly' :
+    'feedback in hours → nobody runs them → they rot → "skip the flaky ones"',
+    o.w*0.78, o.h*0.3, pyMode==='pyramid'?COL.ok:COL.err, 11.5, 'center');
+  ctx.save();
+  ctx.translate(o.w*0.78, o.h*0.62);
+  text(ctx, pyMode==='pyramid' ? 'cost per bug caught: low' : 'cost per bug caught: enormous',
+    0, 0, COL.dim, 11, 'center');
+  ctx.restore();
+  $('pyRead').innerHTML = pyMode==='pyramid' ?
+    'wide fast base, thin slow top: most bugs die in milliseconds, E2E guards only the crown jewels.' :
+    '<b style="color:var(--err)">inverted</b>: slow brittle E2E carries everything — CI takes an hour, flakes erode trust, and eventually someone types <code>--skip-tests</code>.';
+});
+
+/* ============ CH1: live runner ============ */
+let fixed = false;
+function shippingFee(total){
+  if(total < 0) throw new Error('negative');
+  if(fixed ? total >= 1000 : total > 1000) return 0;
+  return 60;
+}
+const TESTS = [
+  {name:'charges 60 below threshold (999)', run: () => shippingFee(999) === 60},
+  {name:'free exactly at 1000  ← boundary', run: () => shippingFee(1000) === 0},
+  {name:'free above 1000 (1500)', run: () => shippingFee(1500) === 0},
+  {name:'rejects negatives (throws)', run: () => { try{ shippingFee(-5); return false; } catch(e){ return true; } }}
+];
+let trResults = null;
+const trFig = fig('trCan', 0.3, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  if(!trResults){
+    text(ctx, 'press ▶ run tests — these really execute', o.w/2, o.h/2, COL.ghost, 13, 'center');
+    $('trRead').innerHTML = 'the suite has not run yet.';
+    return;
+  }
+  const lh = o.h/(TESTS.length+1);
+  let pass = 0;
+  trResults.forEach((r,i) => {
+    const y = lh*(i+0.8);
+    if(r) pass++;
+    dot(ctx, o.w*0.06, y, 8, r ? COL.ok : COL.err);
+    text(ctx, r ? '✓' : '✗', o.w*0.06, y+0.5, '#0c1322', 11, 'center', true);
+    mono(ctx, TESTS[i].name, o.w*0.1, y, r ? COL.text : COL.err, 12.5, 'left', !r);
+    mono(ctx, r ? 'PASS' : 'FAIL', o.w*0.94, y, r ? COL.ok : COL.err, 12, 'right', true);
+  });
+  const all = pass===TESTS.length;
+  text(ctx, pass + '/' + TESTS.length + (all ? '  — green. now you may refactor.' : '  — red: the boundary test caught the > vs >= bug'),
+    o.w*0.5, o.h*0.93, all?COL.ok:COL.err, 12.5, 'center', true);
+  $('trRead').innerHTML = all ?
+    '<b style="color:var(--ok)">all green</b> with the fix applied (<code>total &gt;= 1000</code>). The test that mattered was the boundary.' :
+    '<b style="color:var(--err)">1 failing</b>: shippingFee(1000) returned <b>' + shippingFee(1000) +
+    '</b>, expected <b>0</b> — the code says <code>&gt;</code>, the spec says "free AT 1000". Apply the fix.';
+});
+$('trRun').addEventListener('click', () => {
+  trResults = TESTS.map(t => { try{ return !!t.run(); } catch(e){ return false; } });
+  trFig.draw();
+});
+$('trFix').addEventListener('click', () => {
+  fixed = true;
+  trResults = TESTS.map(t => { try{ return !!t.run(); } catch(e){ return false; } });
+  trFig.draw();
+});
+$('trBreak').addEventListener('click', () => {
+  fixed = false;
+  trResults = TESTS.map(t => { try{ return !!t.run(); } catch(e){ return false; } });
+  trFig.draw();
+});
+// meaningful default: run the suite on load so the failing boundary test is visible
+trResults = TESTS.map(t => { try{ return !!t.run(); } catch(e){ return false; } });
+
+/* ============ CH2: mocking ============ */
+fig('mkCan', 0.36, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  function wire(cx, title, deps, col){
+    ctx.strokeStyle = COL.cpu; ctx.lineWidth = 2.2;
+    ctx.fillStyle = 'rgba(255,201,77,.06)';
+    const bw = Math.min(180, o.w*0.22);
+    ctx.beginPath(); ctx.roundRect(cx-bw/2, o.h*0.14, bw, o.h*0.22, 9); ctx.fill(); ctx.stroke();
+    text(ctx, 'OrderService', cx, o.h*0.22, COL.cpu, 12.5, 'center', true);
+    text(ctx, '(identical code)', cx, o.h*0.3, COL.faint, 9.5, 'center');
+    deps.forEach((d,i) => {
+      const x = cx + (i===0?-1:1)*o.w*0.1;
+      ctx.strokeStyle = col; ctx.lineWidth = 1.8;
+      ctx.fillStyle = 'rgba(91,200,245,.05)';
+      ctx.beginPath(); ctx.roundRect(x-o.w*0.085, o.h*0.6, o.w*0.17, o.h*0.2, 8); ctx.fill(); ctx.stroke();
+      text(ctx, d.n, x, o.h*0.67, col, 11, 'center', true);
+      text(ctx, d.s, x, o.h*0.75, COL.dim, 9, 'center');
+      lineAt(ctx, cx + (i===0?-1:1)*o.w*0.04, o.h*0.36, x, o.h*0.6, col, 1.6);
+    });
+    text(ctx, title, cx, o.h*0.06, col, 12.5, 'center', true);
+  }
+  wire(o.w*0.26, 'PRODUCTION', [{n:'Stripe API', s:'slow, costs money'}, {n:'Postgres', s:'needs a server'}], COL.err);
+  wire(o.w*0.74, 'TESTS', [{n:'fakePayments', s:'records calls'}, {n:'inMemoryRepo', s:'a Map (stage 2)'}], COL.ok);
+  lineAt(ctx, o.w*0.5, o.h*0.1, o.w*0.5, o.h*0.9, COL.grid, 1, [6,5]);
+  text(ctx, 'ms instead of seconds · deterministic · no credentials', o.w*0.74, o.h*0.9, COL.ok, 10.5, 'center');
+});
+
+/* ============ CH3: TDD wheel ============ */
+const TD_STEPS = [
+  {phase:'red', tests:['✗ divisible by 4 → leap'], impl:'// nothing yet', note:'RED: write the FIRST failing test — it fails because isLeap doesn\'t exist. Good: the test is proven able to fail.'},
+  {phase:'green', tests:['✓ divisible by 4 → leap'], impl:'const isLeap = y => y % 4 === 0;', note:'GREEN: the DUMBEST code that passes. Resist doing more — that\'s the discipline.'},
+  {phase:'red', tests:['✓ divisible by 4 → leap','✗ century (1900) → NOT leap'], impl:'const isLeap = y => y % 4 === 0;', note:'RED again: 1900 exposes the rule\'s exception. The suite is now the spec, growing one truth at a time.'},
+  {phase:'green', tests:['✓ divisible by 4 → leap','✓ century (1900) → NOT leap'], impl:'const isLeap = y =>\n  y % 4 === 0 && y % 100 !== 0;', note:'GREEN: minimal again.'},
+  {phase:'red', tests:['✓ divisible by 4','✓ century → NOT leap','✗ 400s (2000) → leap!'], impl:'const isLeap = y =>\n  y % 4 === 0 && y % 100 !== 0;', note:'RED: the exception\'s exception (2000 IS leap).'},
+  {phase:'green', tests:['✓ divisible by 4','✓ century → NOT leap','✓ 400s (2000) → leap'], impl:'const isLeap = y =>\n  y % 4 === 0 &&\n  (y % 100 !== 0 || y % 400 === 0);', note:'GREEN: complete rule, forced out by tests.'},
+  {phase:'refactor', tests:['✓ divisible by 4','✓ century → NOT leap','✓ 400s (2000) → leap'], impl:'const isLeap = y =>\n  y % 400 === 0 ? true :\n  y % 100 === 0 ? false :\n  y % 4 === 0;', note:'REFACTOR: reshape for readability — the green bar guarantees you broke nothing. One lap done; ship it.'}
+];
+let tdI = 0;
+const tdFig = fig('tdCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const st = TD_STEPS[tdI];
+  // wheel
+  const cx = o.w*0.16, cy = o.h*0.42, R = Math.min(o.h*0.26, o.w*0.1);
+  const phases = [
+    {n:'RED', a:-Math.PI/2, col:COL.err},
+    {n:'GREEN', a:Math.PI/6, col:COL.ok},
+    {n:'REFACTOR', a:Math.PI*5/6, col:COL.mem}
+  ];
+  ctx.strokeStyle = 'rgba(200,215,255,.25)'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+  phases.forEach(p => {
+    const x = cx + R*Math.cos(p.a), y = cy + R*Math.sin(p.a);
+    const active = st.phase === p.n.toLowerCase();
+    dot(ctx, x, y, active?17:11, p.col);
+    text(ctx, p.n, x, y - (active?27:20), p.col, active?12:10.5, 'center', active);
+  });
+  text(ctx, 'step ' + (tdI+1) + '/' + TD_STEPS.length, cx, cy + R + 24, COL.dim, 11, 'center');
+  // tests
+  const tx = o.w*0.34;
+  text(ctx, 'the suite', tx, o.h*0.12, COL.dim, 11.5, 'left', true);
+  st.tests.forEach((t,i) => {
+    mono(ctx, t, tx, o.h*(0.22+i*0.1), t.startsWith('✓') ? COL.ok : COL.err, 12, 'left');
+  });
+  // impl
+  const ix = o.w*0.66;
+  text(ctx, 'the implementation', ix, o.h*0.12, COL.dim, 11.5, 'left', true);
+  st.impl.split('\n').forEach((l,i) => {
+    mono(ctx, l, ix, o.h*(0.22+i*0.09), COL.text, 11.5, 'left');
+  });
+  $('tdRead').innerHTML = st.note;
+});
+$('tdStep').addEventListener('click', () => { tdI = Math.min(TD_STEPS.length-1, tdI+1); tdFig.draw(); });
+$('tdReset').addEventListener('click', () => { tdI = 0; tdFig.draw(); });
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

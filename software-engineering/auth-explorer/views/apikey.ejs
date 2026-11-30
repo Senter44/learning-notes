@@ -1,0 +1,230 @@
+<%- include('partials/head', { title: 'API Keys' }) %>
+<%- include('partials/nav', { active: 'apikey' }) %>
+
+<main class="main-content">
+  <div class="page-header">
+    <h1>&#128273; API Key Authentication</h1>
+    <span class="badge badge-token">Token-Based</span>
+  </div>
+
+  <!-- How it works -->
+  <section class="card explain-card">
+    <h2>How It Works</h2>
+    <div class="flow-steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">Developer creates an API key in a dashboard</div>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">App sends key via header or query param on each request</div>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">Server looks up the key in its database</div>
+      </div>
+    </div>
+
+    <pre class="code-block">// Method 1: Header (PREFERRED — key doesn't appear in logs/URLs)
+fetch('/api/data', {
+  headers: { 'X-API-Key': 'ak_live_demo1234567890abcdef' }
+});
+
+// Method 2: Query parameter (convenient but key appears in URLs)
+fetch('/api/data?api_key=ak_live_demo1234567890abcdef');</pre>
+
+    <div class="info-box tip">
+      &#128161; <strong>Prefix convention:</strong> Prefixes like <code>ak_live_</code>, <code>sk_test_</code>
+      help identify key type/environment and prevent accidental key confusion.
+      GitHub uses <code>ghp_</code>, Stripe uses <code>sk_live_</code>.
+    </div>
+  </section>
+
+  <!-- Generate Key -->
+  <section class="card demo-card">
+    <h2>&#128273; Generate a New API Key</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Key Label</label>
+        <input id="key-label" type="text" value="My App Key" />
+      </div>
+      <div class="form-group">
+        <label>Owner</label>
+        <select id="key-owner">
+          <option value="alice">alice</option>
+          <option value="bob">bob</option>
+        </select>
+      </div>
+      <button id="btn-generate" class="btn-primary">&#43; Generate Key</button>
+    </div>
+    <div id="key-result" class="hidden" style="margin-top:1rem">
+      <div class="info-box warning">
+        &#9888;&#65039; <strong>Save this key!</strong> It will only be shown once in a real system.
+      </div>
+      <div class="key-display">
+        <span id="new-key-value"></span>
+        <button id="btn-copy" class="btn-outline btn-sm" onclick="copyKey()">Copy</button>
+        <button id="btn-use" class="btn-secondary btn-sm">Use This Key</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Test Key -->
+  <section class="card demo-card">
+    <h2>&#128272; Test an API Key</h2>
+    <div class="form-row">
+      <div class="form-group" style="flex:2">
+        <label>API Key</label>
+        <input id="test-key" type="text" value="ak_live_demo1234567890abcdef" />
+      </div>
+      <div class="form-group">
+        <label>Send Via</label>
+        <div class="radio-group">
+          <label><input type="radio" name="method" value="header" checked> Header (X-API-Key)</label>
+          <label><input type="radio" name="method" value="query"> Query Param (?api_key=)</label>
+        </div>
+      </div>
+      <button id="btn-test" class="btn-primary">Test Key</button>
+    </div>
+    <div id="test-result" class="result-box hidden"></div>
+  </section>
+
+  <!-- Key list -->
+  <section class="card">
+    <h2>&#128203; Active Keys <button id="btn-refresh-list" class="btn-outline btn-sm" style="float:right">Refresh</button></h2>
+    <div id="keys-list"><em>Click "Refresh" to load keys</em></div>
+  </section>
+
+  <!-- Inspector -->
+  <section class="card inspector-card">
+    <h2>&#128269; HTTP Inspector</h2>
+    <div class="inspector-grid">
+      <div class="inspector-pane">
+        <div class="pane-label">REQUEST</div>
+        <pre id="req-display" class="inspector-pre">Click "Test Key" to see the HTTP exchange</pre>
+      </div>
+      <div class="inspector-pane">
+        <div class="pane-label">RESPONSE</div>
+        <pre id="res-display" class="inspector-pre"></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let generatedKey = null;
+
+// Generate Key
+document.getElementById('btn-generate').addEventListener('click', async () => {
+  const label    = document.getElementById('key-label').value;
+  const username = document.getElementById('key-owner').value;
+
+  const res  = await fetch('/apikey/api/generate', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ label, username }),
+  });
+  const data = await res.json();
+
+  if (data.ok) {
+    generatedKey = data.key;
+    document.getElementById('new-key-value').textContent = data.key;
+    document.getElementById('key-result').classList.remove('hidden');
+  }
+});
+
+function copyKey() {
+  if (generatedKey) {
+    navigator.clipboard.writeText(generatedKey);
+    document.getElementById('btn-copy').textContent = 'Copied!';
+    setTimeout(() => document.getElementById('btn-copy').textContent = 'Copy', 2000);
+  }
+}
+
+document.getElementById('btn-use').addEventListener('click', () => {
+  if (generatedKey) document.getElementById('test-key').value = generatedKey;
+});
+
+// Test Key
+document.getElementById('btn-test').addEventListener('click', async () => {
+  const key    = document.getElementById('test-key').value.trim();
+  const method = document.querySelector('input[name="method"]:checked').value;
+  const reqDisplay = document.getElementById('req-display');
+  const resDisplay = document.getElementById('res-display');
+  const testResult = document.getElementById('test-result');
+
+  let url     = '/apikey/api/protected';
+  let headers = {};
+
+  if (method === 'header') {
+    headers['X-API-Key'] = key;
+    reqDisplay.textContent = [
+      `GET ${url} HTTP/1.1`,
+      `Host: localhost:3002`,
+      `X-API-Key: ${key}`,
+      ``,
+      `// Key is in the header — does not appear in the URL`,
+    ].join('\n');
+  } else {
+    url += `?api_key=${encodeURIComponent(key)}`;
+    reqDisplay.textContent = [
+      `GET ${url} HTTP/1.1`,
+      `Host: localhost:3002`,
+      ``,
+      `// ⚠ Key is in the URL — visible in browser history, server logs, and referrer headers`,
+    ].join('\n');
+  }
+
+  try {
+    const res  = await fetch(url, { headers });
+    const data = await res.json();
+    const headerLines = [];
+    res.headers.forEach((v, k) => headerLines.push(`${k}: ${v}`));
+
+    resDisplay.textContent = [
+      `HTTP/1.1 ${res.status} ${res.statusText}`,
+      ...headerLines,
+      ``,
+      JSON.stringify(data, null, 2),
+    ].join('\n');
+
+    testResult.className = data.ok ? 'result-box success' : 'result-box error';
+    testResult.innerHTML = data.ok
+      ? `&#10003; Access granted! Owner: <strong>${data.owner}</strong> | Label: <code>${data.label}</code><br><small>${data.tip}</small>`
+      : `&#10007; ${data.error}<br><small>${data.hint || ''}</small>`;
+    testResult.classList.remove('hidden');
+  } catch (e) {
+    resDisplay.textContent = `Error: ${e.message}`;
+  }
+});
+
+// Refresh key list
+document.getElementById('btn-refresh-list').addEventListener('click', async () => {
+  const res  = await fetch('/apikey/api/keys');
+  const data = await res.json();
+  const list = document.getElementById('keys-list');
+
+  if (!data.keys.length) {
+    list.innerHTML = '<em>No keys found</em>';
+    return;
+  }
+
+  list.innerHTML = `<table class="data-table">
+    <thead><tr><th>Key Preview</th><th>Label</th><th>Owner</th><th>Created</th></tr></thead>
+    <tbody>
+    ${data.keys.map(k => `
+      <tr>
+        <td><code>${k.keyPreview}</code></td>
+        <td>${k.label}</td>
+        <td>${k.owner}</td>
+        <td>${new Date(k.createdAt).toLocaleTimeString()}</td>
+      </tr>
+    `).join('')}
+    </tbody>
+  </table>`;
+});
+</script>
+
+<%- include('partials/foot') %>

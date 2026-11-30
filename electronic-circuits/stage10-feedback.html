@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 10 · Feedback — trading gain for perfection</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --volt:#ffc94d; --curr:#5bc8f5; --ptype:#ffa06e; --ntype:#8fa3c8;
+    --sig:#ff7fb2; --imp:#c39bff; --pwr:#7ee0a3;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  .kicker .swatch{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:baseline}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media (max-width:740px){ .duo{grid-template-columns:1fr} }
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--sig); cursor:pointer}
+  input[type=range].t-v{accent-color:var(--volt)} input[type=range].t-z{accent-color:var(--imp)}
+  input[type=range].t-w{accent-color:var(--pwr)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .formula{font-family:var(--serif); font-size:clamp(19px,3vw,25px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .formula sub{font-size:.62em}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-s{color:var(--sig)} .c-w{color:var(--pwr)} .c-z{color:var(--imp)} .c-v{color:var(--volt)}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  .tablewrap{overflow-x:auto}
+  .decoder{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:22px}
+  .decoder h3{font-family:var(--serif); font-weight:400; font-size:22px}
+  .decoder .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 22px; margin-top:12px}
+  @media (max-width:740px){ .decoder .grid{grid-template-columns:1fr} }
+  .decoder .row{font-size:13.5px; color:var(--dim); border-left:2px solid var(--line); padding-left:12px}
+  .decoder .row b{color:var(--text); font-family:var(--serif)}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:36ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--pwr)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Circuits</b>&nbsp;hub</a>
+  <a href="stage09-frequency-response.html">←&nbsp;Stage&nbsp;9</a>
+  <a href="#why">Why care</a>
+  <a href="#warmup">Warm-up</a>
+  <a href="#ch1"><b>1</b>&nbsp;The gifts</a>
+  <a href="#ch2"><b>2</b>&nbsp;Barkhausen</a>
+  <a href="#recap">Recap</a>
+  <a href="stage11-oscillators.html">Stage&nbsp;11&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Electronic circuits path · stage 10 of 15</div>
+  <h1>Feedback:<br>trading gain for perfection</h1>
+  <p class="sub">Black's 1927 heresy: take your precious amplifier gain and <b>throw most of it away</b> —
+  feed the output back against the input. What's left is smaller but nearly perfect: stable, linear,
+  wideband. Every op-amp circuit you built in stage 8 was cashing this exact trade.</p>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>Play: the desensitivity machine</h3>
+    <span class="credit">A_closed = A/(1+Aβ), computed live</span></div>
+  <canvas id="heroCan" aria-label="A feedback loop where the open-loop gain wobbles wildly but the closed-loop gain barely moves" role="img"></canvas>
+  <div class="controls">
+    <span class="ctl">open gain A <input type="range" class="t-v" id="hA" min="200" max="5000" step="50" value="1000"><output id="hAO">1000</output></span>
+    <span class="ctl">feedback β <input type="range" class="t-z" id="hB" min="0.005" max="0.2" step="0.005" value="0.1"><output id="hBO">0.100</output></span>
+    <button class="play" id="hWob" type="button">🎲 wobble A ±30%</button>
+  </div>
+  <div class="readout" id="hRead"></div>
+  <div class="formula">A<sub>closed</sub> = A / (1 + Aβ) &nbsp;≈&nbsp; 1/β &nbsp;<span style="font-size:.65em; color:var(--dim)">(when Aβ ≫ 1)</span></div>
+  <div class="fnote"><span>the amp's own A cancels out of the answer</span>
+    <span>β is set by resistors — the parts you can actually trust</span>
+    <span>stage 8's "gain = resistor ratio" was this equation in disguise</span></div>
+  <p class="caption">Press <b>wobble</b>: the open-loop gain jumps ±30% (temperature, aging, part swaps) —
+  and the closed-loop bar barely trembles. The loop gain Aβ is the <b>exchange rate</b>: wobbles get
+  divided by (1+Aβ). More spare gain = more perfection purchased.</p>
+</div>
+
+<section id="why">
+  <div class="kicker">Why this is everywhere</div>
+  <h2>Four things that are secretly this page</h2>
+  <div class="cards">
+    <div class="card"><div class="big">🚗</div><h3>Cruise control</h3>
+      <p>Measure speed, compare to target, push the throttle by the error. Hills (disturbances) get divided by loop gain — same equation, heavier hardware.</p></div>
+    <div class="card"><div class="big">🌡️</div><h3>Thermostats</h3>
+      <p>Negative feedback with hysteresis (stage 8's Schmitt) so it doesn't flutter. Your body's temperature loop works the same way.</p></div>
+    <div class="card"><div class="big">🎼</div><h3>Hi-fi's secret</h3>
+      <p>Output-stage distortion gets divided by (1+Aβ) too. "0.001% THD" amplifiers are mediocre transistors inside a generous loop.</p></div>
+    <div class="card"><div class="big">🎤</div><h3>The squeal</h3>
+      <p>Mic hears speaker → positive loop. When |Aβ| reaches 1 in phase: chapter 2's criterion, performed live at every school assembly.</p></div>
+  </div>
+</section>
+
+<section id="warmup">
+  <div class="kicker"><span class="swatch" style="background:var(--imp)"></span>Warm-up · the one thing to know first</div>
+  <h2>The loop: subtract, amplify, sample, repeat</h2>
+  <p class="lead">Four blocks: a subtractor, the amplifier A, the output, and a sampler β bringing a
+  fraction back. <b>Negative</b> feedback subtracts (self-correcting); <b>positive</b> adds
+  (self-reinforcing). Same wire, opposite destiny.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The universal diagram</h3><span class="credit">memorize this shape — it's in every field</span></div>
+    <canvas id="wCan" aria-label="Block diagram: input enters a subtractor, then amplifier A, to the output; a fraction beta returns to the subtractor" role="img"></canvas>
+    <p class="caption">The error signal (what's left after subtraction) is tiny when the loop is
+    healthy — the amp works hard so the error doesn't have to exist. Stage 8's "virtual ground" was
+    this loop holding its error at ~zero.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker"><span class="swatch" style="background:var(--pwr)"></span>Chapter 1 · what the trade buys</div>
+  <h2>Four gifts, one price</h2>
+  <p class="lead">Everything improves by the same factor (1+Aβ) — because every imperfection is just
+  another disturbance the loop fights.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Bandwidth: the visible gift</h3><span class="credit">gain × bandwidth stays constant — feedback slides you along the line</span></div>
+    <canvas id="bwCan" aria-label="Open loop gain curve and the wider flat closed loop curve at lower gain, sharing the same gain-bandwidth product" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">closed-loop gain (1/β) <input type="range" class="t-w" id="bG" min="2" max="500" step="2" value="20"><output id="bGO">20×</output></span>
+    </div>
+    <div class="readout" id="bRead"></div>
+    <div class="tablewrap"><table aria-label="The four gifts of negative feedback">
+      <tr><th>gift</th><th>mechanism</th><th>real-world face</th></tr>
+      <tr><th>gain stability</th><td>÷(1+Aβ)</td><td>the hero's wobble demo</td></tr>
+      <tr><th>bandwidth</th><td>×(1+Aβ)</td><td>this plot</td></tr>
+      <tr><th>distortion</th><td>÷(1+Aβ)</td><td>hi-fi THD specs</td></tr>
+      <tr><th>impedances</th><td>shaped ×/÷(1+Aβ)</td><td>stage 8's ~∞ input, ~0 output</td></tr>
+    </table></div>
+    <p class="caption">Slide the target gain down: the closed-loop curve gets <b>flatter and wider</b>
+    along the same GBW ceiling — stage 4 and 8's "constant" was feedback's exchange rate all along.
+    The one price for all four gifts: raw gain, plus (stage 9) the duty to keep the loop stable.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker"><span class="swatch" style="background:var(--sig)"></span>Chapter 2 · Barkhausen</div>
+  <h2>The knife's edge: |Aβ| = 1 at 360°</h2>
+  <p class="lead">Make the returning signal arrive <b>in phase</b> (360° total shift) and it reinforces
+  itself. Then everything hangs on the loop gain's size: less than 1 dies, more than 1 explodes,
+  <b>exactly 1 sings forever</b>. That's the Barkhausen criterion.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Ride the criterion</h3><span class="credit">a live loop, integrated in your browser</span></div>
+    <canvas id="bkCan" aria-label="A wave circulating a positive feedback loop: decaying when loop gain is below one, steady at exactly one, growing beyond one" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">|Aβ| <input type="range" class="t-s" id="kG" min="0.9" max="1.1" step="0.002" value="1"><output id="kGO">1.000</output></span>
+      <button class="play" id="kPlay" type="button">⏸ pause</button>
+      <button class="play" id="kKick" type="button">✋ kick the loop</button>
+    </div>
+    <div class="readout" id="kRead"></div>
+    <div class="formula">oscillates ⟺ |Aβ| = 1 and ∠Aβ = 0° (360°)</div>
+    <div class="fnote"><span>&lt; 1: any kick fades — a stable amplifier</span>
+      <span>&gt; 1: any kick grows until something clips</span>
+      <span>real oscillators start slightly &gt; 1 and let saturation shave them to exactly 1</span></div>
+    <p class="caption">Kick the loop and watch: at 0.98 the ring fades; at 1.02 it swells; at 1.000 it
+    circles forever. No real circuit can hold exactly 1.000 by luck — stage 11's oscillators <b>start a
+    little hot and let the amplifier's own limits do the trimming</b>. Stage 9's phase margin was the
+    art of staying far from this edge; stage 11 is the art of standing on it.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Negative feedback perfects amplifiers. Positive feedback, held exactly on the
+    knife's edge, makes something new: a machine that <b>sings its own note</b>.</p>
+    <p style="margin-top:14px"><a href="stage11-oscillators.html" style="color:var(--pwr)">Stage 11: oscillators →</a></p>
+  </div>
+
+  <div class="decoder">
+    <h3>Jargon decoder — different costumes, one idea</h3>
+    <div class="grid">
+      <div class="row"><b>Open vs closed loop</b> — the amp naked (A) vs inside its loop (A/(1+Aβ)). Datasheets quote open; you use closed.</div>
+      <div class="row"><b>Loop gain Aβ / return ratio</b> — the round-trip amplification. The exchange rate of every gift and the quantity stage 9 audits.</div>
+      <div class="row"><b>Desensitivity (1+Aβ)</b> — the division factor applied to every imperfection.</div>
+      <div class="row"><b>Series/shunt topologies</b> — four ways to wire the sampler and subtractor (voltage/current × in/out); they decide which impedances go up or down.</div>
+      <div class="row"><b>Barkhausen criterion</b> — |Aβ|=1, phase 360°: the oscillation boundary. Necessary, not quite sufficient — but the right mental model.</div>
+      <div class="row"><b>Harold Black</b> — invented negative feedback on a ferry commute, 1927; the patent office thought it was absurd. It runs civilization now.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>A_closed = A/(1+Aβ) ≈ 1/β</b> — the amp cancels out; resistors rule. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>Four gifts ÷ or × (1+Aβ)</b>: stability, bandwidth, linearity, impedances — for the price of raw gain. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Positive + |Aβ| = 1 at 360° = the Barkhausen edge</b> — below fades, above explodes, on it sings. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Real oscillators start hot and self-trim</b> to the edge via saturation. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 10 topics)</span></h3>
+  <p class="caption">Covered: <b>negative &amp; positive feedback</b> · <b>loop gain</b> · <b>stability</b>
+  (with stage 9) · <b>oscillation conditions</b> · <b>Barkhausen criterion</b>. Left for the books:
+  the four feedback topologies worked in detail, and loading effects on β networks.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">circuits hub</a></span>
+    <span class="pill"><a href="stage09-frequency-response.html" style="color:var(--dim)">← stage 9</a> · <a href="stage11-oscillators.html" style="color:var(--dim)">stage 11 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Electronic circuits path · stage 10 · built 2026-07-12 · the Barkhausen loop is integrated live.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
+  z:'#c39bff', w:'#7ee0a3', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function arrow(ctx, x0, y0, x1, y1, color, width){
+  lineAt(ctx, x0, y0, x1, y1, color, width || 2);
+  const ang = Math.atan2(y1 - y0, x1 - x0), L = Math.min(9, 3 + (width || 2) * 2);
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - L * Math.cos(ang - 0.44), y1 - L * Math.sin(ang - 0.44));
+  ctx.lineTo(x1 - L * Math.cos(ang + 0.44), y1 - L * Math.sin(ang + 0.44));
+  ctx.closePath(); ctx.fill();
+}
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+const anims = [];
+let lastT = null;
+function loop(ts){
+  if(lastT !== null){
+    const dt = Math.min(0.05, (ts - lastT) / 1000);
+    for(const a of anims) if(a.playing){ a.t += dt; if(a.step) a.step(dt); a.o.draw(); }
+  }
+  lastT = ts; requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function mkAnim(o, btnId, stepFn){
+  const a = {o, playing: !reduced, t: 0, step: stepFn};
+  const b = $(btnId);
+  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
+  upd(); anims.push(a); return a;
+}
+
+/* ================= HERO — desensitivity ================= */
+let wobble = 0;                                     // current wobble fraction
+const heroFig = fig('heroCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const A0 = +$('hA').value, B = +$('hB').value;
+  const A = A0 * (1 + wobble);
+  const Ac0 = A0 / (1 + A0 * B), Ac = A / (1 + A * B);
+  // two bars: open gain (log scale-ish) and closed gain
+  const base = o.h * 0.78, maxH = o.h * 0.58;
+  function bar(x, w2, val, vmax, col, lbl, sub){
+    const h2 = Math.min(maxH, val / vmax * maxH);
+    ctx.fillStyle = col;
+    ctx.globalAlpha = 0.45; ctx.fillRect(x, base - h2, w2, h2); ctx.globalAlpha = 1;
+    ctx.strokeStyle = col; ctx.strokeRect(x, base - maxH, w2, maxH);
+    text(ctx, lbl, x + w2 / 2, base + 16, COL.dim, 12, 'center');
+    text(ctx, sub, x + w2 / 2, base - h2 - 12, col, 13, 'center', true);
+  }
+  bar(o.w * 0.18, o.w * 0.2, A, 6500, COL.v, 'open-loop A (the wild one)', fmt(A, 0));
+  bar(o.w * 0.62, o.w * 0.2, Ac, 1 / B * 1.3, COL.w, 'closed-loop A/(1+Aβ)', fmt(Ac, 2));
+  const dA = wobble * 100;
+  const dAc = (Ac - Ac0) / Ac0 * 100;
+  text(ctx, 'wobble: ' + (dA >= 0 ? '+' : '') + fmt(dA, 0) + '%', o.w * 0.28, o.h * 0.1, COL.v, 12, 'center', true);
+  text(ctx, 'moved only ' + (dAc >= 0 ? '+' : '') + fmt(dAc, 2) + '%', o.w * 0.72, o.h * 0.1, COL.w, 12, 'center', true);
+  $('hRead').innerHTML = 'loop gain Aβ = <b>' + fmt(A * B, 0) + '</b> · closed gain = <b>' + fmt(Ac, 2) +
+    '</b> (1/β would be ' + fmt(1 / B, 1) + ') · a ' + fmt(Math.abs(dA), 0) + '% wobble in A becomes <b>' +
+    fmt(Math.abs(dAc), 2) + '%</b> — divided by (1+Aβ) ≈ ' + fmt(1 + A0 * B, 0);
+});
+$('hA').addEventListener('input', () => { $('hAO').value = $('hA').value; heroFig.draw(); });
+$('hB').addEventListener('input', () => { $('hBO').value = fmt(+$('hB').value, 3); heroFig.draw(); });
+$('hWob').addEventListener('click', () => { wobble = (Math.random() * 0.6 - 0.3); heroFig.draw(); });
+
+/* ================= WARM-UP — loop diagram ================= */
+fig('wCan', 0.34, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const cy = o.h * 0.42;
+  const sx = o.w * 0.12, subx = o.w * 0.3, ax = o.w * 0.52, ox = o.w * 0.86;
+  // input
+  arrow(ctx, sx, cy, subx - 16, cy, COL.s, 2.2);
+  text(ctx, 'input', sx, cy - 16, COL.s, 12, 'left', true);
+  // subtractor
+  ctx.strokeStyle = COL.text; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(subx, cy, 15, 0, TAU); ctx.stroke();
+  text(ctx, 'Σ', subx, cy + 1, COL.text, 14, 'center', true);
+  text(ctx, '+', subx - 22, cy - 10, COL.dim, 11, 'center');
+  text(ctx, '−', subx - 8, cy + 24, COL.s, 13, 'center', true);
+  // amp
+  arrow(ctx, subx + 15, cy, ax - 4, cy, COL.text, 2);
+  text(ctx, 'error (tiny!)', (subx + ax) / 2, cy - 14, COL.dim, 10.5, 'center');
+  ctx.strokeStyle = COL.v; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(ax, cy - 22); ctx.lineTo(ax, cy + 22); ctx.lineTo(ax + 40, cy); ctx.closePath(); ctx.stroke();
+  text(ctx, 'A', ax + 12, cy, COL.v, 14, 'center', true);
+  // out
+  arrow(ctx, ax + 40, cy, ox, cy, COL.w, 2.4);
+  dot(ctx, ox - 24, cy, 4, COL.w);
+  text(ctx, 'output', ox, cy - 16, COL.w, 12, 'right', true);
+  // feedback path
+  lineAt(ctx, ox - 24, cy, ox - 24, cy + o.h * 0.34, COL.z, 2);
+  lineAt(ctx, ox - 24, cy + o.h * 0.34, subx, cy + o.h * 0.34, COL.z, 2);
+  arrow(ctx, subx, cy + o.h * 0.34, subx, cy + 17, COL.z, 2);
+  // beta box
+  ctx.fillStyle = 'rgba(195,155,255,.15)';
+  const bx = (subx + ox) / 2;
+  ctx.fillRect(bx - 26, cy + o.h * 0.34 - 13, 52, 26);
+  ctx.strokeStyle = COL.z; ctx.strokeRect(bx - 26, cy + o.h * 0.34 - 13, 52, 26);
+  text(ctx, 'β', bx, cy + o.h * 0.34 + 1, COL.z, 14, 'center', true);
+  text(ctx, 'a fraction of the output, returned and SUBTRACTED', bx, cy + o.h * 0.34 + 28, COL.dim, 10.5, 'center');
+});
+
+/* ================= CH1 — bandwidth ================= */
+const GBW = 1e6;                                     // 1 MHz
+const bwFig = fig('bwCan', 0.46, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const G = +$('bG').value;
+  const pl = 52, pr = 14, pt = 12, pb = 28;
+  const X = lf => pl + (lf - 1) / 6 * (o.w - pl - pr);
+  const Y = db => pt + (105 - db) / 110 * (o.h - pt - pb);
+  lineAt(ctx, pl, Y(0), o.w - pr, Y(0), COL.axis, 1);
+  for(const [lf, lb] of [[1, '10'], [3, '1k'], [5, '100k'], [7, '10M']]) text(ctx, lb, X(lf), o.h - pb + 12, COL.dim, 10, 'center');
+  text(ctx, 'f (Hz) →', o.w - pr, o.h - pb + 12, COL.dim, 10, 'right');
+  // open loop: A0=100k, pole at 10 Hz
+  ctx.strokeStyle = 'rgba(255,201,77,.5)'; ctx.lineWidth = 2; ctx.beginPath();
+  for(let lf = 1; lf <= 7; lf += 0.02){
+    const f = Math.pow(10, lf);
+    const m = 1e5 / Math.sqrt(1 + (f / 10) ** 2);
+    const y = Y(Math.max(-5, 20 * Math.log10(m)));
+    if(lf === 1) ctx.moveTo(X(lf), y); else ctx.lineTo(X(lf), y);
+  }
+  ctx.stroke();
+  text(ctx, 'open loop (A = 100 dB, narrow)', X(1.2), Y(101), COL.v, 11, 'left');
+  // closed loop
+  const fbw = GBW / G;
+  ctx.strokeStyle = COL.w; ctx.lineWidth = 2.4; ctx.beginPath();
+  for(let lf = 1; lf <= 7; lf += 0.02){
+    const f = Math.pow(10, lf);
+    const m = G / Math.sqrt(1 + (f / fbw) ** 2);
+    const y = Y(Math.max(-5, 20 * Math.log10(m)));
+    if(lf === 1) ctx.moveTo(X(lf), y); else ctx.lineTo(X(lf), y);
+  }
+  ctx.stroke();
+  text(ctx, 'closed loop — flat and WIDE', X(2.2), Y(20 * Math.log10(G)) - 12, COL.w, 11.5, 'left', true);
+  $('bRead').innerHTML = 'gain <b>' + G + '×</b> → bandwidth = GBW/gain = 1 MHz/' + G + ' = <b>' +
+    (fbw >= 1000 ? fmt(fbw / 1000, 1) + ' kHz' : fmt(fbw, 0) + ' Hz') + '</b> · flatness bought with the discarded gain';
+});
+$('bG').addEventListener('input', () => { $('bGO').value = $('bG').value + '×'; bwFig.draw(); });
+
+/* ================= CH2 — Barkhausen loop ================= */
+/* simulate resonator + gain: x'' = -w²x with per-cycle gain g */
+let kx = 1, kv = 0;
+function kStep(dt){
+  const g = +$('kG').value;
+  const w = 5.5;
+  // damping term tuned so per-cycle amplitude ratio ≈ g
+  const zeta = -Math.log(g) / TAU;
+  for(let s = 0; s < 4; s++){
+    const h = dt / 4;
+    kv += (-w * w * kx - 2 * zeta * w * kv) * h;
+    kx += kv * h;
+  }
+  if(Math.abs(kx) > 40){ kx *= 0.999; }             // hard ceiling for display sanity
+}
+const kHist = [];
+(function prefill(){                       // meaningful static default: a full screen of steady singing
+  for(let i = 0; i < 359; i++){ kStep(1 / 60); kHist.push(kx); }
+})();
+const bkFig = fig('bkCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  kHist.push(kx);
+  if(kHist.length > 360) kHist.shift();
+  const mid = o.h * 0.52, amp = o.h * 0.4 / 3;
+  lineAt(ctx, 8, mid, o.w - 8, mid, COL.grid, 1);
+  ctx.strokeStyle = COL.s; ctx.lineWidth = 2.2; ctx.beginPath();
+  for(let i = 0; i < kHist.length; i++){
+    const x = 8 + (o.w - 16) * i / 359;
+    const y = mid - Math.max(-3.2, Math.min(3.2, kHist[i])) * amp;
+    if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  const g = +$('kG').value;
+  const state = Math.abs(g - 1) < 0.0015 ? 'ON THE EDGE — sings forever' : g < 1 ? 'fading (stable amplifier)' : 'growing (will clip!)';
+  text(ctx, state, o.w / 2, 18, Math.abs(g - 1) < 0.0015 ? COL.w : g < 1 ? COL.dim : COL.s, 12.5, 'center', true);
+  $('kRead').innerHTML = '|Aβ| = <b>' + fmt(g, 3) + '</b> · amplitude changes ×' + fmt(g, 3) +
+    ' per lap of the loop · current amplitude: <b>' + fmt(Math.min(9.9, Math.hypot(kx, kv / 5.5)), 2) + '</b>';
+});
+const bkAnim = mkAnim(bkFig, 'kPlay', kStep);
+$('kG').addEventListener('input', () => { $('kGO').value = fmt(+$('kG').value, 3); });
+$('kKick').addEventListener('click', () => { kx = 1; kv = 0; kHist.length = 0; bkFig.draw(); });
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 6 · CMOS — two switches, zero waste</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --volt:#ffc94d; --curr:#5bc8f5; --ptype:#ffa06e; --ntype:#8fa3c8;
+    --sig:#ff7fb2; --imp:#c39bff; --pwr:#7ee0a3;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  .kicker .swatch{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:baseline}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media (max-width:740px){ .duo{grid-template-columns:1fr} }
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--sig); cursor:pointer}
+  input[type=range].t-v{accent-color:var(--volt)} input[type=range].t-i{accent-color:var(--curr)}
+  input[type=range].t-p{accent-color:var(--ptype)} input[type=range].t-z{accent-color:var(--imp)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  button.play.on{border-color:var(--pwr); color:var(--pwr)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .formula{font-family:var(--serif); font-size:clamp(19px,3vw,25px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .formula sup{font-size:.62em} .formula sub{font-size:.62em}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-v{color:var(--volt)} .c-i{color:var(--curr)} .c-p{color:var(--ptype)}
+  .c-n{color:var(--ntype)} .c-s{color:var(--sig)} .c-z{color:var(--imp)} .c-w{color:var(--pwr)}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  .tablewrap{overflow-x:auto}
+  .decoder{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:22px}
+  .decoder h3{font-family:var(--serif); font-weight:400; font-size:22px}
+  .decoder .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 22px; margin-top:12px}
+  @media (max-width:740px){ .decoder .grid{grid-template-columns:1fr} }
+  .decoder .row{font-size:13.5px; color:var(--dim); border-left:2px solid var(--line); padding-left:12px}
+  .decoder .row b{color:var(--text); font-family:var(--serif)}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:36ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--pwr)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
+  .legend span::before{content:"●"; margin-right:6px}
+  .lg-v::before{color:var(--volt)} .lg-i::before{color:var(--curr)} .lg-p::before{color:var(--ptype)}
+  .lg-n::before{color:var(--ntype)} .lg-w::before{color:var(--pwr)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Circuits</b>&nbsp;hub</a>
+  <a href="stage05-mosfet.html">←&nbsp;Stage&nbsp;5</a>
+  <a href="#why">Why care</a>
+  <a href="#warmup">Warm-up</a>
+  <a href="#ch1"><b>1</b>&nbsp;VTC</a>
+  <a href="#ch2"><b>2</b>&nbsp;Power</a>
+  <a href="#ch3"><b>3</b>&nbsp;Gates</a>
+  <a href="#recap">Recap</a>
+  <a href="stage07-bicmos.html">Stage&nbsp;7&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Electronic circuits path · stage 6 of 15 · 📚 course: "digital applications"</div>
+  <h1>CMOS:<br>two switches, zero waste</h1>
+  <p class="sub">Pair an NMOS (pulls down when input is high) with a PMOS (pulls up when input is low)
+  and you get an inverter in which <b>exactly one switch is ever on</b> — no path from supply to ground
+  at rest, no standing current. That single trick is why a chip with 10 billion gates doesn't melt.</p>
+  <div class="legend" aria-hidden="true">
+    <span class="lg-p">PMOS (pulls up)</span><span class="lg-n">NMOS (pulls down)</span>
+    <span class="lg-v">voltage</span><span class="lg-i">current</span><span class="lg-w">output</span>
+  </div>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>Play: the CMOS inverter's transfer curve</h3>
+    <span class="credit">VTC solved numerically from two square laws, live</span></div>
+  <div class="duo">
+    <div><canvas id="invCan" aria-label="The CMOS inverter schematic with PMOS on top and NMOS below, showing which transistor conducts at the chosen input voltage" role="img"></canvas></div>
+    <div><canvas id="vtcCan" aria-label="The voltage transfer characteristic: output high for low input, a steep transition at midscale, output low for high input" role="img"></canvas></div>
+  </div>
+  <div class="controls">
+    <span class="ctl">V_in <input type="range" class="t-v" id="hVin" min="0" max="1.8" step="0.01" value="0.4"><output id="hVinO">0.40 V</output></span>
+  </div>
+  <div class="readout" id="hRead"></div>
+  <p class="caption">Sweep V_in: the output snaps from rail to rail through a cliff-steep middle — the
+  inverter is actually a <b>huge-gain amplifier</b> used only at its two ends. The flat shoulders are the
+  <b>noise margins</b>: garbage on the input simply doesn't reach the output. Digital's whole
+  superpower — signal restoration at every gate — is this curve's shape.</p>
+</div>
+
+<section id="why">
+  <div class="kicker">Why this is everywhere</div>
+  <h2>Four things that are secretly this page</h2>
+  <div class="cards">
+    <div class="card"><div class="big">⌚</div><h3>A year on a coin cell</h3>
+      <p>A watch's CMOS logic draws ~zero between ticks — only edges cost energy. The static-power miracle, worn on wrists since the 70s.</p></div>
+    <div class="card"><div class="big">🔥</div><h3>Why laptops throttle</h3>
+      <p>P = C·V²·f per gate (ch. 2). Raise the clock → hotter, linearly; raise the voltage → hotter, squared. Turbo modes are this equation negotiated.</p></div>
+    <div class="card"><div class="big">🏗️</div><h3>Standard cells</h3>
+      <p>Chips are assembled from a library of a few hundred pre-drawn gates — all variations of chapter 3's pull-up/pull-down recipe.</p></div>
+    <div class="card"><div class="big">📡</div><h3>Logic you already met</h3>
+      <p>Your EM page's FDTD solver, the wiki, this page — every computation everywhere runs on these two complementary switches.</p></div>
+  </div>
+</section>
+
+<section id="warmup">
+  <div class="kicker"><span class="swatch" style="background:var(--ntype)"></span>Warm-up · the one thing to know first</div>
+  <h2>A transistor as a switch: the two ends of stage 4's load line</h2>
+  <p class="lead">Digital abandons the careful middle of the load line and <b>sprints between its
+  ends</b>: cutoff (open) and full-on (closed). NMOS closes when its gate is HIGH; PMOS closes when its
+  gate is LOW — natural opposites, perfect partners.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Complementary by nature</h3><span class="credit">why "C" MOS</span></div>
+    <canvas id="swCan" aria-label="An NMOS and PMOS switch side by side: with a high input the NMOS conducts and PMOS opens; with a low input the roles swap" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">input:
+        <button class="play" id="swLo" type="button">LOW (0)</button>
+        <button class="play on" id="swHi" type="button">HIGH (1)</button></span>
+    </div>
+    <p class="caption">Whatever the input, <b>one switch conducts and the other blocks</b>. Stack them —
+    PMOS to the supply, NMOS to ground — and the output is always firmly connected to exactly one rail:
+    strong, restored logic with no contest and no idle current.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker"><span class="swatch" style="background:var(--volt)"></span>Chapter 1 · reading the VTC</div>
+  <h2>Noise margins: how much garbage a gate forgives</h2>
+  <p class="lead">The VTC's flat shoulders define safe zones: any input below V_IL reads as clean 0,
+  anything above V_IH as clean 1. The gap between what a gate <b>outputs</b> and what the next gate
+  <b>requires</b> is the noise margin.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The safety budget, annotated</h3><span class="credit">V_DD = 1.8 V example</span></div>
+    <canvas id="nmCan" aria-label="The transfer curve annotated with input low and high thresholds and the shaded noise margin zones" role="img"></canvas>
+    <div class="fnote"><span>NM_L = V_IL − V_OL · NM_H = V_OH − V_IH</span>
+      <span>bigger margins = tolerance for crosstalk, ringing (EM stage 8!), and supply wobble</span></div>
+    <p class="caption">The steeper the cliff, the wider the shoulders, the healthier the margins —
+    and CMOS's cliff is glorious because both transistors gang up on it (one turning on while the other
+    turns off). Lower V_DD squeezes the whole budget: modern 0.7 V chips fight for every millivolt.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker"><span class="swatch" style="background:var(--pwr)"></span>Chapter 2 · power &amp; delay</div>
+  <h2>Only the edges cost: P = C·V²·f</h2>
+  <p class="lead">At rest a CMOS gate burns nothing. Every <b>switch</b> of the output charges or dumps
+  the load capacitance: energy CV² per full cycle, f times a second — plus a brief "shoot-through" blip
+  while both transistors half-conduct mid-swing.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The power meter</h3><span class="credit">dynamic power, computed live</span></div>
+    <canvas id="pwCan" aria-label="A clock waveform with current spikes at each edge, and the resulting power consumption" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">clock f <input type="range" class="t-i" id="pF" min="0.1" max="5" step="0.1" value="3"><output id="pFO">3.0 GHz</output></span>
+      <span class="ctl">V_DD <input type="range" class="t-v" id="pV" min="0.6" max="1.8" step="0.05" value="1"><output id="pVO">1.00 V</output></span>
+      <button class="play" id="pPlay" type="button">⏸ pause</button>
+    </div>
+    <div class="readout" id="pRead"></div>
+    <div class="fnote"><span>delay also scales: t_p ≈ CV/I — lower V is cooler but slower</span>
+      <span>the art of chip design: race the delay, budget the heat, same three letters C, V, f</span></div>
+    <p class="caption">Watch the <b class="c-i">current spikes</b> ride the clock edges — between them,
+    silence. Slide V_DD down: power falls with the <b>square</b>. This is why every phone chip runs as
+    close to the threshold voltage as it dares, and why "5 GHz overclock" comes with a bigger fan.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker"><span class="swatch" style="background:var(--curr)"></span>Chapter 3 · logic gates</div>
+  <h2>NAND: series pull-down, parallel pull-up — click it</h2>
+  <p class="lead">Rules of the recipe: NMOS network pulls the output LOW when the logic condition is
+  true; the PMOS network is its <b>dual</b> (series ↔ parallel swapped). NAND: both inputs high →
+  series NMOS chain conducts → output low.</p>
+  <div class="figure">
+    <div class="fighead"><h3>A live 4-transistor NAND</h3><span class="credit">click the inputs, follow the highlighted path</span></div>
+    <canvas id="ndCan" aria-label="A CMOS NAND gate schematic where clicking the inputs highlights which transistors conduct and lights the output accordingly" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">A: <button class="play" id="ndA" type="button">0</button></span>
+      <span class="ctl">B: <button class="play" id="ndB" type="button">0</button></span>
+      <span class="ctl" id="ndOut" style="font-weight:600"></span>
+    </div>
+    <div class="tablewrap"><table aria-label="NAND truth table filled by the interactive gate">
+      <tr><th>A</th><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+      <tr><th>B</th><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+      <tr><th>out</th><td id="tt00">·</td><td id="tt01">·</td><td id="tt10">·</td><td id="tt11">·</td></tr>
+    </table></div>
+    <p class="caption">Toggle A and B and watch the conducting path light up: parallel <b class="c-p">PMOS</b>
+    on top (either low input pulls the output high), series <b class="c-n">NMOS</b> below (only both-high
+    reaches ground). NAND is <b>functionally complete</b> — every circuit ever built can be made of it
+    alone. NOR is the upside-down twin; XOR and the <b>transmission gate</b> (a perfect two-transistor
+    analog switch) round out the family.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">CMOS: perfect logic, gentle muscles. BJTs: brute analog strength.
+    Stage 7 asks the obvious question — <b>why not both on one chip?</b></p>
+    <p style="margin-top:14px"><a href="stage07-bicmos.html" style="color:var(--pwr)">Stage 7: BiCMOS →</a></p>
+  </div>
+
+  <div class="decoder">
+    <h3>Jargon decoder — different costumes, one idea</h3>
+    <div class="grid">
+      <div class="row"><b>VTC</b> — voltage transfer characteristic: the out-vs-in curve. Digital designers read gates the way stage 4 read load lines.</div>
+      <div class="row"><b>Switching threshold V_M</b> — where V_out = V_in on the cliff; ideally V_DD/2, set by the PMOS:NMOS strength ratio.</div>
+      <div class="row"><b>Noise margin</b> — forgiveness budget: NM_L, NM_H. The reason a billion-gate chain doesn't accumulate errors.</div>
+      <div class="row"><b>Transmission gate</b> — NMOS + PMOS in parallel, gates driven oppositely: a clean bidirectional analog switch. Multiplexers love it.</div>
+      <div class="row"><b>Pass-transistor logic</b> — steering signals through transistors instead of gating rails; fewer devices, weaker levels — used with care.</div>
+      <div class="row"><b>Fan-out</b> — how many gate inputs one output drives; more fan-out = more C = more delay (ch. 2's equation again).</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>Complementary switches:</b> NMOS closes on HIGH, PMOS on LOW — exactly one conducts, no idle current. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
+    <li><b>The VTC is a cliff between shoulders</b> — a huge-gain amp used at its ends; shoulders = noise margins = signal restoration. (<a href="#top" style="color:var(--dim)">hero</a>, <a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>P = C·V²·f, only on edges</b> — voltage costs squared; delay t_p ≈ CV/I pushes the other way. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Gates = dual networks:</b> series NMOS ↔ parallel PMOS; NAND alone can build anything. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 6 + your course's "transistors as switches and basic logic gates")</span></h3>
+  <p class="caption">Covered: <b>CMOS inverter</b> · <b>VTC</b> · <b>switching threshold</b> ·
+  <b>noise margin</b> · <b>power dissipation</b> · <b>propagation delay</b> · <b>NAND/NOR</b> ·
+  <b>transmission gate &amp; pass-transistor logic</b> (decoder). Left for the books: XOR's transistor
+  count games, sizing for equal rise/fall, and sequential logic (latches, flip-flops) — a digital-design
+  course of its own.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">circuits hub</a></span>
+    <span class="pill"><a href="stage05-mosfet.html" style="color:var(--dim)">← stage 5</a> · <a href="stage07-bicmos.html" style="color:var(--dim)">stage 7 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Electronic circuits path · stage 6 · built 2026-07-12 · VTC solved numerically in your browser.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
+  z:'#c39bff', w:'#7ee0a3', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+const anims = [];
+let lastT = null;
+function loop(ts){
+  if(lastT !== null){
+    const dt = Math.min(0.05, (ts - lastT) / 1000);
+    for(const a of anims) if(a.playing){ a.t += dt; a.o.draw(); }
+  }
+  lastT = ts; requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function mkAnim(o, btnId){
+  const a = {o, playing: !reduced, t: reduced ? 0.4 : 0};
+  const b = $(btnId);
+  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
+  upd(); anims.push(a); return a;
+}
+/* inverter VTC: matched square-law devices, VDD=1.8, Vt=0.4 */
+const VDD = 1.8, VTN = 0.4, VTP = 0.4, KN = 1, KP = 1;
+function idN(vin, vout){
+  const ov = vin - VTN;
+  if(ov <= 0) return 0;
+  return vout < ov ? KN * (ov * vout - vout * vout / 2) : 0.5 * KN * ov * ov * (1 + 0.05 * vout);
+}
+function idP(vin, vout){
+  const ov = VDD - vin - VTP;                    // |VGS|-|Vt| for PMOS
+  if(ov <= 0) return 0;
+  const vsd = VDD - vout;
+  return vsd < ov ? KP * (ov * vsd - vsd * vsd / 2) : 0.5 * KP * ov * ov * (1 + 0.05 * vsd);
+}
+function vtc(vin){
+  // bisect on vout: f = idN - idP (pull-down minus pull-up); f<0 → output rises
+  let lo = 0, hi = VDD;
+  const fN0 = idN(vin, 0.0001), fP0 = idP(vin, 0.0001);
+  if(fN0 === 0 && fP0 > 0) return VDD;
+  if(fP0 === 0 && fN0 > 0) return 0;
+  if(fN0 === 0 && fP0 === 0) return VDD;          // both off (can't happen with these Vt)
+  for(let it = 0; it < 50; it++){
+    const mid = (lo + hi) / 2;
+    const f = idN(vin, mid) - idP(vin, mid);
+    if(f > 0) hi = mid; else lo = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/* ================= HERO — schematic + VTC ================= */
+const invFig = fig('invCan', 0.72, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const vin = +$('hVin').value;
+  const vout = vtc(vin);
+  const cx = o.w * 0.52;
+  const pOn = vin < VDD - VTP, nOn = vin > VTN;
+  // rails
+  lineAt(ctx, cx - 60, o.h * 0.08, cx + 60, o.h * 0.08, COL.v, 2);
+  text(ctx, 'V_DD = 1.8 V', cx + 66, o.h * 0.08, COL.v, 11, 'left');
+  lineAt(ctx, cx - 60, o.h * 0.92, cx + 60, o.h * 0.92, COL.axis, 2);
+  text(ctx, 'GND', cx + 66, o.h * 0.92, COL.dim, 11, 'left');
+  // PMOS box
+  ctx.fillStyle = pOn ? 'rgba(255,160,110,.4)' : 'rgba(255,160,110,.10)';
+  ctx.fillRect(cx - 24, o.h * 0.16, 48, o.h * 0.2);
+  ctx.strokeStyle = COL.p; ctx.strokeRect(cx - 24, o.h * 0.16, 48, o.h * 0.2);
+  text(ctx, 'PMOS', cx, o.h * 0.26, pOn ? '#0c1322' : COL.p, 11.5, 'center', true);
+  text(ctx, pOn ? 'ON' : 'off', cx - 34, o.h * 0.26, pOn ? COL.w : COL.dim, 11, 'right', pOn);
+  // NMOS box
+  ctx.fillStyle = nOn ? 'rgba(143,163,200,.45)' : 'rgba(143,163,200,.10)';
+  ctx.fillRect(cx - 24, o.h * 0.64, 48, o.h * 0.2);
+  ctx.strokeStyle = COL.n; ctx.strokeRect(cx - 24, o.h * 0.64, 48, o.h * 0.2);
+  text(ctx, 'NMOS', cx, o.h * 0.74, nOn ? '#0c1322' : COL.n, 11.5, 'center', true);
+  text(ctx, nOn ? 'ON' : 'off', cx - 34, o.h * 0.74, nOn ? COL.w : COL.dim, 11, 'right', nOn);
+  // wires
+  lineAt(ctx, cx, o.h * 0.08, cx, o.h * 0.16, COL.text, 2);
+  lineAt(ctx, cx, o.h * 0.36, cx, o.h * 0.64, COL.text, 2);
+  lineAt(ctx, cx, o.h * 0.84, cx, o.h * 0.92, COL.text, 2);
+  // input
+  lineAt(ctx, cx - 90, o.h * 0.5, cx - 24, o.h * 0.5, COL.v, 2);
+  lineAt(ctx, cx - 56, o.h * 0.5, cx - 56, o.h * 0.26, COL.v, 1.4);
+  lineAt(ctx, cx - 56, o.h * 0.5, cx - 56, o.h * 0.74, COL.v, 1.4);
+  text(ctx, 'V_in', cx - 96, o.h * 0.5, COL.v, 12, 'right', true);
+  // output
+  dot(ctx, cx, o.h * 0.5, 4, COL.w);
+  lineAt(ctx, cx, o.h * 0.5, cx + 76, o.h * 0.5, COL.w, 2);
+  text(ctx, 'V_out = ' + fmt(vout, 2) + ' V', cx + 82, o.h * 0.5, COL.w, 12, 'left', true);
+});
+const vtcFig = fig('vtcCan', 0.72, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const vin = +$('hVin').value;
+  const pl = 46, pr = 14, pt = 14, pb = 30;
+  const X = v => pl + v / VDD * (o.w - pl - pr);
+  const Y = v => pt + (VDD - v) / VDD * (o.h - pt - pb);
+  lineAt(ctx, pl, Y(0), o.w - pr, Y(0), COL.axis, 1);
+  lineAt(ctx, pl, pt, pl, Y(0), COL.axis, 1);
+  for(const v of [0.6, 1.2, 1.8]){ text(ctx, fmt(v, 1), X(v), o.h - pb + 12, COL.dim, 10, 'center'); text(ctx, fmt(v, 1), pl - 5, Y(v), COL.dim, 10, 'right'); }
+  text(ctx, 'V_in →', o.w - pr, o.h - pb + 12, COL.dim, 10.5, 'right');
+  text(ctx, 'V_out', pl + 6, pt + 8, COL.dim, 10.5);
+  ctx.strokeStyle = COL.w; ctx.lineWidth = 2.4; ctx.beginPath();
+  for(let v = 0; v <= VDD; v += 0.01){
+    const y = Y(vtc(v));
+    if(v === 0) ctx.moveTo(X(v), y); else ctx.lineTo(X(v), y);
+  }
+  ctx.stroke();
+  // identity line + VM
+  lineAt(ctx, X(0), Y(0), X(VDD), Y(VDD), COL.grid, 1, [4, 4]);
+  dot(ctx, X(vin), Y(vtc(vin)), 6, COL.v);
+  text(ctx, 'the cliff', X(0.9), Y(0.9) - 26, COL.w, 11.5, 'center', true);
+  const vout = vtc(vin);
+  $('hRead').innerHTML = 'V_in = <b>' + fmt(vin, 2) + ' V</b> → V_out = <b>' + fmt(vout, 2) + ' V</b> · ' +
+    (vin < 0.55 ? 'PMOS on, NMOS off — output pinned HIGH' :
+     vin > 1.25 ? 'NMOS on, PMOS off — output pinned LOW' :
+     '<b style="color:#ff7fb2">both half-on — the cliff, huge gain, brief shoot-through current</b>');
+});
+$('hVin').addEventListener('input', () => { $('hVinO').value = fmt(+$('hVin').value, 2) + ' V'; invFig.draw(); vtcFig.draw(); });
+
+/* ================= WARM-UP — complementary switches ================= */
+let swState = 1;
+const swFig = fig('swCan', 0.4, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const hi = swState === 1;
+  function panel(cx, isN){
+    const on = isN ? hi : !hi;
+    const col = isN ? COL.n : COL.p;
+    text(ctx, isN ? 'NMOS' : 'PMOS', cx, 20, col, 13, 'center', true);
+    lineAt(ctx, cx, o.h * 0.24, cx, o.h * 0.4, COL.text, 2);
+    // switch blade
+    ctx.strokeStyle = on ? COL.w : COL.dim; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(cx, o.h * 0.4);
+    if(on) ctx.lineTo(cx, o.h * 0.62); else ctx.lineTo(cx + 26, o.h * 0.56);
+    ctx.stroke();
+    lineAt(ctx, cx, o.h * 0.62, cx, o.h * 0.78, COL.text, 2);
+    text(ctx, on ? 'CLOSED' : 'open', cx, o.h * 0.9, on ? COL.w : COL.dim, 12, 'center', on);
+  }
+  panel(o.w * 0.32, true);
+  panel(o.w * 0.68, false);
+  text(ctx, 'input = ' + (hi ? 'HIGH (1)' : 'LOW (0)'), o.w / 2, o.h * 0.08, COL.v, 12.5, 'center', true);
+});
+$('swLo').addEventListener('click', () => { swState = 0; $('swLo').classList.add('on'); $('swHi').classList.remove('on'); swFig.draw(); });
+$('swHi').addEventListener('click', () => { swState = 1; $('swHi').classList.add('on'); $('swLo').classList.remove('on'); swFig.draw(); });
+
+/* ================= CH1 — noise margins ================= */
+fig('nmCan', 0.46, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const pl = 46, pr = 14, pt = 14, pb = 30;
+  const X = v => pl + v / VDD * (o.w - pl - pr);
+  const Y = v => pt + (VDD - v) / VDD * (o.h - pt - pb);
+  // find VIL/VIH: where slope = -1
+  let vil = 0.5, vih = 1.0;
+  let prev = vtc(0), found1 = false;
+  for(let v = 0.01; v <= VDD; v += 0.01){
+    const cur = vtc(v);
+    const slope = (cur - prev) / 0.01;
+    if(!found1 && slope < -1){ vil = v; found1 = true; }
+    if(found1 && slope > -1 && v > vil + 0.05){ vih = v; break; }
+    prev = cur;
+  }
+  // shaded zones
+  ctx.fillStyle = 'rgba(126,224,163,.10)';
+  ctx.fillRect(pl, pt, X(vil) - pl, Y(0) - pt);
+  ctx.fillRect(X(vih), pt, X(VDD) - X(vih), Y(0) - pt);
+  ctx.fillStyle = 'rgba(255,127,178,.08)';
+  ctx.fillRect(X(vil), pt, X(vih) - X(vil), Y(0) - pt);
+  ctx.strokeStyle = COL.w; ctx.lineWidth = 2.4; ctx.beginPath();
+  for(let v = 0; v <= VDD; v += 0.01){
+    const y = Y(vtc(v));
+    if(v === 0) ctx.moveTo(X(v), y); else ctx.lineTo(X(v), y);
+  }
+  ctx.stroke();
+  lineAt(ctx, pl, Y(0), o.w - pr, Y(0), COL.axis, 1);
+  lineAt(ctx, pl, pt, pl, Y(0), COL.axis, 1);
+  text(ctx, 'reads as clean 0', X(vil / 2), Y(0) + 14, COL.w, 10.5, 'center');
+  text(ctx, 'forbidden zone', X((vil + vih) / 2), Y(0) + 14, COL.s, 10.5, 'center');
+  text(ctx, 'reads as clean 1', X((vih + VDD) / 2), Y(0) + 14, COL.w, 10.5, 'center');
+  text(ctx, 'V_IL = ' + fmt(vil, 2), X(vil), pt + 10, COL.dim, 10.5, 'center');
+  text(ctx, 'V_IH = ' + fmt(vih, 2), X(vih), pt + 10, COL.dim, 10.5, 'center');
+});
+
+/* ================= CH2 — power ================= */
+const pwFig = fig('pwCan', 0.4, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const f = +$('pF').value, V = +$('pV').value;
+  const t0 = pwAnim.t;
+  const midV = o.h * 0.32, midI = o.h * 0.74;
+  lineAt(ctx, 8, midV + o.h * 0.1, o.w - 8, midV + o.h * 0.1, COL.grid, 1);
+  lineAt(ctx, 8, midI, o.w - 8, midI, COL.grid, 1);
+  const period = 120 / f;                        // px per cycle
+  // clock
+  ctx.strokeStyle = COL.v; ctx.lineWidth = 2; ctx.beginPath();
+  for(let px = 8; px < o.w - 8; px += 1){
+    const ph = ((px + t0 * 80) % period) / period;
+    const y = midV + (ph < 0.5 ? -1 : 1) * o.h * 0.09 * (V / 1.8) - 0 ;
+    if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+  }
+  ctx.stroke();
+  // current spikes at edges
+  ctx.strokeStyle = COL.i; ctx.lineWidth = 1.8; ctx.beginPath();
+  for(let px = 8; px < o.w - 8; px += 1){
+    const ph = ((px + t0 * 80) % (period / 2)) / (period / 2);
+    const spike = Math.exp(-ph * 18);
+    const y = midI - spike * o.h * 0.16 * (V / 1.8);
+    if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+  }
+  ctx.stroke();
+  text(ctx, 'clock', 14, midV - o.h * 0.14, COL.v, 11.5, 'left', true);
+  text(ctx, 'supply current — spikes only at edges', 14, midI - o.h * 0.2, COL.i, 11.5, 'left', true);
+  const C = 2e-15;                                // 2 fF per gate
+  const Pgate = C * V * V * f * 1e9;              // W
+  const Pchip = Pgate * 1e7;                       // ~10M gates actually toggling (≈1% activity)
+  $('pRead').innerHTML = 'per switching gate: P = CV²f = 2 fF × ' + fmt(V, 2) + '² × ' + fmt(f, 1) + ' GHz = <b>' +
+    fmt(Pgate * 1e6, 2) + ' µW</b> · × ~10 million gates toggling at once (≈1% of the chip) = <b>' +
+    fmt(Pchip, 0) + ' W</b> — your laptop, explained';
+});
+const pwAnim = mkAnim(pwFig, 'pPlay');
+$('pF').addEventListener('input', () => { $('pFO').value = fmt(+$('pF').value, 1) + ' GHz'; pwFig.draw(); });
+$('pV').addEventListener('input', () => { $('pVO').value = fmt(+$('pV').value, 2) + ' V'; pwFig.draw(); });
+
+/* ================= CH3 — NAND ================= */
+let ndAv = 0, ndBv = 0;
+function ttUpdate(){
+  function nand(a, b){ return (a && b) ? 0 : 1; }
+  $('tt00').textContent = nand(0, 0); $('tt01').textContent = nand(0, 1);
+  $('tt10').textContent = nand(1, 0); $('tt11').textContent = nand(1, 1);
+}
+const ndFig = fig('ndCan', 0.56, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const A = ndAv, B = ndBv;
+  const out = (A && B) ? 0 : 1;
+  const cx = o.w * 0.5;
+  // rails
+  lineAt(ctx, cx - 130, o.h * 0.07, cx + 130, o.h * 0.07, COL.v, 2);
+  text(ctx, 'V_DD', cx + 140, o.h * 0.07, COL.v, 11, 'left');
+  lineAt(ctx, cx - 60, o.h * 0.93, cx + 60, o.h * 0.93, COL.axis, 2);
+  text(ctx, 'GND', cx + 70, o.h * 0.93, COL.dim, 11, 'left');
+  function box(x, y, w2, h2, on, col, lbl){
+    ctx.fillStyle = on ? (col === COL.p ? 'rgba(255,160,110,.45)' : 'rgba(143,163,200,.5)') : 'rgba(255,255,255,.04)';
+    ctx.fillRect(x - w2 / 2, y - h2 / 2, w2, h2);
+    ctx.strokeStyle = col; ctx.strokeRect(x - w2 / 2, y - h2 / 2, w2, h2);
+    text(ctx, lbl, x, y, on ? '#0c1322' : col, 10.5, 'center', true);
+  }
+  // parallel PMOS: A and B
+  const pOnA = !A, pOnB = !B;
+  box(cx - 70, o.h * 0.2, 64, o.h * 0.12, pOnA, COL.p, 'P_A ' + (pOnA ? 'ON' : 'off'));
+  box(cx + 70, o.h * 0.2, 64, o.h * 0.12, pOnB, COL.p, 'P_B ' + (pOnB ? 'ON' : 'off'));
+  lineAt(ctx, cx - 70, o.h * 0.07, cx - 70, o.h * 0.14, COL.text, 1.6);
+  lineAt(ctx, cx + 70, o.h * 0.07, cx + 70, o.h * 0.14, COL.text, 1.6);
+  lineAt(ctx, cx - 70, o.h * 0.26, cx - 70, o.h * 0.36, pOnA ? COL.w : COL.grid, pOnA ? 2.4 : 1.4);
+  lineAt(ctx, cx + 70, o.h * 0.26, cx + 70, o.h * 0.36, pOnB ? COL.w : COL.grid, pOnB ? 2.4 : 1.4);
+  lineAt(ctx, cx - 70, o.h * 0.36, cx + 70, o.h * 0.36, COL.text, 1.6);
+  // output node
+  dot(ctx, cx, o.h * 0.36, 5, out ? COL.w : COL.dim);
+  lineAt(ctx, cx, o.h * 0.36, cx + 150, o.h * 0.36, out ? COL.w : COL.grid, 2);
+  text(ctx, 'OUT = ' + out, cx + 158, o.h * 0.36, out ? COL.w : COL.dim, 13, 'left', true);
+  // series NMOS
+  const nOnA = !!A, nOnB = !!B;
+  box(cx, o.h * 0.52, 64, o.h * 0.12, nOnA, COL.n, 'N_A ' + (nOnA ? 'ON' : 'off'));
+  box(cx, o.h * 0.74, 64, o.h * 0.12, nOnB, COL.n, 'N_B ' + (nOnB ? 'ON' : 'off'));
+  const chain = nOnA && nOnB;
+  lineAt(ctx, cx, o.h * 0.36, cx, o.h * 0.46, chain ? COL.w : COL.grid, chain ? 2.4 : 1.4);
+  lineAt(ctx, cx, o.h * 0.58, cx, o.h * 0.68, chain ? COL.w : COL.grid, chain ? 2.4 : 1.4);
+  lineAt(ctx, cx, o.h * 0.8, cx, o.h * 0.93, chain ? COL.w : COL.grid, chain ? 2.4 : 1.4);
+  text(ctx, 'parallel pull-up', cx - 150, o.h * 0.2, COL.p, 11, 'right');
+  text(ctx, 'series pull-down', cx - 60, o.h * 0.63, COL.n, 11, 'right');
+  $('ndOut').innerHTML = 'OUT = <span style="color:' + (out ? '#7ee0a3' : '#9aa7c4') + '">' + out + '</span>';
+});
+$('ndA').addEventListener('click', () => { ndAv = 1 - ndAv; $('ndA').textContent = ndAv; $('ndA').classList.toggle('on', !!ndAv); ndFig.draw(); });
+$('ndB').addEventListener('click', () => { ndBv = 1 - ndBv; $('ndB').textContent = ndBv; $('ndB').classList.toggle('on', !!ndBv); ndFig.draw(); });
+ttUpdate();
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

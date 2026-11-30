@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stochastic calculus — a visual field guide</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --path:#ffc94d; --cloud:#5bc8f5; --noise:#ff7fb2; --drift:#c39bff;
+    --law:#7ee0a3; --ito:#ffa06e; --neg:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  .kicker .swatch{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:baseline}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  em.m{font-family:var(--serif); font-style:italic}
+
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media (max-width:740px){ .duo{grid-template-columns:1fr} }
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--noise); cursor:pointer}
+  input[type=range].t-path{accent-color:var(--path)} input[type=range].t-cloud{accent-color:var(--cloud)}
+  input[type=range].t-law{accent-color:var(--law)} input[type=range].t-drift{accent-color:var(--drift)}
+  input[type=range].t-ito{accent-color:var(--ito)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+
+  .formula{font-family:var(--serif); font-size:clamp(19px,3vw,25px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .formula sup{font-size:.62em} .formula sub{font-size:.62em}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-path{color:var(--path)} .c-cloud{color:var(--cloud)} .c-noise{color:var(--noise)}
+  .c-drift{color:var(--drift)} .c-law{color:var(--law)} .c-ito{color:var(--ito)} .c-neg{color:var(--neg)}
+
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  td.bad{color:var(--ito)} td.ok{color:var(--law)}
+  .tablewrap{overflow-x:auto}
+
+  .decoder{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:22px}
+  .decoder h3{font-family:var(--serif); font-weight:400; font-size:22px}
+  .decoder .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 22px; margin-top:12px}
+  @media (max-width:740px){ .decoder .grid{grid-template-columns:1fr} }
+  .decoder .row{font-size:13.5px; color:var(--dim); border-left:2px solid var(--line); padding-left:12px}
+  .decoder .row b{color:var(--text); font-family:var(--serif)}
+
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:36ch; margin:0 auto}
+  .kernels{display:flex; justify-content:center; gap:10px 18px; flex-wrap:wrap; margin-top:16px; font-family:var(--serif); font-size:17px}
+  .kernels span{background:var(--panel2); border:1px solid var(--line); padding:7px 13px; border-radius:10px}
+
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--law)}
+  ul.clean li b{color:var(--text)}
+  ol.src{margin:12px 0 0 20px; font-size:13.5px; color:var(--dim)}
+  ol.src li{margin-bottom:7px}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
+  .legend span::before{content:"●"; margin-right:6px}
+  .lg-path::before{color:var(--path)} .lg-cloud::before{color:var(--cloud)} .lg-noise::before{color:var(--noise)}
+  .lg-drift::before{color:var(--drift)} .lg-law::before{color:var(--law)} .lg-ito::before{color:var(--ito)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="#top"><b>Stochastic</b></a>
+  <a href="laplace.html">←&nbsp;Laplace</a>
+  <a href="#why">Why care</a>
+  <a href="#warmup">Warm-up</a>
+  <a href="#ch1"><b>1</b>&nbsp;√Δt</a>
+  <a href="#ch2"><b>2</b>&nbsp;Rough</a>
+  <a href="#ch3"><b>3</b>&nbsp;Itô</a>
+  <a href="#ch4"><b>4</b>&nbsp;SDE zoo</a>
+  <a href="#ch5"><b>5</b>&nbsp;Two views</a>
+  <a href="#recap">Recap</a>
+</div></nav>
+
+<main>
+
+<!-- ============================================================ HERO -->
+<header class="hero-head" id="top">
+  <div class="kicker">A visual field guide</div>
+  <h1>Stochastic calculus:<br>doing math on pure jitter</h1>
+  <p class="sub">Fourier and Laplace tamed signals that are <b>smooth</b>. But stock prices, sensor noise
+  and pollen grains follow paths that jiggle at <b>every</b> scale — ordinary calculus breaks on them.
+  This page builds the replacement from coin flips up: a random walk, its wild limit, and the one
+  strange rule <b>(dW)² = dt</b> that makes calculus work again.</p>
+  <div class="legend" aria-hidden="true">
+    <span class="lg-path">one random path</span><span class="lg-cloud">the cloud of futures</span>
+    <span class="lg-law">exact laws</span><span class="lg-noise">the random kick dW</span>
+    <span class="lg-drift">drift (predictable push)</span><span class="lg-ito">Itô correction</span>
+  </div>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>Play: one experiment, many futures</h3>
+    <span class="credit">Brownian motion — the hero of the whole page</span></div>
+  <canvas id="heroCan" aria-label="Many random Brownian paths fanning out from zero, with a square-root envelope and a bell-curve slice at a chosen time" role="img"></canvas>
+  <div class="controls">
+    <span class="ctl">look at time t <input type="range" class="t-cloud" id="heroT" min="0.1" max="1" step="0.01" value="0.55"><output id="heroTO">0.55</output></span>
+    <button class="play" id="heroRoll" type="button">🎲 re-roll fate</button>
+  </div>
+  <div class="readout" id="heroRead"></div>
+  <p class="caption">Each thin <b>cyan</b> line is one possible future; the <b>yellow</b> one is “the run
+  you actually got”. No single path is predictable — but the <b>cloud</b> is: it fans out exactly like the
+  green <b>±2√t</b> curves, and any vertical slice of it is a perfect bell curve. Stochastic calculus is
+  the toolkit for living in this picture: randomness in each path, iron law in the crowd.</p>
+</div>
+
+<!-- ============================================================ WHY -->
+<section id="why">
+  <div class="kicker">Why this is everywhere</div>
+  <h2>Four things that are secretly this page</h2>
+  <div class="cards">
+    <div class="card"><div class="big">📈</div><h3>Stock prices &amp; options</h3>
+      <p>Black–Scholes — the equation behind every option desk — is literally chapter 3’s Itô lemma applied to a stock. Chapter 4 simulates the stock itself.</p></div>
+    <div class="card"><div class="big">🎨</div><h3>AI image generators</h3>
+      <p>Diffusion models destroy a picture with an SDE (add noise step by step), then learn to run the SDE backwards. Chapter 5’s spreading cloud is the “forward process”.</p></div>
+    <div class="card"><div class="big">📡</div><h3>Noisy sensors &amp; control</h3>
+      <p>A drone’s gyro reads truth + jitter. Kalman filters — the estimation twin of your Laplace page — model that jitter as dW and average it away.</p></div>
+    <div class="card"><div class="big">🌫️</div><h3>Physics of diffusion</h3>
+      <p>Einstein’s 1905 pollen paper: heat, ink in water, molecules in a cell — all are crowds of Brownian walkers. The cloud spreads as √t, never as t.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ WARM-UP -->
+<section id="warmup">
+  <div class="kicker"><span class="swatch" style="background:var(--law)"></span>Warm-up · the one thing to know first</div>
+  <h2>Coin flips already know the ending</h2>
+  <p class="lead">Flip a fair coin N times, +1 for heads, −1 for tails, and keep the running total.
+  One thing to burn in: the total’s typical size is not N, it’s <b>√N</b> — because random kicks
+  half-cancel. Everything on this page is that √ wearing bigger and bigger costumes.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Sum of N coin flips: wobbly paths, predictable bell</h3><span class="credit">the √N law</span></div>
+    <div class="duo">
+      <div><canvas id="wCoin" aria-label="Running totals of coin flips wandering up and down" role="img"></canvas></div>
+      <div><canvas id="wHist" aria-label="Histogram of the final totals of three thousand runs, matching a bell curve of width square root of N" role="img"></canvas></div>
+    </div>
+    <div class="controls">
+      <span class="ctl">flips N <input type="range" class="t-law" id="wN" min="10" max="200" step="2" value="60"><output id="wNO">60</output></span>
+    </div>
+    <div class="readout" id="wRead"></div>
+    <div class="formula">spread of the total after N flips &nbsp;≈&nbsp; <span class="c-law">√N</span> &nbsp;·&nbsp; not N</div>
+    <div class="fnote"><span>kicks half-cancel</span><span>the histogram is always a bell curve (central limit theorem)</span></div>
+    <p class="caption">Left: five runs of the same game — each unpredictable. Right: the endpoint of
+    <b>3000</b> runs — a bell curve whose measured width tracks √N as you slide. Individual chaos,
+    collective law. Hold that thought.</p>
+  </div>
+</section>
+
+<!-- ============================================================ CH 1 -->
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker"><span class="swatch" style="background:var(--noise)"></span>Chapter 1 · the √Δt secret</div>
+  <h2>Shrink the steps right, and the walk becomes Brownian motion</h2>
+  <p class="lead">Now flip coins <b>faster and faster</b> inside one fixed second. How big should each
+  step be so the walk stays interesting? There is exactly <b>one</b> right answer: step size
+  <b>√Δt</b>. Too small and motion freezes; too big and it explodes. Try all three.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The Goldilocks scaling</h3><span class="credit">why dW ~ √dt</span></div>
+    <canvas id="refCan" aria-label="Random walks over one second with adjustable number of steps, under three different step-size rules" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">step size rule:
+        <label style="cursor:pointer"><input type="radio" name="refMode" value="sqrt" checked> <b style="color:var(--law)">√Δt</b> (just right)</label>
+        <label style="cursor:pointer"><input type="radio" name="refMode" value="lin"> Δt (freezes)</label>
+        <label style="cursor:pointer"><input type="radio" name="refMode" value="const"> constant (explodes)</label></span>
+      <span class="ctl">steps in 1 second <input type="range" class="t-noise" id="refK" min="3" max="10" step="1" value="6"><output id="refKO">64</output></span>
+      <button class="play" id="refRoll" type="button">🎲 re-roll</button>
+    </div>
+    <div class="readout" id="refRead"></div>
+    <div class="formula">each step = ±<span class="c-law">√Δt</span> &nbsp;&nbsp;⟹&nbsp;&nbsp; W(t) is a bell curve of spread <span class="c-law">√t</span></div>
+    <div class="fnote"><span>n steps of size √(1/n): spread² = n·(1/n) = 1, always</span>
+      <span>the limit as Δt→0 is <b>Brownian motion</b> W(t)</span></div>
+    <p class="caption">The warm-up said N flips spread as √N. Squeeze n flips into one second and demand the
+    spread stay put: each step <b>must</b> be √(1/n) = √Δt. Crank the slider — the picture stops changing.
+    That limit is <b>Brownian motion</b> (also called a Wiener process): the one honest way to put
+    “continuous pure noise” on a time axis. Its kick over a tiny time dt is written <b class="c-noise">dW</b>,
+    and it has size <b>√dt</b> — remember that, it detonates in chapter 3.</p>
+  </div>
+</section>
+
+<!-- ============================================================ CH 2 -->
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker"><span class="swatch" style="background:var(--ito)"></span>Chapter 2 · why calculus breaks</div>
+  <h2>Zoom in forever — it never becomes a line</h2>
+  <p class="lead">Ordinary calculus works because smooth curves <b>straighten out</b> under a microscope:
+  that straight bit is the derivative. A Brownian path never straightens. Same magnifier, both pictures:</p>
+  <div class="figure">
+    <div class="fighead"><h3>The microscope test</h3><span class="credit">smooth vs Brownian, same zoom knob</span></div>
+    <div class="duo">
+      <div><canvas id="zSm" aria-label="A smooth sine curve straightening into a line as the zoom increases" role="img"></canvas></div>
+      <div><canvas id="zBm" aria-label="A Brownian path staying equally rough at every zoom level" role="img"></canvas></div>
+    </div>
+    <div class="controls">
+      <span class="ctl">zoom ×<output id="zZO" style="min-width:4ch">1</output> <input type="range" class="t-cloud" id="zZ" min="0" max="7" step="1" value="0"></span>
+    </div>
+    <p class="caption">Left: a smooth curve — by zoom ×16 it is a boring straight line, so “slope” means
+    something. Right: the Brownian path re-jiggles at <b>every</b> level (its wiggles shrink as √Δ, the
+    window as Δ, so relatively they <b>grow</b>). No slope exists anywhere. <b>dW/dt is meaningless</b> —
+    so we will need a new rulebook, not a shortcut.</p>
+  </div>
+
+  <div class="figure">
+    <div class="fighead"><h3>The wreckage — and the survivor</h3><span class="credit">quadratic variation: the hardest idea, shown twice</span></div>
+    <canvas id="qvCan" aria-label="Running sum of squared increments of a Brownian path hugging the diagonal line t, while the running sum of absolute increments shoots off the top of the chart" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">chop [0,1] into <output id="qvKO" style="min-width:5ch">256</output> pieces <input type="range" class="t-ito" id="qvK" min="4" max="12" step="1" value="8"></span>
+      <button class="play" id="qvRoll" type="button">🎲 new path</button>
+    </div>
+    <div class="tablewrap"><table aria-label="Sums of absolute and squared increments of one Brownian path as the chopping gets finer">
+      <tr><th>pieces n</th><td>16</td><td>64</td><td>256</td><td>1024</td><td>4096</td></tr>
+      <tr><th>Σ |ΔW| — path length</th><td class="bad" id="qa16">·</td><td class="bad" id="qa64">·</td><td class="bad" id="qa256">·</td><td class="bad" id="qa1024">·</td><td class="bad" id="qa4096">·</td></tr>
+      <tr><th>Σ (ΔW)² — squared steps</th><td class="ok" id="qq16">·</td><td class="ok" id="qq64">·</td><td class="ok" id="qq256">·</td><td class="ok" id="qq1024">·</td><td class="ok" id="qq4096">·</td></tr>
+    </table></div>
+    <div class="formula">Σ|ΔW| ⟶ ∞ &nbsp;&nbsp;·&nbsp;&nbsp; <span class="c-law">Σ(ΔW)² ⟶ t</span></div>
+    <div class="fnote"><span>each |ΔW| ≈ √Δt, and n·√Δt = √n → ∞</span>
+      <span>each (ΔW)² ≈ Δt, and n·Δt = t exactly</span></div>
+    <p class="caption">Same fact as a picture <b>and</b> as live numbers from the path above. Chop one path
+    ever finer: the <b class="c-ito">orange</b> row (total distance walked) roughly <b>doubles</b> every line —
+    the path is infinitely long. But the <b class="c-law">green</b> row barely moves: the sum of <b>squared</b>
+    steps settles at 1.0 — and its running total in the chart hugs the diagonal <em class="m">y = t</em>.
+    This survivor has a name — <b>quadratic variation</b> — and a slogan: <b>(dW)² = dt</b>. A squared
+    random kick isn’t random at all. That’s the crack in the wall that lets calculus back in.</p>
+  </div>
+</section>
+
+<!-- ============================================================ CH 3 -->
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker"><span class="swatch" style="background:var(--ito)"></span>Chapter 3 · the cheat code</div>
+  <h2>Itô’s lemma: the chain rule grows a memory of the jiggle</h2>
+  <p class="lead">Ordinary chain rule: df = f′ dx. But expand f(W + dW) one more term:
+  ½f″(dW)² — normally ignorable dust. Here (dW)² = dt, which is <b>not</b> dust. The dust is real.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Watch the “error term” refuse to vanish</h3><span class="credit">test case: f(W) = W²</span></div>
+    <canvas id="itoCan" aria-label="Many squared Brownian paths and their average, which climbs along the straight line y equals t" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">paths in the average M <input type="range" class="t-law" id="itoM" min="1" max="500" step="1" value="30"><output id="itoMO">30</output></span>
+      <button class="play" id="itoRoll" type="button">🎲 re-roll</button>
+    </div>
+    <div class="readout" id="itoRead"></div>
+    <div class="formula">d(W²) = 2W&thinsp;<span class="c-noise">dW</span> <span class="c-ito">+ dt</span>
+      &nbsp;&nbsp;⟹&nbsp;&nbsp; average of W² = <span class="c-ito">t</span></div>
+    <div class="fnote"><span>ordinary chain rule stops at 2W&thinsp;dW — average would stay 0</span>
+      <span>the <b class="c-ito">+dt</b> is (dW)² = dt from chapter 2</span></div>
+    <p class="caption">Each <b class="c-noise">pink</b> curve is W² for one random path. The random part 2W·dW
+    averages away — old calculus predicts the <b class="c-law">green</b> average stays flat at 0. Instead it
+    climbs the dashed line <em class="m">y = t</em>, exactly the <b class="c-ito">Itô correction</b>. Slide M
+    up and watch the law sharpen out of the noise.</p>
+    <div class="formula" style="padding-top:4px">df(W) = f′(W)&thinsp;<span class="c-noise">dW</span> <span class="c-ito">+ ½&thinsp;f″(W)&thinsp;dt</span></div>
+    <div class="fnote"><span><b>Itô’s lemma</b> — the chain rule of the random world</span>
+      <span>same move powers Black–Scholes: set f = option price, W = the stock’s noise</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ CH 4 -->
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker"><span class="swatch" style="background:var(--drift)"></span>Chapter 4 · SDEs</div>
+  <h2>Recipes with a push and a jiggle</h2>
+  <p class="lead">A stochastic differential equation (SDE) tells a path how to grow, one instant at a time:
+  a predictable <b class="c-drift">push</b> plus a random <b class="c-noise">kick</b>. Two famous recipes,
+  live below — swap between them.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The SDE zoo (playable)</h3><span class="credit">geometric Brownian motion · Ornstein–Uhlenbeck</span></div>
+    <div class="formula">dX = <span class="c-drift">a(X)&thinsp;dt</span> + <span class="c-noise">b(X)&thinsp;dW</span></div>
+    <div class="fnote"><span><b class="c-drift">drift</b>: where it’s pushed</span><span><b class="c-noise">diffusion</b>: how hard it’s shaken</span>
+      <span id="sdeEq"></span></div>
+    <canvas id="sdeCan" aria-label="Simulated paths of the chosen stochastic differential equation with the theoretical mean curve overlaid" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">recipe:
+        <label style="cursor:pointer"><input type="radio" name="sdeMode" value="gbm" checked> stock price (GBM)</label>
+        <label style="cursor:pointer"><input type="radio" name="sdeMode" value="ou"> mean-reverting (OU)</label></span>
+      <span class="ctl"><span id="sdeL1">drift μ</span> <input type="range" class="t-drift" id="sdeP1" min="-0.5" max="1" step="0.05" value="0.3"><output id="sdeP1O">0.30</output></span>
+      <span class="ctl"><span id="sdeL2">noise σ</span> <input type="range" class="t-noise" id="sdeP2" min="0" max="0.9" step="0.05" value="0.35"><output id="sdeP2O">0.35</output></span>
+    </div>
+    <div class="readout" id="sdeRead"></div>
+    <p class="caption" id="sdeCap"></p>
+  </div>
+</section>
+
+<!-- ============================================================ CH 5 -->
+<section class="chapter" id="ch5">
+  <div class="chapnum" aria-hidden="true">5</div>
+  <div class="kicker"><span class="swatch" style="background:var(--cloud)"></span>Chapter 5 · the payoff</div>
+  <h2>Follow one path — or follow the whole cloud</h2>
+  <p class="lead">The same randomness has two complete descriptions. <b>Path view:</b> one trajectory,
+  written with dW and Itô. <b>Cloud view:</b> forget individuals, track the probability density — and that
+  density obeys an ordinary, smooth PDE. Slide time and watch both at once.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Two languages, one truth</h3><span class="credit">paths ↔ probability density</span></div>
+    <div class="duo">
+      <div><canvas id="brPaths" aria-label="A bundle of Brownian paths revealed up to a chosen time" role="img"></canvas></div>
+      <div><canvas id="brDens" aria-label="Histogram of five thousand simulated path positions at the chosen time, matching a spreading bell curve" role="img"></canvas></div>
+    </div>
+    <div class="controls">
+      <span class="ctl">time t <input type="range" class="t-cloud" id="brT" min="0.1" max="1" step="0.01" value="0.35"><output id="brTO">0.35</output></span>
+    </div>
+    <div class="readout" id="brRead"></div>
+    <div class="formula">∂p/∂t = ½&thinsp;∂²p/∂x²</div>
+    <div class="fnote"><span>the <b>heat equation</b> — randomness in paths ⇒ diffusion in probability</span>
+      <span>the very equation Fourier invented his series to solve</span>
+      <span>this path ↔ PDE dictionary, made general, is the <b>Feynman–Kac formula</b></span></div>
+    <p class="caption">Left: 5000 walkers, shown as 60 sample paths. Right: where they all are right now —
+    the histogram of every walker, riding inside the exact bell curve p(x,t). Paths are wild; the
+    <b>density is smooth</b> and spreads like heat. Black–Scholes is solved in the cloud view; option prices
+    come from the density. Diffusion AI models learn to run this movie <b>backwards</b>. And it closes the
+    loop with your other pages: Fourier · Laplace · stochastic — three doors into the same house.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">One path is chaos. The crowd of paths is a smooth, lawful flow —
+    and Itô’s (dW)² = dt is the dictionary between the two.</p>
+    <div class="kernels"><span class="c-noise">dW — the kick</span><span class="c-ito">(dW)² = dt — the law</span><span class="c-cloud">p(x,t) — the cloud</span></div>
+  </div>
+
+  <div class="decoder">
+    <h3>Jargon decoder — different costumes, one idea</h3>
+    <div class="grid">
+      <div class="row"><b>W(t), B(t)</b> — Wiener process = Brownian motion. Two names, same object.</div>
+      <div class="row"><b>dW</b> — one fresh random kick: √dt × a standard bell-curve draw. Independent of all past kicks.</div>
+      <div class="row"><b>“white noise” ξ(t)</b> — physicists’ dW/dt. Doesn’t truly exist (ch. 2!) but works as shorthand.</div>
+      <div class="row"><b>(dW)² = dt</b> — quadratic variation. The one rule that separates Itô from Newton.</div>
+      <div class="row"><b>dX = a dt + b dW</b> — an SDE: drift a (push) + diffusion b (shake).</div>
+      <div class="row"><b>Martingale</b> — a process with no drift: the best forecast of tomorrow is today’s value. W itself is one.</div>
+      <div class="row"><b>Itô ∫ vs Stratonovich ∘</b> — two bookkeeping conventions for the same integral. Itô never peeks into the future; finance uses it. Physics often prefers ∘.</div>
+      <div class="row"><b>𝔼[·]</b> — average over all possible futures (across the cloud), not over time.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ RECAP -->
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>Random kicks half-cancel:</b> N coin flips drift like √N, and the endpoint histogram is always a bell. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
+    <li><b>Brownian motion is the √Δt limit</b> of a random walk — the only step-scaling that neither freezes nor explodes. Its kick dW has size √dt. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>The path never straightens:</b> no derivative, infinite length — but Σ(ΔW)² calmly equals t. Quadratic variation: (dW)² = dt. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Itô’s lemma is the chain rule + ½f″dt.</b> The “error term” is real: the average of W² climbs exactly like t. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>SDEs = drift + diffusion.</b> GBM never goes negative and fans out multiplicatively; OU gets pulled home like a spring in a windstorm. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+    <li><b>Two views:</b> one path speaks Itô; the cloud of all paths speaks the heat equation. Finance and diffusion AI both live on that bridge. (<a href="#ch5" style="color:var(--dim)">ch. 5</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Deliberately left out (next rabbit holes)</h3>
+  <p class="caption"><b>Measure-theoretic footing</b> (filtrations, σ-algebras — the “no peeking” rules made
+  rigorous) · <b>martingale theory</b> proper (stopping times, optional stopping, Doob) ·
+  <b>Poisson processes &amp; Markov chains</b> — the discrete-jump cousins of Brownian motion · the
+  <b>Itô integral’s construction</b> step by step (isometry) · <b>Stratonovich calculus</b> details ·
+  the <b>CIR process</b> (OU’s cousin that can’t go negative — interest-rate models) ·
+  <b>Girsanov / risk-neutral measure</b> · <b>Fokker–Planck</b> and <b>Feynman–Kac</b> in full generality ·
+  numerical schemes beyond Euler–Maruyama · <b>Malliavin calculus</b>. Each is one step from a chapter above.</p>
+  <h3 style="margin-top:22px">Roadmap check <span style="color:var(--faint); font-weight:400">(from the ChatGPT learning roadmap)</span></h3>
+  <p class="caption">Against <b>Stage 3 (stochastic processes)</b>: this page covers the <b>random walk</b>
+  (warm-up, ch. 1), <b>Brownian motion</b> ⭐⭐⭐⭐⭐ in full — definition, construction as a scaling limit,
+  the √t scaling property, and <b>quadratic variation</b> (ch. 1–2) — plus first contact with
+  <b>martingales</b>, <b>filtrations</b> and <b>stopping times</b> via the jargon decoder. Still to study
+  from Stage 3: <b>Poisson processes</b>, <b>Markov chains</b> (transition matrices, stationary
+  distributions), <b>Gaussian processes</b> as a family, and the reflection principle.
+  Against <b>Stage 4 (stochastic calculus)</b>: covered are the <b>Itô process</b> dX = a dt + b dW,
+  <b>Itô’s formula</b> ⭐⭐⭐⭐⭐ in one dimension (ch. 3), <b>SDEs</b> with GBM and Ornstein–Uhlenbeck
+  (ch. 4), quadratic variation as the load-bearing wall, Itô-vs-Stratonovich as a decoder entry, and
+  Feynman–Kac in spirit (ch. 5). Still to study: the Itô isometry, existence/uniqueness, CIR,
+  local/semimartingales, <b>Girsanov</b>, and Malliavin. This page is the intuition layer those
+  topics bolt onto.</p>
+  <h3 style="margin-top:22px">Where to go next</h3>
+  <ol class="src">
+    <li>Sheldon Ross — <b>Introduction to Probability Models</b>: the gentle Stage-3 door (Poisson, Markov chains).</li>
+    <li>Øksendal — <b>Stochastic Differential Equations</b>: the friendly standard text; chapters 1–5 map onto this page.</li>
+    <li>Shreve — <b>Stochastic Calculus for Finance II</b>: the finance road; Black–Scholes and Girsanov done honestly.</li>
+    <li>Grimmett &amp; Stirzaker — <b>Probability and Random Processes</b>: Stage-3 depth (martingales, Markov theory).</li>
+    <li>Any derivation of <b>diffusion models</b> (score-based generative modeling): chapter 5 run in reverse, in production at every AI lab.</li>
+  </ol>
+  <div class="footer">
+    <span class="pill">siblings: <a href="fourier.html" style="color:var(--dim)">Fourier</a> · <a href="laplace.html" style="color:var(--dim)">Laplace</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <span class="pill">conventions: W(0) = 0 · 𝔼[dW] = 0 · 𝔼[(dW)²] = dt</span>
+    <p style="margin-top:10px">Built for the learning-workspace wiki · 2026-07-11 · every number on every chart is
+    simulated live in your browser — re-roll buttons give fresh fates.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {
+  path:'#ffc94d', cloud:'#5bc8f5', noise:'#ff7fb2', drift:'#c39bff',
+  law:'#7ee0a3', ito:'#ffa06e', neg:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'
+};
+const $ = id => document.getElementById(id);
+
+/* ---------- seeded randomness ---------- */
+function mulberry32(a){
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function gaussGen(seed){
+  const r = mulberry32(seed); let spare = null;
+  return function(){
+    if(spare !== null){ const v = spare; spare = null; return v; }
+    let u = r(); while(u <= 1e-12) u = r();
+    const m = Math.sqrt(-2 * Math.log(u)), th = TAU * r();
+    spare = m * Math.sin(th);
+    return m * Math.cos(th);
+  };
+}
+function bmPath(seed, n, T){
+  const g = gaussGen(seed), s = Math.sqrt(T / n);
+  const w = new Float64Array(n + 1);
+  for(let i = 1; i <= n; i++) w[i] = w[i-1] + s * g();
+  return w;
+}
+function normPdf(x, sd){ return Math.exp(-x*x/(2*sd*sd)) / (sd * Math.sqrt(TAU)); }
+
+/* ---------- canvas registry ---------- */
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id);
+  const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o);
+  figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300;
+    const h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+
+/* ---------- drawing helpers ---------- */
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1;
+  ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){
+  ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+}
+function mkMap(o, pad, x0, x1, y0, y1){
+  const [pl, pr, pt, pb] = pad;
+  const X = t => pl + (t - x0) / (x1 - x0) * (o.w - pl - pr);
+  const Y = v => pt + (y1 - v) / (y1 - y0) * (o.h - pt - pb);
+  return {X, Y, pl, pr, pt, pb, x0, x1, y0, y1};
+}
+function clipPlot(ctx, o, M){
+  ctx.save(); ctx.beginPath();
+  ctx.rect(M.pl, M.pt, o.w - M.pl - M.pr, o.h - M.pt - M.pb);
+  ctx.clip();
+}
+function plotArr(ctx, arr, M, T, color, width, i0, i1){
+  const n = arr.length - 1;
+  const a = i0 || 0, b = (i1 === undefined) ? n : i1;
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1.2;
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath();
+  for(let i = a; i <= b; i++){
+    const x = M.X(i / n * T), y = M.Y(arr[i]);
+    if(i === a) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+}
+function plotFn(ctx, fn, M, xa, xb, color, width, dash, N){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1.5;
+  ctx.setLineDash(dash || []);
+  ctx.beginPath();
+  const n = N || 120;
+  for(let i = 0; i <= n; i++){
+    const t = xa + (xb - xa) * i / n;
+    const x = M.X(t), y = M.Y(fn(t));
+    if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+}
+function frame(ctx, o, M, xticks, yticks, xlab){
+  lineAt(ctx, M.X(M.x0), M.Y(0) , M.X(M.x1), M.Y(0), COL.axis, 1);
+  lineAt(ctx, M.X(M.x0), M.Y(M.y0), M.X(M.x0), M.Y(M.y1), COL.axis, 1);
+  const lim = xlab ? M.X(M.x1) - 8.5 * String(xlab).length : Infinity;
+  for(const t of xticks){
+    lineAt(ctx, M.X(t), M.Y(M.y0), M.X(t), M.Y(M.y0) - 4, COL.axis, 1);
+    if(M.X(t) < lim) text(ctx, String(t), M.X(t), o.h - M.pb + 12, COL.dim, 11, 'center');
+  }
+  for(const v of yticks){
+    if(v !== 0) lineAt(ctx, M.X(M.x0), M.Y(v), M.X(M.x1), M.Y(v), COL.grid, 1);
+    text(ctx, String(v), M.pl - 7, M.Y(v), COL.dim, 11, 'right');
+  }
+  if(xlab) text(ctx, xlab, M.X(M.x1), o.h - M.pb + 12, COL.faint || COL.dim, 11, 'right');
+}
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+
+/* ============================================================ HERO */
+let heroSeed = 11, heroPaths = [];
+const HERO_NP = 42, HERO_NS = 300;
+function heroGen(){
+  heroPaths = [];
+  for(let i = 0; i < HERO_NP; i++) heroPaths.push(bmPath(heroSeed * 997 + i * 13 + 1, HERO_NS, 1));
+}
+heroGen();
+const heroFig = fig('heroCan', 0.52, function(o){
+  const {ctx} = o;
+  ctx.clearRect(0, 0, o.w, o.h);
+  const M = mkMap(o, [44, 14, 12, 28], 0, 1, -3.2, 3.2);
+  frame(ctx, o, M, [0, 0.5, 1], [-2, 0, 2], 'time t →');
+  const tS = +$('heroT').value;
+  clipPlot(ctx, o, M);
+  // paths
+  for(let i = 1; i < HERO_NP; i++) plotArr(ctx, heroPaths[i], M, 1, 'rgba(91,200,245,.26)', 1);
+  plotArr(ctx, heroPaths[0], M, 1, COL.path, 1.9);
+  // envelope ±2√t
+  plotFn(ctx, t => 2 * Math.sqrt(t), M, 0.002, 1, COL.law, 1.8, [6, 5]);
+  plotFn(ctx, t => -2 * Math.sqrt(t), M, 0.002, 1, COL.law, 1.8, [6, 5]);
+  // slice
+  const xs = M.X(tS), sd = Math.sqrt(tS), K = 70;
+  ctx.fillStyle = 'rgba(91,200,245,.20)';
+  ctx.strokeStyle = COL.cloud; ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(xs, M.Y(3.2));
+  for(let v = 3.2; v >= -3.2; v -= 0.05) ctx.lineTo(xs + K * normPdf(v, sd), M.Y(v));
+  ctx.lineTo(xs, M.Y(-3.2));
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  lineAt(ctx, xs, M.Y(-3.2), xs, M.Y(3.2), 'rgba(233,237,246,.35)', 1, [3, 4]);
+  // dots on slice
+  const idx = Math.round(tS * HERO_NS);
+  let mean = 0, s2 = 0;
+  for(let i = 0; i < HERO_NP; i++){
+    const v = heroPaths[i][idx]; mean += v;
+    dot(ctx, xs, M.Y(v), 2, i === 0 ? COL.path : 'rgba(91,200,245,.8)');
+  }
+  mean /= HERO_NP;
+  for(let i = 0; i < HERO_NP; i++){ const d = heroPaths[i][idx] - mean; s2 += d * d; }
+  const sdM = Math.sqrt(s2 / HERO_NP);
+  ctx.restore();
+  text(ctx, '+2√t', M.X(0.97), M.Y(2 * Math.sqrt(0.97)) - 9, COL.law, 11.5, 'right', true);
+  text(ctx, '−2√t', M.X(0.97), M.Y(-2 * Math.sqrt(0.97)) + 10, COL.law, 11.5, 'right', true);
+  text(ctx, 'all futures at t = ' + fmt(tS, 2), Math.min(xs + 8, o.w - 200), M.pt + 12, COL.cloud, 11.5, 'left', true);
+  text(ctx, 'your run', M.X(0.03), M.Y(heroPaths[0][Math.round(0.06 * HERO_NS)]) - 11, COL.path, 11.5, 'left', true);
+  $('heroRead').innerHTML = 'slice at t = <b>' + fmt(tS, 2) + '</b> · mean of the ' + HERO_NP +
+    ' paths = <b>' + fmt(mean, 2) + '</b> (law: 0) · their spread = <b>' + fmt(sdM, 2) +
+    '</b> (law: √t = <b>' + fmt(sd, 2) + '</b>)';
+});
+$('heroT').addEventListener('input', () => { $('heroTO').value = fmt(+$('heroT').value, 2); heroFig.draw(); });
+$('heroRoll').addEventListener('click', () => { heroSeed = (heroSeed * 7 + 3) % 100000; heroGen(); heroFig.draw(); });
+
+/* ============================================================ WARM-UP */
+let wData = {paths: [], sums: null, N: 0};
+function wGen(){
+  const N = +$('wN').value;
+  const r = mulberry32(500 + N * 17);
+  const paths = [];
+  for(let p = 0; p < 5; p++){
+    const a = new Float64Array(N + 1);
+    for(let i = 1; i <= N; i++) a[i] = a[i-1] + (r() < 0.5 ? -1 : 1);
+    paths.push(a);
+  }
+  const TRIALS = 3000;
+  const sums = new Float64Array(TRIALS);
+  for(let t = 0; t < TRIALS; t++){
+    let s = 0;
+    for(let i = 0; i < N; i++) s += (r() < 0.5 ? -1 : 1);
+    sums[t] = s;
+  }
+  wData = {paths, sums, N};
+}
+wGen();
+const wCoinFig = fig('wCoin', 0.72, function(o){
+  const {ctx} = o;
+  ctx.clearRect(0, 0, o.w, o.h);
+  const N = wData.N, R = Math.max(8, 2.8 * Math.sqrt(N));
+  const M = mkMap(o, [40, 10, 12, 26], 0, N, -R, R);
+  frame(ctx, o, M, [0, Math.round(N / 2)], [Math.round(-2 * Math.sqrt(N)), 0, Math.round(2 * Math.sqrt(N))], 'flip # →');
+  clipPlot(ctx, o, M);
+  const cols = [COL.path, 'rgba(91,200,245,.75)', 'rgba(91,200,245,.55)', 'rgba(195,155,255,.6)', 'rgba(255,127,178,.55)'];
+  for(let p = 4; p >= 0; p--) plotArr(ctx, wData.paths[p], M, N, cols[p], p === 0 ? 2 : 1.3);
+  ctx.restore();
+  text(ctx, '5 runs of the game', M.pl + 8, M.pt + 11, COL.dim, 11.5);
+});
+const wHistFig = fig('wHist', 0.72, function(o){
+  const {ctx} = o;
+  ctx.clearRect(0, 0, o.w, o.h);
+  const N = wData.N, sums = wData.sums;
+  const sd = Math.sqrt(N);
+  let B = Math.ceil(3 * sd);
+  if(((B + N) % 2) !== 0) B += 1;               // keep bin centers on the endpoint parity
+  const M = mkMap(o, [40, 10, 12, 26], -B - 1, B + 1, 0, 1);
+  const TRIALS = sums.length, binw = 2;
+  const nb = B + 1;                              // centers −B..B step 2 → B+1 bins
+  const counts = new Float64Array(nb);
+  for(let i = 0; i < TRIALS; i++){
+    const k = Math.round((sums[i] + B) / 2);
+    if(k >= 0 && k < nb) counts[k]++;
+  }
+  const peak = TRIALS * binw * normPdf(0, sd);
+  let cmax = peak;
+  for(let k = 0; k < nb; k++) cmax = Math.max(cmax, counts[k]);
+  const ymax = cmax * 1.15;
+  const Yc = c => M.pt + (1 - c / ymax) * (o.h - M.pt - M.pb);
+  // bars
+  ctx.fillStyle = 'rgba(91,200,245,.55)';
+  const bw = Math.max(1.5, (M.X(binw) - M.X(0)) - 1);
+  for(let k = 0; k < nb; k++){
+    if(!counts[k]) continue;
+    const cx = -B + 2 * k;
+    ctx.fillRect(M.X(cx) - bw / 2, Yc(counts[k]), bw, Yc(0) - Yc(counts[k]));
+  }
+  // law curve
+  ctx.strokeStyle = COL.law; ctx.lineWidth = 2;
+  ctx.beginPath();
+  for(let i = 0; i <= 140; i++){
+    const x = -B - 1 + (2 * B + 2) * i / 140;
+    const y = Yc(TRIALS * binw * normPdf(x, sd));
+    if(i === 0) ctx.moveTo(M.X(x), y); else ctx.lineTo(M.X(x), y);
+  }
+  ctx.stroke();
+  lineAt(ctx, M.X(-B - 1), Yc(0), M.X(B + 1), Yc(0), COL.axis, 1);
+  for(const t of [-Math.round(2 * sd), 0, Math.round(2 * sd)])
+    text(ctx, String(t), M.X(t), o.h - M.pb + 12, COL.dim, 11, 'center');
+  text(ctx, 'endpoint of 3000 runs', M.pl + 8, M.pt + 11, COL.dim, 11.5);
+  text(ctx, 'bell, width √N', M.X(1.2 * sd), Yc(peak * 0.55), COL.law, 11.5, 'left', true);
+  // readout
+  let m = 0; for(let i = 0; i < TRIALS; i++) m += sums[i]; m /= TRIALS;
+  let v = 0; for(let i = 0; i < TRIALS; i++){ const d = sums[i] - m; v += d * d; }
+  const sdM = Math.sqrt(v / TRIALS);
+  $('wRead').innerHTML = 'N = <b>' + N + '</b> flips · measured spread of 3000 endpoints = <b>' +
+    fmt(sdM, 2) + '</b> · law √N = <b>' + fmt(sd, 2) + '</b> · (N itself would be ' + N + ' — way off)';
+});
+$('wN').addEventListener('input', () => { $('wNO').value = $('wN').value; wGen(); wCoinFig.draw(); wHistFig.draw(); });
+
+/* ============================================================ CH 1 — scaling */
+let refSeed = 4, refStat = {walks: [], sd: 0, theory: 0, n: 64};
+function refMode(){ return document.querySelector('input[name=refMode]:checked').value; }
+function refGen(){
+  const k = +$('refK').value, n = 1 << k, mode = refMode();
+  const step = mode === 'sqrt' ? Math.sqrt(1 / n) : mode === 'lin' ? 1 / n : 0.08;
+  const r = mulberry32(refSeed * 7919 + n * 31 + (mode === 'sqrt' ? 0 : mode === 'lin' ? 1 : 2));
+  const walks = []; let s2 = 0;
+  const NW = 400;
+  for(let p = 0; p < NW; p++){
+    let v = 0;
+    const keep = p < 6 ? new Float64Array(n + 1) : null;
+    for(let i = 1; i <= n; i++){
+      v += (r() < 0.5 ? -1 : 1) * step;
+      if(keep) keep[i] = v;
+    }
+    if(keep) walks.push(keep);
+    s2 += v * v;
+  }
+  const theory = mode === 'sqrt' ? 1 : mode === 'lin' ? Math.sqrt(1 / n) : 0.08 * Math.sqrt(n);
+  refStat = {walks, sd: Math.sqrt(s2 / NW), theory, n};
+}
+refGen();
+const refFig = fig('refCan', 0.5, function(o){
+  const {ctx} = o;
+  ctx.clearRect(0, 0, o.w, o.h);
+  const M = mkMap(o, [44, 14, 12, 28], 0, 1, -3, 3);
+  frame(ctx, o, M, [0, 0.5, 1], [-2, 0, 2], 'time (1 second) →');
+  clipPlot(ctx, o, M);
+  const cols = [COL.path, 'rgba(91,200,245,.8)', 'rgba(91,200,245,.6)', 'rgba(195,155,255,.6)', 'rgba(255,127,178,.6)', 'rgba(126,224,163,.55)'];
+  for(let p = 5; p >= 0; p--) plotArr(ctx, refStat.walks[p], M, 1, cols[p], p === 0 ? 2 : 1.2);
+  ctx.restore();
+  const mode = refMode();
+  const note = mode === 'sqrt' ? 'stays the same size forever — the sweet spot'
+             : mode === 'lin' ? 'shrinking to a flat line…' : 'blowing up past the chart…';
+  text(ctx, note, M.pl + 8, M.pt + 11, mode === 'sqrt' ? COL.law : COL.ito, 11.5, 'left', true);
+  $('refRead').innerHTML = 'n = <b>' + refStat.n + '</b> steps · spread of the endpoint after 1 s: measured (400 walks) = <b>' +
+    fmt(refStat.sd, 2) + '</b> · law = <b>' + fmt(refStat.theory, 2) + '</b>';
+});
+$('refK').addEventListener('input', () => { $('refKO').value = String(1 << +$('refK').value); refGen(); refFig.draw(); });
+for(const el of document.querySelectorAll('input[name=refMode]')) el.addEventListener('change', () => { refGen(); refFig.draw(); });
+$('refRoll').addEventListener('click', () => { refSeed = (refSeed * 5 + 1) % 99991; refGen(); refFig.draw(); });
+
+/* ============================================================ CH 2 — zoom + QV */
+const FINE_N = 16384;
+let fineSeed = 21, finePath = bmPath(fineSeed, FINE_N, 1);
+const ZC = 0.31;                       // zoom center
+const zSmFig = fig('zSm', 0.72, function(o){
+  const {ctx} = o;
+  ctx.clearRect(0, 0, o.w, o.h);
+  const z = +$('zZ').value, w = 1 / (1 << z);
+  const f = t => 0.8 * Math.sin(TAU * t);
+  const c = 0.35, fc = f(c);
+  const hy = 1.7 * w;
+  const M = mkMap(o, [12, 12, 12, 26], c - w / 2, c + w / 2, fc - hy, fc + hy);
+  clipPlot(ctx, o, M);
+  lineAt(ctx, M.X(c - w / 2), M.Y(0), M.X(c + w / 2), M.Y(0), COL.grid, 1);
+  plotFn(ctx, f, M, Math.max(0, c - w / 2), Math.min(1, c + w / 2), COL.drift, 2.2, [], 200);
+  ctx.restore();
+  text(ctx, 'smooth: 0.8·sin(2πt)', M.pl + 6, M.pt + 11, COL.drift, 11.5, 'left', true);
+  text(ctx, 'window width ' + (w >= 0.01 ? fmt(w, w < 0.1 ? 3 : 2) : w.toFixed(4)), M.pl + 6, o.h - 12, COL.dim, 11);
+  if(z >= 4) text(ctx, '→ a straight line. slope = derivative ✓', o.w - 12, M.pt + 11, COL.law, 11.5, 'right', true);
+});
+const zBmFig = fig('zBm', 0.72, function(o){
+  const {ctx} = o;
+  ctx.clearRect(0, 0, o.w, o.h);
+  const z = +$('zZ').value, w = 1 / (1 << z);
+  const iC = Math.round(ZC * FINE_N), vC = finePath[iC];
+  const hy = 2.6 * Math.sqrt(w);
+  const M = mkMap(o, [12, 12, 12, 26], ZC - w / 2, ZC + w / 2, vC - hy, vC + hy);
+  clipPlot(ctx, o, M);
+  const i0 = Math.max(0, Math.floor((ZC - w / 2) * FINE_N));
+  const i1 = Math.min(FINE_N, Math.ceil((ZC + w / 2) * FINE_N));
+  ctx.strokeStyle = COL.path; ctx.lineWidth = 1.5; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  const stride = Math.max(1, Math.floor((i1 - i0) / 900));
+  for(let i = i0; i <= i1; i += stride){
+    const x = M.X(i / FINE_N), y = M.Y(finePath[i]);
+    if(i === i0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.restore();
+  text(ctx, 'Brownian path', M.pl + 6, M.pt + 11, COL.path, 11.5, 'left', true);
+  text(ctx, 'same window, height ∝ √width', M.pl + 6, o.h - 12, COL.dim, 11);
+  if(z >= 4) text(ctx, 'still jiggling. no slope, ever ✗', o.w - 12, M.pt + 11, COL.ito, 11.5, 'right', true);
+});
+$('zZ').addEventListener('input', () => { $('zZO').value = String(1 << +$('zZ').value); zSmFig.draw(); zBmFig.draw(); });
+
+function qvFill(){
+  for(const n of [16, 64, 256, 1024, 4096]){
+    const st = FINE_N / n; let sa = 0, sq = 0;
+    for(let i = 0; i < n; i++){
+      const d = finePath[(i + 1) * st] - finePath[i * st];
+      sa += Math.abs(d); sq += d * d;
+    }
+    $('qa' + n).textContent = fmt(sa, 2);
+    $('qq' + n).textContent = fmt(sq, 3);
+  }
+}
+qvFill();
+const qvFig = fig('qvCan', 0.48, function(o){
+  const {ctx} = o;
+  ctx.clearRect(0, 0, o.w, o.h);
+  const M = mkMap(o, [44, 14, 12, 28], 0, 1, 0, 1.5);
+  frame(ctx, o, M, [0, 0.5, 1], [0.5, 1, 1.5], 'time t →');
+  const n = 1 << +$('qvK').value, st = FINE_N / n;
+  clipPlot(ctx, o, M);
+  // diagonal
+  lineAt(ctx, M.X(0), M.Y(0), M.X(1), M.Y(1), COL.ghost, 1.4, [6, 5]);
+  // running sums
+  let sa = 0, sq = 0;
+  ctx.strokeStyle = COL.ito; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(M.X(0), M.Y(0));
+  const qpts = [];
+  for(let i = 0; i < n; i++){
+    const d = finePath[(i + 1) * st] - finePath[i * st];
+    sa += Math.abs(d); sq += d * d;
+    const t = (i + 1) / n;
+    ctx.lineTo(M.X(t), M.Y(sa));
+    qpts.push(t, sq);
+  }
+  ctx.stroke();
+  ctx.strokeStyle = COL.law; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(M.X(0), M.Y(0));
+  for(let i = 0; i < qpts.length; i += 2) ctx.lineTo(M.X(qpts[i]), M.Y(qpts[i + 1]));
+  ctx.stroke();
+  ctx.restore();
+  text(ctx, 'y = t', M.X(0.86), M.Y(0.86) - 11, COL.ghost, 11.5, 'left');
+  text(ctx, 'Σ(ΔW)² — hugs the diagonal', M.X(0.5), M.Y(Math.min(1.44, sq + 0.16)), COL.law, 11.5, 'center', true);
+  // where the orange curve exits the top
+  let texit = 1; { let s = 0; for(let i = 0; i < n; i++){ s += Math.abs(finePath[(i+1)*st] - finePath[i*st]); if(s > 1.5){ texit = (i + 1) / n; break; } } }
+  text(ctx, 'Σ|ΔW| — off the chart ↑', Math.min(Math.max(M.X(texit) + 6, M.pl + 90), o.w - 118), M.pt + 12, COL.ito, 11.5, 'left', true);
+  text(ctx, 'total after t=1:  Σ|ΔW| = ' + fmt(sa, 1) + '   ·   Σ(ΔW)² = ' + fmt(sq, 3), M.pl + 6, o.h - M.pb - 10, COL.dim, 11.5);
+});
+$('qvK').addEventListener('input', () => { $('qvKO').value = String(1 << +$('qvK').value); qvFig.draw(); });
+$('qvRoll').addEventListener('click', () => {
+  fineSeed = (fineSeed * 13 + 5) % 99991;
+  finePath = bmPath(fineSeed, FINE_N, 1);
+  qvFill(); qvFig.draw(); zBmFig.draw();
+});
+
+/* ============================================================ CH 3 — Itô */
+const ITO_NP = 500, ITO_NS = 200;
+let itoSeed = 8, itoW;
+function itoGen(){
+  itoW = new Float32Array(ITO_NP * (ITO_NS + 1));
+  const g = gaussGen(itoSeed * 31 + 7), s = Math.sqrt(1 / ITO_NS);
+  for(let p = 0; p < ITO_NP; p++){
+    let v = 0; const base = p * (ITO_NS + 1);
+    for(let i = 1; i <= ITO_NS; i++){ v += s * g(); itoW[base + i] = v; }
+  }
+}
+itoGen();
+const itoFig = fig('itoCan', 0.5, function(o){
+  const {ctx} = o;
+  ctx.clearRect(0, 0, o.w, o.h);
+  const M = mkMap(o, [44, 14, 12, 28], 0, 1, 0, 3);
+  frame(ctx, o, M, [0, 0.5, 1], [1, 2, 3], 'time t →');
+  const Mn = +$('itoM').value;
+  clipPlot(ctx, o, M);
+  // individual W² paths
+  const show = Math.min(Mn, 60);
+  ctx.strokeStyle = 'rgba(255,127,178,.20)'; ctx.lineWidth = 1;
+  for(let p = 0; p < show; p++){
+    const base = p * (ITO_NS + 1);
+    ctx.beginPath();
+    for(let i = 0; i <= ITO_NS; i++){
+      const v = itoW[base + i], x = M.X(i / ITO_NS), y = M.Y(v * v);
+      if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  // y = t
+  lineAt(ctx, M.X(0), M.Y(0), M.X(1), M.Y(1), COL.ghost, 1.4, [6, 5]);
+  // average
+  ctx.strokeStyle = COL.law; ctx.lineWidth = 2.6; ctx.beginPath();
+  let endAvg = 0;
+  for(let i = 0; i <= ITO_NS; i++){
+    let s = 0;
+    for(let p = 0; p < Mn; p++){ const v = itoW[p * (ITO_NS + 1) + i]; s += v * v; }
+    s /= Mn;
+    if(i === ITO_NS) endAvg = s;
+    const x = M.X(i / ITO_NS), y = M.Y(s);
+    if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.restore();
+  text(ctx, 'y = t (Itô)', M.X(0.86), M.Y(0.86) + 14, COL.ghost, 11.5, 'center');
+  text(ctx, 'average of ' + Mn + ' paths', M.X(0.45), M.Y(Math.min(2.85, endAvg + 0.55)), COL.law, 11.5, 'left', true);
+  text(ctx, 'W² for single paths', M.pl + 8, M.pt + 12, COL.noise, 11.5, 'left', true);
+  text(ctx, 'old chain rule: average stays at 0', M.X(0.03), M.Y(0.12), 'rgba(154,167,196,.9)', 11, 'left');
+  $('itoRead').innerHTML = 'average of W(1)² over <b>' + Mn + '</b> paths = <b>' + fmt(endAvg, 3) +
+    '</b> · Itô says <b>1.000</b> · old calculus says <b>0</b>';
+});
+$('itoM').addEventListener('input', () => { $('itoMO').value = $('itoM').value; itoFig.draw(); });
+$('itoRoll').addEventListener('click', () => { itoSeed = (itoSeed * 11 + 2) % 99991; itoGen(); itoFig.draw(); });
+
+/* ============================================================ CH 4 — SDE zoo */
+const SDE_NP = 30, SDE_NS = 300, SDE_T = 2;
+let sdeSeed = 15, sdeData = {paths: [], meanFn: null, ymin: 0, ymax: 4};
+function sdeMode(){ return document.querySelector('input[name=sdeMode]:checked').value; }
+function sdeConfig(){
+  const mode = sdeMode(), p1 = $('sdeP1'), p2 = $('sdeP2');
+  if(mode === 'gbm'){
+    $('sdeL1').textContent = 'drift μ';  p1.min = -0.5; p1.max = 1;  p1.step = 0.05; p1.value = 0.3;
+    $('sdeL2').textContent = 'noise σ';  p2.min = 0;    p2.max = 0.9; p2.step = 0.05; p2.value = 0.35;
+  } else {
+    $('sdeL1').textContent = 'pull κ';   p1.min = 0.2;  p1.max = 5;  p1.step = 0.1;  p1.value = 1.5;
+    $('sdeL2').textContent = 'noise σ';  p2.min = 0.05; p2.max = 1;  p2.step = 0.05; p2.value = 0.4;
+  }
+  $('sdeP1O').value = fmt(+p1.value, 2); $('sdeP2O').value = fmt(+p2.value, 2);
+}
+function sdeGen(){
+  const mode = sdeMode(), a = +$('sdeP1').value, b = +$('sdeP2').value;
+  const dt = SDE_T / SDE_NS, sq = Math.sqrt(dt);
+  const g = gaussGen(sdeSeed * 101 + 9);
+  const paths = []; let maxv = 0, minv = 0;
+  for(let p = 0; p < SDE_NP; p++){
+    const arr = new Float64Array(SDE_NS + 1);
+    if(mode === 'gbm'){
+      let Wv = 0; arr[0] = 1;
+      for(let i = 1; i <= SDE_NS; i++){
+        Wv += sq * g();
+        arr[i] = Math.exp((a - 0.5 * b * b) * (i * dt) + b * Wv);   // exact GBM
+      }
+    } else {
+      let x = 2; arr[0] = 2;
+      for(let i = 1; i <= SDE_NS; i++){
+        x += -a * x * dt + b * sq * g();                            // Euler–Maruyama
+        arr[i] = x;
+      }
+    }
+    for(let i = 0; i <= SDE_NS; i++){ if(arr[i] > maxv) maxv = arr[i]; if(arr[i] < minv) minv = arr[i]; }
+    paths.push(arr);
+  }
+  let meanFn, ymin, ymax, eq, cap;
+  if(mode === 'gbm'){
+    meanFn = t => Math.exp(a * t);
+    ymin = 0; ymax = Math.min(9, Math.max(3, maxv * 1.05, Math.exp(a * SDE_T) * 1.4));
+    eq = 'here: dS = ' + fmt(a, 2) + '·S dt + ' + fmt(b, 2) + '·S dW';
+    cap = '<b>Geometric Brownian motion</b> — the standard stock-price model. The kick is ' +
+      '<b>proportional to the price</b> (b·S·dW): a 2% wobble whether the stock is $10 or $1000, so it never goes ' +
+      'negative and fans out multiplicatively. The <b class="c-drift">purple</b> curve is the average of all ' +
+      'possible futures, e<sup>μt</sup>. Push σ up with μ small: single paths can crash even while the average rises — ' +
+      'the gap between one fate and the crowd, again.';
+  } else {
+    meanFn = t => 2 * Math.exp(-a * t);
+    ymin = -2.6; ymax = 3;
+    eq = 'here: dX = −' + fmt(a, 2) + '·X dt + ' + fmt(b, 2) + ' dW';
+    cap = '<b>Ornstein–Uhlenbeck</b> — a spring in a windstorm. Drift −κX always pulls back toward 0, noise keeps ' +
+      'kicking it away; the fight settles into a permanent buzz of size σ/√(2κ). This models interest rates, a ' +
+      'thermostat-controlled temperature, a servo holding position through sensor noise — your Laplace page’s ' +
+      'spring, now living in weather.';
+  }
+  sdeData = {paths, meanFn, ymin, ymax};
+  $('sdeEq').textContent = eq;
+  $('sdeCap').innerHTML = cap;
+  // endpoint stats
+  let m = 0; for(const arr of paths) m += arr[SDE_NS]; m /= SDE_NP;
+  $('sdeRead').innerHTML = 'endpoint at t = 2: average of the ' + SDE_NP + ' paths = <b>' + fmt(m, 2) +
+    '</b> · law 𝔼[X(2)] = <b>' + fmt(meanFn(SDE_T), 2) + '</b>';
+}
+const sdeFig = fig('sdeCan', 0.52, function(o){
+  const {ctx} = o;
+  ctx.clearRect(0, 0, o.w, o.h);
+  const {paths, meanFn, ymin, ymax} = sdeData;
+  const M = mkMap(o, [44, 14, 12, 28], 0, SDE_T, ymin, ymax);
+  const yt = [];
+  const stepY = ymax - ymin > 6 ? 2 : 1;
+  for(let v = Math.ceil(ymin); v <= ymax; v += stepY) yt.push(v);
+  frame(ctx, o, M, [0, 1, 2], yt, 'time t →');
+  clipPlot(ctx, o, M);
+  for(let p = 1; p < SDE_NP; p++) plotArr(ctx, paths[p], M, SDE_T, 'rgba(91,200,245,.30)', 1);
+  plotArr(ctx, paths[0], M, SDE_T, COL.path, 1.9);
+  plotFn(ctx, meanFn, M, 0, SDE_T, COL.drift, 2.6, [7, 5]);
+  ctx.restore();
+  text(ctx, 'average of ALL futures', M.X(SDE_T * 0.98), M.Y(meanFn(SDE_T * 0.9)) - 12, COL.drift, 11.5, 'right', true);
+});
+sdeConfig(); sdeGen();
+function sdeRefresh(){ sdeGen(); sdeFig.draw(); }
+$('sdeP1').addEventListener('input', () => { $('sdeP1O').value = fmt(+$('sdeP1').value, 2); sdeRefresh(); });
+$('sdeP2').addEventListener('input', () => { $('sdeP2O').value = fmt(+$('sdeP2').value, 2); sdeRefresh(); });
+for(const el of document.querySelectorAll('input[name=sdeMode]')) el.addEventListener('change', () => { sdeConfig(); sdeRefresh(); });
+
+/* ============================================================ CH 5 — bridge */
+const BR_NP = 5000, BR_NS = 100;
+let brW;
+(function brGen(){
+  brW = new Float32Array(BR_NP * (BR_NS + 1));
+  const g = gaussGen(777), s = Math.sqrt(1 / BR_NS);
+  for(let p = 0; p < BR_NP; p++){
+    let v = 0; const base = p * (BR_NS + 1);
+    for(let i = 1; i <= BR_NS; i++){ v += s * g(); brW[base + i] = v; }
+  }
+})();
+const brPathsFig = fig('brPaths', 0.75, function(o){
+  const {ctx} = o;
+  ctx.clearRect(0, 0, o.w, o.h);
+  const M = mkMap(o, [38, 12, 12, 26], 0, 1, -3.2, 3.2);
+  frame(ctx, o, M, [0, 0.5, 1], [-2, 0, 2], 't →');
+  const t = +$('brT').value, it = Math.round(t * BR_NS);
+  clipPlot(ctx, o, M);
+  for(let p = 0; p < 60; p++){
+    const base = p * (BR_NS + 1);
+    // future: faint
+    ctx.strokeStyle = 'rgba(91,200,245,.10)'; ctx.lineWidth = 1; ctx.beginPath();
+    for(let i = it; i <= BR_NS; i++){
+      const x = M.X(i / BR_NS), y = M.Y(brW[base + i]);
+      if(i === it) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    // past: brighter
+    ctx.strokeStyle = p === 0 ? COL.path : 'rgba(91,200,245,.40)'; ctx.lineWidth = p === 0 ? 1.8 : 1; ctx.beginPath();
+    for(let i = 0; i <= it; i++){
+      const x = M.X(i / BR_NS), y = M.Y(brW[base + i]);
+      if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    dot(ctx, M.X(t), M.Y(brW[base + it]), 1.8, p === 0 ? COL.path : 'rgba(91,200,245,.85)');
+  }
+  lineAt(ctx, M.X(t), M.Y(-3.2), M.X(t), M.Y(3.2), 'rgba(233,237,246,.35)', 1, [3, 4]);
+  ctx.restore();
+  text(ctx, 'path view: 60 of 5000 walkers', M.pl + 8, M.pt + 11, COL.dim, 11.5);
+});
+const brDensFig = fig('brDens', 0.75, function(o){
+  const {ctx} = o;
+  ctx.clearRect(0, 0, o.w, o.h);
+  const t = +$('brT').value, it = Math.round(t * BR_NS), sd = Math.sqrt(t);
+  const XR = 3.5, NB = 57, binw = 2 * XR / NB;
+  const M = mkMap(o, [14, 14, 12, 26], -XR, XR, 0, 1);
+  const counts = new Float64Array(NB);
+  for(let p = 0; p < BR_NP; p++){
+    const v = brW[p * (BR_NS + 1) + it];
+    const k = Math.floor((v + XR) / binw);
+    if(k >= 0 && k < NB) counts[k]++;
+  }
+  const ymax = BR_NP * binw * normPdf(0, Math.sqrt(0.1)) * 1.08;
+  const Yc = c => M.pt + (1 - Math.min(1, c / ymax)) * (o.h - M.pt - M.pb);
+  // bars
+  ctx.fillStyle = 'rgba(91,200,245,.5)';
+  const bw = Math.max(1, (M.X(binw) - M.X(0)) - 1);
+  for(let k = 0; k < NB; k++){
+    if(!counts[k]) continue;
+    const cx = -XR + (k + 0.5) * binw;
+    ctx.fillRect(M.X(cx) - bw / 2, Yc(counts[k]), bw, Yc(0) - Yc(counts[k]));
+  }
+  // ghost pdfs at fixed times
+  for(const tg of [0.15, 0.45, 1]){
+    ctx.strokeStyle = 'rgba(126,224,163,.28)'; ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    for(let i = 0; i <= 140; i++){
+      const x = -XR + 2 * XR * i / 140;
+      const y = Yc(BR_NP * binw * normPdf(x, Math.sqrt(tg)));
+      if(i === 0) ctx.moveTo(M.X(x), y); else ctx.lineTo(M.X(x), y);
+    }
+    ctx.stroke();
+  }
+  // current pdf
+  ctx.strokeStyle = COL.law; ctx.lineWidth = 2.3;
+  ctx.beginPath();
+  for(let i = 0; i <= 160; i++){
+    const x = -XR + 2 * XR * i / 160;
+    const y = Yc(BR_NP * binw * normPdf(x, sd));
+    if(i === 0) ctx.moveTo(M.X(x), y); else ctx.lineTo(M.X(x), y);
+  }
+  ctx.stroke();
+  lineAt(ctx, M.X(-XR), Yc(0), M.X(XR), Yc(0), COL.axis, 1);
+  for(const xv of [-2, 0, 2]) text(ctx, String(xv), M.X(xv), o.h - M.pb + 12, COL.dim, 11, 'center');
+  text(ctx, 'cloud view: all 5000, right now', M.pl + 6, M.pt + 11, COL.dim, 11.5);
+  text(ctx, 'p(x,t) exact', M.X(sd * 1.1), Yc(BR_NP * binw * normPdf(sd * 1.1, sd)) - 10, COL.law, 11.5, 'left', true);
+  text(ctx, 'earlier times', M.X(-0.45), Yc(BR_NP * binw * normPdf(0, Math.sqrt(0.15))) + 1, 'rgba(126,224,163,.55)', 10.5, 'right');
+  // readout: fraction inside ±√t
+  let inside = 0;
+  for(let p = 0; p < BR_NP; p++){ if(Math.abs(brW[p * (BR_NS + 1) + it]) <= sd) inside++; }
+  $('brRead').innerHTML = 't = <b>' + fmt(t, 2) + '</b> · walkers inside ±√t (±' + fmt(sd, 2) + '): measured <b>' +
+    fmt(100 * inside / BR_NP, 1) + '%</b> · law says <b>68.3%</b> — at every t';
+});
+$('brT').addEventListener('input', () => { $('brTO').value = fmt(+$('brT').value, 2); brPathsFig.draw(); brDensFig.draw(); });
+
+/* ---------- go ---------- */
+sizeAll();
+})();
+</script>
+</body>
+</html>

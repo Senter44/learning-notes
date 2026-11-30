@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The framework &amp; estimation · System Design in Practice</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --mem:#5bc8f5; --cpu:#ffc94d; --conc:#ff7fb2; --abs:#c39bff;
+    --net:#ffa06e; --ok:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono:Consolas, Menlo, "Courier New", monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:170px; accent-color:var(--cpu); cursor:pointer}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text)}
+  pre.code{font-family:var(--mono); font-size:12.6px; line-height:1.6; background:var(--panel2);
+      border:1px solid var(--line); border-radius:9px; padding:13px 15px; overflow-x:auto; color:#cdd8ee; margin-top:10px}
+  pre.code .k{color:var(--conc)} pre.code .f{color:var(--mem)} pre.code .s{color:var(--ok)}
+  pre.code .c{color:var(--faint)} pre.code .n{color:var(--cpu)}
+  table{border-collapse:collapse; width:100%; font-size:13px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:6px 9px; text-align:center}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  td.l{text-align:left}
+  .tablewrap{overflow-x:auto}
+  .gatebtns{display:flex; gap:8px; flex-wrap:wrap}
+  .gatebtns button{background:var(--panel2); color:var(--dim); border:1px solid var(--line);
+      border-radius:8px; padding:6px 14px; font-size:13px; cursor:pointer}
+  .gatebtns button.on{color:var(--ink); background:var(--cpu); border-color:var(--cpu); font-weight:600}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:40ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ok)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 15px}
+  .card h3{font-size:14px; margin-bottom:6px}
+  .card p{font-size:13px; color:var(--dim); line-height:1.5}
+  .cards .card:nth-child(4){grid-column:1 / -1}
+  @media (max-width:860px){
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .cards .card:nth-child(4){grid-column:auto}
+  }
+  @media (max-width:520px){.cards{grid-template-columns:1fr}}
+  .trip{display:block; width:100%; max-width:640px; height:auto; margin:0 auto;
+      background:var(--panel2); border-radius:9px}
+
+section{scroll-margin-top:40px} .chapnum{pointer-events:none}
+#formats{scroll-margin-top:65px}
+a{color:var(--mem)} .pill a{color:var(--dim)} .figure svg{display:block;width:100%;background:var(--panel2);border-radius:9px}
+select,input[type=number]{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--slate);border-radius:6px;padding:5px 8px}
+select{max-width:100%} .gatebtns{margin:11px 0} .gatebtns button{min-height:34px}
+.ctl{flex-wrap:wrap} input[type=range]{max-width:100%} .inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px;margin:13px 0}
+.field{display:grid;align-content:start;gap:4px;color:var(--dim);font-size:12.5px}.field input{font-family:var(--mono);width:100%;min-width:0;border-color:var(--line);padding:7px}
+.split,.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+.metric,.example{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.metric b,.example b{display:block;color:var(--dim);font-size:12px;font-weight:500}
+.metric strong{display:block;font:600 21px var(--mono);color:var(--mem);margin:2px 0 4px}
+.metric small{display:block;color:var(--dim);font-size:12px;overflow-wrap:anywhere}
+.metric.driver{border-color:var(--cpu)}.metric.driver b,.metric.driver strong{color:var(--cpu)}
+.example p{font-size:14px;margin-top:5px} .how{margin-top:18px;font-size:13px;color:var(--dim)}
+.how b{color:var(--ok)} .practice{padding-left:24px;color:var(--dim);font-size:14.5px}.practice li{margin:8px 0}
+.readout{min-height:1.5em}.fighead h3{line-height:1.35}.figure:focus-within{border-color:rgba(200,215,255,.25)}
+:focus-visible{outline:2px solid var(--cpu);outline-offset:2px}.controls .play{min-height:34px}
+@media(max-width:560px){.hero-head{padding-top:32px}.split{grid-template-columns:1fr}.metric strong{font-size:17px}.results{gap:6px}.metric{padding:8px}.controls{gap:10px}.chapter{margin-top:44px} .inputs{grid-template-columns:repeat(2,minmax(0,1fr))}.credit{max-width:100%}}
+</style></head><body>
+<nav aria-label="Chapters"><div class="wrap"><a href="index.html">← <b>Practice</b> hub</a><a href="#rubric">Scorecard</a><a href="#formats">Interview formats</a><a href="#clock">Timeline</a><a href="#calculator">Calculator</a><a href="#funnel">Booking funnel</a><a href="#pressure">Pressure</a><a href="#pyramid">Senior pyramid</a><a href="#recap">Recap</a><a href="02-spotify-streaming.html">Streaming →</a></div></nav>
+<main>
+<header class="hero-head" id="top"><div class="kicker">System Design in Practice · lesson 01 of 04</div>
+<h1>The framework<br>&amp; estimation</h1>
+<p class="sub">Before you draw a database, ask what a person needs to do and what that action costs. A single track lookup returns a few fields. Playing the track moves megabytes. Which path would you design first?</p>
+<div class="figure"><div class="fighead"><h3>Follow one assumption into the architecture</h3><span class="credit">worked estimates</span></div>
+<svg id="briefPlot" role="img" aria-label="Selected workload, estimated pressure and design decision"></svg>
+<div class="gatebtns" id="briefCases" role="group" aria-label="Choose a worked design"></div>
+<p class="readout" id="briefNote" aria-live="polite"></p></div></header>
+<section class="chapter" id="rubric"><span class="chapnum" aria-hidden="true">1</span><div class="kicker">Chapter 1 · the interview</div>
+<h2>What does a strong answer sound like?</h2><p class="lead">Imagine a guest pressing Book twice on a slow connection. Five dimensions of an interview show up in how you discuss that single action. Pick one and listen for the evidence.</p>
+<div class="figure"><div class="fighead"><h3>Listen to two answers</h3><span class="credit">same booking prompt</span></div>
+<div class="gatebtns" id="dimensionChoices" role="group" aria-label="Scored dimension"></div>
+<svg id="rubricPlot" role="img" aria-label="Three actions that demonstrate the selected interview dimension"></svg>
+<div class="split" aria-live="polite"><div class="example"><b style="color:var(--ok)">Strong answer</b><p id="strong"></p></div><div class="example"><b style="color:var(--net)">Weak answer</b><p id="weak"></p></div></div>
+<p class="caption" id="listenFor"></p></div>
+<p class="how"><b>How to use</b> · Run this Node.js check against the outline of your answer. Each field holds a decision you could defend in a design review.</p>
+<pre class="code"><code>import assert from 'node:assert/strict';
+
+const decision = {
+  action: 'Confirm a stay across all requested nights',
+  promise: 'A confirmation consumes inventory for every night',
+  choice: 'Update dated inventory and insert the reservation in one transaction',
+  cost: 'Guests competing for the same dates can wait',
+  evidence: 'Measure lock waits and failed confirmations under contention'
+};
+for (const field of ['action', 'promise', 'choice', 'cost', 'evidence']) {
+  assert.ok(decision[field]?.trim(), `Explain ${field} before moving on`);
+}</code></pre>
+<div class="figure" id="formats"><div class="fighead"><h3>What kind of interview are you in?</h3><span class="credit">four ways to ask about playback</span></div>
+<p class="caption">The same music player can be a blank-sheet design, a slow production system, a project you shipped, or a question about caches. Pick the prompt to see what the interviewer can learn from your answer.</p>
+<div class="gatebtns" id="formatChoices" role="group" aria-label="Interview format"></div>
+<div aria-live="polite"><p class="readout"><b id="formatPrompt"></b></p>
+<div class="split"><div class="example"><b>What it tests</b><p id="formatSignal"></p></div><div class="example"><b>How to prepare</b><p id="formatPrep"></p></div></div>
+<p class="caption"><b>One way to open</b> · <span id="formatOpening"></span></p></div></div>
+<p class="how"><b>How to use</b> · Rehearse the existing-system format with a trace. Save this as <code>playback.mjs</code> and run <code>node playback.mjs</code>. These sample spans are consecutive, with no overlap. Replace them with measurements from one request.</p>
+<pre class="code"><code>const spans = [
+  { step: 'Authorize playback', ms: 18 },
+  { step: 'Look up the track', ms: 26 },
+  { step: 'Fetch the first audio bytes', ms: 280 }
+];
+const total = spans.reduce((sum, span) =&gt; sum + span.ms, 0);
+const longest = spans.reduce((a, b) =&gt; a.ms &gt;= b.ms ? a : b);
+process.stdout.write(`${longest.step}: ${longest.ms} of ${total} ms\n`);</code></pre>
+<p class="caption">One trace tells you where this listener waited. To decide whether caching would help, compare slow traces from edge hits and misses in the same region.</p></section>
+<section class="chapter" id="clock"><span class="chapnum" aria-hidden="true">2</span><div class="kicker">Chapter 2 · time management</div>
+<h2>Leave time to break your own design</h2><p class="lead">Reserve 5–10 minutes for requirements, 15–20 for data and API, about 15 for architecture, and 5–10 for bottlenecks. Use the remaining minutes to defend the trade-offs. This rehearsal spends a full hour.</p>
+<div class="figure"><div class="fighead"><h3>Scrub a design interview</h3><span class="credit">one possible schedule</span></div>
+<svg id="clockPlot" role="img" aria-label="Five proportional bands mark the interview phases and current minute"></svg>
+<div class="controls"><label class="ctl">Interview minute <input id="minute" type="range" min="0" max="60" value="0"><output id="minuteOut" for="minute"></output></label>
+<button class="play" id="clockPlay">▶ Play</button><button class="play" id="nextPhase">Next phase</button></div>
+<div class="example" style="margin-top:10px" aria-live="polite"><b id="phaseLabel"></b><p id="say"></p></div><p class="caption" id="handoff"></p></div>
+<p class="how"><b>How to use</b> · Give these budgets to a colleague timing your mock interview. Change one duration and the assertion catches an overbooked hour.</p>
+<pre class="code"><code>import assert from 'node:assert/strict';
+
+const minutes = [8, 18, 15, 10, 9];
+assert.equal(minutes.reduce((sum, n) =&gt; sum + n, 0), 60);
+let end = 0;
+for (const duration of minutes) {
+  const start = end;
+  end += duration;
+  process.stdout.write(`Use minutes ${start}–${end}\n`);
+}</code></pre></section>
+<section class="chapter" id="calculator"><span class="chapnum" aria-hidden="true">3</span><div class="kicker">Chapter 3 · capacity worksheet</div>
+<h2>Keep the units attached</h2><p class="lead">Queries per second (QPS) count individual read requests here. Transactions per second (TPS) count logical write operations. A booking transaction can contain several SQL statements. A payload size in bytes becomes bandwidth only after you multiply by events per second.</p>
+<div class="figure"><div class="fighead"><h3>Build a workload from its inputs</h3><span class="credit">decimal bytes · average day</span></div>
+<div class="gatebtns" id="calcCases" role="group" aria-label="Calculator preset"></div>
+<p class="caption" id="calcAssumptions"></p>
+<div class="inputs" id="fields"></div>
+<div class="controls"><button class="play" id="restore">Restore this preset</button><span class="ctl">Chart compares the average and peak write rates.</span></div>
+<p class="readout" id="calcStatus" role="status"></p>
+<svg id="ratePlot" role="img" aria-label="Average and peak write rates in transactions per second"></svg>
+<div class="results" id="calcResults"></div><p class="caption" id="calcMeaning"></p></div>
+<p class="how"><b>How to use</b> · Run this saved as <code>estimate.mjs</code> with Node. Change the replication factor and inspect which outputs change.</p>
+<pre class="code"><code>const secondsPerDay = 24 * 60 * 60;
+function writes(dailyUsers, actions, bytes, peak, replicas) {
+  const events = dailyUsers * actions;
+  const rawPerDay = events * bytes;
+  return {
+    writesPerSecond: events / secondsPerDay,
+    peakPerSecond: peak * events / secondsPerDay,
+    rawPerDay,
+    storedPerYear: rawPerDay * 365 * replicas
+  };
+}
+const estimate = writes(500_000_000, 20, 1_000, 4, 3);
+process.stdout.write(JSON.stringify(estimate, null, 2));</code></pre>
+<p class="caption">Annual storage assumes a constant arrival rate and a full year of retention. Indexes, compression, media attachments, backups, and protocol overhead can change the bill. Record those assumptions before using the worksheet for purchasing.</p></section>
+<section class="chapter" id="funnel"><span class="chapnum" aria-hidden="true">4</span><div class="kicker">Chapter 4 · independent estimates</div>
+<h2>Can two counts describe the same business?</h2><p class="lead">A visit is a session. A room-night is one room occupied for one night. Convert each anchor into completed bookings per second before comparing them. Here we assume one room per booking.</p>
+<div class="figure"><div class="fighead"><h3>Traffic funnel vs room-nights sold</h3><span class="credit">independent course anchors</span></div>
+<svg id="funnelPlot" role="img" aria-label="Daily visits, searches and completed bookings from the conversion funnel"></svg>
+<div class="controls"><label class="ctl">Visits that search <input id="searchPct" type="range" min="1" max="100" value="10"><output id="searchPctOut"></output></label>
+<label class="ctl">Searchers who book <input id="bookPct" type="range" min="1" max="100" value="10"><output id="bookPctOut"></output></label>
+<label class="ctl">Average stay <input id="nights" type="range" min="1" max="14" value="2"><output id="nightsOut"></output></label></div>
+<div class="split" aria-live="polite"><div class="metric"><b>Top-down · visit funnel</b><strong id="topRate"></strong><small id="topFormula"></small></div>
+<div class="metric"><b>Bottom-up · occupied nights</b><strong id="bottomRate"></strong><small id="bottomFormula"></small></div></div><p class="caption" id="funnelRead"></p></div>
+<p class="how"><b>How to use</b> · Change one assumption at a time. This compares the anchors and calculates the second conversion rate that would reconcile them.</p>
+<pre class="code"><code>const visitsPerDay = 500e6 / 30;
+const bookingsPerDay = 1.1e9 / 2 / 365;
+const searching = 0.10;
+const requiredConversion = bookingsPerDay / (visitsPerDay * searching);
+process.stdout.write(`Search to booking: ${(100 * requiredConversion).toFixed(1)}%\n`);</code></pre>
+<p class="caption">A disagreement is a question for the interviewer. Do the figures cover the same geography, time period, devices and repeat visits? Does one reservation contain several rooms? Any of those can change the denominator.</p></section>
+<section class="chapter" id="pressure"><span class="chapnum" aria-hidden="true">5</span><div class="kicker">Chapter 5 · dominant pressure</div>
+<h2>Which number changes the design?</h2><p class="lead">Take a working design and change one input. Watch the constrained path grow while a second path stays steady. Then name the measurement that would justify adding infrastructure.</p>
+<div class="figure"><div class="fighead"><h3>Put one assumption under pressure</h3><span class="credit">sensitivity experiment</span></div>
+<div class="gatebtns" id="stressCases" role="group" aria-label="Sensitivity workload"></div>
+<svg id="pressurePlot" role="img" aria-label="Baseline and projected pressure measured in the same units"></svg>
+<div class="controls"><label class="ctl"><span id="factorName"></span><input id="factor" type="range" min="1" max="10" value="2"><output id="factorOut"></output></label></div>
+<p class="readout" id="pressureRead" aria-live="polite"></p><p class="caption" id="pressureEvidence"></p></div>
+<p class="how"><b>How to use</b> · When forecasting CDN savings, use the fraction of <em>bytes</em> served at the edge. A hit on a tiny file counts less than a hit on a large one.</p>
+<pre class="code"><code>import assert from 'node:assert/strict';
+function originBytes(totalBytes, edgeByteHitRate) {
+  assert.ok(totalBytes &gt;= 0 &amp;&amp; edgeByteHitRate &gt;= 0 &amp;&amp; edgeByteHitRate &lt;= 1);
+  return totalBytes * (1 - edgeByteHitRate);
+}
+assert.equal(originBytes(2_000_000_000, 0.75), 500_000_000);</code></pre>
+<div class="bridge"><p class="big">“I would change this part first because this is the path that grows. Here is what I would measure.”</p></div></section>
+<section class="chapter" id="pyramid"><span class="chapnum" aria-hidden="true">6</span><div class="kicker">Chapter 6 · the senior pyramid</div>
+<h2>What do you need to know before writing the player?</h2>
+<p class="lead">At the end of the Spotify case, instructor Hayk Simonyan puts planning at the wide base of a pyramid. His argument is that mid-level engineers often invert it and start coding first, and that AI makes code-only skill cheaper. He offers this as a way to rehearse design judgment. The widths express emphasis, with no prescribed time budget or seniority score.</p>
+<div class="figure"><div class="fighead"><h3>Build a playback path from either end</h3><span class="credit">the instructor’s viewpoint</span></div>
+<div class="gatebtns" id="pyramidChoices" role="group" aria-label="Compare design starting points"></div>
+<svg id="pyramidPlot" role="img" aria-label="Planning, technology selection and coding shown as three layers"></svg>
+<p class="readout" id="pyramidRead" aria-live="polite"></p></div>
+<p class="lead"><b>Blueprint.</b> Agree on the playback startup target, estimate concurrent streams and byte rates, then draw the metadata and audio paths. <b>Technology.</b> Joins favor a relational catalog. Large audio files fit object storage. Repeated plays can justify an edge cache with an eviction policy such as LRU. <b>Code.</b> Implement the client’s first range request and check the response.</p>
+<p class="how"><b>How to use</b> · Save this probe as <code>first-chunk.mjs</code> and run <code>node first-chunk.mjs</code> with <code>PLAYBACK_URL</code> set to a valid signed media URL. It times one range fetch, including the full body of that range. A player also needs enough buffered audio and time to decode before a listener hears sound.</p>
+<pre class="code"><code>const started = performance.now();
+const response = await fetch(process.env.PLAYBACK_URL, {
+  headers: { Range: 'bytes=0-65535' }
+});
+if (response.status !== 206) {
+  await response.body?.cancel();
+  throw new Error(`Expected partial content, received ${response.status}`);
+}
+const chunk = await response.arrayBuffer();
+const elapsed = Math.round(performance.now() - started);
+process.stdout.write(`${chunk.byteLength} bytes in ${elapsed} ms\n`);</code></pre></section>
+<section class="chapter" id="recap"><div class="kicker">Recap</div><h2>What you can now say out loud</h2>
+<ul class="clean"><li>I can state the action a user must complete and the guarantee it requires.</li>
+<li>I can budget time for a failure case before my interview ends.</li><li>I divide a daily event count by the seconds in a day to find its average rate.</li><li>I distinguish a catalog’s total size, its daily growth, and its delivery bandwidth.</li><li>I can explain why traffic and business estimates disagree and which denominator to check.</li><li>I can tie an architectural choice to a measured bottleneck and name its cost.</li>
+<li>I can prepare for a blank-sheet design, a production bottleneck, a project walkthrough, or a conceptual question by choosing the evidence each one calls for.</li>
+<li>I can explain which requirement and estimate led me to a storage or caching choice, then name the piece of code that tests it.</li></ul>
+<h3 style="margin-top:20px">Hands-on exercises</h3><ol class="practice"><li>Set the timeline to the start of the architecture phase. Walk a booking read and write out loud, including the place that makes the final decision.</li>
+<li>Load WhatsApp in the calculator. Predict which outputs will change when you double the replication factor or halve the active connections. Test each prediction separately.</li>
+<li>Keep the booking funnel’s search rate at ten percent. Change the second conversion rate until the two estimates nearly agree. Write down one reason the required conversion might be implausible.</li>
+<li>Pick a feature you know. Give an opening sentence for each interview format. For the bottleneck prompt, name a measurement that could rule out your first hypothesis.</li>
+<li>Flip the pyramid to code first. Suppose your player already downloads a whole file. Switch back to blueprint first and explain which user requirement would justify a range request. Choose a measurement to test that decision.</li></ol>
+<div class="footer"><span class="pill"><a href="index.html">← Practice hub</a></span><span class="pill"><a href="../stage14-system-design.html">Stage 14 · System design</a></span><span class="pill"><a href="../stage15-performance.html">Stage 15 · Performance</a></span><span class="pill"><a href="02-spotify-streaming.html">Spotify-like streaming →</a></span><span class="pill">self-contained · works offline</span></div></section>
+</main>
+<script>
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const DAY = 24 * 60 * 60;
+  const YEAR = 365;
+  const MONTH = 30;
+  const number = (n, digits = 2) => n.toLocaleString('en-US', {maximumFractionDigits: digits});
+  function compact(n) {
+    for (const [scale, suffix] of [[1e9,'B'],[1e6,'M'],[1e3,'K']]) {
+      if (n >= scale) return number(n / scale, 2) + suffix;
+    }
+    return number(n, n > 0 && n < 1 ? 4 : 2);
+  }
+  function bytes(n) {
+    const units = ['B','KB','MB','GB','TB','PB','EB'];
+    let power = 0;
+    while (n >= 1000 && power < units.length - 1) { n /= 1000; power++; }
+    return number(n, 3) + ' ' + units[power];
+  }
+  const palette = Object.fromEntries(['cpu','mem','ok','abs','conc','net','err','slate','dim','line','text','panel','panel2'].map(name =>
+    [name, getComputedStyle(document.documentElement).getPropertyValue('--' + name).trim()]));
+  function node(tag, attributes, label) {
+    const el = document.createElementNS(svgNS, tag);
+    for (const [key, value] of Object.entries(attributes)) el.setAttribute(key, value);
+    if (label !== undefined) el.textContent = label;
+    return el;
+  }
+  function svgLabel(svg, x, y, words, color, size = 13, bold = false, align = 'start') {
+    svg.append(node('text', {x, y, fill:palette[color], 'font-size':size, 'font-weight':bold ? 650 : 400,
+      'text-anchor':align, 'dominant-baseline':'middle'}, words));
+  }
+  function chart(svg, height, description) {
+    const width = Math.max(200, svg.clientWidth);
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.style.height = height + 'px';
+    svg.setAttribute('aria-label', description);
+    svg.replaceChildren();
+    return width;
+  }
+  function route(svg, steps) {
+    const compactLayout = svg.clientWidth < 610;
+    const width = chart(svg, compactLayout ? 188 : 130, steps.map(step => step[0] + ': ' + step[1]).join('. '));
+    const colors = ['mem','cpu','ok'];
+    const gap = compactLayout ? 0 : 24;
+    const cell = (width - 36 - gap * 2) / 3;
+    steps.forEach(([heading, value], i) => {
+      const x = compactLayout ? 22 : 18 + i * (cell + gap);
+      const y = compactLayout ? 11 + i * 59 : 19;
+      const w = compactLayout ? width - 44 : cell;
+      const h = compactLayout ? 48 : 88;
+      svg.append(node('rect', {x,y,width:w,height:h,rx:8,fill:palette.panel,stroke:palette.line}));
+      svg.append(node('rect', {x:x+1,y:y+9,width:3,height:h-18,rx:1,fill:palette[colors[i]]}));
+      svgLabel(svg,x+13,y+(compactLayout?14:25),heading,'dim',11);
+      svgLabel(svg,x+13,y+(compactLayout?34:54),value,colors[i],compactLayout ? 15 : 16,true);
+      if(i < steps.length - 1) svgLabel(svg,compactLayout ? width/2 : x+w+gap/2,compactLayout ? y+h+5 : y+h/2,compactLayout ? '↓':'→','slate',13,true,'middle');
+    });
+  }
+  function bars(svg, entries, formatter) {
+    const width = chart(svg, entries.length * 54 + 18, entries.map(row => row[0]+' '+formatter(row[1])).join('. '));
+    const max = Math.max(...entries.map(row => row[1]), Number.EPSILON);
+    const extent = width - 32;
+    entries.forEach(([name, amount, color], i) => {
+      const y = 23 + i * 54;
+      svgLabel(svg,16,y,name,'text',13,true);
+      svgLabel(svg,width-16,y,formatter(amount),color,13,true,'end');
+      svg.append(node('rect',{x:16,y:y+11,width:extent,height:8,rx:4,fill:palette.line}));
+      svg.append(node('rect',{x:16,y:y+11,width:extent*amount/max,height:8,rx:4,fill:palette[color]}));
+    });
+  }
+  function choices(parent, items, handler) {
+    const buttons = items.map(([key, title]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = title;
+      b.dataset.key = key;
+      b.addEventListener('click', () => { mark(key); handler(key); });
+      parent.append(b);
+      return b;
+    });
+    function mark(key) {
+      buttons.forEach(b => {
+        const on = b.dataset.key === key;
+        b.classList.toggle('on',on);
+        b.setAttribute('aria-pressed',String(on));
+      });
+    }
+    mark(items[0][0]);
+  }
+  const formats = [
+    {
+      name:'Whiteboard design', prompt:'“Design a music player from scratch.”',
+      signal:'Can you turn an open-ended system or feature into a workable design, explain the trade-offs and agree on scope?',
+      prep:'Practice on a blank board. Pick a core action, estimate its busiest path, then trace one request and one failure.',
+      opening:'“Who is listening, and how soon after pressing Play should they hear the track?”'
+    }, {
+      name:'Existing infrastructure', prompt:'“Our player starts slowly at peak time. What would you change?”',
+      signal:'Can you locate a bottleneck in the company’s existing system and propose a fix that fits its constraints?',
+      prep:'Practice reading a latency trace and a traffic graph. Bring two competing explanations, a way to distinguish them, and a metric to check after a change.',
+      opening:'“Can we split the wait between metadata lookup and the first audio bytes, then compare edge hits with misses?”'
+    }, {
+      name:'Past projects', prompt:'“Walk me through the playback feature your team shipped.”',
+      signal:'Do you understand the architecture you worked on, your own contribution and the consequences of the decisions?',
+      prep:'Redraw a real project from memory. Trace one request and mark your decision, an alternative, and what you observed after release.',
+      opening:'“Here is the path from Play to the first sound. I owned the lookup on that path. Let me show you why we changed it.”'
+    }, {
+      name:'Conceptual depth', prompt:'“What happens to a track in an LRU cache when a listener replays it?”',
+      signal:'Can you explain the mechanism precisely and identify the conditions under which it helps or breaks down?',
+      prep:'Work through a tiny example by hand. Change one assumption and predict the outcome before naming the general rule.',
+      opening:'“An LRU hit moves the track to the most-recent end. Let’s fill the cache, replay an old track, and see which track leaves next.”'
+    }
+  ];
+  function showFormat(key) {
+    const {prompt,signal,prep,opening} = formats.find(format => format.name === key);
+    $('formatPrompt').textContent = prompt;
+    $('formatSignal').textContent = signal;
+    $('formatPrep').textContent = prep;
+    $('formatOpening').textContent = opening;
+  }
+  choices($('formatChoices'), formats.map(({name}) => [name,name]), showFormat);
+  showFormat(formats[0].name);
+
+  let blueprintFirst = true;
+  function drawPyramid() {
+    const svg = $('pyramidPlot');
+    const layers = [['Coding','ok'],['Technology','cpu'],['Blueprint','mem']];
+    const width = chart(svg,180,blueprintFirst ?
+      'Upright pyramid. Start at the wide blueprint base, select technology, then code at the narrow tip.' :
+      'Inverted pyramid. Start with coding at the wide top, then select technology, leaving a narrow blueprint at the bottom.');
+    const half = Math.min((width - 152) / 2, 190);
+    const center = (width - 104) / 2;
+    const step = 50;
+    const extent = edge => half * (blueprintFirst ? edge : layers.length - edge) / layers.length;
+    layers.forEach(([label,color],i) => {
+      const y = 15 + i * step;
+      const top = extent(i);
+      const bottom = extent(i+1);
+      svg.append(node('polygon',{points:[[center-top,y],[center+top,y],[center+bottom,y+step],[center-bottom,y+step]].map(p=>p.join(',')).join(' '),fill:palette[color],stroke:palette.panel2,'stroke-width':2}));
+      const middleY = y + step / 2;
+      const labelX = center + half + 12;
+      svg.append(node('line',{x1:center+(top+bottom)/2+2,y1:middleY,x2:labelX-4,y2:middleY,stroke:palette.slate}));
+      svgLabel(svg,labelX,middleY,label,'text',14,true);
+    });
+    $('pyramidRead').textContent = blueprintFirst ?
+      'Start at the base. A listener wants sound quickly. Estimate the audio bytes, choose an edge and a range size, then implement the request.' :
+      'Start at the wide top. A working download button can still make the listener wait for the entire file. Measuring startup delay brings the missing requirement back into view.';
+  }
+  choices($('pyramidChoices'),[['blueprint','Blueprint first'],['code','Code first · invert']],key=>{
+    blueprintFirst = key === 'blueprint';
+    drawPyramid();
+  });
+  // Each input has an explicit unit. Controls added to fill gaps in the course
+  // are identified as illustrative beside the relevant preset.
+  const shared = {
+    peak:['Peak / average factor',4,1,1000],
+    replicas:['Stored copies (incl. primary)',1,1,100]
+  };
+  const presets = {
+    music: {
+      name:'Spotify', fields:{
+        users:['Registered users',500_000,0,1e12],active:['Active per day (%)',40,0,100],
+        actions:['Plays / active user / day',4,0,1e6],size:['Audio bytes / song',3_000_000,1,1e10],
+        catalog:['Songs in catalog',30_000_000,0,1e12],meta:['Metadata bytes / song',100,1,1e8],
+        uploads:['New songs / day',10_000,0,1e9],...shared},
+      assumptions:'The course anchors the catalog, audio size, metadata, and registered users. Active share, complete plays, new uploads, and peak load are editable examples. Each play starts one metadata lookup.',
+      meaning:'The catalog is a stock of bytes already stored. Uploads add new bytes each day. Plays consume egress on every listen, including repeat listens of the same song.'
+    },
+    booking: {
+      name:'Booking', fields:{
+        visits:['Visits / month',500_000_000,0,1e13],actions:['Backend reads / visit',5,0,1e6],
+        roomNights:['Room-nights / year',1_100_000_000,0,1e14],stay:['Nights / reservation',2,1,365],
+        size:['Bytes / reservation',1000,1,1e8],reply:['Bytes / read response',4000,1,1e8],...shared},
+      assumptions:'Use monthly visits for reads and annual room-nights for bookings. Assume one room per reservation, a thirty-day traffic month, and steady activity. Response size, reservation size, and peak factor are illustrations.',
+      meaning:'Even a low booking rate can produce a race when everyone wants the same hotel and date. The inventory invariant determines where the transaction commits.'
+    },
+    chat: {
+      name:'WhatsApp', fields:{
+        users:['Daily active users',500_000_000,0,1e12],actions:['Messages / user / day',20,0,1e6],
+        size:['Bytes / message',1000,1,1e9],history:['History reads / user / day',1,0,1e5],
+        connections:['Concurrent connections',50_000_000,0,1e12],stream:['Bytes / connection / s',10_000,0,1e9],...shared},
+      assumptions:'The course supplies daily users, sends, message size, simultaneous connections, and bytes per connection per second. The history-read frequency is illustrative. The connection envelope includes traffic beyond stored text messages.',
+      meaning:'Averaging message inserts predicts storage arrivals. Multiplying active connections by their traffic gives a separate network envelope. The two calculations describe different work.'
+    }
+  };
+  const caseChoices = Object.entries(presets).map(([key, spec]) => [key,spec.name]);
+  const defaults = key => Object.fromEntries(Object.entries(presets[key].fields).map(([name, spec]) => [name,spec[1]]));
+  const working = Object.fromEntries(caseChoices.map(([key]) => [key,defaults(key)]));
+  function model(caseKey, v) {
+    if (caseKey === 'music') {
+      const plays = v.users * v.active / 100 * v.actions;
+      return {reads:plays / DAY, writes:v.uploads / DAY, daily:v.uploads * (v.size + v.meta), bandwidth:plays * v.size / DAY,
+        catalog:v.catalog*v.size, catalogMeta:v.catalog*v.meta,
+        readFormula:'users × active % × plays ÷ seconds/day', writeFormula:'uploads per day ÷ seconds/day',
+        dailyFormula:'uploads × (audio + metadata bytes)', netFormula:'complete plays/day × song bytes ÷ seconds/day'};
+    }
+    if (caseKey === 'booking') {
+      const bookings = v.roomNights / v.stay / YEAR;
+      const reads = v.visits / MONTH * v.actions / DAY;
+      return {reads, writes:bookings / DAY, daily:bookings*v.size, bandwidth:reads*v.reply,
+        readFormula:'visits/month ÷ days/month × reads/visit ÷ seconds/day',writeFormula:'room-nights/year ÷ stay ÷ days/year ÷ seconds/day',
+        dailyFormula:'daily reservations × bytes per reservation',netFormula:'average read QPS × response bytes'};
+    }
+    const messages = v.users * v.actions;
+    return {reads:v.users*v.history/DAY, writes:messages/DAY, daily:messages*v.size, bandwidth:v.connections*v.stream,
+      readFormula:'DAU × history reads ÷ seconds/day', writeFormula:'DAU × sends ÷ seconds/day',
+      dailyFormula:'DAU × sends × bytes/message', netFormula:'concurrent connections × bytes/connection/s'};
+  }
+  let briefKey = 'music';
+  function drawBrief() {
+    const v = defaults(briefKey);
+    const m = model(briefKey,v);
+    const cards = {
+      music:()=>[['Catalog',compact(v.catalog)+' tracks'],['Raw audio',bytes(m.catalog)],['Delivery','Blob storage + CDN']],
+      booking:()=>[['Checkout','Confirm a stay'],['Avg. writes',compact(m.writes)+' TPS'],['Decision','Atomic inventory']],
+      chat:()=>[['Traffic',compact(v.users)+' daily users'],['Avg. writes',compact(m.writes)+'/s'],['Decision','Partition the log']]
+    };
+    route($('briefPlot'),cards[briefKey]());
+    $('briefNote').textContent = {
+      music:'An API can authorize each play. The listener can fetch the audio directly, leaving the API free for the next lookup.',
+      booking:'Two people can still collide on the last room at modest write rates. Put the availability decision and reservation in one transaction.',
+      chat:'Many small messages arrive every second, including for offline users. Split the durable write from the live delivery.'
+    }[briefKey];
+  }
+  choices($('briefCases'),caseChoices,key=>{briefKey=key;drawBrief();});
+  const dimensions = {
+    Communication:{steps:['Ask','Confirm','Check back'],strong:'“If the guest times out, should trying again return the original reservation? Is that the guarantee you care about?”',weak:'“I know a booking app. I’ll start drawing.”',listen:'The interviewer can correct the promise before you choose a store.'},
+    Structure:{steps:['User action','Data contract','Request path'],strong:'“First I’ll define a stay and its inventory rows. Then I’ll trace search and checkout separately.”',weak:'“We’ll need Kafka. There will also be hotels, probably Redis, and a payment screen.”',listen:'The order lets a colleague tell which parts of the design still need attention.'},
+    Judgment:{steps:['Requirement','Choice','Trade-off'],strong:'“Payment confirmation needs one committed reservation. A local transaction makes that easy, but one hot date can queue.”',weak:'“Postgres is always the best database for bookings.”',listen:'Look for the link between a guarantee, the mechanism that provides it, and its price.'},
+    Depth:{steps:['Fail a request','Trace its retry','Check the state'],strong:'“Suppose the commit succeeds and the reply is lost. Reuse the request key so the retry returns the existing reservation.”',weak:'“Retry failures three times and alert the team.”',listen:'The strong answer predicts what is already durable when the failure occurs.'},
+    Time:{steps:['Budget','Checkpoint','Summarize'],strong:'“We have time to walk the race. I’ll park loyalty points and leave the final minutes for trade-offs.”',weak:'“Let me finish every field in the hotel schema before we discuss checkout.”',listen:'A checkpoint conserves time for the core invariant and a failure drill.'}
+  };
+  let dimensionKey = 'Communication';
+  function drawRubric() {
+    const selected = dimensions[dimensionKey];
+    route($('rubricPlot'),selected.steps.map((value,i)=>[['First','Then','Finally'][i],value]));
+    $('strong').textContent=selected.strong;
+    $('weak').textContent=selected.weak;
+    $('listenFor').textContent=selected.listen;
+  }
+  choices($('dimensionChoices'),Object.keys(dimensions).map(k=>[k,k]),key=>{dimensionKey=key;drawRubric();});
+  const phases = [
+    {name:'Requirements',duration:8,shade:'mem',cues:['“Who books rooms, and what would make a confirmation wrong?”','“Which actions are in scope? Can search lag, and how quickly must checkout answer?”','“Can we use annual room-nights and monthly visits as our two anchors?”'],handoff:'Agree on the essential action and one measurable target.'},
+    {name:'Data + API',duration:18,shade:'abs',cues:['“The key for inventory is hotel, room type, and date. A stay touches every night before checkout.”','“I’ll give the booking attempt a stable client key. A retry needs to return the same outcome.”','“Let’s specify pagination, error responses, and the index behind the hotel lookup.”'],handoff:'Show the API contract and which data must change together.'},
+    {name:'Architecture',duration:15,shade:'cpu',cues:['“I’ll trace a search from the client through the service to an index.”','“Now I’ll trace a booking through the primary. A stale search result cannot authorize the sale.”','“A committed inventory change also feeds a consumer that refreshes the search view.”'],handoff:'Walk one read and one write. Steps two and three can be swapped when that makes the interaction clearer.'},
+    {name:'Bottlenecks',duration:10,shade:'net',cues:['“Which queue grows if one city hosts a concert? I’d measure lock wait times by hotel.”','“If the search consumer stops, lag rises. Booking can still consult the primary.”','“I’d alert on checkout errors and tail latency, and rehearse a database failover.”'],handoff:'Name a failure, its user-visible effect, and the signal that detects it.'},
+    {name:'Wrap-up',duration:9,shade:'ok',cues:['“The index gives fast discovery. The primary decides who owns the last room.”','“We accept stale search results to keep the availability guarantee local to checkout.”','“At ten times the traffic I’d measure hot dates and queue lag before choosing a shard key.”'],handoff:'End with the trade-off and the next piece of evidence you need.'}
+  ];
+  let elapsed=0;
+  for(const phase of phases){phase.start=elapsed;elapsed+=phase.duration;phase.end=elapsed;}
+  const minute=$('minute');
+  minute.max=elapsed;
+  let clockTimer;
+  function stopClock(){
+    clearInterval(clockTimer);clockTimer=undefined;
+    $('clockPlay').textContent='▶ Play';
+    $('clockPlay').setAttribute('aria-pressed','false');
+  }
+  function drawClock(){
+    const t=Number(minute.value);
+    const i=phases.findIndex(p=>t<p.end);
+    const phase=phases[i<0?phases.length-1:i];
+    const width=chart($('clockPlot'),96,`Minute ${t} of ${elapsed}. ${phase.name}, minutes ${phase.start} to ${phase.end}.`);
+    const left=18,span=width-36;
+    phases.forEach((p,j)=>{
+      const x=left+span*p.start/elapsed;
+      const w=span*p.duration/elapsed;
+      $('clockPlot').append(node('rect',{x,y:37,width:w-2,height:26,rx:4,fill:palette[p.shade],opacity:p===phase?1:0.62}));
+      svgLabel($('clockPlot'),x+w/2,50,width>585?p.name:String(j+1),'panel2',width>585?12:11,true,'middle');
+    });
+    const x=left+span*t/elapsed;
+    $('clockPlot').append(node('path',{d:`M ${x-4} 24 l 8 0 l -4 8 z`,fill:palette.text}));
+    for(const p of [0,elapsed/2,elapsed]) svgLabel($('clockPlot'),left+span*p/elapsed,78,number(p)+'m','dim',11,false,'middle');
+    $('minuteOut').textContent=number(t)+' min';
+    $('phaseLabel').textContent=phase.name+' · minutes '+phase.start+'–'+phase.end;
+    const cue=Math.min(phase.cues.length-1,Math.floor((t-phase.start)/phase.duration*phase.cues.length));
+    $('say').textContent=phase.cues[cue];
+    $('handoff').textContent=phase.handoff;
+  }
+  minute.addEventListener('input',()=>{stopClock();drawClock();});
+  $('nextPhase').addEventListener('click',()=>{
+    stopClock();
+    minute.value=phases.find(p=>p.start>Number(minute.value))?.start ?? (Number(minute.value)<elapsed?elapsed:0);
+    drawClock();
+  });
+  $('clockPlay').addEventListener('click',()=>{
+    if(clockTimer){stopClock();return;}
+    if(Number(minute.value)===elapsed)minute.value=0;
+    drawClock();
+    $('clockPlay').textContent='Ⅱ Pause';
+    $('clockPlay').setAttribute('aria-pressed','true');
+    clockTimer=setInterval(()=>{
+      minute.value=Number(minute.value)+1;drawClock();
+      if(Number(minute.value)>=elapsed)stopClock();
+    },650);
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopClock();});
+  let calcKey='music';
+  function metric(label,value,formula) {
+    const el=document.createElement('div');
+    el.className='metric';
+    for(const [tag,content] of [['b',label],['strong',value],['small',formula]]){
+      const child=document.createElement(tag);
+      child.textContent=content;
+      el.append(child);
+    }
+    return el;
+  }
+  function drawCalc() {
+    const fields=Array.from($('fields').querySelectorAll('input'));
+    const invalid=fields.find(input=>!input.validity.valid || !Number.isFinite(input.valueAsNumber));
+    fields.forEach(input=>input.setAttribute('aria-invalid', String(!input.validity.valid)));
+    if(invalid){
+      $('calcStatus').textContent='Check '+presets[calcKey].fields[invalid.name][0]+'. Enter a value from '+number(Number(invalid.min))+' to '+number(Number(invalid.max))+'.';
+      $('calcResults').replaceChildren();
+      chart($('ratePlot'),20,'Waiting for a valid input');
+      $('calcMeaning').textContent='';
+      return;
+    }
+    const v=Object.fromEntries(fields.map(input=>[input.name,input.valueAsNumber]));
+    working[calcKey]=v;
+    const m=model(calcKey,v);
+    const peakWrites=m.writes*v.peak;
+    const data=[
+      ['Read queries · average',compact(m.reads)+' QPS',m.readFormula],
+      ['Write transactions · average',compact(m.writes)+' TPS',m.writeFormula],
+      ['Read queries · peak',compact(m.reads*v.peak)+' QPS','average read QPS × peak factor'],
+      ['Write transactions · peak',compact(peakWrites)+' TPS','average write TPS × peak factor'],
+      ['New raw storage / day',bytes(m.daily),m.dailyFormula],
+      ['New raw storage / year',bytes(m.daily*YEAR),'raw bytes/day × days/year'],
+      ['Stored growth / day',bytes(m.daily*v.replicas),'raw bytes/day × copies'],
+      ['Stored growth / year',bytes(m.daily*YEAR*v.replicas),'raw bytes/day × days/year × copies'],
+      ['Payload bandwidth',bytes(m.bandwidth)+'/s',m.netFormula]
+    ];
+    if(calcKey==='music') data.unshift(
+      ['Audio catalog · raw',bytes(m.catalog),'songs × audio bytes/song'],
+      ['Catalog metadata · raw',bytes(m.catalogMeta),'songs × metadata bytes/song'],
+      ['Audio catalog · replicated',bytes(m.catalog*v.replicas),'raw audio catalog × stored copies']
+    );
+    const driverLabel={music:'Audio catalog · raw',booking:'Read queries · average',chat:'Write transactions · average'}[calcKey];
+    const driverIndex=data.findIndex(([label])=>label===driverLabel);
+    const [[label,value,formula]]=data.splice(driverIndex,1);
+    const driverCard=metric('Design driver · '+label,value,formula);
+    driverCard.classList.add('driver');
+    $('calcResults').replaceChildren(driverCard,...data.map(row=>metric(...row)));
+    bars($('ratePlot'),[['Average',m.writes,'mem'],['Peak',peakWrites,'cpu']],n=>compact(n)+' TPS');
+    $('calcMeaning').textContent=presets[calcKey].meaning;
+    $('calcStatus').textContent='Using '+number(DAY)+' seconds/day and '+YEAR+' days/year. '+(calcKey==='booking'?'Monthly traffic uses '+MONTH+' days.':'Peak load scales rates. Stored copies scale disk space.');
+  }
+  function loadCalc(key) {
+    calcKey=key;
+    $('calcAssumptions').textContent=presets[key].assumptions;
+    const fields=Object.entries(presets[key].fields).map(([name,[title,initial,min,max]])=>{
+      const label=document.createElement('label');
+      label.className='field';
+      label.append(title);
+      const input=document.createElement('input');
+      input.name=name; input.type='number'; input.min=min; input.max=max;
+      input.step=['users','catalog','connections','replicas'].includes(name)?'1':'any';
+      input.value=working[key][name] ?? initial;
+      input.required=true;
+      input.addEventListener('input',drawCalc);
+      label.append(input);
+      return label;
+    });
+    $('fields').replaceChildren(...fields);
+    drawCalc();
+  }
+  choices($('calcCases'),caseChoices,loadCalc);
+  $('restore').addEventListener('click',()=>{working[calcKey]=defaults(calcKey);loadCalc(calcKey);});
+  function drawFunnel(){
+    const v=defaults('booking');
+    const visitDay=v.visits/MONTH;
+    const searchShare=Number($('searchPct').value)/100;
+    const bookShare=Number($('bookPct').value)/100;
+    const nights=Number($('nights').value);
+    const searches=visitDay*searchShare,completed=searches*bookShare;
+    const bottom=v.roomNights/nights/YEAR/DAY;
+    const top=completed/DAY;
+    $('searchPctOut').textContent=number(searchShare*100)+'%';
+    $('bookPctOut').textContent=number(bookShare*100)+'%';
+    $('nightsOut').textContent=number(nights)+' nights';
+    bars($('funnelPlot'),[['Visits',visitDay,'mem'],['Searchers',searches,'cpu'],['Bookings',completed,'ok']],n=>compact(n)+'/day');
+    $('topRate').textContent=number(top)+' TPS';
+    $('bottomRate').textContent=number(bottom)+' TPS';
+    $('topFormula').textContent=compact(v.visits)+' ÷ '+MONTH+' × '+number(searchShare*100)+'% × '+number(bookShare*100)+'% ÷ '+number(DAY);
+    $('bottomFormula').textContent=compact(v.roomNights)+' ÷ '+nights+' ÷ '+YEAR+' ÷ '+number(DAY);
+    const ratio=Math.max(top,bottom)/Math.min(top,bottom);
+    const needed=bottom*DAY/searches*100;
+    const spread=ratio<1.05?'The estimates are within five percent.':'The '+(top<bottom?'business':'traffic')+' estimate is '+number(ratio)+'× the other.';
+    $('funnelRead').textContent=spread+' With this many searches and this length of stay, the business count needs '+number(needed,1)+'% of searchers to book.'+(needed>100?' That exceeds the available searchers. Revisit the anchors.':'');
+  }
+  for(const id of ['searchPct','bookPct','nights']) $(id).addEventListener('input',drawFunnel);
+  let stressKey='music';
+  function drawStress(){
+    const factor=Number($('factor').value);
+    const v=defaults(stressKey);
+    const m=model(stressKey,v);
+    let load,format,knob,observation,evidence;
+    if(stressKey==='music'){
+      load=m.catalog;format=bytes;knob='Song size';
+      observation='At the same song count, the audio catalog grows to '+bytes(load*factor)+'. Descriptive metadata still occupies '+bytes(m.catalogMeta)+'.';
+      evidence='Measure bytes leaving the origin per listening hour and the share of those bytes an edge can serve. More API replicas would leave both figures unchanged.';
+    }else if(stressKey==='booking'){
+      load=m.reads;format=n=>compact(n)+' QPS';knob='Visit volume';
+      observation='Holding sold room-nights fixed, increasing visits raises read traffic to '+format(load*factor)+'. Booking stays at '+number(m.writes)+' TPS.';
+      evidence='Inspect query plans and p95 search latency. A single well-configured Postgres instance can serve around a thousand simple queries per second. Fuzzy, ranked, geographic searches give a separate index a job worth doing.';
+    }else{
+      load=m.writes;format=n=>compact(n)+' TPS';knob='Messages per active user';
+      observation='With the same active users, sends rise to '+format(load*factor)+'. At the assumed connection count and byte rate the separate network envelope remains '+bytes(m.bandwidth)+'/s.';
+      evidence='Watch the age of the oldest unprocessed message and the busiest partition. Adding consumers helps only while partitions and the storage layer can absorb the additional work.';
+    }
+    $('factorName').textContent=knob;
+    $('factorOut').textContent=number(factor)+'×';
+    bars($('pressurePlot'),[['Course baseline',load,'mem'],['Changed workload',load*factor,'cpu']],format);
+    $('pressureRead').textContent=observation;
+    $('pressureEvidence').textContent=evidence;
+  }
+  choices($('stressCases'),caseChoices,key=>{stressKey=key;drawStress();});
+  $('factor').addEventListener('input',drawStress);
+  function drawAll(){drawBrief();drawRubric();drawClock();drawCalc();drawFunnel();drawStress();drawPyramid();}
+  loadCalc('music');
+  stopClock();
+  drawAll();
+  let resizeFrame=0;
+  window.addEventListener('resize',()=>{
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame=requestAnimationFrame(drawAll);
+  });
+})();
+</script></body></html>

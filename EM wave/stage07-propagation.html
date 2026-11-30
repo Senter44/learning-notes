@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 7 · Wave propagation — the wave meets matter</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --efield:#ffc94d; --bfield:#5bc8f5; --plus:#ffa06e; --minus:#8fa3c8;
+    --flow:#7ee0a3; --med:#c39bff; --force:#ff7fb2;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  .kicker .swatch{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:baseline}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  em.m{font-family:var(--serif); font-style:italic}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media (max-width:740px){ .duo{grid-template-columns:1fr} }
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--force); cursor:pointer}
+  input[type=range].t-e{accent-color:var(--efield)} input[type=range].t-b{accent-color:var(--bfield)}
+  input[type=range].t-flow{accent-color:var(--flow)} input[type=range].t-med{accent-color:var(--med)}
+  input[type=range].t-plus{accent-color:var(--plus)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .formula{font-family:var(--serif); font-size:clamp(19px,3vw,25px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .formula sup{font-size:.62em} .formula sub{font-size:.62em}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-e{color:var(--efield)} .c-b{color:var(--bfield)} .c-plus{color:var(--plus)}
+  .c-minus{color:var(--minus)} .c-flow{color:var(--flow)} .c-med{color:var(--med)} .c-force{color:var(--force)}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  .tablewrap{overflow-x:auto}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:36ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--flow)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
+  .legend span::before{content:"●"; margin-right:6px}
+  .lg-e::before{color:var(--efield)} .lg-b::before{color:var(--bfield)} .lg-flow::before{color:var(--flow)}
+  .lg-med::before{color:var(--med)} .lg-force::before{color:var(--force)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>EM</b>&nbsp;hub</a>
+  <a href="stage06-em-waves.html">←&nbsp;Stage&nbsp;6</a>
+  <a href="#why">Why care</a>
+  <a href="#warmup">Warm-up</a>
+  <a href="#ch1"><b>1</b>&nbsp;Snell</a>
+  <a href="#ch2"><b>2</b>&nbsp;Why it bends</a>
+  <a href="#ch3"><b>3</b>&nbsp;Brewster</a>
+  <a href="#ch4"><b>4</b>&nbsp;Conductors</a>
+  <a href="#ch5"><b>5</b>&nbsp;Plasma</a>
+  <a href="#recap">Recap</a>
+  <a href="stage08-transmission-lines.html">Stage&nbsp;8&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">EM wave path · stage 7 of 13</div>
+  <h1>Propagation:<br>the wave meets matter</h1>
+  <p class="sub">Four kinds of stuff, four fates. <b>Dielectrics</b> slow the wave (n = √ε_r) and bend it.
+  <b>Conductors</b> kill it within a skin depth. <b>Plasma</b> is a bouncer with a frequency cutoff.
+  And every boundary splits the wave in two: <b class="c-force">reflected</b> + <b class="c-flow">transmitted</b>.</p>
+  <div class="legend" aria-hidden="true">
+    <span class="lg-b">incident wave</span><span class="lg-force">reflected</span>
+    <span class="lg-flow">transmitted</span><span class="lg-med">the medium</span>
+  </div>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>Play: one boundary, three rays</h3>
+    <span class="credit">Snell's law · total internal reflection, live</span></div>
+  <canvas id="heroCan" aria-label="A light ray hitting a boundary between two media, splitting into reflected and refracted rays whose angles follow Snell's law" role="img"></canvas>
+  <div class="controls">
+    <span class="ctl">direction:
+      <label style="cursor:pointer"><input type="radio" name="hDir" value="in" checked> air → glass</label>
+      <label style="cursor:pointer"><input type="radio" name="hDir" value="out"> glass → air</label></span>
+    <span class="ctl">incidence θ₁ <input type="range" class="t-b" id="hTh" min="0" max="89" step="1" value="40"><output id="hThO">40°</output></span>
+    <span class="ctl">glass n <input type="range" class="t-med" id="hN" min="1.2" max="2.4" step="0.05" value="1.5"><output id="hNO">1.50</output></span>
+  </div>
+  <div class="readout" id="hRead"></div>
+  <div class="formula">n₁ sin θ₁ = n₂ sin θ₂</div>
+  <div class="fnote"><span>into denser: bends <b>toward</b> the normal</span>
+    <span>out of denser: bends <b>away</b> — and beyond the critical angle, can't escape at all</span></div>
+  <p class="caption">Switch to <b>glass → air</b> and push θ₁ past the critical angle
+  (41.8° for n = 1.5): the transmitted ray dies and <b>everything reflects</b> — total internal
+  reflection, the physics that makes optical fiber lossless enough to cross oceans (stage 11).</p>
+</div>
+
+<section id="why">
+  <div class="kicker">Why this is everywhere</div>
+  <h2>Four things that are secretly this page</h2>
+  <div class="cards">
+    <div class="card"><div class="big">🌈</div><h3>Rainbows &amp; prisms</h3>
+      <p>n depends slightly on f (dispersion) → each color bends its own amount. A rainbow is Snell's law sorted by wavelength.</p></div>
+    <div class="card"><div class="big">🕶️</div><h3>Polarized sunglasses</h3>
+      <p>Glare off water is light reflected near Brewster's angle — almost fully horizontal-polarized. One filter kills it (ch. 3).</p></div>
+    <div class="card"><div class="big">📻</div><h3>Shortwave around the globe</h3>
+      <p>The ionosphere is a plasma with f_p ≈ 9 MHz: below that, radio bounces back down. AM travels continents; FM doesn't (ch. 5).</p></div>
+    <div class="card"><div class="big">🥫</div><h3>Faraday cages</h3>
+      <p>Microwave-oven doors and elevator dead zones: conductors eat waves within a skin depth (ch. 4). Your phone in a metal box is mute.</p></div>
+  </div>
+</section>
+
+<section id="warmup">
+  <div class="kicker"><span class="swatch" style="background:var(--med)"></span>Warm-up · the one thing to know first</div>
+  <h2>The refractive index is just a speed limit</h2>
+  <p class="lead">n = c/v: how many times slower light runs in the stuff. That's the whole input to this
+  page — everything else is geometry and bookkeeping.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The four-lane race</h3><span class="credit">same pulse, four media</span></div>
+    <canvas id="raceCan" aria-label="Four light pulses racing through vacuum, water, glass and diamond, arriving in order of refractive index" role="img"></canvas>
+    <div class="controls"><button class="play" id="racePlay" type="button">⏸ pause</button>
+      <button class="play" id="raceReset" type="button">↺ restart race</button></div>
+    <p class="caption">Diamond (n = 2.42) runs at 41% of c — that huge slowdown (and the tight critical
+    angle it causes, 24°) is literally why diamonds sparkle: light gets trapped and ricochets.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker"><span class="swatch" style="background:var(--bfield)"></span>Chapter 1 · reflection &amp; refraction</div>
+  <h2>Every boundary is a toll booth</h2>
+  <p class="lead">At any interface, impedances mismatch → part of the wave turns back. At normal incidence
+  the arithmetic is one line:</p>
+  <div class="figure">
+    <div class="fighead"><h3>How much bounces?</h3><span class="credit">normal incidence, computed live</span></div>
+    <div class="formula">r = (n₁ − n₂)/(n₁ + n₂) &nbsp;·&nbsp; R = r²</div>
+    <div class="controls">
+      <span class="ctl">n₂ <input type="range" class="t-med" id="rN" min="1" max="2.5" step="0.05" value="1.5"><output id="rNO">1.50</output></span>
+    </div>
+    <div class="readout" id="rRead"></div>
+    <div class="fnote"><span>air → glass: 4% bounces — why windows faintly mirror at night</span>
+      <span>the other 96% carries on</span>
+      <span>same formula returns in stage 8 with Z's instead of n's</span></div>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker"><span class="swatch" style="background:var(--flow)"></span>Chapter 2 · why it bends</div>
+  <h2>The marching-band picture: fronts kink because one side slows first</h2>
+  <p class="lead">Wavefronts are rows of marchers. Hit the mud at an angle: the side that enters first slows
+  first, the row pivots. Frequency can't change at the boundary — so λ must shrink.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Wavefronts crossing into glass, live</h3><span class="credit">the actual field cos(k·r − ωt), both media</span></div>
+    <canvas id="mbCan" aria-label="Animated wavefront stripes crossing a boundary into a slower medium, kinking and compressing" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">glass n <input type="range" class="t-med" id="mbN" min="1.1" max="2.2" step="0.05" value="1.5"><output id="mbNO">1.50</output></span>
+      <button class="play" id="mbPlay" type="button">⏸ pause</button>
+    </div>
+    <p class="caption">Watch the stripe spacing: same f on both sides, but tighter λ below the line —
+    and the fronts <b>stay connected</b> at the boundary, which is exactly what forces the kink.
+    Snell's law isn't a new rule; it's continuity.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker"><span class="swatch" style="background:var(--force)"></span>Chapter 3 · Brewster's angle</div>
+  <h2>One special angle where reflection forgets one polarization</h2>
+  <p class="lead">Reflection strength depends on polarization. For p-polarized light (E in the plane of the
+  drawing) there is one angle — <b>Brewster's</b> — where reflection drops to exactly <b>zero</b>.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Reflectance vs angle — the Brewster dip</h3><span class="credit">Fresnel equations, air → glass, computed live</span></div>
+    <canvas id="brCan" aria-label="Reflectance curves for s and p polarization versus incidence angle, with the p curve dipping to zero at Brewster's angle" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">glass n <input type="range" class="t-med" id="brN" min="1.2" max="2.4" step="0.05" value="1.5"><output id="brNO">1.50</output></span>
+      <span class="ctl">probe angle <input type="range" class="t-b" id="brA" min="0" max="89" step="1" value="56"><output id="brAO">56°</output></span>
+    </div>
+    <div class="readout" id="brRead"></div>
+    <div class="formula small" style="font-size:clamp(16px,2.4vw,20px)">θ_B = arctan(n₂/n₁)</div>
+    <div class="fnote"><span>at θ_B the reflected and refracted rays are exactly 90° apart</span>
+      <span>reflected glare = almost pure s-polarization → one filter kills it</span></div>
+    <p class="caption">The <b class="c-force">pink</b> curve (p) touches zero at θ_B ≈ 56° for glass.
+    Light reflecting off lakes and roads near that angle is nearly pure s-polarized — your sunglasses'
+    vertical filter erases it. Photographers' polarizing filters: same trick, rotated to taste.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker"><span class="swatch" style="background:var(--minus)"></span>Chapter 4 · conductors</div>
+  <h2>Metal eats waves in a skin depth</h2>
+  <p class="lead">In a conductor, free electrons short-circuit the E field: the wave decays exponentially.
+  The 1/e distance is the <b>skin depth δ</b> — and it shrinks with frequency.</p>
+  <div class="figure">
+    <div class="fighead"><h3>A wave hitting copper</h3><span class="credit">δ = √(2/μ₀σω), computed live</span></div>
+    <canvas id="skCan" aria-label="A wave entering a conductor and dying out exponentially within a few skin depths" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">frequency <input type="range" class="t-e" id="skF" min="1" max="9" step="0.1" value="6"><output id="skFO">1 MHz</output></span>
+      <button class="play" id="skPlay" type="button">⏸ pause</button>
+    </div>
+    <div class="readout" id="skRead"></div>
+    <div class="tablewrap"><table aria-label="Skin depth of copper at several frequencies">
+      <tr><th>copper at…</th><td>50 Hz (mains)</td><td>1 MHz (AM)</td><td>2.4 GHz (Wi-Fi)</td></tr>
+      <tr><th>skin depth δ</th><td id="skT1">·</td><td id="skT2">·</td><td id="skT3">·</td></tr>
+    </table></div>
+    <p class="caption">At Wi-Fi frequencies copper swallows the wave in ~1.3 <b>micro</b>meters — so foil
+    blocks radio, and high-frequency currents ride only the <b>surface</b> of wires (why RF cables are
+    hollow or silver-plated, and why Litz wire exists).</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch5">
+  <div class="chapnum" aria-hidden="true">5</div>
+  <div class="kicker"><span class="swatch" style="background:var(--med)"></span>Chapter 5 · plasma</div>
+  <h2>A bouncer with a frequency cutoff</h2>
+  <p class="lead">Free electrons in a plasma slosh at their own natural rate — the plasma frequency
+  <em class="m">f_p</em>. Waves slower than the electrons (f &lt; f_p) get <b>reflected</b>; faster waves
+  slip through before the electrons can respond.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Radio vs the ionosphere</h3><span class="credit">f_p ≈ 9√n_e — the sky as a mirror</span></div>
+    <canvas id="plCan" aria-label="A wave hitting a plasma layer: below the plasma frequency it reflects, above it passes through" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">wave frequency <input type="range" class="t-e" id="plF" min="1" max="30" step="0.5" value="6"><output id="plFO">6 MHz</output></span>
+      <button class="play" id="plPlay" type="button">⏸ pause</button>
+    </div>
+    <div class="readout" id="plRead"></div>
+    <p class="caption">The layer's f_p here is <b>9 MHz</b> (ionosphere at night, n_e ≈ 10¹² /m³).
+    Below: the wave <b>bounces</b> — that's how 1930s shortwave crossed oceans. Above: it sails through —
+    which is why satellites and GPS must use much higher f. One number decides.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Boundaries split waves: some back, some through, ratios set by mismatch.
+    Now put <b>two conductors in parallel</b> and make the wave follow them — a transmission line.</p>
+    <p style="margin-top:14px"><a href="stage08-transmission-lines.html" style="color:var(--flow)">Stage 8: transmission lines →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>n = c/v</b> — an index is a speed limit; diamond runs light at 41%. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
+    <li><b>Boundaries split waves</b>: R = ((n₁−n₂)/(n₁+n₂))² at normal incidence — 4% off glass. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Snell is continuity</b>: fronts can't tear at the boundary, so they kink; f never changes, λ does. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Past the critical angle, nothing escapes</b> — total internal reflection, the soul of fiber optics. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>At Brewster's angle p-reflection = 0</b> — glare is s-polarized; sunglasses exploit it. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>Conductors: dead in a skin depth</b> δ ∝ 1/√f — µm at GHz. <b>Plasma: reflect below f_p, pass above.</b> (<a href="#ch4" style="color:var(--dim)">ch. 4–5</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 7 topics)</span></h3>
+  <p class="caption">Covered: propagation in <b>vacuum, dielectrics, conductors, plasma</b> ·
+  <b>reflection</b> · <b>refraction</b> · <b>Snell's law</b> · <b>total internal reflection</b> ·
+  <b>Brewster angle</b> (with full Fresnel curves). Left for the books: oblique-incidence Fresnel algebra,
+  complex refractive index in absorbing media, and dispersion relations done properly.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">EM wave hub</a></span>
+    <span class="pill"><a href="stage06-em-waves.html" style="color:var(--dim)">← stage 6</a> · <a href="stage08-transmission-lines.html" style="color:var(--dim)">stage 8 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">EM wave path · stage 7 · built 2026-07-11 · skin depths and Fresnel curves computed live.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {e:'#ffc94d', b:'#5bc8f5', plus:'#ffa06e', minus:'#8fa3c8', flow:'#7ee0a3',
+  med:'#c39bff', force:'#ff7fb2', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function arrow(ctx, x0, y0, x1, y1, color, width){
+  lineAt(ctx, x0, y0, x1, y1, color, width || 2);
+  const ang = Math.atan2(y1 - y0, x1 - x0), L = Math.min(9, 3 + (width || 2) * 2);
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - L * Math.cos(ang - 0.44), y1 - L * Math.sin(ang - 0.44));
+  ctx.lineTo(x1 - L * Math.cos(ang + 0.44), y1 - L * Math.sin(ang + 0.44));
+  ctx.closePath(); ctx.fill();
+}
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+const anims = [];
+let lastT = null;
+function loop(ts){
+  if(lastT !== null){
+    const dt = Math.min(0.05, (ts - lastT) / 1000);
+    for(const a of anims) if(a.playing){ a.t += dt; a.o.draw(); }
+  }
+  lastT = ts; requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function mkAnim(o, btnId){
+  const a = {o, playing: !reduced, t: reduced ? 2.0 : 0};
+  const b = $(btnId);
+  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
+  upd(); anims.push(a); return a;
+}
+const MU0 = 4 * Math.PI * 1e-7;
+
+/* ================= HERO — Snell rays ================= */
+const heroFig = fig('heroCan', 0.52, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const dirIn = document.querySelector('input[name=hDir]:checked').value === 'in';
+  const th1 = +$('hTh').value * Math.PI / 180;
+  const ng = +$('hN').value;
+  const n1 = dirIn ? 1 : ng, n2 = dirIn ? ng : 1;
+  const bx = o.w / 2, by = o.h * 0.52;
+  // media shading: bottom = glass region always
+  ctx.fillStyle = 'rgba(195,155,255,' + (0.05 + 0.05 * ng) + ')';
+  ctx.fillRect(0, by, o.w, o.h - by);
+  lineAt(ctx, 0, by, o.w, by, COL.axis, 1.6);
+  lineAt(ctx, bx, 14, bx, o.h - 14, COL.ghost, 1, [4, 5]);
+  const topN = dirIn ? 1 : ng, botN = dirIn ? ng : 1;
+  text(ctx, dirIn ? 'air · n = 1' : 'glass · n = ' + fmt(ng, 2), 12, 16, dirIn ? COL.dim : COL.med, 12, 'left', true);
+  text(ctx, dirIn ? 'glass · n = ' + fmt(ng, 2) : 'air · n = 1', 12, o.h - 16, dirIn ? COL.med : COL.dim, 12, 'left', true);
+  text(ctx, 'normal', bx + 6, 22, COL.ghost, 10.5);
+  const L = Math.min(o.w, o.h) * 0.42;
+  // incident from top-left
+  const ix = bx - L * Math.sin(th1), iy = by - L * Math.cos(th1);
+  arrow(ctx, ix, iy, bx - 8 * Math.sin(th1), by - 8 * Math.cos(th1), COL.b, 2.6);
+  text(ctx, 'incident', ix + 10, iy + 2, COL.b, 12, 'left', true);
+  // reflected to top-right
+  const rx = bx + L * Math.sin(th1), ry = by - L * Math.cos(th1);
+  const s = Math.sin(th1) * n1 / n2;
+  const R = s >= 1 ? 1 : (() => {   // Fresnel avg of s,p power for the readout arrow scaling
+    const th2 = Math.asin(s);
+    const rs = (n1 * Math.cos(th1) - n2 * Math.cos(th2)) / (n1 * Math.cos(th1) + n2 * Math.cos(th2));
+    const rp = (n2 * Math.cos(th1) - n1 * Math.cos(th2)) / (n2 * Math.cos(th1) + n1 * Math.cos(th2));
+    return (rs * rs + rp * rp) / 2;
+  })();
+  ctx.globalAlpha = 0.35 + 0.65 * R;
+  arrow(ctx, bx, by, rx, ry, COL.force, 2.2);
+  ctx.globalAlpha = 1;
+  text(ctx, 'reflected', rx - 8, ry + 2, COL.force, 12, 'right', true);
+  // transmitted
+  if(s < 1){
+    const th2 = Math.asin(s);
+    const tx = bx + L * Math.sin(th2), ty = by + L * Math.cos(th2);
+    ctx.globalAlpha = Math.max(0.25, 1 - R);
+    arrow(ctx, bx, by, tx, ty, COL.flow, 2.6);
+    ctx.globalAlpha = 1;
+    text(ctx, 'transmitted', tx - 8, ty - 12, COL.flow, 12, 'right', true);
+    $('hRead').innerHTML = 'n₁sinθ₁ = ' + fmt(n1, 2) + '×' + fmt(Math.sin(th1), 3) + ' = ' + fmt(n1 * Math.sin(th1), 3) +
+      ' → θ₂ = <b>' + fmt(th2 * 180 / Math.PI, 1) + '°</b> · reflected power ≈ <b>' + fmt(R * 100, 1) + '%</b>';
+  } else {
+    const thc = Math.asin(n2 / n1) * 180 / Math.PI;
+    $('hRead').innerHTML = 'sinθ₂ would be ' + fmt(s, 2) + ' &gt; 1 → <b>no transmitted ray</b>. ' +
+      'θ₁ &gt; critical angle θ_c = asin(n₂/n₁) = <b>' + fmt(thc, 1) + '°</b> — total internal reflection, 100% back';
+    text(ctx, 'TOTAL INTERNAL REFLECTION', bx, by + 30, COL.force, 13, 'center', true);
+  }
+});
+$('hTh').addEventListener('input', () => { $('hThO').value = $('hTh').value + '°'; heroFig.draw(); });
+$('hN').addEventListener('input', () => { $('hNO').value = fmt(+$('hN').value, 2); heroFig.draw(); });
+for(const el of document.querySelectorAll('input[name=hDir]')) el.addEventListener('change', () => heroFig.draw());
+
+/* ================= WARM-UP — race ================= */
+const RACERS = [['vacuum', 1, COL.flow], ['water', 1.33, COL.b], ['glass', 1.5, COL.med], ['diamond', 2.42, COL.force]];
+const raceFig = fig('raceCan', 0.4, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const lanes = RACERS.length;
+  const x0 = 90, x1 = o.w - 30;
+  const t = raceAnim.t * 0.35;
+  for(let i = 0; i < lanes; i++){
+    const y = o.h * (i + 0.6) / (lanes + 0.4);
+    lineAt(ctx, x0, y, x1, y, COL.grid, 1);
+    const [name, n, col] = RACERS[i];
+    text(ctx, name + ' n=' + n, 10, y, col, 11.5, 'left', true);
+    const prog = Math.min(1, t / n);
+    dot(ctx, x0 + (x1 - x0) * prog, y, 6, col);
+    if(prog >= 1) text(ctx, fmt(n, 2) + '× slower', x1 - 4, y - 13, col, 10.5, 'right');
+  }
+  lineAt(ctx, x1, 10, x1, o.h - 10, COL.ghost, 1, [4, 4]);
+  text(ctx, 'finish', x1 - 6, 14, COL.ghost, 10.5, 'right');
+});
+const raceAnim = mkAnim(raceFig, 'racePlay');
+$('raceReset').addEventListener('click', () => { raceAnim.t = 0; raceFig.draw(); });
+
+/* ================= CH1 — normal incidence R ================= */
+function rDraw(){
+  const n2 = +$('rN').value;
+  const r = (1 - n2) / (1 + n2), R = r * r;
+  $('rRead').innerHTML = 'air (n₁=1) → n₂ = <b>' + fmt(n2, 2) + '</b>: r = <b>' + fmt(r, 3) +
+    '</b> → reflected power R = <b>' + fmt(R * 100, 1) + '%</b> · transmitted <b>' + fmt((1 - R) * 100, 1) + '%</b>';
+}
+$('rN').addEventListener('input', () => { $('rNO').value = fmt(+$('rN').value, 2); rDraw(); });
+rDraw();
+
+/* ================= CH2 — marching band stripes ================= */
+const mbFig = fig('mbCan', 0.5, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const n2 = +$('mbN').value;
+  const by = o.h * 0.5;
+  const th1 = 35 * Math.PI / 180;
+  const s2 = Math.sin(th1) / n2, th2 = Math.asin(s2);
+  const k0 = TAU / 90;                       // px wavelength in medium 1: 90px
+  const om = 2.0, t = mbAnim.t;
+  const cell = 6;
+  for(let px = 0; px < o.w; px += cell){
+    for(let py = 0; py < o.h; py += cell){
+      let ph;
+      if(py < by){
+        ph = k0 * (Math.sin(th1) * px + Math.cos(th1) * (py - by)) - om * t;
+      } else {
+        ph = k0 * n2 * (Math.sin(th2) * px + Math.cos(th2) * (py - by)) - om * t
+           + k0 * Math.sin(th1) * px - k0 * n2 * Math.sin(th2) * px; // enforce boundary continuity along x
+      }
+      const v = Math.cos(ph);
+      if(v > 0){
+        ctx.fillStyle = 'rgba(91,200,245,' + (0.10 + 0.38 * v) + ')';
+        ctx.fillRect(px, py, cell, cell);
+      }
+    }
+  }
+  lineAt(ctx, 0, by, o.w, by, COL.axis, 1.8);
+  // rays
+  const cx = o.w * 0.45;
+  arrow(ctx, cx - 120 * Math.sin(th1), by - 120 * Math.cos(th1), cx - 14 * Math.sin(th1), by - 14 * Math.cos(th1), COL.e, 2.2);
+  arrow(ctx, cx, by, cx + 120 * Math.sin(th2), by + 120 * Math.cos(th2), COL.e, 2.2);
+  text(ctx, 'air', 10, 16, COL.dim, 12, 'left', true);
+  text(ctx, 'glass n = ' + fmt(n2, 2), 10, o.h - 14, COL.med, 12, 'left', true);
+  text(ctx, 'same f · shorter λ · kinked fronts', o.w - 12, o.h - 14, COL.dim, 11.5, 'right');
+});
+const mbAnim = mkAnim(mbFig, 'mbPlay');
+$('mbN').addEventListener('input', () => { $('mbNO').value = fmt(+$('mbN').value, 2); mbFig.draw(); });
+
+/* ================= CH3 — Fresnel curves ================= */
+function fresnelR(n1, n2, th1){
+  const s = n1 * Math.sin(th1) / n2;
+  if(s >= 1) return [1, 1];
+  const th2 = Math.asin(s);
+  const rs = (n1 * Math.cos(th1) - n2 * Math.cos(th2)) / (n1 * Math.cos(th1) + n2 * Math.cos(th2));
+  const rp = (n2 * Math.cos(th1) - n1 * Math.cos(th2)) / (n2 * Math.cos(th1) + n1 * Math.cos(th2));
+  return [rs * rs, rp * rp];
+}
+const brFig = fig('brCan', 0.5, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const n2 = +$('brN').value, probe = +$('brA').value * Math.PI / 180;
+  const pl = 46, pr = 14, pt = 14, pb = 30;
+  const X = a => pl + a / 90 * (o.w - pl - pr);
+  const Y = v => pt + (1 - v) * (o.h - pt - pb);
+  lineAt(ctx, pl, Y(0), o.w - pr, Y(0), COL.axis, 1);
+  lineAt(ctx, pl, pt, pl, Y(0), COL.axis, 1);
+  for(const v of [0.25, 0.5, 0.75, 1]){ lineAt(ctx, pl, Y(v), o.w - pr, Y(v), COL.grid, 1); text(ctx, Math.round(v * 100) + '%', pl - 6, Y(v), COL.dim, 10.5, 'right'); }
+  for(const a of [0, 30, 60, 90]){ text(ctx, a + '°', X(a), o.h - pb + 12, COL.dim, 10.5, 'center'); }
+  function curve(idx, col){
+    ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath();
+    for(let a = 0; a <= 89.5; a += 0.5){
+      const R = fresnelR(1, n2, a * Math.PI / 180)[idx];
+      const x = X(a), y = Y(R);
+      if(a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  curve(0, COL.b); curve(1, COL.force);
+  const thB = Math.atan(n2) * 180 / Math.PI;
+  lineAt(ctx, X(thB), Y(0), X(thB), Y(1), 'rgba(126,224,163,.5)', 1.2, [4, 4]);
+  text(ctx, 'Brewster ' + fmt(thB, 1) + '°', X(thB), pt + 8, COL.flow, 11.5, 'center', true);
+  text(ctx, 'R_s (E ⊥ plane)', X(58), Y(fresnelR(1, n2, 58 * Math.PI/180)[0]) - 12, COL.b, 11.5, 'center', true);
+  text(ctx, 'R_p (E ∥ plane)', X(38), Y(0.02) - 12, COL.force, 11.5, 'center', true);
+  // probe
+  const [Rs, Rp] = fresnelR(1, n2, probe);
+  dot(ctx, X(+$('brA').value), Y(Rs), 4.5, COL.b);
+  dot(ctx, X(+$('brA').value), Y(Rp), 4.5, COL.force);
+  $('brRead').innerHTML = 'at θ = <b>' + $('brA').value + '°</b>: R_s = <b>' + fmt(Rs * 100, 1) +
+    '%</b>, R_p = <b>' + fmt(Rp * 100, 2) + '%</b> · Brewster for n = ' + fmt(n2, 2) + ': <b>' + fmt(thB, 1) + '°</b>';
+});
+$('brN').addEventListener('input', () => { $('brNO').value = fmt(+$('brN').value, 2); brFig.draw(); });
+$('brA').addEventListener('input', () => { $('brAO').value = $('brA').value + '°'; brFig.draw(); });
+
+/* ================= CH4 — skin depth ================= */
+const SIGMA_CU = 5.8e7;
+function skinDepth(f){ return Math.sqrt(2 / (MU0 * SIGMA_CU * TAU * f)); }
+$('skT1').textContent = fmt(skinDepth(50) * 1000, 1) + ' mm';
+$('skT2').textContent = fmt(skinDepth(1e6) * 1e6, 0) + ' µm';
+$('skT3').textContent = fmt(skinDepth(2.4e9) * 1e6, 2) + ' µm';
+const skFig = fig('skCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const fExp = +$('skF').value;                 // 10^x Hz
+  const f = Math.pow(10, fExp);
+  const del = skinDepth(f);
+  const bx = o.w * 0.4;
+  ctx.fillStyle = 'rgba(143,163,200,.14)';
+  ctx.fillRect(bx, 8, o.w - bx - 8, o.h - 16);
+  text(ctx, 'copper', bx + 10, 20, COL.minus, 12, 'left', true);
+  const mid = o.h * 0.52, amp = o.h * 0.3;
+  const lam = 70, k = TAU / lam, om = 2.2, t = skAnim.t;
+  ctx.strokeStyle = COL.e; ctx.lineWidth = 2.2; ctx.beginPath();
+  // δ drawn as 55px regardless of f — the label carries the scale
+  const delPx = 55;
+  for(let px = 8; px < o.w - 8; px += 2){
+    let y;
+    if(px < bx) y = mid - amp * Math.cos(k * px - om * t);
+    else {
+      const d = px - bx;
+      y = mid - amp * Math.exp(-d / delPx) * Math.cos(k * 0.35 * d + k * bx * 0 - om * t + k * bx);
+    }
+    if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+  }
+  ctx.stroke();
+  // envelope
+  ctx.strokeStyle = 'rgba(255,127,178,.6)'; ctx.lineWidth = 1.3; ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  for(let px = bx; px < o.w - 8; px += 3){
+    const y = mid - amp * Math.exp(-(px - bx) / delPx);
+    if(px === bx) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+  lineAt(ctx, bx + delPx, mid - amp, bx + delPx, mid + amp * 0.2, COL.force, 1.2, [3, 4]);
+  text(ctx, 'δ (1/e)', bx + delPx, mid + amp * 0.35, COL.force, 11, 'center');
+  const lbl = f >= 1e9 ? fmt(f / 1e9, 1) + ' GHz' : f >= 1e6 ? fmt(f / 1e6, 1) + ' MHz' : f >= 1e3 ? fmt(f / 1e3, 0) + ' kHz' : fmt(f, 0) + ' Hz';
+  $('skFO').value = lbl;
+  const dl = del >= 1e-3 ? fmt(del * 1000, 2) + ' mm' : fmt(del * 1e6, 1) + ' µm';
+  $('skRead').innerHTML = 'f = <b>' + lbl + '</b> → skin depth in copper δ = √(2/μ₀σω) = <b>' + dl +
+    '</b> · after 5δ the wave is 99.3% gone';
+});
+const skAnim = mkAnim(skFig, 'skPlay');
+$('skF').addEventListener('input', () => skFig.draw());
+
+/* ================= CH5 — plasma ================= */
+const plFig = fig('plCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const f = +$('plF').value, fp = 9;
+  const bx = o.w * 0.45;
+  ctx.fillStyle = 'rgba(195,155,255,.13)';
+  ctx.fillRect(bx, 8, o.w - bx - 8, o.h - 16);
+  text(ctx, 'plasma · f_p = 9 MHz', bx + 10, 20, COL.med, 12, 'left', true);
+  const mid = o.h * 0.52, amp = o.h * 0.28;
+  const t = plAnim.t, om = 2.2;
+  const lam = 60 * (6 / Math.max(1, f)) + 20;
+  const k = TAU / lam;
+  ctx.strokeStyle = COL.e; ctx.lineWidth = 2.2; ctx.beginPath();
+  if(f < fp){
+    // standing-ish incident+reflected on the left, evanescent inside
+    for(let px = 8; px < o.w - 8; px += 2){
+      let y;
+      if(px < bx) y = mid - amp * Math.cos(k * (px - bx)) * Math.cos(om * t);
+      else y = mid - amp * Math.exp(-(px - bx) / 34) * Math.cos(om * t);
+      if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+    }
+    ctx.stroke();
+    text(ctx, 'REFLECTED — standing wave outside, fading tail inside', o.w / 2, o.h - 16, COL.force, 11.5, 'center', true);
+  } else {
+    const k2 = k / Math.sqrt(1 - (fp / f) ** 2);   // longer λ inside (n<1)
+    for(let px = 8; px < o.w - 8; px += 2){
+      let y;
+      if(px < bx) y = mid - amp * Math.cos(k * px - om * t);
+      else y = mid - amp * Math.cos(k2 * 0 + k / Math.sqrt(1 - (fp / f) ** 2) * (px - bx) + k * bx - om * t) * 0.9;
+      if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+    }
+    ctx.stroke();
+    text(ctx, 'PASSES — plasma is transparent above f_p (λ even stretches: n < 1)', o.w / 2, o.h - 16, COL.flow, 11.5, 'center', true);
+  }
+  $('plRead').innerHTML = 'f = <b>' + fmt(f, 1) + ' MHz</b> vs f_p = <b>9 MHz</b> → ' +
+    (f < fp ? '<b>bounces</b> (this is how shortwave radio crosses oceans)' :
+      '<b>passes through</b> (GPS at 1575 MHz doesn’t even notice)');
+});
+const plAnim = mkAnim(plFig, 'plPlay');
+$('plF').addEventListener('input', () => { $('plFO').value = fmt(+$('plF').value, 1) + ' MHz'; plFig.draw(); });
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

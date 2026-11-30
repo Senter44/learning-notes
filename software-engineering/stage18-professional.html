@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 18 · Professional skills — what makes engineers senior</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --mem:#5bc8f5; --cpu:#ffc94d; --conc:#ff7fb2; --abs:#c39bff;
+    --net:#ffa06e; --ok:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono:Consolas, Menlo, "Courier New", monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text)}
+  pre.code{font-family:var(--mono); font-size:12.6px; line-height:1.6; background:var(--panel2);
+      border:1px solid var(--line); border-radius:9px; padding:13px 15px; overflow-x:auto; color:#cdd8ee; margin-top:10px}
+  pre.code .k{color:var(--conc)} pre.code .f{color:var(--mem)} pre.code .s{color:var(--ok)}
+  pre.code .c{color:var(--faint)} pre.code .n{color:var(--cpu)} pre.code .bad{color:var(--err)} pre.code .good{color:var(--ok)}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px}
+  @media (max-width:760px){ .duo{grid-template-columns:1fr} }
+  .gatebtns{display:flex; gap:8px; flex-wrap:wrap}
+  .gatebtns button{background:var(--panel2); color:var(--dim); border:1px solid var(--line);
+      border-radius:8px; padding:6px 14px; font-size:13px; cursor:pointer}
+  .gatebtns button.on{color:var(--ink); background:var(--cpu); border-color:var(--cpu); font-weight:600}
+  .bridge{background:linear-gradient(160deg, rgba(126,224,163,.12), rgba(91,200,245,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:44ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ok)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .lbl{font-size:12px; color:var(--dim); letter-spacing:.08em; text-transform:uppercase; margin-bottom:4px}
+  /* --- card grids: 4 cards go 4 → 2 → 1, trio goes 3 → 1 --- */
+  .cards{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:16px}
+  @media (min-width:880px){ .cards{grid-template-columns:repeat(4,1fr)} }
+  @media (max-width:520px){ .cards{grid-template-columns:1fr} }
+  .cards.trio{grid-template-columns:repeat(3,1fr)}
+  @media (max-width:700px){ .cards.trio{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 15px}
+  .card .big-emo{font-size:20px; line-height:1; margin-bottom:8px}
+  .card h3{font-size:14px; margin-bottom:5px}
+  .card p{font-size:13px; color:var(--dim)}
+  /* --- small tables (jargon decoder, seniority mini-table) --- */
+  table.mini{width:100%; border-collapse:collapse; font-size:13px; margin-top:8px}
+  table.mini td, table.mini th{padding:7px 10px; border-top:1px solid var(--line);
+      text-align:left; vertical-align:top; color:var(--dim)}
+  table.mini tr:first-child td, table.mini tr:first-child th{border-top:none}
+  table.mini th{color:var(--faint); font-weight:600; font-size:11.5px; letter-spacing:.06em; text-transform:uppercase}
+  table.mini td:first-child{color:var(--text); font-weight:600; white-space:nowrap; width:1%}
+  table.mini td b{color:var(--text)}
+  .tblbox{background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:6px 8px}
+  /* --- prerequisite multiplier strip --- */
+  .mult{display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap;
+      background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 14px; margin-top:14px}
+  .mult .box{background:var(--panel2); border:1px solid var(--line); border-radius:9px;
+      padding:8px 14px; font-size:13px; color:var(--dim); text-align:center}
+  .mult .box b{display:block; color:var(--text); font-size:13.5px}
+  .mult .op{font-family:var(--serif); font-size:26px; color:var(--cpu)}
+  .mult .res{border-color:rgba(126,224,163,.45)}
+  .mult .res b{color:var(--ok)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>SWE</b>&nbsp;hub</a>
+  <a href="stage17-specializations.html">←&nbsp;Stage&nbsp;17</a>
+  <a href="#top"><b>1</b>&nbsp;Seniority</a>
+  <a href="#ch2"><b>2</b>&nbsp;Debugging</a>
+  <a href="#ch3"><b>3</b>&nbsp;Code review</a>
+  <a href="#ch4"><b>4</b>&nbsp;Communication</a>
+  <a href="#recap">The finish</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Software engineering path · stage 18 of 18 · the finale · chapter 1: seniority</div>
+  <h1>The skills that don't compile</h1>
+  <p class="sub">Two engineers write equally good code. One gets promoted. The difference is
+  <b>the human skills on this page</b> — and every one of them can be learned. This page is
+  what "senior" really means.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>What "senior" actually measures — pick a level</h3><span class="credit">it's not code volume</span></div>
+    <canvas id="heroCan" aria-label="As experience grows, the share of impact from raw coding shrinks while judgment, communication, and multiplying others grow to dominate" role="img"></canvas>
+    <div class="controls" style="margin-top:0">
+      <button class="play" id="heroJ">junior</button>
+      <button class="play" id="heroM">mid</button>
+      <button class="play" id="heroS">senior</button>
+      <button class="play" id="heroL">staff+</button>
+    </div>
+    <div class="readout" id="heroRead"></div>
+    <div class="duo">
+      <p class="caption" style="margin-top:6px">Coding always matters — but past a point it
+      stops being what sets you apart. What grows instead: <b>judgment</b>, <b>communication</b>,
+      and <b>making others better</b>. All three are skills you can practice, not talents.</p>
+      <div class="tblbox">
+        <table class="mini" aria-label="Same idea as the bar, as a table: each level and its main output">
+          <tr><th>level</th><th>main output</th></tr>
+          <tr><td>junior</td><td>working code</td></tr>
+          <tr><td>mid</td><td>whole features, end to end</td></tr>
+          <tr><td>senior</td><td>the right problems chosen, people aligned</td></tr>
+          <tr><td>staff+</td><td>other engineers made better</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="why" aria-label="Why this page matters">
+  <div class="kicker">Why this page matters</div>
+  <div class="cards">
+    <div class="card"><div class="big-emo">🪜</div><h3>Two equal coders — one gets promoted</h3>
+      <p>The one who gets trusted with hard problems is the one with the skills below.</p></div>
+    <div class="card"><div class="big-emo">🔍</div><h3>Most engineering time is debugging</h3>
+      <p>You spend far more hours finding problems in code than typing new code. A method beats guessing.</p></div>
+    <div class="card"><div class="big-emo">💬</div><h3>One harsh review can slow a whole team</h3>
+      <p>People who fear reviews start hiding their work. Kind, clear feedback keeps everyone shipping.</p></div>
+    <div class="card"><div class="big-emo">📅</div><h3>"Done in 3 days" is why projects slip</h3>
+      <p>Single-number guesses ignore surprises. Ranges and honest updates keep plans real.</p></div>
+  </div>
+
+  <div class="figure" style="margin-top:18px">
+    <div class="fighead"><h3>Jargon decoder — six terms this page uses</h3><span class="credit">plain English</span></div>
+    <table class="mini" aria-label="Jargon decoder table">
+      <tr><td>BLUF</td><td>"bottom line up front" — say the conclusion first, details after.</td></tr>
+      <tr><td>regression test</td><td>a test that stops a fixed bug from coming back.</td></tr>
+      <tr><td>RFC / ADR</td><td>a written proposal / a written record of a decision and why.</td></tr>
+      <tr><td>sprint</td><td>a short work cycle (often 1–2 weeks), then re-plan.</td></tr>
+      <tr><td>nit</td><td>a tiny review comment that does not block the merge.</td></tr>
+      <tr><td>staff engineer</td><td>the level above senior — their job is making other engineers better.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="prereq" aria-label="What you need first">
+  <div class="kicker">Before you read on · one prerequisite</div>
+  <p class="lead">You need the technical base from <b>stages 0–17</b>. The skills on this
+  page <b>multiply</b> that base — they don't replace it.</p>
+  <div class="mult" role="img" aria-label="Stages 0 to 17 technical base, times stage 18 people skills, equals an engineer people trust">
+    <div class="box"><b>stages 0–17</b>technical base</div>
+    <div class="op" aria-hidden="true">×</div>
+    <div class="box"><b>stage 18</b>people skills</div>
+    <div class="op" aria-hidden="true">=</div>
+    <div class="box res"><b>an engineer people trust</b>with hard problems</div>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker">Chapter 2 · debugging — the meta-skill</div>
+  <h2>The scientific method, applied to your own mistakes</h2>
+  <p class="lead">Beginners change code and hope. Professionals run a <b>loop</b>: make the
+  bug happen on demand, narrow it down, test one idea at a time. Step through a real bug below.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The debugging loop — step a real investigation</h3><span class="credit">reproduce → isolate → hypothesize → verify → fix</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="dbStep">▶ next step</button>
+      <button class="play" id="dbReset">restart</button>
+    </div>
+    <canvas id="dbCan" aria-label="A debugging cycle diagram advancing through reproduce, isolate with binary search, form a hypothesis, test one variable, and fix with a regression test, narrating a real investigation" role="img"></canvas>
+    <div class="readout" id="dbRead"></div>
+    <p class="caption">Three rules: make the bug happen <b>on demand</b> first — you can't fix
+    what you can't trigger. Change <b>one thing at a time</b>, or you learn nothing. Fix the
+    <b>cause</b>, not the symptom, then add a <b>regression test</b> so it can't quietly return.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker">Chapter 3 · code review — the culture multiplier</div>
+  <h2>The same comment, two ways</h2>
+  <p class="lead">A review comment can carry the exact same facts and still land two very
+  different ways. The wording decides whether people learn or get defensive. Flip a real
+  comment below.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Feedback framing — flip it</h3><span class="credit">reviewing the code, not the person</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <div class="gatebtns" id="crBtns" role="group" aria-label="framing style"></div>
+    </div>
+    <canvas id="crCan" aria-label="A code review comment shown two ways: a harsh version that attacks the author and a constructive version that explains the concern, asks a question, and offers a path" role="img"></canvas>
+    <div class="readout" id="crRead"></div>
+    <p class="caption">As the reviewer: <b>ask questions</b> instead of giving orders, and
+    <b>explain why</b>. Mark what blocks the merge vs what's just a "nit", and praise good code
+    too. As the author: the review is about the code, not about you — "good catch, fixed"
+    beats defending.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker">Chapter 4 · communication, docs, estimation &amp; agile</div>
+  <h2>The rest of the toolkit</h2>
+  <p class="lead">Four everyday skills: say the conclusion first, estimate with ranges,
+  write things down, and teach others.</p>
+  <div class="duo">
+    <div><div class="lbl" style="color:var(--err)">✗ a status update nobody can use</div>
+<pre class="code"><span class="bad">"still working on the thing,
+ ran into some issues,
+ should be done soon-ish"</span></pre></div>
+    <div><div class="lbl" style="color:var(--ok)">✓ BLUF — bottom line up front</div>
+<pre class="code"><span class="good">"Checkout is at risk for Friday.</span>
+ Payment API is flakier than expected;
+ I've got a fix in review.
+ Need: 1 day, or we cut Apple Pay to v2.
+ Decision by EOD?"</pre></div>
+  </div>
+  <div class="figure" style="margin-top:18px">
+    <div class="fighead"><h3>Why your estimates are always wrong (and the fix)</h3><span class="credit">the planning fallacy, quantified</span></div>
+    <canvas id="esCan" aria-label="A distribution of actual task times skewed far to the right of the single-point estimate, illustrating that most tasks take longer than the optimistic guess" role="img"></canvas>
+    <div class="readout" id="esRead"></div>
+    <div class="cards trio" aria-label="Three estimation truths">
+      <div class="card"><h3>Ranges, not points</h3>
+        <p>Say <b>"3–5 days"</b>, not "4 days". A range admits what you don't know yet.</p></div>
+      <div class="card"><h3>The happy path is a lie</h3>
+        <p>Your guess imagines nothing going wrong. Something always goes wrong — that's the long tail in the chart.</p></div>
+      <div class="card"><h3>Sprints exist for uncertainty</h3>
+        <p>Agile's short cycles and frequent re-planning are a way to <b>cope with not knowing</b> — that's their whole point.</p></div>
+    </div>
+    <p class="caption" style="margin-top:14px"><b>Writing</b> — docs, proposals (RFCs),
+    decision records (ADRs), clear PRs — is the highest-value skill here. It carries your
+    thinking to people and times you will never meet.</p>
+    <p class="caption"><b>Mentoring</b> is writing's twin: teaching someone is the fastest way
+    to lock in your own knowledge. Having read this whole path, you're ready to.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">You've walked all 19 stages — from the CPU's fetch-decode loop to the
+    human skills that make it matter. <b>The foundation is complete. Now go build things,
+    break them, fix them, and teach someone else.</b> That loop never ends — and it's the
+    best job in the world.</p>
+    <p style="margin-top:14px"><a href="index.html" style="color:var(--ok)">← back to the hub · the path is complete</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap · the whole path</div>
+  <h2>The 19-stage journey, in one breath</h2>
+  <ul class="clean">
+    <li><b>0–3</b> · the machine, one language deeply, the right container, the right algorithm.</li>
+    <li><b>5–8</b> · where data lives (DB), how it travels (network), what users see (web), how to keep it changeable (design).</li>
+    <li><b>9–12</b> · version it (git), test it, ship it repeatably (DevOps), rent the right computer (cloud).</li>
+    <li><b>13–16</b> · secure it, scale it (system design), make it fast (performance), understand the runtime under it (languages).</li>
+    <li><b>17–18</b> · pick a depth, and grow the human skills that turn "can code" into "is trusted".</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 18 topics)</span></h3>
+  <p class="caption">Covered: <b>technical documentation · reading RFCs/specs · code reviews
+  · debugging · estimation · Agile/Scrum · communication · mentoring · requirement
+  analysis</b>. These have no finish line — they grow over a whole career. The two that pay
+  back fastest: <b>debugging methodically</b> and <b>writing clearly</b>. Start there.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">SWE hub</a></span>
+    <span class="pill"><a href="stage17-specializations.html" style="color:var(--dim)">← stage 17</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Software engineering path · stage 18 · built 2026-07-12. The path is complete.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {mem:'#5bc8f5', cpu:'#ffc94d', conc:'#ff7fb2', abs:'#c39bff', net:'#ffa06e',
+  ok:'#7ee0a3', err:'#ff6b6b', slate:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300,
+          asp = (typeof o.aspect === 'function') ? o.aspect(w) : o.aspect,
+          h = Math.max(120, Math.round(w * asp));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function mono(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px Consolas, Menlo, monospace';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function wrap(ctx, s, x, y, maxW, lh, color, size){
+  const words = s.split(' ');
+  let line = '';
+  words.forEach(wd => {
+    ctx.font = (size || 12) + 'px system-ui, sans-serif';
+    if(line && ctx.measureText(line + wd).width > maxW){
+      text(ctx, line.trim(), x, y, color, size); y += lh; line = wd + ' ';
+    } else line += wd + ' ';
+  });
+  text(ctx, line.trim(), x, y, color, size);
+  return y;
+}
+
+/* ============ HERO: seniority mix ============ */
+const LEVELS = {
+  junior: {code:0.7, judgment:0.15, comm:0.1, mult:0.05, note:'most of your impact is the code you personally write. Right focus for now: get fast and correct.'},
+  mid:    {code:0.5, judgment:0.25, comm:0.18, mult:0.07, note:'you own whole features. HOW you build starts to matter as much as the typing.'},
+  senior: {code:0.3, judgment:0.3, comm:0.25, mult:0.15, note:'you pick the RIGHT problem and get people agreeing. Writing code is now expected, not special.'},
+  staff:  {code:0.15, judgment:0.3, comm:0.25, mult:0.3, note:'your impact comes mostly through OTHER people — decisions, teaching, and the habits you spread.'}
+};
+let heroLvl = 'senior';
+const heroFig = fig('heroCan', 0.34, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const L = LEVELS[heroLvl];
+  const parts = [
+    {k:'code', n:'writing code', s:'code', col:COL.mem},
+    {k:'judgment', n:'judgment (right problem)', s:'judgment', col:COL.cpu},
+    {k:'comm', n:'communication', s:'comm', col:COL.conc},
+    {k:'mult', n:'multiplying others', s:'others', col:COL.ok}
+  ];
+  const x0 = o.w*0.06, x1 = o.w*0.94, y = o.h*0.4, bh = o.h*0.2;
+  let acc = 0;
+  parts.forEach(p => {
+    const w = L[p.k]*(x1-x0);
+    ctx.fillStyle = p.col; ctx.globalAlpha = 0.8;
+    ctx.fillRect(x0+acc, y, w-1.5, bh);
+    ctx.globalAlpha = 1;
+    ctx.font = '600 10.5px system-ui, sans-serif';
+    const label = ctx.measureText(p.n).width <= w-10 ? p.n :
+      (ctx.measureText(p.s).width <= w-8 ? p.s : '');
+    if(label) text(ctx, label, x0+acc+w/2, y+bh/2, '#0c1322', 10.5, 'center', true);
+    if(w > 28) text(ctx, Math.round(L[p.k]*100)+'%', x0+acc+w/2, y+bh+14, p.col, 10.5, 'center', true);
+    acc += w;
+  });
+  text(ctx, heroLvl.toUpperCase() + ' engineer — where impact comes from', o.w*0.5, o.h*0.14, COL.text, 13, 'center', true);
+  $('heroRead').innerHTML = '<b>' + heroLvl + '</b>: ' + L.note;
+});
+['J','M','S','L'].forEach((k,i) => {
+  const lvls = ['junior','mid','senior','staff'];
+  $('hero'+k).addEventListener('click', () => { heroLvl = lvls[i]; heroFig.draw(); });
+});
+
+/* ============ CH2: debugging loop ============ */
+const DB_STEPS = [
+  {phase:'REPRODUCE', note:'Bug report: "checkout sometimes fails". First job — make it happen ON DEMAND. Found it: fails only when cart total is exactly ฿0. Now it\'s catchable.'},
+  {phase:'ISOLATE', note:'Cut the search in half, like stage 3\'s binary search: log at the midpoint. Cart→pricing: fine. Pricing→payment: total is 0 there. Narrowed to the pricing step.'},
+  {phase:'HYPOTHESIZE', note:'One idea at a time: "an empty cart divides by item count → 0/0 → the discount function returns NaN → gateway rejects NaN". Testable.'},
+  {phase:'VERIFY', note:'Change ONE variable: feed the pricing function an empty cart in isolation. Returns NaN. Hypothesis CONFIRMED — not a guess anymore.'},
+  {phase:'FIX + TEST', note:'Fix the CAUSE (guard the empty case), not the symptom (don\'t just hide the gateway error). Add a regression test: average([]) must not be NaN. The bug can never sneak back.'}
+];
+let dbI = 0;
+const dbFig = fig('dbCan', w => w < 560 ? 1.22 : 0.4, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const narrow = o.w < 560;
+  const R = narrow ? o.w*0.22 : Math.min(o.h*0.33, o.w*0.15, (o.h/2 - 28)/1.42);
+  const cx = narrow ? o.w*0.5 : o.w*0.25;
+  const cy = narrow ? 1.42*R + 26 : o.h*0.5;
+  const phases = DB_STEPS.map((s,i) => ({n:s.phase.split(' ')[0], a:-Math.PI/2 + i*TAU/5}));
+  ctx.strokeStyle = 'rgba(200,215,255,.2)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+  phases.forEach((p,i) => {
+    const x = cx + R*Math.cos(p.a), y = cy + R*Math.sin(p.a);
+    const active = i===dbI, done = i<dbI;
+    dot(ctx, x, y, active?15:10, active?COL.ok:done?COL.mem:COL.slate);
+    text(ctx, (i+1), x, y, '#0c1322', active?11:9.5, 'center', true);
+    text(ctx, p.n, x + R*0.42*Math.cos(p.a), y + R*0.42*Math.sin(p.a) + (Math.sin(p.a)>0?14:-14),
+      active?COL.ok:COL.dim, active?10.5:9.5, 'center', active);
+  });
+  // arrows around
+  for(let i=0;i<5;i++){
+    const a0 = -Math.PI/2 + i*TAU/5 + 0.35, a1 = -Math.PI/2 + (i+1)*TAU/5 - 0.35;
+    ctx.strokeStyle = i<dbI ? COL.mem : 'rgba(143,163,200,.25)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(cx, cy, R*0.72, a0, a1); ctx.stroke();
+  }
+  // narration panel
+  const s = DB_STEPS[dbI];
+  const bx = narrow ? o.w*0.04 : o.w*0.46,
+        by = narrow ? cy + 1.42*R + 24 : o.h*0.16,
+        bw = narrow ? o.w*0.92 : o.w*0.5,
+        bhh = narrow ? o.h - by - 10 : o.h*0.68;
+  ctx.fillStyle = 'rgba(126,224,163,.06)'; ctx.strokeStyle = COL.ok; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.roundRect(bx, by, bw, bhh, 10); ctx.fill(); ctx.stroke();
+  text(ctx, 'step ' + (dbI+1) + ' · ' + s.phase, bx+12, by+20, COL.ok, 12.5, 'left', true);
+  wrap(ctx, s.note, bx+12, by+42, bw-24, narrow ? 16 : 18, COL.text, 11.5);
+  $('dbRead').innerHTML = 'Step ' + (dbI+1) + ' of 5 — <b>' + s.phase + '</b>. This loop is why experienced engineers fix in minutes what others chase for days.';
+  $('dbStep').textContent = dbI>=4 ? 'bug fixed — restart' : '▶ next step';
+});
+$('dbStep').addEventListener('click', () => { dbI = (dbI+1)%5; dbFig.draw(); });
+$('dbReset').addEventListener('click', () => { dbI = 0; dbFig.draw(); });
+
+/* ============ CH3: code review framing ============ */
+let crGood = true;
+const cb = $('crBtns');
+[['✓ constructive', true], ['✗ harsh', false]].forEach((m,i) => {
+  const b = document.createElement('button');
+  b.textContent = m[0]; b.dataset.g = m[1];
+  if(m[1]) b.classList.add('on');
+  b.addEventListener('click', () => {
+    crGood = m[1];
+    cb.querySelectorAll('button').forEach(x=>x.classList.toggle('on', (x.dataset.g==='true')===crGood));
+    crFig.draw();
+  });
+  cb.appendChild(b);
+});
+const crFig = fig('crCan', w => w < 560 ? 0.92 : 0.34, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const narrow = o.w < 560;
+  // the diff being reviewed
+  const dy = o.h*0.06, dh = narrow ? o.h*0.2 : o.h*0.26;
+  ctx.fillStyle = 'rgba(143,163,200,.06)';
+  ctx.beginPath(); ctx.roundRect(o.w*0.06, dy, o.w*0.88, dh, 8); ctx.fill();
+  if(narrow){
+    mono(ctx, 'const avg = sum / items.length;', o.w*0.1, dy+dh*0.35, COL.text, 11.5, 'left');
+    mono(ctx, '// the line under review', o.w*0.1, dy+dh*0.72, COL.dim, 11.5, 'left');
+  } else {
+    mono(ctx, 'const avg = sum / items.length;   // the line under review', o.w*0.1, dy+dh*0.5, COL.text, 11.5, 'left');
+  }
+  // comment bubble
+  const good = crGood;
+  const by = narrow ? o.h*0.34 : o.h*0.44, bhh = narrow ? o.h*0.6 : o.h*0.44;
+  ctx.strokeStyle = good ? COL.ok : COL.err; ctx.lineWidth = 2;
+  ctx.fillStyle = good ? 'rgba(126,224,163,.08)' : 'rgba(255,107,107,.08)';
+  ctx.beginPath(); ctx.roundRect(o.w*0.1, by, o.w*0.8, bhh, 10); ctx.fill(); ctx.stroke();
+  text(ctx, good ? '💬 constructive review comment' : '💬 harsh review comment', o.w*0.13, by+22, good?COL.ok:COL.err, 12, 'left', true);
+  const msg = good ?
+    '"What happens here if items is empty? I think this divides by zero → NaN. Could we guard the empty case, maybe return 0? (Nice clean naming otherwise!)"' :
+    '"This is wrong. Obviously breaks on empty input. Did you even test it? We\'ve talked about this. Please actually think before pushing."';
+  wrap(ctx, msg, o.w*0.13, by+46, o.w*0.74, narrow ? 17 : 20, COL.text, 12);
+  $('crRead').innerHTML = good ?
+    'Same bug caught — but this version <b>asks a question</b>, <b>explains why</b>, and <b>offers a fix</b>. The author fixes it and stays confident.' :
+    '<b style="color:var(--err)">Same facts</b>, but it attacks the person. The bug gets fixed once — then the author starts hiding work, and the whole team slows down.';
+});
+
+/* ============ CH4: estimation ============ */
+const esFig = fig('esCan', 0.36, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const pl = 40, pr = 16, pt = 16, pb = 34;
+  const maxD = 12;
+  const X = d => pl + d/maxD*(o.w-pl-pr);
+  const yBase = o.h-pb;
+  // right-skewed distribution of actual times, peak ~5, tail to 12
+  let s = 999;
+  function rnd(){ s = (s*1664525+1013904223)>>>0; return s/4294967296; }
+  const bins = new Array(48).fill(0);
+  for(let i=0;i<3000;i++){
+    const u1 = Math.max(1e-9, rnd()), u2 = rnd();
+    const z = Math.sqrt(-2*Math.log(u1))*Math.cos(TAU*u2);
+    const d = Math.exp(1.3 + 0.5*z); // lognormal, median e^1.3≈3.7
+    const b = Math.min(47, Math.floor(d/maxD*48));
+    bins[b]++;
+  }
+  const maxB = Math.max(...bins);
+  bins.forEach((c,i) => {
+    const x = pl + i/48*(o.w-pl-pr);
+    const h = c/maxB*(o.h-pt-pb);
+    ctx.fillStyle = 'rgba(91,200,245,.4)';
+    ctx.fillRect(x, yBase-h, (o.w-pl-pr)/48-1, h);
+  });
+  lineAt(ctx, pl, yBase, o.w-pr, yBase, COL.axis, 1);
+  for(const d of [2,4,6,8,10,12]) text(ctx, d+'d', X(d), yBase+13, COL.dim, 10, 'center');
+  // marker labels drawn on a dark chip so lines and bars don't strike through
+  const narrow = o.w < 560;
+  function chip(str, x, y, color){
+    ctx.font = '600 11px system-ui, sans-serif';
+    const tw = ctx.measureText(str).width;
+    ctx.fillStyle = 'rgba(15,22,38,.88)';
+    ctx.fillRect(x-4, y-9, tw+8, 18);
+    text(ctx, str, x, y, color, 11, 'left', true);
+  }
+  lineAt(ctx, X(3), pt, X(3), yBase, COL.err, 2, [4,3]);
+  lineAt(ctx, X(5.2), pt, X(5.2), yBase, COL.ok, 2, [4,3]);
+  chip(narrow ? 'estimate: "3 days"' : 'your estimate: "3 days"', X(3)+6, pt+10, COL.err);
+  chip(narrow ? 'reality: ~5 days' : 'reality: ~5 days (fat right tail)', X(5.2)+6, pt+30, COL.ok);
+  $('esRead').innerHTML = 'You estimated the best case (3 days). Real tasks carry a long tail of surprises, so the middle lands near <b>5 days</b> — and sometimes 10+. The fix: <b>give a range</b> and add buffer for the tail.';
+});
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

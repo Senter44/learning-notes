@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking reservations · System Design in Practice</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --mem:#5bc8f5; --cpu:#ffc94d; --conc:#ff7fb2; --abs:#c39bff;
+    --net:#ffa06e; --ok:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono:Consolas, Menlo, "Courier New", monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:170px; accent-color:var(--cpu); cursor:pointer}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text)}
+  pre.code{font-family:var(--mono); font-size:12.6px; line-height:1.6; background:var(--panel2);
+      border:1px solid var(--line); border-radius:9px; padding:13px 15px; overflow-x:auto; color:#cdd8ee; margin-top:10px}
+  pre.code .k{color:var(--conc)} pre.code .f{color:var(--mem)} pre.code .s{color:var(--ok)}
+  pre.code .c{color:var(--faint)} pre.code .n{color:var(--cpu)}
+  table{border-collapse:collapse; width:100%; font-size:13px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:6px 9px; text-align:center}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  td.l{text-align:left}
+  .tablewrap{overflow-x:auto}
+  .gatebtns{display:flex; gap:8px; flex-wrap:wrap}
+  .gatebtns button{background:var(--panel2); color:var(--dim); border:1px solid var(--line);
+      border-radius:8px; padding:6px 14px; font-size:13px; cursor:pointer}
+  .gatebtns button.on{color:var(--ink); background:var(--cpu); border-color:var(--cpu); font-weight:600}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:40ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ok)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 15px}
+  .card h3{font-size:14px; margin-bottom:6px}
+  .card p{font-size:13px; color:var(--dim); line-height:1.5}
+  .cards .card:nth-child(4){grid-column:1 / -1}
+  @media (max-width:860px){
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .cards .card:nth-child(4){grid-column:auto}
+  }
+  @media (max-width:520px){.cards{grid-template-columns:1fr}}
+  .trip{display:block; width:100%; max-width:640px; height:auto; margin:0 auto;
+      background:var(--panel2); border-radius:9px}
+
+  section[id]{scroll-margin-top:48px}
+  .viz{display:block;width:100%;background:var(--panel2);border-radius:9px}
+  .ctl{flex-wrap:wrap}.ctl input[type=range]{max-width:100%}
+  select,input[type=search]{min-width:0;max-width:100%;padding:6px 9px;background:var(--panel);color:var(--text);border:1px solid var(--slate);border-radius:6px;font:inherit;color-scheme:dark}
+  button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--cpu);outline-offset:2px}
+  button.play:disabled{opacity:.48;cursor:default}
+  .readout{overflow-wrap:anywhere}.figure .caption{margin-bottom:2px}
+  .examples{margin:14px 0}.examples summary{color:var(--mem);cursor:pointer;padding:5px 0}
+  .examples p,.how{color:var(--dim);font-size:13.5px;margin-top:10px}
+  .how b{color:var(--ok)}.footer a,.sources a{color:var(--dim)}
+  .readout strong{color:var(--text)}.exercise{margin:10px 0 0 22px;color:var(--dim);font-size:14.5px}.exercise li{padding:4px 0}
+  .eyeline{color:var(--cpu);font:12px var(--mono);margin:8px 0 0;overflow-wrap:anywhere}
+  .chapter .lead + p{margin-top:10px}.muted{color:var(--dim)}
+  .events{list-style:none;display:grid;gap:3px;margin-top:10px}.events li{display:flex;gap:.65em;font-size:13.5px;color:var(--dim)}
+  .events .mark{color:var(--cpu);flex:none;font-family:var(--mono)}.kw{color:var(--mem)}
+  .pill{text-decoration:none}.pill:hover{text-decoration:underline}
+  .scope-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:8px;margin:12px 0}
+  .scope-option{display:flex;align-items:flex-start;gap:9px;padding:10px;border:1px solid var(--line);border-radius:8px;color:var(--dim);font-size:14px;cursor:pointer}
+  .scope-option input{margin-top:4px;accent-color:var(--cpu)}
+  .scope-option:has(input:checked){background:var(--panel2);color:var(--text)}
+  .scope-list{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin-top:8px}
+  .scope-list li{border:1px solid var(--line);background:var(--panel2);padding:4px 9px;border-radius:6px;font-size:13px}
+  .boundary-grid{display:flex;gap:8px;align-items:stretch;margin-top:12px}
+  .db-boundary{flex:1;min-width:0;border:2px dashed var(--abs);border-radius:10px;padding:10px;background:var(--panel2)}
+  .db-boundary h4{color:var(--abs);font:600 13px var(--sans);margin-bottom:6px}
+  .db-boundary p{font-size:13px;color:var(--dim)}
+  .db-action{display:inline-block;margin:3px 3px 3px 0;border:1px solid var(--line);padding:4px 8px;border-radius:6px;color:var(--text)}
+  .boundary-hop{align-self:center;color:var(--cpu);font:12px var(--mono)}
+  .api-list{margin:8px 0 16px}.api-list>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;border-top:1px solid var(--line);padding:8px 0;font-size:13.5px}
+  .api-list dt{color:var(--mem);font-family:var(--mono);overflow-wrap:anywhere}
+  .api-list dd{color:var(--dim)}#architecture a{color:var(--mem)}
+  @media(max-width:560px){.boundary-grid{flex-direction:column}.boundary-hop{align-self:flex-start}.api-list>div{grid-template-columns:1fr;gap:2px}}
+  @media(max-width:520px){.controls{gap:8px 12px}.figure{padding:10px}.ctl input[type=range]{width:118px}.tablewrap th,.tablewrap td{padding:5px 6px}pre.code{font-size:12px}.chapnum{right:4px}.events li{font-size:13px}}
+</style>
+</head>
+<body>
+<nav aria-label="Chapters"><div class="wrap">
+<a href="index.html"><b>Practice</b> hub</a><a href="02-spotify-streaming.html">← Streaming</a>
+<a href="#requirements"><b>1</b> Requirements</a><a href="#architecture"><b>2</b> Services &amp; API</a>
+<a href="#inventory"><b>3</b> Inventory</a><a href="#race"><b>4</b> Last-room race</a><a href="#retries"><b>5</b> Retries</a>
+<a href="#search"><b>6</b> Search</a><a href="#freshness"><b>7</b> Freshness</a><a href="#shards"><b>8</b> Shards</a><a href="#recap">Recap</a>
+<a href="04-whatsapp-messaging.html">Messaging →</a>
+</div></nav>
+<main>
+<header class="hero-head" id="top"><div class="kicker">System Design in Practice · page 03 of 04</div>
+<h1>Booking reservations:<br>who gets the last room?</h1>
+<p class="sub">Two guests can see the same room in search. Only the reservation service can promise it. Follow one hotel from a search result to a committed stay, then race two checkouts against the same inventory.</p>
+<div class="figure"><div class="fighead"><h3>Browse quickly, confirm precisely</h3><span class="credit">course workload · daily averages</span></div>
+<svg class="viz" id="trafficViz" role="img" aria-label="Search and booking request routes with computed average traffic"></svg>
+<div class="controls"><div class="gatebtns" role="group" aria-label="Inspect a request path"><button type="button" id="browsePath">Browse</button><button type="button" id="bookPath">Book</button></div>
+<label class="ctl">Traffic multiplier <input type="range" id="traffic" min="1" max="10" value="1"><output id="trafficOut" for="traffic"></output></label></div>
+<div class="readout" id="trafficMath"></div><p class="caption">The course models 500 million visits per month with five backend reads per visit, and 1.1 billion room-nights per year with two nights per booking. These independent estimates describe average load. A concert weekend can concentrate writes on one hotel even when the global average looks small.</p></div></header>
+
+<section class="chapter" id="requirements"><div class="chapnum" aria-hidden="true">1</div><div class="kicker">Chapter 1 · requirements</div>
+<h2>What makes this a booking platform?</h2>
+<p class="lead">The course asks, “What, if removed, makes it no longer Booking.com?” Take away the ability to find a stay and reserve it, and the guest journey breaks. A guest can still book a stay and pay at the hotel. That distinction tells you which parts of the design depend on the brief.</p>
+<div class="figure"><div class="fighead"><h3>Build the brief for a hotel launch</h3><span class="credit">course answers selected</span></div>
+<p class="caption">Keep search and reservations in every design. Change an answer to see what the team must build and what the guest or hotel does instead.</p>
+<div class="scope-grid" role="group" aria-label="Clarifying questions">
+<label class="scope-option"><input type="checkbox" id="scopePayment" checked>Will guests pay on the platform?</label>
+<label class="scope-option"><input type="checkbox" id="scopeMobile" checked>Do we support mobile alongside the web?</label>
+<label class="scope-option"><input type="checkbox" id="scopeCancellation" checked>Can a guest cancel a booking?</label>
+<label class="scope-option"><input type="checkbox" id="scopeOverbook" checked>May a hotel sell above physical capacity?</label>
+<label class="scope-option"><input type="checkbox" id="scopePricing" checked>Can the nightly price change with demand?</label>
+<label class="scope-option"><input type="checkbox" id="scopeAdmin" checked>Can hotel managers edit their property?</label>
+</div>
+<h3>Design for these answers</h3><ul class="scope-list" id="scopeComponents" aria-label="Included components"></ul>
+<p class="readout" id="scopeResult" role="status"></p></div>
+<p>The course budgets <b>under 500 ms for search</b> and <b>2–3 s for booking confirmation</b>. Search can use <b>eventual consistency</b>. Its index catches up after a sale, so a guest may briefly see a room that has sold. Booking needs <b>strong consistency</b> for the inventory decision. Concurrent checkouts must agree on how many rooms can still be sold on every night before either guest receives a confirmation. Measure latency from the client and agree which percentile must meet each target.</p>
+<p class="caption">The availability target is <b>99.9%</b>. Over a 30-day window that allows <output id="availabilityBudget"></output> of downtime under a time-based definition. Scale horizontally by adding stateless request handlers and search capacity. The booking write must still reach the primary that owns the hotel.</p>
+<p class="how"><b>How to use</b> · Translate the hotel’s agreed overbooking percentage into a whole-room sale limit. Enforce this test against locked inventory or in a conditional SQL update for each night. An application-side preview can quote the same policy.</p>
+<pre class="code"><code>function saleLimit(physicalRooms, allowancePercent) {
+  // Inputs are validated nonnegative integers from hotel policy.
+  return Math.floor(physicalRooms * (100 + allowancePercent) / 100);
+}
+const ceiling = saleLimit(20, 10);
+const canBook = (reserved, requested) =&gt;
+  Number.isInteger(requested) &amp;&amp; requested &gt; 0 &amp;&amp; reserved + requested &lt;= ceiling;</code></pre>
+</section>
+
+<section class="chapter" id="architecture"><div class="chapnum" aria-hidden="true">2</div><div class="kicker">Chapter 2 · service architecture and REST</div>
+<h2>Where does the booking commit?</h2>
+<p class="lead">Hotel photos and other static assets can come from a CDN. Web and mobile API requests reach an API gateway, which authenticates the caller, applies rate limits, chooses the service and balances traffic across its instances. Each service still checks the caller’s rights to the requested hotel or reservation.</p>
+<div class="cards">
+<div class="card"><h3>Hotel &amp; search</h3><p>The hotel service owns relatively static descriptions, amenities and photos, which can be cached. Search queries an Elasticsearch projection for candidate stays, filters and ranking.</p></div>
+<div class="card"><h3>Reservation &amp; rate</h3><p>The rate service quotes a room type for each date using demand and pricing rules. Reservation validates the quote and guards inventory while it writes the stay. A confirmed stay retains its agreed price.</p></div>
+<div class="card"><h3>Payment &amp; notification</h3><p>The payment service coordinates a provider such as Stripe or PayPal. The notification service delivers confirmations and cancellations. Slow providers and email delivery run outside the inventory transaction.</p></div>
+</div>
+<div class="figure"><div class="fighead"><h3>Fail a booking between its two writes</h3><span class="credit">dashed outline = local transaction</span></div>
+<div class="gatebtns" role="group" aria-label="Service architecture"><button type="button" id="archMono">Monolith</button><button type="button" id="archSplit">Full microservices</button><button type="button" id="archShared">Pragmatic middle</button></div>
+<p class="eyeline" id="archCode"></p>
+<div class="boundary-grid" id="archDiagram" aria-label="Transaction boundaries"></div>
+<div class="controls"><label class="ctl">Checkout outcome <select id="archOutcome"><option value="success">Both writes succeed</option><option value="fail">Reservation insert fails</option><option value="recover">Recovery completes after failure</option></select></label></div>
+<p class="readout" id="archResult" role="status"></p>
+<p class="caption">Compare the failed insert in each layout. Code ownership and database ownership are separate decisions. In the course’s pragmatic middle, hotel and reservation code have distinct responsibilities. One booking operation owns a connection to their shared PostgreSQL database and commits the local writes together.</p></div>
+<p>A successful provider payment also has a boundary. Suppose checkout has placed an expiring inventory hold. After verifying a provider callback, record payment success and a durable outgoing event in the same local transaction. A relay publishes <code>PaymentSucceeded</code> to Kafka. Reservation consumes it to confirm the valid hold, or reconciles a late payment if the hold expired. On confirmation, notification sends the guest a receipt and search refreshes availability from committed inventory. Each consumer records processed event IDs so redelivery is safe.</p>
+<p class="caption">Some teams put a GraphQL layer in front of these services so a client can request hotel details and rates together. The reservation service still owns the write. See <a href="../stage06-networking.html">Stage 6 · networking</a> and <a href="../api-battle/readme.html">API Battle</a>.</p>
+<p class="how"><b>How to use</b> · After creating the scratch tables in <a href="#inventory">Inventory</a>, run the single-night claim below in PostgreSQL. One statement increments the counter and inserts the claim on one connection. A failed insert rolls back the increment. If capacity is exhausted, the statement returns no claim.</p>
+<pre class="code"><code>WITH taken AS (
+  UPDATE room_type_inventory SET total_reserved = total_reserved + 1
+  WHERE hotel_id = 7 AND room_type = 'double' AND date = DATE '2026-11-27'
+    AND total_reserved + 1 &lt;= total_inventory
+  RETURNING hotel_id, room_type, date
+)
+INSERT INTO night_claim (id, hotel_id, room_type, date)
+SELECT gen_random_uuid(), hotel_id, room_type, date FROM taken
+RETURNING id;</code></pre>
+<p class="caption">This property uses a strict sale limit. Place all nights in the same transaction for a complete stay. Full microservices can also keep an invariant local by assigning both writes to one owner. The split in the figure deliberately gives inventory and reservations different databases to expose the cost.</p>
+<h3 style="margin-top:24px" id="booking-api">Follow the resource to its owner</h3>
+<p class="caption">The sample contract uses plural nouns and nested room resources. “Admin” means an authenticated manager authorized for that hotel. Reservation reads and changes are scoped to the authenticated guest.</p>
+<dl class="api-list">
+<div><dt>GET /hotels<br>GET /search?location=&amp;checkIn=&amp;checkOut=&amp;guests=&amp;minPrice=&amp;maxPrice=</dt><dd>Hotel-list filters and the dedicated search route go to search. Supply an arrival, an exclusive departure, party size and optional price range. The index returns candidate hotels and indicative prices.</dd></div>
+<div><dt>GET /hotels/{id}</dt><dd>Read one hotel’s profile from the hotel service. Cache stable details separately from rates and availability.</dd></div>
+<div><dt>POST /hotels/{id}<br>PUT /hotels/{id}<br>DELETE /hotels/{id}</dt><dd>Admin creates a hotel at an assigned ID (return 201, or 409 if taken), replaces its editable profile, or withdraws the listing. Preserve records referenced by past bookings. A server-assigned ID would usually use POST /hotels.</dd></div>
+<div><dt>GET /hotels/{id}/rooms<br>POST /hotels/{id}/rooms</dt><dd>List room catalog entries or let an admin create one. Guests choose a room type and the hotel assigns a physical room at check-in.</dd></div>
+<div><dt>PUT /hotels/{id}/rooms/{roomId}<br>DELETE /hotels/{id}/rooms/{roomId}</dt><dd>Admin replaces a room’s details or retires it from sale, preserving outstanding reservations.</dd></div>
+<div><dt>GET /reservations<br>GET /reservations/{id}</dt><dd>List the guest’s reservations, or fetch one confirmation with stay dates, room type and agreed price.</dd></div>
+<div><dt>POST /reservations</dt><dd>Send the dates, hotel, room type and quantity with one client-generated <a href="#retries">reservation key per booking intent</a>. Checkout checks the authoritative inventory. A lost response can be replayed with the same key and body.</dd></div>
+<div><dt>PUT /reservations/{id}</dt><dd>Supply the desired stay. Check new nights and rates, release removed nights, and post the price difference as a signed ledger entry in one transaction. Replaying an accepted replacement must have no further effect. Carry the accepted quote/version through retries.</dd></div>
+<div><dt>DELETE /reservations/{id}</dt><dd>Cancel according to policy, release inventory, record any refund due and keep the history. A repeated cancellation must not refund the guest twice.</dd></div>
+</dl>
+<p class="caption">A manager’s update hits PostgreSQL first so validation and the change commit together. <a href="#freshness">Change data capture</a> projects committed edits into the search index asynchronously. A recently renamed hotel can appear under its old name until the consumer catches up.</p>
+<p class="how"><b>How to use</b> · With a running implementation of this contract, set <code>BOOKING_API</code> to its base URL and <code>GUEST_TOKEN</code> to the guest’s access token. In a shell with Node and curl, create one intent before sending the request. Repeat only the curl command to retry it.</p>
+<pre class="code"><code>key=$(node -p "require('node:crypto').randomUUID()")
+curl -i "$BOOKING_API/reservations" \
+  -H "Authorization: Bearer $GUEST_TOKEN" \
+  -H "Idempotency-Key: $key" -H 'Content-Type: application/json' \
+  -d '{"hotelId":7,"roomType":"double","rooms":1,
+       "checkIn":"2026-11-27","checkOut":"2026-11-29"}'</code></pre>
+</section>
+
+<section class="chapter" id="inventory"><div class="chapnum" aria-hidden="true">3</div><div class="kicker">Chapter 3 · data model</div>
+<h2>Reserve a room type for each night</h2><p class="lead">A hotel sells a double room before it assigns a room number. Each inventory row belongs to a hotel, a room type, and a stay date. A Friday arrival and Sunday departure consume Friday and Saturday inventory. Sunday can go to the next guest.</p>
+<div class="figure"><div class="fighead"><h3>One stay, several inventory rows</h3><span class="credit">checkout date excluded</span></div>
+<svg class="viz" id="nightViz" role="img" aria-label="Selected stay nights and available room units per night"></svg>
+<div class="controls"><button class="play" id="makeStay">Book Fri–Sun</button><button class="play" id="extendStay">Extend one night</button><button class="play" id="refundStay">Cancel &amp; refund</button><button class="play" id="resetStay">Reset</button></div>
+<div class="readout" id="stayStatus" role="status"></div>
+<div class="tablewrap"><table><caption class="eyeline">Inventory · Harbour House / double</caption><thead><tr><th>Stay date</th><th>Total rooms</th><th>Reserved</th><th>Available</th></tr></thead><tbody id="nightRows"></tbody></table></div>
+<div class="tablewrap"><table><caption class="eyeline">Transactions for this reservation</caption><thead><tr><th>Entry</th><th>Amount (USD)</th><th>Net (USD)</th></tr></thead><tbody id="ledgerRows"></tbody></table></div>
+<p class="caption">The reservation records the guest’s current stay. Separate transaction entries preserve the financial history. Extending adds a charge, and a full refund posts a negative entry. In this exercise the nightly price is fixed and the cancellation is fully refundable.</p></div>
+<p class="how"><b>How to use</b> · Run this PostgreSQL setup in a scratch database. Later race examples share the same single-night inventory row. The claim table represents confirmed units for those examples.</p>
+<pre class="code"><code>CREATE TABLE room_type_inventory (
+  hotel_id bigint NOT NULL, room_type text NOT NULL, date date NOT NULL,
+  total_inventory integer NOT NULL CHECK (total_inventory &gt;= 0),
+  total_reserved integer NOT NULL DEFAULT 0 CHECK (total_reserved &gt;= 0),
+  PRIMARY KEY (hotel_id, room_type, date),
+  CHECK (total_reserved &lt;= total_inventory * 1.1)
+);
+INSERT INTO room_type_inventory VALUES (7, 'double', DATE '2026-11-27', 1, 0);
+
+CREATE TABLE night_claim (
+  id uuid PRIMARY KEY, hotel_id bigint NOT NULL, room_type text NOT NULL,
+  date date NOT NULL,
+  FOREIGN KEY (hotel_id, room_type, date)
+    REFERENCES room_type_inventory (hotel_id, room_type, date)
+);
+CREATE INDEX claim_by_night ON night_claim (hotel_id, room_type, date);</code></pre>
+<p class="caption">Prepopulate sellable dates and extend the horizon daily. A missing row means that night cannot be sold. A real reservation also carries the stay range and room quantity. Insert its per-night allocations together with the reservation. A separate ledger can reference the reservation ID and use integer minor currency units.</p>
+<details class="examples"><summary>Store a rate for each room type and date</summary>
+<p class="how"><b>How to use</b> · Add this table to the scratch schema. The rate service can revise a future night as demand changes. This query quotes one room for its whole stay in USD cents. It returns no row if any required night lacks a rate. Validate the stay dates before querying.</p>
+<pre class="code"><code>CREATE TABLE room_type_rates (
+  hotel_id bigint NOT NULL, room_type text NOT NULL, date date NOT NULL,
+  currency char(3) NOT NULL, nightly_minor bigint NOT NULL CHECK (nightly_minor &gt;= 0),
+  PRIMARY KEY (hotel_id, room_type, date, currency)
+);
+INSERT INTO room_type_rates VALUES
+  (7, 'double', '2026-11-27', 'USD', 12000),
+  (7, 'double', '2026-11-28', 'USD', 15000);
+
+SELECT sum(nightly_minor) AS stay_minor
+FROM room_type_rates
+WHERE hotel_id = 7 AND room_type = 'double' AND currency = 'USD'
+  AND date &gt;= DATE '2026-11-27' AND date &lt; DATE '2026-11-29'
+HAVING count(*) = DATE '2026-11-29' - DATE '2026-11-27';</code></pre>
+<p>Save the accepted nightly amounts and currency with the booking. A later Saturday price change then affects new quotes while the original receipt remains reproducible. A date change compares the replacement quote with the previously agreed amount.</p>
+</details>
+</section>
+
+<section class="chapter" id="race"><div class="chapnum" aria-hidden="true">4</div><div class="kicker">Chapter 4 · concurrency control</div>
+<h2>Close the gap between checking and selling</h2><p class="lead">Ada and Ben each request the last double for Friday. Follow their statements in order. A plain read sees a committed snapshot, but it grants no right to sell the capacity it saw.</p>
+<div class="figure"><div class="fighead"><h3>Two sessions at the checkout desk</h3><span class="credit">one interleaving per strategy</span></div>
+<div class="controls"><label class="ctl">Transaction strategy <select id="raceMode"><option value="unsafe">READ COMMITTED · check then act</option><option value="lock">SELECT … FOR UPDATE</option><option value="atomic">Atomic conditional UPDATE</option><option value="ssi">SERIALIZABLE · SSI</option></select></label></div>
+<svg class="viz" id="raceViz" role="img" aria-label="Session Ada, session Ben, and the committed state of the last room"></svg>
+<div class="controls"><button class="play" id="racePrev">← Back</button><button class="play" id="raceNext">Step →</button><button class="play" id="racePlay">▶ Play</button><button class="play" id="raceReset">Reset</button><output class="ctl" id="raceProgress"></output></div>
+<div class="readout" id="raceStatus" role="status"></div><ol class="events" id="raceEvents" aria-label="Most recent database statements"></ol>
+<p class="caption" id="raceMeaning"></p></div>
+<p class="how"><b>How to use</b> · In two <code>psql</code> sessions, use the selected script against the scratch tables above. Pause at the comments and interleave the sessions as shown. Between experiments, clear <code>night_claim</code> and reset <code>total_reserved</code> to zero in a separate committed transaction.</p>
+<pre class="code"><code id="raceSql"></code></pre>
+<details class="examples"><summary>Multi-night locking and the overbooking policy</summary>
+<p>For a multi-night stay, lock the full date range in a common ascending order before testing any row. Verify that you received exactly one row per requested night and that every row can accept the full quantity. Roll back on any failure. Then increment each night and insert the reservation in the same transaction. Keep the transaction short and take the same order in change and cancellation flows.</p>
+<pre class="code"><code>-- Parameterized statements inside one READ COMMITTED transaction.
+SELECT date, total_reserved, total_inventory
+FROM room_type_inventory
+WHERE hotel_id = $1 AND room_type = $2 AND date &gt;= $3 AND date &lt; $4
+ORDER BY date FOR UPDATE;
+
+-- After validating positive rooms, complete dates and capacity:
+UPDATE room_type_inventory SET total_reserved = total_reserved + $5
+WHERE hotel_id = $1 AND room_type = $2 AND date &gt;= $3 AND date &lt; $4
+  AND total_reserved + $5 &lt;= total_inventory * 1.1
+RETURNING date;</code></pre>
+<p>The booking service checks the returned row count against the number of nights before committing. At a negotiated ten percent overbooking allowance, ten physical rooms permit eleven confirmed units. For a strict policy, use a multiplier of one in both the guard and constraint. A row-level <code>CHECK</code> catches a counter above the configured ceiling. It cannot detect an accidentally overwritten counter that disagrees with the reservation rows.</p>
+</details>
+<details class="examples"><summary>Retry a PostgreSQL serialization failure</summary>
+<p class="how"><b>How to use</b> · With a Node <code>pg</code> pool, pass a function that performs the whole booking decision on the supplied client. Keep external payment calls outside this retry loop. Use a durable outbox or the payment provider’s idempotency key for those effects.</p>
+<pre class="code"><code>import { setTimeout as sleep } from 'node:timers/promises';
+
+async function serialBooking(pool, reserve) {
+  for (let attempt = 0; ; attempt++) {
+    const db = await pool.connect();
+    try {
+      await db.query('BEGIN ISOLATION LEVEL SERIALIZABLE');
+      const result = await reserve(db);
+      await db.query('COMMIT');
+      return result;
+    } catch (err) {
+      await db.query('ROLLBACK');
+      if (err.code !== '40001' || attempt &gt;= 3) throw err;
+    } finally {
+      db.release();
+    }
+    await sleep(Math.random() * 20 * 2 ** attempt);
+  }
+}</code></pre></details>
+</section>
+
+<section class="chapter" id="retries"><div class="chapnum" aria-hidden="true">5</div><div class="kicker">Chapter 5 · API idempotency</div>
+<h2>Give each booking attempt an identity</h2><p class="lead">A guest clicks Book. The database commits, but the response is lost. The next request looks identical to a new booking unless the client preserves an identifier for this intent. An idempotent endpoint can replay the first result without consuming another room.</p>
+<div class="figure"><div class="fighead"><h3>Repeat the request after a lost response</h3><span class="credit">ample rooms · one guest</span></div>
+<svg class="viz" id="intentViz" role="img" aria-label="Count of HTTP requests, distinct booking intents and confirmed reservations"></svg>
+<div class="controls"><label class="ctl"><input type="checkbox" id="intentKey" checked> Send reservation UUID</label><button class="play" id="sendOnce">Book</button><button class="play" id="sendTwice">Double-click Book</button><button class="play" id="newIntent">Start new intent</button><button class="play" id="resetIntent">Reset</button></div>
+<p class="eyeline" id="intentLabel"></p><div id="intentStatus" class="readout" role="status"></div>
+<p class="caption">Keep the client UUID across timeouts and double-clicks. Start a fresh one for another stay, even for the same hotel, room type, and guest. Hashing those three fields would reject a legitimate future trip. Concurrent guests each have a distinct intent, so they still need the inventory guard.</p></div>
+<p class="how"><b>How to use</b> · Create this table once. Scope the key to the authenticated guest, check the request payload, and commit the request record and booking together.</p>
+<pre class="code"><code>CREATE TABLE booking_requests (
+  guest_id bigint NOT NULL, intent_id uuid NOT NULL,
+  payload jsonb NOT NULL, reservation_id uuid NOT NULL,
+  PRIMARY KEY (guest_id, intent_id)
+);</code></pre>
+<details class="examples" open><summary>Claim the key and replay a completed booking</summary>
+<p class="how"><b>How to use</b> · Pass a checked-out <code>pg</code> client, validated booking fields, and the authenticated guest. <code>reserve</code> must perform the inventory guard and reservation insert on that same connection, throwing on refusal. The caller owns client release.</p>
+<pre class="code"><code>async function bookOnce(db, guest, key, fields, reserve) {
+  const args = [guest, key, JSON.stringify(fields)];
+  await db.query('BEGIN ISOLATION LEVEL READ COMMITTED');
+  try {
+    const claim = await db.query(
+      'INSERT INTO booking_requests VALUES ($1,$2,$3,gen_random_uuid()) ' +
+      'ON CONFLICT (guest_id,intent_id) DO NOTHING RETURNING reservation_id',
+      args);
+    let id;
+    if (claim.rowCount) {
+      id = claim.rows[0].reservation_id;
+      await reserve(db, id, fields);
+    } else {
+      // A separate statement sees the winner after its commit.
+      const { rows } = await db.query(
+        'SELECT reservation_id, payload = $3::jsonb AS same ' +
+        'FROM booking_requests WHERE guest_id=$1 AND intent_id=$2', args);
+      if (!rows[0].same) throw new Error('Key reused with changed payload');
+      id = rows[0].reservation_id;
+    }
+    await db.query('COMMIT');
+    return id;
+  } catch (err) {
+    await db.query('ROLLBACK');
+    throw err;
+  }
+}</code></pre></details></section>
+
+<section class="chapter" id="search"><div class="chapnum" aria-hidden="true">6</div><div class="kicker">Chapter 6 · search query shape</div>
+<h2>What does “find a hotel” actually mean?</h2><p class="lead">Searching for a literal phrase and finding a relevant property with a misspelled city are different questions. Try <b>pari garden</b>, then <b>paris</b>. The left side scans every description for a contiguous substring. The right side looks up terms in an inverted index, a map from each word to the documents that contain it.</p>
+<div class="figure"><div class="fighead"><h3>Substring scan and inverted index</h3><span class="credit">edit distance · document frequency</span></div>
+<div class="controls"><label class="ctl">Hotel query <input type="search" id="hotelQuery" maxlength="60" value="pari garden"></label><label class="ctl"><input type="checkbox" id="allowFuzzy" checked> Allow a single edit per term</label></div>
+<svg class="viz" id="searchViz" role="img" aria-label="Search tokens connected to matching index terms and hotel postings"></svg>
+<div class="tablewrap"><table><thead><tr><th>Substring scan</th><th>All query terms · ranked</th></tr></thead><tbody id="searchRows"></tbody></table></div>
+<div class="readout" id="searchStatus" role="status"></div>
+<p class="caption">One edit is an insertion, deletion, or substitution. This tiny index enumerates its vocabulary for fuzzy matches and gives exact and rare terms more weight. Elasticsearch uses richer analyzers, efficient term lookup and BM25 scoring. Facets, geo-distance filters and ranking over denormalized documents can justify a dedicated index.</p></div>
+<p class="how"><b>How to use</b> · Send the SQL as a parameterized query with a text fragment. In Elasticsearch, send the JSON body to <code>GET /hotels/_search</code> with <code>description</code> mapped as <code>text</code>.</p>
+<pre class="code"><code>-- Escape wildcard characters to search for a literal fragment.
+SELECT id, name FROM hotels
+WHERE lower(description) LIKE '%' ||
+  replace(replace(replace(lower($1), '!', '!!'), '%', '!%'), '_', '!_')
+  || '%' ESCAPE '!';</code></pre>
+<pre class="code"><code>{
+  "query": { "match": { "description": {
+    "query": "pari garden", "operator": "and", "fuzziness": 1, "fuzzy_transpositions": false
+  } } }
+}</code></pre>
+<p class="caption">A single PostgreSQL instance can readily serve a thousand simple indexed queries per second. Measure your dataset, hardware, concurrency and query plan. A leading wildcard defeats an ordinary B-tree prefix lookup, but PostgreSQL full-text search, <code>pg_trgm</code> and PostGIS can cover many workloads. Add Elasticsearch when its query features and independent scaling justify the extra copy.</p></section>
+
+<section class="chapter" id="freshness"><div class="chapnum" aria-hidden="true">7</div><div class="kicker">Chapter 7 · read models and freshness</div>
+<h2>Let search catch up after the commit</h2><p class="lead">PostgreSQL owns the reservation. The search index gets a copy of its effects. Change data capture (CDC) reads committed changes through PostgreSQL’s write-ahead log (WAL). If a worker stops, it can resume from its recorded position.</p>
+<div class="figure"><div class="fighead"><h3>Follow the final sale into search</h3><span class="credit">logical clock · seconds</span></div>
+<svg class="viz" id="cdcViz" role="img" aria-label="PostgreSQL commit through WAL, Debezium, Kafka, consumer and Elasticsearch"></svg>
+<div class="controls"><button class="play" id="cdcCommit">Commit final room</button><button class="play" id="cdcStep">Advance clock</button><button class="play" id="cdcPlay">▶ Play</button><button class="play" id="cdcBook">Try booking</button><button class="play" id="cdcReset">Reset</button><label class="ctl">Consumer delay <input type="range" id="consumerDelay" min="0" max="8" value="2"><output for="consumerDelay" id="lagOut"></output></label></div>
+<div class="readout" id="cdcState" role="status"></div><p class="caption">WAL records are part of committing the transaction. The WAL step here means the committed change is available to logical decoding. The consumer builds a search document and the index refresh makes it visible. The simulated delays are illustrative. During that entire window, checkout still validates the primary.</p></div>
+<p class="how"><b>How to use</b> · Submit this JSON to Kafka Connect’s <code>POST /connectors</code> after enabling logical replication, granting replication privileges, and creating <code>booking_search_pub</code> for the inventory table. Supply the connector password through your configured secret provider.</p>
+<pre class="code"><code>{
+  "name": "booking-inventory",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "database.hostname": "postgres", "database.port": "5432",
+    "database.dbname": "booking", "database.user": "booking_cdc",
+    "database.password": "${file:/run/secrets/booking.properties:password}",
+    "topic.prefix": "booking", "plugin.name": "pgoutput",
+    "slot.name": "booking_search_slot", "publication.name": "booking_search_pub",
+    "publication.autocreate.mode": "disabled",
+    "table.include.list": "public.room_type_inventory"
+  }
+}</code></pre><p class="caption">An application writing both PostgreSQL and Elasticsearch can crash after the first success and never send the second write. CDC gives the consumer a durable starting point. Persist offsets after indexing, handle redelivery with idempotent document updates and monitor lag and WAL retention. A document built from several tables needs all relevant changes.</p>
+<div class="figure"><div class="fighead"><h3>One cache key, two kinds of read</h3><span class="credit">cache-aside · read your writes</span></div>
+<svg class="viz" id="cacheViz" role="img" aria-label="Primary, cache and nearest replica after booking and cache invalidation"></svg>
+<div class="controls"><button class="play" id="cacheBrowse">Browse availability</button><button class="play" id="cacheBook">Book a room</button><button class="play" id="cacheMine">Read my reservation</button><button class="play" id="cacheOther">Other guest reads</button><button class="play" id="cacheReplica">Catch up replica</button><button class="play" id="cacheAge">Advance one minute</button><button class="play" id="cacheReset">Reset</button></div>
+<p class="eyeline" id="cacheKey"></p><div class="readout" id="cacheState" role="status"></div>
+<p class="caption">Browse misses fill from the primary in this model. Commit evicts the affected inventory key. Expiry bounds an abandoned entry’s lifetime. Under concurrency, a stale in-flight miss can refill after invalidation, so keep checkout authoritative. For reservation history, a recent writer reads the primary until the nearest replica has replayed the writer’s commit position. A time-only pin is a heuristic if lag outlasts the pin.</p></div>
+<p class="how"><b>How to use</b> · In a Node service using a connected Redis client, call <code>browse</code> for advisory availability. Pass <code>load</code> as a function that reads this exact row. Evict each affected night after the SQL transaction commits.</p>
+<pre class="code"><code>async function browse(redis, key, load) {
+  const hit = await redis.get(key);
+  if (hit !== null) return JSON.parse(hit);
+  const row = await load();
+  await redis.set(key, JSON.stringify(row), { EX: 5 * 60 });
+  return row;
+}
+// Key components are validated IDs and an ISO stay date.
+const key = [hotelId, roomTypeId, stayDate].join(':');
+await redis.del(key); // after commit; retry failed evictions via outbox/CDC</code></pre></section>
+
+<section class="chapter" id="shards"><div class="chapnum" aria-hidden="true">8</div><div class="kicker">Chapter 8 · horizontal scaling</div>
+<h2>Move hotels without scattering a stay</h2><p class="lead">A booking touches one hotel’s room types, inventory and reservations. Sharding by hotel ID keeps that transaction on one primary. Hotel chains, regional reports and search can span shards. A very busy hotel can still dominate its owner.</p>
+<div class="figure"><div class="fighead"><h3>Add a database to the cluster</h3><span class="credit">same keys · two placement rules</span></div>
+<svg class="viz" id="ringViz" role="img" aria-label="Consistent hash ring and comparison of changed owners under modulo and ring placement"></svg>
+<div class="controls"><button class="play" id="addShard"></button><button class="play" id="removeShard">Revert addition</button><label class="ctl">Hotel sample <input type="range" id="keyCount" min="512" max="8192" step="512" value="4096"><output for="keyCount" id="keyOut"></output></label></div>
+<div id="ringState" class="readout" role="status"></div><p class="caption">A hotel maps clockwise to the next virtual node. Existing node positions remain fixed. Orange ring segments are ranges the new shard takes over. Virtual nodes spread its ranges around the circle. Counts depend on actual hash locations. Migrating live data also requires a copy, catch-up and coordinated routing switch.</p></div>
+<p class="how"><b>How to use</b> · Pass a sorted array of stable virtual nodes with numeric <code>token</code> and <code>shard</code> fields. Hash the hotel ID into the same unsigned token space. Binary search finds its clockwise successor.</p>
+<pre class="code"><code>function owner(hotelHash, ring) {
+  if (!ring.length) throw new RangeError('empty ring');
+  let lo = 0, hi = ring.length;
+  while (lo &lt; hi) {
+    const mid = (lo + hi) &gt;&gt;&gt; 1;
+    if (ring[mid].token &lt; hotelHash) lo = mid + 1;
+    else hi = mid;
+  }
+  return ring[lo % ring.length].shard;
+}</code></pre>
+<p class="caption">Modulo placement changes the divisor for every lookup. With a uniform hash and one additional shard, most hotels map to a different owner. A balanced ring moves roughly the new shard’s share. If a single primary still handles your measured writes comfortably, either strategy can wait.</p></section>
+
+<section id="recap" class="chapter"><div class="kicker">Recap · the design in your own words</div><h2>What you can now say out loud</h2>
+<ul class="clean"><li>I can draw the essential search-to-reservation journey, then ask who collects payment, who edits listings, and which cancellation, pricing and overbooking rules the hotel needs.</li>
+<li>The hotel’s nightly rate table prices a stay; the agreed nightly amounts belong with the confirmed booking.</li>
+<li>Hotel and reservation services can share a primary to commit inventory and reservation writes together. Separate databases require a recovery protocol when one write succeeds.</li>
+<li>I can route discovery to search, send admin updates to PostgreSQL, and keep the reservation owner responsible for changes, price differences and policy-based refunds.</li>
+<li>Search can offer a candidate room while only a transaction on the inventory primary can promise it.</li>
+<li>A stay consumes every night from arrival up to checkout, so all those inventory changes must succeed together.</li>
+<li>A row lock makes a contender wait, a conditional update reports the winning row, and an SSI conflict can require a full retry.</li>
+<li>A client UUID identifies one intent across repeated requests, while the capacity test arbitrates competing intents.</li>
+<li>A replayable stream from the committed WAL feeds a search index whose query features justify its cost.</li>
+<li>Keeping a hotel on one shard preserves local transactions, and routing a writer to a fresh copy preserves their view.</li></ul>
+<h3 style="margin-top:24px">Hands-on exercises</h3><ol class="exercise"><li>Scope a web-only, pay-at-hotel launch with strict capacity. Leave dynamic pricing on. Identify the service you can omit and the rows you need to quote a Friday–Sunday stay.</li><li>Fail the reservation insert in each service layout. Identify where held capacity remains visible and which operation can release it. Trace a manager’s hotel profile edit, then a guest date change, to the store that must commit each one.</li><li>Run all four races. Find the strategy that can display a valid inventory counter alongside too many confirmations. Identify the first point where each safe strategy can reject Ben.</li><li>Make a booking and repeat it, first with the intent UUID and then without it. Create a fresh intent for the same guest and explain which requests should create a reservation.</li><li>Delay the CDC consumer, commit a sale, and try checking out during the stale window. Then add the new shard and explain why moving only one hotel’s data still requires coordination.</li></ol>
+<div class="footer">
+<a class="pill" href="index.html">Practice hub</a><a class="pill" href="02-spotify-streaming.html">← Streaming</a><a class="pill" href="04-whatsapp-messaging.html">Messaging →</a>
+<a class="pill" href="../stage05-databases.html">Stage 5 · databases</a><a class="pill" href="../stage14-system-design.html">Stage 14 · system design</a><a class="pill" href="../stage15-performance.html">Stage 15 · performance</a><a class="pill" href="../api-battle/readme.html">API Battle</a><a class="pill" href="../index.html">SWE hub</a>
+<p class="sources" style="margin-top:10px">Course assumptions from Hayk Simonyan’s system-design course. Protocol details · <a href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL transaction isolation</a> · <a href="https://debezium.io/documentation/reference/stable/connectors/postgresql.html">Debezium PostgreSQL connector</a>.</p>
+</div></section></main>
+<script>
+'use strict';
+(() => {
+const byId = id => document.getElementById(id);
+const set = (id, value) => { byId(id).textContent = value; };
+const click = (id, fn) => byId(id).addEventListener('click', fn);
+const input = (id, fn) => byId(id).addEventListener('input', fn);
+const fmt = (n, digits = 0) => n.toLocaleString('en-US', { maximumFractionDigits: digits });
+const style = getComputedStyle(document.documentElement);
+const col = name => style.getPropertyValue('--' + name).trim();
+const NS = 'http://www.w3.org/2000/svg';
+function add(parent, tag, attributes, value) {
+  const node = document.createElementNS(NS, tag);
+  for (const [name, val] of Object.entries(attributes)) node.setAttribute(name, val);
+  if (value !== undefined) node.textContent = value;
+  parent.append(node);
+  return node;
+}
+function frame(id, height) {
+  const el = byId(id);
+  const w = Math.round(el.clientWidth) || 320;
+  el.setAttribute('viewBox', '0 0 ' + w + ' ' + height);
+  el.style.height = height + 'px';
+  el.replaceChildren();
+  return { el, w };
+}
+function label(svg, x, y, value, tone = 'text', size = 13, anchor = 'middle', bold = false) {
+  return add(svg, 'text', {x, y, fill:col(tone), 'font-size':size, 'text-anchor':anchor, 'dominant-baseline':'central', 'font-weight':bold ? 650 : 400}, value);
+}
+function rect(svg, x, y, w, h, tone, opacity = .12) {
+  return add(svg, 'rect', {x, y, width:w, height:h, rx:7, fill:col(tone), 'fill-opacity':opacity, stroke:col(tone), 'stroke-opacity':.65});
+}
+function connect(svg, x, y, x2, y2, tone) {
+  add(svg, 'line', {x1:x, y1:y, x2, y2, stroke:col(tone), 'stroke-width':1.5});
+  const a = Math.atan2(y2-y, x2-x);
+  const point = d => [x2-6*Math.cos(a+d), y2-6*Math.sin(a+d)].join(',');
+  add(svg, 'polygon', {points:[x2+','+y2,point(.55),point(-.55)].join(' '),fill:col(tone)});
+}
+function box(svg, x, y, w, h, title, sub, tone) {
+  rect(svg, x, y, w, h, tone);
+  label(svg, x+w/2, y+h*.35, title, 'text', w<85 ? 10.5 : 12.5, 'middle', true);
+  label(svg, x+w/2, y+h*.72, sub, tone, w<85 ? 10 : 12);
+}
+function cells(body, values) {
+  const row = body.insertRow();
+  values.forEach(value => { row.insertCell().textContent = value; });
+}
+function pressed(id, on) {
+  byId(id).classList.toggle('on', on); byId(id).setAttribute('aria-pressed', String(on));
+}
+function player(id, advance, done, reset) {
+  let timer;
+  const stop = () => { clearInterval(timer); timer = null; set(id, '▶ Play'); byId(id).setAttribute('aria-pressed','false'); };
+  click(id, () => {
+    if (timer) return stop();
+    if (done()) reset();
+    set(id, '❚❚ Pause'); byId(id).setAttribute('aria-pressed','true');
+    advance();
+    if (!done()) timer = setInterval(() => { advance(); if (done()) stop(); }, 1050);
+    else stop();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', stop);
+  stop();
+  return stop;
+}
+
+let pathIsBook = false;
+function drawTraffic() {
+  const factor = +byId('traffic').value;
+  const day = 24*60*60;
+  const reads = 500e6*5*factor/(30*day), writes = 1.1e9*factor/(2*365*day);
+  const {el,w} = frame('trafficViz',155);
+  const lanes = [['Browse','Read services',reads,'QPS','mem'],['Checkout','SQL primary',writes,'TPS','conc']];
+  lanes.forEach(([name,dest,count,unit,tone],i) => {
+    const y = 15+i*72, bw = Math.min(175,w*.29), x = 12, last = w-12-bw;
+    const active = Boolean(i)===pathIsBook;
+    box(el,x,y,bw,53,name,active ? 'selected' : 'request',active ? tone : 'slate');
+    connect(el,x+bw+5,y+28,last-5,y+28,tone);
+    label(el,w/2,y+13,fmt(count,1)+' '+unit,tone,w<410 ? 10.5 : 13);
+    box(el,last,y,bw,53,dest,i ? 'checks nights' : 'may lag',tone);
+  });
+  set('trafficOut',factor+'×');
+  set('trafficMath',pathIsBook ? 'Booking TPS = '+fmt(1.1e9*factor)+' room-nights ÷ 2 nights ÷ 365 days ÷ '+fmt(day)+' s = '+fmt(writes,1)+' bookings/s. Confirm after commit. The course budget is two to three seconds.' :
+    'Read QPS = '+fmt(500e6*factor)+' visits ÷ 30 days × 5 reads ÷ '+fmt(day)+' s = '+fmt(reads,1)+' reads/s across all browse services. Only a share reaches the search index. Discovery can tolerate a slightly stale result.');
+  pressed('browsePath',!pathIsBook); pressed('bookPath',pathIsBook);
+}
+click('browsePath',()=>{ pathIsBook=false; drawTraffic(); });
+click('bookPath',()=>{ pathIsBook=true; drawTraffic(); });
+input('traffic',drawTraffic);
+
+const briefOptions = [
+  { id:'scopePayment', part:'Payment service + provider', on:'Charge through a provider and reconcile payment events.', off:'The guest pays at the property.' },
+  { id:'scopeMobile', part:'Mobile client', on:'Web and mobile share the booking API and retry contract.', off:'Ship the web client alone.' },
+  { id:'scopeCancellation', part:'Cancellation workflow', on:'Release nights and apply the agreed fee or refund policy.', off:'Traveler self-service cancellation is out of scope.' },
+  { id:'scopeOverbook', part:'Overbooking policy', on:'Apply the hotel’s approved allowance on each night.', off:'Physical inventory is the hard ceiling.' },
+  { id:'scopePricing', part:'Rate service + per-date rates', on:'Quote room types per night using date and demand.', off:'Use the room type’s fixed price.' },
+  { id:'scopeAdmin', part:'Manager panel + admin API', on:'Managers can edit their own listing and room catalog.', off:'Provision hotel data through an operator import.' }
+];
+function drawBrief(changed) {
+  const included = ['Web client','Hotel search','Reservation + inventory'];
+  for (const item of briefOptions) {
+    if (byId(item.id).checked) included.push(item.part);
+  }
+  byId('scopeComponents').replaceChildren(...included.map(name => {
+    const chip = document.createElement('li');
+    chip.textContent = name;
+    return chip;
+  }));
+  const rooms = 20, allowance = byId('scopeOverbook').checked ? 10 : 0;
+  const cap = Math.floor(rooms * (100 + allowance) / 100);
+  const implication = changed ? changed[byId(changed.id).checked ? 'on' : 'off'] : 'The property accepts all course options.';
+  set('scopeResult', implication+' For a night with '+rooms+' physical rooms and a '+allowance+'% allowance, checkout can confirm up to '+cap+' room units.');
+}
+for (const item of briefOptions) input(item.id, () => drawBrief(item));
+drawBrief();
+const downtimeSeconds = Math.round(30 * 24 * 60 * 60 * (1 - .999));
+set('availabilityBudget', Math.floor(downtimeSeconds / 60)+' min '+downtimeSeconds % 60+' s');
+
+const archLayouts = {
+  archMono: { code:'One application · hotel and reservation modules · one PostgreSQL database', split:false },
+  archSplit: { code:'Inventory service + database → reservation service + database', split:true },
+  archShared: { code:'Separate hotel and reservation services · shared hotel database · reservation owns checkout', split:false }
+};
+let archId = 'archShared';
+function boundary(title, actions) {
+  const group = document.createElement('div');
+  group.className = 'db-boundary';
+  const heading = document.createElement('h4');
+  heading.textContent = title;
+  group.append(heading);
+  for (const action of actions) {
+    const cell = document.createElement('span');
+    cell.className = 'db-action';
+    cell.textContent = action;
+    group.append(cell);
+  }
+  return group;
+}
+function drawArchitecture() {
+  const layout = archLayouts[archId];
+  for (const id of Object.keys(archLayouts)) pressed(id, id === archId);
+  set('archCode', layout.code);
+  const outcome = byId('archOutcome').value;
+  const confirms = Number(outcome === 'success');
+  const holds = confirms || Number(layout.split && outcome === 'fail');
+  const allocation = 'Night allocated · '+holds;
+  const receipt = 'Reservation · '+confirms;
+  const diagram = byId('archDiagram');
+  if (layout.split) {
+    const hop = document.createElement('span');
+    hop.className = 'boundary-hop';
+    hop.textContent = 'Saga event';
+    diagram.replaceChildren(boundary('Inventory DB · local commit', [allocation]), hop,
+      boundary('Reservation DB · local commit', [receipt]));
+  } else {
+    diagram.replaceChildren(boundary('Hotel DB · one local transaction', [allocation, receipt]));
+  }
+  let result;
+  if (outcome === 'success') {
+    result = layout.split ? 'The inventory hold commits first. A saga coordinates the reservation write in a second transaction. Another request can observe the hold between commits.' :
+      'Both writes commit together. A reader sees either the earlier state or the completed booking.';
+  } else if (layout.split) {
+    result = outcome === 'fail' ? 'The inventory hold has committed and the reservation insert has failed. Until recovery runs, this room stays unavailable without a confirmed guest.' :
+      'The saga issues an idempotent release for this hold. The inventory service commits that compensation and the night returns to sale.';
+  } else {
+    result = outcome === 'fail' ? 'The failed insert aborts the transaction. When it rolls back, the inventory allocation rolls back with it.' :
+      'The database has rolled back both writes. The room is available again and there is no cross-service release to send.';
+  }
+  set('archResult', result);
+}
+for (const id of Object.keys(archLayouts)) click(id, () => { archId = id; drawArchitecture(); });
+input('archOutcome', drawArchitecture);
+drawArchitecture();
+
+const nights = ['Fri 27 Nov','Sat 28 Nov','Sun 29 Nov'];
+const baseline = [2,1,2], totalRooms = 3, rate = 120;
+let stayNights, entries, stayNote, cancelled;
+function resetStay() { stayNights=0; entries=[]; cancelled=false; stayNote='No reservation yet. Choose a stay and inspect each night.'; drawStay(); }
+function drawStay() {
+  const {el,w} = frame('nightViz',94);
+  const wb=(w-32)/nights.length, inv=byId('nightRows'), ledger=byId('ledgerRows');
+  inv.replaceChildren(); ledger.replaceChildren();
+  nights.forEach((n,i)=>{
+    const reserved=baseline[i]+Number(i<stayNights), left=totalRooms-reserved;
+    box(el,8+i*(wb+8),16,wb,60,n,i<stayNights ? 'in this stay' : 'outside stay',i<stayNights ? 'conc':'slate');
+    cells(inv,[n,totalRooms,reserved,left]);
+  });
+  let net=0;
+  entries.forEach(e=>{net+=e[1]; cells(ledger,[e[0],fmt(e[1]),fmt(net)]);});
+  if (!entries.length) cells(ledger,['No entries','—',fmt(net)]);
+  set('stayStatus',stayNote+' Active nights: '+stayNights+'.');
+  byId('makeStay').disabled=stayNights>0 || cancelled;
+  byId('extendStay').disabled=stayNights!==2; byId('refundStay').disabled=!stayNights;
+}
+click('makeStay',()=>{stayNights=2; entries.push(['Book',rate*stayNights]);stayNote='Confirmed from Friday until Sunday checkout.';drawStay();});
+click('extendStay',()=>{stayNights++; entries.push(['Change',rate]);stayNote='Sunday night added. Monday is the new checkout.';drawStay();});
+click('refundStay',()=>{entries.push(['Refund',-rate*stayNights]);stayNights=0;cancelled=true;stayNote='All held nights released. The original charges remain in the ledger.';drawStay();});
+click('resetStay',resetStay);
+
+
+const nightFilter = "hotel_id=7 AND room_type='double' AND date=DATE '2026-11-27'";
+const exampleClaim = "INSERT INTO night_claim VALUES\n  (gen_random_uuid(),7,'double',DATE '2026-11-27');";
+const gateSQL = locking => [
+  'BEGIN ISOLATION LEVEL READ COMMITTED;',
+  'SELECT total_reserved AS observed,',
+  '       total_reserved + 1 <= total_inventory * 1.1 AS fits',
+  'FROM room_type_inventory WHERE '+nightFilter+(locking ? '\nFOR UPDATE' : ''),
+  '\\gset',
+  locking ? '-- B waits at FOR UPDATE until A commits, then sees the new row.' : '-- Pause BOTH sessions here, after each has read the old value.',
+  '\\if :fits',
+  'UPDATE room_type_inventory',
+  'SET total_reserved = '+(locking?'total_reserved + 1':':observed + 1'),
+  'WHERE '+nightFilter+';',
+  exampleClaim,
+  '\\endif',
+  'COMMIT;'
+].join('\n');
+const raceSQL = {
+  unsafe:gateSQL(false),lock:gateSQL(true),
+  atomic:['BEGIN ISOLATION LEVEL READ COMMITTED;', 'WITH won AS (',
+  '  UPDATE room_type_inventory SET total_reserved=total_reserved+1',
+  '  WHERE '+nightFilter,'    AND total_reserved + 1 <= total_inventory * 1.1',
+  '  RETURNING hotel_id, room_type, date', ')',
+  'INSERT INTO night_claim (id, hotel_id, room_type, date)',
+  'SELECT gen_random_uuid(), hotel_id, room_type, date FROM won',
+  'RETURNING id;', '-- If B runs before A commits, B waits on the UPDATE.',
+  '-- The successful statement returns one id; the loser returns no rows.',
+  'COMMIT;'].join('\n'),
+  ssi:['BEGIN ISOLATION LEVEL SERIALIZABLE;',
+  '-- Each reservation has its own row. Count claims to check capacity.',
+  'SELECT count(*) AS used FROM night_claim WHERE '+nightFilter,
+  '\\gset', 'INSERT INTO night_claim (id, hotel_id, room_type, date)',
+  "SELECT gen_random_uuid(), hotel_id, room_type, date FROM room_type_inventory",
+  'WHERE '+nightFilter,'  AND :used + 1 <= total_inventory * 1.1;',
+  '-- Both sessions read the same predicate and insert different rows.',
+  '-- An SSI failure can arise during a statement or at COMMIT.',
+  'COMMIT;', '-- On SQLSTATE 40001, start a fresh transaction and repeat ALL steps.'
+  ].join('\n')
+};
+const schedules = {
+  unsafe:['readA','readB','staleA','commitA','staleB','commitB'],
+  lock:['lockA','waitB','writeA','commitA','lockB','refuseB'],
+  atomic:['guardA','guardWait','commitA','guardB'],
+  ssi:['readA','readB','insertA','insertB','commitA','abortB','retryB','refuseB']
+};
+const meaning = {
+  unsafe:'The application writes its previously observed count. Both confirmation inserts survive even though the stored counter fits its CHECK. A stale absolute write hides the second sale.',
+  lock:'Both sessions lock the same inventory key before checking it. The winner releases the lock at commit. The waiter reads the updated row under READ COMMITTED and can refuse the sale.',
+  atomic:'The UPDATE tests capacity and increments the row in the same statement. PostgreSQL rechecks the WHERE condition after a competing updater commits. RETURNING gives the caller the affected row or an empty result.',
+  ssi:'Here each booking inserts a separate claim after counting matching claims. SSI detects the conflicting reads and writes. Its predicate reads do not block inserts. The aborted transaction restarts on a fresh snapshot. Ordinary row-write locks can still wait under SERIALIZABLE.'
+};
+let raceStep=0;
+function traceRace(mode, step) {
+  const state={counter:0,claims:[],capacity:Math.floor(1*1.1),view:{A:null,B:null},pending:{A:false,B:false},status:{A:'ready',B:'ready'},events:[]};
+  const name={A:'Ada',B:'Ben'};
+  for(const op of schedules[mode].slice(0,step)) {
+    const guest=op==='guardWait' ? 'B' : op.slice(-1);
+    let msg;
+    if(op.startsWith('read') || op.startsWith('lock') || op==='retryB') {
+      const used=mode==='ssi'?state.claims.length:state.counter;
+      state.view[guest]=used;
+      const left=state.capacity-used;
+      state.status[guest]=op.startsWith('lock')?'lock held':op==='retryB'?'retry snapshot':'snapshot read';
+      msg=(op==='retryB'?'restarts from BEGIN and reads ':op.startsWith('lock')?'locks the row and sees ':'reads ')+left+' available.';
+    } else if(op==='waitB' || op==='guardWait') {
+      state.status.B='waiting on Ada'; msg='reaches the same row and waits for Ada’s commit.';
+    } else if(op.startsWith('stale') || op==='writeA' || op.startsWith('insert') || op==='guardA') {
+      if(op==='guardA') state.view.A=state.counter;
+      state.pending[guest]=true; state.status[guest]='claim pending';
+      msg=op.startsWith('stale')?'stages counter = '+(state.view[guest]+1)+' from the earlier read, plus a new claim.':
+        op.startsWith('insert')?'inserts a distinct provisional claim into the previously counted set.':
+        op==='guardA'?'meets the UPDATE predicate. One changed row supplies the new claim.':'stages the counter increment and inserts the claim under the held lock.';
+    } else if(op.startsWith('commit')) {
+      if(state.pending[guest]){
+        state.claims.push(guest);
+        if(mode!=='ssi') state.counter=state.view[guest]+1;
+      }
+      state.pending[guest]=false;state.status[guest]='confirmed';msg='commits. The new claim is visible to other transactions.';
+    } else if(op==='abortB') {
+      state.pending.B=false;state.status.B='aborted';msg='gets SQLSTATE 40001. Its provisional claim is discarded.';
+    } else if(op==='guardB') {
+      const affected=Number(state.counter+1<=state.capacity);
+      state.status.B='no rows affected';msg='rechecks capacity at the current row. Rows affected = '+affected+'; no claim is inserted.';
+    } else {
+      state.status.B='sold out';msg='sees the full night, returns sold out and releases the transaction.';
+    }
+    state.events.push([name[guest],msg]);
+  }
+  return state;
+}
+function drawRace() {
+  const mode=byId('raceMode').value, s=traceRace(mode,raceStep);
+  const {el,w}=frame('raceViz',145), half=(w-30)/2;
+  ['A','B'].forEach((g,i)=>box(el,10+i*(half+10),12,half,57,g==='A'?'Session · Ada':'Session · Ben',s.status[g],g==='A'?'mem':'conc'));
+  const overflow=s.claims.length>s.capacity;
+  rect(el,10,82,w-20,50,overflow?'err':'slate');
+  label(el,w/2,99,'Primary · '+(mode==='ssi'?'capacity from inventory':'inventory counter '+s.counter)+' · capacity '+s.capacity,'text',w<450?11:13);
+  label(el,w/2,119,s.claims.length+' committed claim'+(s.claims.length===1?'':'s')+(overflow?' · DOUBLE BOOKED':''),overflow?'err':'ok',13,'middle',true);
+  const n=schedules[mode].length; set('raceProgress','Step '+raceStep+' / '+n);
+  byId('racePrev').disabled=raceStep===0;byId('raceNext').disabled=raceStep===n;
+  set('raceMeaning',meaning[mode]);set('raceSql',raceSQL[mode]);
+  const last=s.events.at(-1); set('raceStatus',last?last[0]+' '+last[1]:'Both guests want the same last room. Step to issue the first statement.');
+  const list=byId('raceEvents');list.replaceChildren();
+  s.events.slice(-3).forEach(([actor,msg],i)=>{
+    const li=document.createElement('li'),mark=document.createElement('span');
+    mark.className='mark';mark.textContent=String(Math.max(0,s.events.length-3)+i+1).padStart(2,'0');
+    li.append(mark,document.createTextNode(actor+' '+msg));list.append(li);
+  });
+}
+const raceDone=()=>raceStep===schedules[byId('raceMode').value].length;
+function raceNext(){if(!raceDone())raceStep++;drawRace();}
+function raceHome(){raceStep=0;drawRace();}
+const stopRace=player('racePlay',raceNext,raceDone,raceHome);
+click('raceNext',()=>{stopRace();raceNext();});click('racePrev',()=>{stopRace();raceStep=Math.max(0,raceStep-1);drawRace();});
+click('raceReset',()=>{stopRace();raceHome();});input('raceMode',()=>{stopRace();raceHome();});
+
+let intent,attempts,reservations,intentHistory,bookedKeys,intentNote;
+function drawIntent() {
+  const {el,w}=frame('intentViz',92);const bw=(w-38)/3;
+  [['Requests',attempts,'net'],['Intents sent',intentHistory.size,'abs'],['Confirmed',reservations,'ok']].forEach(([t,v,c],i)=>box(el,9+i*(bw+10),14,bw,63,t,v,c));
+  set('intentLabel','Current intent · '+intent);
+  set('intentStatus',intentNote);
+}
+function resetIntent(){
+  attempts=0;reservations=0;intentHistory=new Set();bookedKeys=new Map();intent=crypto.randomUUID();
+  intentNote='No requests sent. A double-click sends the same intent twice.';drawIntent();
+}
+function sendIntent(n){
+  for(let i=0;i<n;i++){
+    attempts++;intentHistory.add(intent);
+    const keyed=byId('intentKey').checked;
+    if(keyed && bookedKeys.has(intent)){
+      intentNote='Replayed the existing reservation #'+bookedKeys.get(intent)+'.';
+    } else {
+      reservations++;if(keyed)bookedKeys.set(intent,reservations);
+      intentNote='Created reservation #'+reservations+(keyed?' and recorded the key.':' without a retry key.');
+    }
+  }drawIntent();
+}
+click('sendOnce',()=>sendIntent(1));click('sendTwice',()=>sendIntent(2));click('resetIntent',resetIntent);
+click('newIntent',()=>{intent=crypto.randomUUID();intentNote='New booking intent. The guest and room type are unchanged.';drawIntent();});
+byId('intentKey').addEventListener('change',()=>{intentNote=byId('intentKey').checked?'Key will be included on the next request.':'Server will treat the next request as a new booking.';drawIntent();});
+
+
+const docs=[
+  ['Garden House','paris garden garden courtyard near the river'],
+  ['Left Bank Hotel','paris riverside hotel with garden rooms'],
+  ['Station Rooms','paris station simple city rooms'],
+  ['Canal Lodge','utrecht canal garden and quiet rooms'],
+  ['Old Town Inn','lyon old town near the river'],
+  ['Garden Court','paris garden rooms near garden square']
+];
+const tokens=s=>s.toLowerCase().match(/[a-z0-9]+/g)||[];
+const index=new Map();
+docs.forEach((doc,id)=>tokens(doc[1]).forEach(term=>{
+  if(!index.has(term))index.set(term,new Map());
+  const postings=index.get(term);postings.set(id,(postings.get(id)||0)+1);
+}));
+function oneEdit(a,b) {
+  if(Math.abs(a.length-b.length)>1)return false;
+  let i=0,j=0,edits=0;
+  while(i<a.length && j<b.length){
+    if(a[i]===b[j]){i++;j++;continue;}
+    if(++edits>1)return false;
+    if(a.length>=b.length)i++;
+    if(b.length>=a.length)j++;
+  }
+  return edits+(a.length-i)+(b.length-j)<=1;
+}
+function drawSearch(){
+  const q=byId('hotelQuery').value.trim().toLowerCase(), fuzzy=byId('allowFuzzy').checked;
+  const terms=[...new Set(tokens(q))];
+  const groups=terms.map(term=>fuzzy
+    ? [...index.keys()].filter(word=>oneEdit(term,word))
+    : index.has(term)?[term]:[]);
+  const termScores=groups.map((words,i)=>{
+    const scores=new Map();
+    for(const word of words){
+      const postings=index.get(word);
+      const weight=Math.log1p(docs.length/postings.size)*(word===terms[i]?1:.55);
+      for(const [id,frequency] of postings){
+        scores.set(id,Math.max(scores.get(id)||0,Math.log1p(frequency)*weight));
+      }
+    }
+    return scores;
+  }).sort((a,b)=>a.size-b.size);
+  const ranked=[];
+  if(termScores.length){
+    for(const id of termScores[0].keys()){
+      if(termScores.every(scores=>scores.has(id))){
+        ranked.push([docs[id][0],termScores.reduce((sum,scores)=>sum+scores.get(id),0)]);
+      }
+    }
+  }
+  ranked.sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const scanned=q?docs.filter(d=>d[1].includes(q)):[];
+  const shown=Math.min(terms.length,3);
+  const {el,w}=frame('searchViz',Math.max(76,34+shown*42));
+  if(!shown)label(el,w/2,35,'Enter a term to look up its postings.','dim',12);
+  else {
+    label(el,12,15,'Query tokens → index terms → hotel postings','dim',12,'start');
+    terms.slice(0,shown).forEach((term,i)=>{
+      const y=40+i*42, matches=groups[i], ids=new Set(matches.flatMap(t=>[...index.get(t).keys()]));
+      const short=s=>s.length>15?s.slice(0,14)+'…':s;
+      const bw=(w-56)/3;
+      [[short(term),'mem'],[short(matches.join(' / ')||'no term'),'abs'],[ids.size+' hotels','ok']].forEach(([str,c],j)=>{
+        const x=8+j*(bw+20);
+        rect(el,x,y-12,bw,27,c);label(el,x+bw/2,y+2,str,'text',w<440?10.5:13);
+        if(j<2)connect(el,x+bw+2,y+2,x+bw+18,y+2,'slate');
+      });
+    });
+  }
+  const body=byId('searchRows');body.replaceChildren();
+  const rows=Math.max(1,ranked.length,scanned.length);
+  for(let i=0;i<rows;i++)cells(body,[scanned[i]?.[0]||(i?'—':'No results'),ranked[i]?ranked[i][0]+' · '+fmt(ranked[i][1],2):(i?'—':'No results')]);
+  set('searchStatus',q?'Scan examined '+docs.length+' descriptions. Index matched '+ranked.length+' of '+docs.length+' hotels across '+terms.length+' distinct query terms.'+(terms.length>shown?' Diagram shows the first '+shown+' terms.':''):'Enter a city or amenity to search both sides.');
+}
+input('hotelQuery',drawSearch);input('allowFuzzy',drawSearch);
+
+const pipeline=['PG commit','WAL','Debezium','Kafka','Consumer','Elasticsearch'];
+let cdcTime,commitTime,stage,visibleTime,cdcNote;
+function resetCdc(){cdcTime=0;commitTime=null;stage=-1;visibleTime=null;cdcNote='The primary and search both offer the last room.';drawCdc();}
+function commitCdc(){
+  if(commitTime!==null)return;
+  commitTime=cdcTime;stage=0;cdcNote='Final booking committed. The primary can now refuse other buyers.';drawCdc();
+}
+function advanceCdc(){
+  if(commitTime===null){commitCdc();return;}
+  const elapsed=++cdcTime-commitTime;
+  const delay=+byId('consumerDelay').value;
+  if(stage===3 && elapsed<4+delay)cdcNote='Consumer is delayed. The Kafka event remains available.';
+  else if(stage<pipeline.length-1){stage++;cdcNote='Reached '+pipeline[stage]+'.';}
+  if(stage===pipeline.length-1 && visibleTime===null)visibleTime=cdcTime;
+  drawCdc();
+}
+function drawCdc(){
+  const narrow=byId('cdcViz').clientWidth<600, cols=narrow?3:6;
+  const h=narrow?147:84, {el,w}=frame('cdcViz',h), bw=(w-20-(cols-1)*15)/cols;
+  pipeline.forEach((target,i)=>{
+    const row=Math.floor(i/cols), k=row%2?cols-1-i%cols:i%cols;
+    const x=10+k*(bw+15),y=10+row*65,c=i===stage?'cpu':i<stage?'ok':'slate';
+    box(el,x,y,bw,49,target,i===stage?'current':i<stage?'passed':'pending',c);
+    if(i<pipeline.length-1){
+      if((i+1)%cols===0)connect(el,x+bw/2,y+51,x+bw/2,y+63,'slate');
+      else if(row%2)connect(el,x-1,y+25,x-13,y+25,'slate');
+      else connect(el,x+bw+1,y+25,x+bw+13,y+25,'slate');
+    }
+  });
+  const primary=Number(commitTime===null),search=Number(visibleTime===null);
+  const stale=commitTime===null?0:(visibleTime??cdcTime)-commitTime;
+  set('lagOut',byId('consumerDelay').value+' s');
+  set('cdcState',cdcNote+' Primary availability '+primary+' · search '+search+' · '+(visibleTime===null?'elapsed stale window ':'completed stale window ')+stale+' s.');
+  byId('cdcCommit').disabled=commitTime!==null;byId('cdcStep').disabled=stage===pipeline.length-1;byId('consumerDelay').disabled=commitTime!==null;
+}
+const stopCdc=player('cdcPlay',advanceCdc,()=>stage===pipeline.length-1,resetCdc);
+click('cdcCommit',commitCdc);click('cdcStep',()=>{stopCdc();advanceCdc();});click('cdcReset',()=>{stopCdc();resetCdc();});input('consumerDelay',drawCdc);
+click('cdcBook',()=>{if(commitTime===null){commitCdc();return;}cdcNote='Checkout rechecks PostgreSQL and returns sold out.';drawCdc();});
+
+const ttl=5*60,initialFree=3;
+let clock,primaryV,replicaV,writerV,cache,cacheNote;
+function drawCache(){
+  const {el,w}=frame('cacheViz',90),bw=(w-36)/3;
+  [['SQL primary',initialFree-primaryV+' free','conc'],['Redis',cache?cache.free+' free':'no entry','cpu'],['Replica',initialFree-replicaV+' free','mem']].forEach(([t,v,c],i)=>box(el,8+i*(bw+10),14,bw,58,t,v,c));
+  set('cacheKey',['7','double','2026-11-27'].join(':')+' · '+(cache?'expires in '+(cache.until-clock)+' s':'empty cache key'));
+  set('cacheState',cacheNote+' Logical time '+clock+' s. Primary version '+primaryV+', replica version '+replicaV+'.');
+}
+function resetCache(){clock=0;primaryV=0;replicaV=0;writerV=0;cache=null;cacheNote='Ready to browse availability.';drawCache();}
+click('cacheBrowse',()=>{
+  if(cache)cacheNote='Cache hit. Browse sees '+cache.free+' available.';
+  else {cache={free:initialFree-primaryV,until:clock+ttl};cacheNote='Cache miss. Loaded from primary and stored with a '+ttl+' s TTL.';}
+  drawCache();
+});
+click('cacheBook',()=>{
+  if(primaryV>=initialFree)cacheNote='Primary refused the booking. No room remains.';
+  else {primaryV++;writerV=primaryV;cache=null;cacheNote='Primary committed the sale and evicted the key. The writer remembers their commit version.';}
+  drawCache();
+});
+function routeGuest(writer){
+  const required=writer?writerV:0, usePrimary=replicaV<required;
+  const version=usePrimary?primaryV:replicaV;
+  cacheNote=(writer?'Writer':'Another guest')+' reads from '+(usePrimary?'the primary':'the nearest replica')+' at version '+version+'. '+(writer && writerV?'The latest personal confirmation is visible.':!writer && replicaV<primaryV?'This guest may see an older view.':'No newer personal commit needs a primary read.');
+  drawCache();
+}
+click('cacheMine',()=>routeGuest(true));click('cacheOther',()=>routeGuest(false));
+click('cacheReplica',()=>{replicaV=primaryV;cacheNote='Replica replayed through the primary’s latest commit.';drawCache();});
+click('cacheAge',()=>{clock+=60;if(cache && clock>=cache.until){cache=null;cacheNote='TTL elapsed. The next browse must refill the key.';}else cacheNote='Advanced the clock. The replica progresses only when you run catch-up.';drawCache();});
+click('cacheReset',resetCache);
+
+const existing=16,vnodes=128,space=2**32;
+function hash(str){
+  let h=2166136261;
+  for(let i=0;i<str.length;i++){ h=Math.imul(h^str.charCodeAt(i),16777619); }
+  h=Math.imul(h^(h>>>16),0x85ebca6b);h=Math.imul(h^(h>>>13),0xc2b2ae35);
+  return (h^(h>>>16))>>>0;
+}
+function makeRing(n) {
+  const r=[];
+  for(let s=0;s<n;s++)for(let v=0;v<vnodes;v++)r.push({token:hash('shard/'+s+'/'+v),shard:s});
+  return r.sort((a,b)=>a.token-b.token||a.shard-b.shard);
+}
+function owner(key,r){
+  let lo=0,hi=r.length;
+  while(lo<hi){const mid=(lo+hi)>>>1;if(r[mid].token<key)lo=mid+1;else hi=mid;}
+  return r[lo%r.length].shard;
+}
+const before=makeRing(existing),after=makeRing(existing+1),keys=Array.from({length:+byId('keyCount').max},(_,i)=>hash('hotel/'+i));
+let expanded=false;
+function drawRing(){
+  const n=+byId('keyCount').value,shards=existing+Number(expanded);
+  let mods=0,moves=0;
+  if(expanded)for(const key of keys.slice(0,n)){
+    mods+=Number(key%existing!==key%shards);moves+=Number(owner(key,before)!==owner(key,after));
+  }
+  const {el,w}=frame('ringViz',166),cx=w<420?68:98,cy=83,r=w<420?49:61;
+  add(el,'circle',{cx,cy,r,fill:'none',stroke:col('mem'),'stroke-width':9,'stroke-opacity':.55});
+  if(expanded)after.forEach((node,i)=>{
+    if(node.shard!==existing)return;
+    const prev=after[(i+after.length-1)%after.length].token;
+    const a=prev/space*2*Math.PI-Math.PI/2,b=node.token/space*2*Math.PI-Math.PI/2;
+    const point=t=>(cx+r*Math.cos(t))+','+(cy+r*Math.sin(t));
+    add(el,'path',{d:'M'+point(a)+' A'+r+','+r+' 0 0 1 '+point(b),fill:'none',stroke:col('net'),'stroke-width':11});
+  });
+  label(el,cx,cy-12,shards,'text',23,'middle',true);label(el,cx,cy+19,'shards','dim',12);
+  const x=cx+r+20,bar=w-x-14;
+  [[mods,'Modulo','conc'],[moves,'Ring','net']].forEach(([v,t,c],i)=>{
+    const y=30+i*63;label(el,x,y,t+' · '+fmt(v/n*100,1)+'% moved',c,w<410?11:14,'start',true);
+    rect(el,x,y+11,bar,10,'slate',.08);
+    if(v)add(el,'rect',{x,y:y+11,width:bar*v/n,height:10,rx:4,fill:col(c)});
+    label(el,x,y+37,fmt(v)+' / '+fmt(n)+' hotels','dim',11,'start');
+  });
+  set('addShard','Add shard '+(existing+1));set('keyOut',fmt(n));
+  byId('addShard').disabled=expanded;byId('removeShard').disabled=!expanded;
+  set('ringState',expanded?'Modulo changed '+fmt(mods)+' owners. The ring moved '+fmt(moves)+' hotels to the added shard. The other keys keep their old owner. An evenly balanced new shard would take '+fmt(100/shards,1)+'%.':'Both layouts begin with '+existing+' shards. The ring uses '+vnodes+' virtual nodes per shard. Add one physical shard to compare the actual placements.');
+}
+click('addShard',()=>{expanded=true;drawRing();});click('removeShard',()=>{expanded=false;drawRing();});input('keyCount',drawRing);
+
+resetStay();raceHome();resetIntent();resetCdc();resetCache();
+function redraw(){drawTraffic();drawStay();drawRace();drawIntent();drawSearch();drawCdc();drawCache();drawRing();}
+redraw();
+let pending;
+window.addEventListener('resize',()=>{cancelAnimationFrame(pending);pending=requestAnimationFrame(redraw);});
+})();
+</script></body></html>
+

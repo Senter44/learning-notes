@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auth Explorer — 10 authentication methods, live</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --mem:#5bc8f5; --cpu:#ffc94d; --conc:#ff7fb2; --abs:#c39bff;
+    --net:#ffa06e; --ok:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono:ui-monospace, "Cascadia Code", Consolas, monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,56px); line-height:1.06; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(23px,3.6vw,32px); line-height:1.15; margin-bottom:12px}
+  h3{font-size:16.5px; font-weight:600; margin-bottom:8px}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:70ch}
+  .hero-head .sub b{color:var(--text)}
+  a{color:var(--mem)}
+  section{margin-top:52px}
+  p{margin-bottom:10px}
+  p.note{color:var(--dim); font-size:14px}
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin:16px 0}
+  pre{background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:13px 16px;
+      font-family:var(--mono); font-size:13.5px; line-height:1.6; overflow-x:auto; margin:10px 0}
+  code{font-family:var(--mono); font-size:.92em; background:var(--panel2); border:1px solid var(--line);
+      border-radius:5px; padding:1px 6px}
+  pre code{background:none; border:none; padding:0}
+  .cmt{color:var(--faint)}
+  table{width:100%; border-collapse:collapse; font-size:14px; margin:12px 0}
+  th{font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); text-align:left;
+     padding:8px 12px; border-bottom:1px solid var(--line)}
+  td{padding:8px 12px; border-bottom:1px solid var(--line); vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .twrap{overflow-x:auto}
+  .badge{display:inline-block; font-size:11.5px; font-weight:600; border-radius:999px; padding:2px 10px}
+  .b-weak{background:rgba(255,107,107,.13); color:var(--err)}
+  .b-mid{background:rgba(255,201,77,.13); color:var(--cpu)}
+  .b-strong{background:rgba(126,224,163,.13); color:var(--ok)}
+  .b-fed{background:rgba(195,155,255,.13); color:var(--abs)}
+  .btn{background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:7px 15px; font-size:13.5px; font-family:var(--sans); cursor:pointer; transition:border-color .15s}
+  .btn:hover:not(:disabled){border-color:var(--dim)}
+  .btn:disabled{opacity:.38; cursor:not-allowed}
+  .status{display:inline-block; font-family:var(--sans); font-size:12.5px; font-weight:600;
+      border-radius:999px; padding:3px 12px; vertical-align:middle; margin-left:10px}
+  .s-wait{background:rgba(255,201,77,.12); color:var(--cpu)}
+  .s-down{background:rgba(255,107,107,.12); color:var(--err)}
+  .s-up{background:rgba(126,224,163,.14); color:var(--ok)}
+  .cards{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:14px}
+  @media (max-width:760px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:15px 17px}
+  .card p{font-size:13.5px; color:var(--dim); margin:6px 0 0}
+  .card .tk{margin-top:8px; font-size:12.8px; color:var(--ok)}
+  .card .tk::before{content:"🔐 takeaway: "; color:var(--faint)}
+  .open-big{display:inline-block; text-decoration:none; font-size:15px; font-weight:600; color:var(--ok);
+      border:1px solid rgba(126,224,163,.4); border-radius:9px; padding:10px 22px; margin-top:6px}
+  .open-big[aria-disabled="true"]{opacity:.38; pointer-events:none}
+  .back{display:inline-block; margin-top:26px; font-size:13px; color:var(--dim); text-decoration:none;
+      border:1px solid var(--line); border-radius:999px; padding:5px 14px}
+  .back:hover{border-color:var(--dim); color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+</style>
+</head>
+<body>
+<main>
+
+<header class="hero-head">
+  <div class="kicker">Companion project · runs locally · pairs with stages 6 &amp; 13</div>
+  <h1>🔐 Auth Explorer</h1>
+  <p class="sub">A hands-on <b>authentication playground</b>: ten auth methods — Basic, Digest,
+  API keys, sessions, JWT, refresh-token rotation, OAuth 2.0, OpenID Connect, SSO, SAML-vs-OIDC —
+  each with a live demo, an HTTP inspector, and a step-by-step explanation. Stage 6's
+  "session vs JWT" figure and stage 13's token talk, but you're holding the cookie.</p>
+  <a class="back" href="../index.html">← back to the 19-stage path</a>
+</header>
+
+<section id="launch">
+  <h2>Start it <span id="statusPill" class="status s-wait">● checking…</span></h2>
+  <div class="panel">
+    <p><b>Easiest:</b> double-click <code>START.cmd</code> in the <code>auth-explorer/</code>
+    folder (next to this page). First run installs dependencies and creates a <code>.env</code>
+    from the example. <code>STOP.cmd</code> shuts it down.</p>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:10px 0 4px">
+      <a class="open-big" id="openBtn" href="http://localhost:3002" aria-disabled="true">🔐 open the explorer → localhost:3002</a>
+      <button class="btn" id="copyCmd">⧉ copy the start command</button>
+      <span id="copyMsg" class="note" style="display:none">copied — paste into PowerShell ✓</span>
+    </div>
+    <pre><code><span class="cmt"># or by hand, from docs/software-engineering/</span>
+cd auth-explorer
+npm install       <span class="cmt"># first time only</span>
+npm start         <span class="cmt"># → http://localhost:3002</span></code></pre>
+    <p class="note"><b style="color:var(--text)">Demo credentials:</b>
+    <code>alice / password123</code> (admin) · <code>bob / letmein</code> (user).
+    Everything is in-memory — a restart resets all state.</p>
+  </div>
+</section>
+
+<section>
+  <h2>The ten demos</h2>
+  <p class="note">Links go live once the server is up. Rough strength ladder:
+  <span class="badge b-weak">legacy / weak alone</span>
+  <span class="badge b-mid">fine with care</span>
+  <span class="badge b-strong">modern default</span>
+  <span class="badge b-fed">federated identity</span></p>
+  <div class="twrap"><table>
+    <tr><th>#</th><th>Demo</th><th>Method</th><th>What you'll see</th></tr>
+    <tr><td>1</td><td><a class="demo" href="http://localhost:3002/basic">/basic</a></td>
+      <td><span class="badge b-weak">Basic Auth</span></td>
+      <td>Base64-encoded credentials riding the <code>Authorization</code> header on <b>every request</b></td></tr>
+    <tr><td>2</td><td><a class="demo" href="http://localhost:3002/digest">/digest</a></td>
+      <td><span class="badge b-weak">Digest Auth</span></td>
+      <td>2-step challenge–response; the MD5 hash computed step by step</td></tr>
+    <tr><td>3</td><td><a class="demo" href="http://localhost:3002/apikey">/apikey</a></td>
+      <td><span class="badge b-mid">API keys</span></td>
+      <td>Generate a key, send it via <code>X-API-Key</code> header or <code>?api_key=</code> param</td></tr>
+    <tr><td>4</td><td><a class="demo" href="http://localhost:3002/session">/session</a></td>
+      <td><span class="badge b-mid">Sessions</span></td>
+      <td>The full cookie lifecycle: <code>Set-Cookie</code>, server-side lookup, logout/destroy</td></tr>
+    <tr><td>5</td><td><a class="demo" href="http://localhost:3002/jwt">/jwt</a></td>
+      <td><span class="badge b-strong">JWT / Bearer</span></td>
+      <td>A signed token with the <code>header.payload.signature</code> parts color-coded</td></tr>
+    <tr><td>6</td><td><a class="demo" href="http://localhost:3002/refresh">/refresh</a></td>
+      <td><span class="badge b-strong">Refresh rotation</span></td>
+      <td>30-second access tokens + a live expiry countdown; rotation marks old tokens <code>used</code></td></tr>
+    <tr><td>7</td><td><a class="demo" href="http://localhost:3002/oauth">/oauth</a></td>
+      <td><span class="badge b-fed">OAuth 2.0</span></td>
+      <td>The full Authorization Code flow against real GitHub (optional setup below)</td></tr>
+    <tr><td>8</td><td><a class="demo" href="http://localhost:3002/oidc">/oidc</a></td>
+      <td><span class="badge b-fed">OpenID Connect</span></td>
+      <td>The ID token's claims — <code>sub</code>, <code>iss</code>, <code>aud</code>, name, email, picture</td></tr>
+    <tr><td>9</td><td><a class="demo" href="http://localhost:3002/sso">/sso</a></td>
+      <td><span class="badge b-fed">Single Sign-On</span></td>
+      <td>Log in once at the IdP → App A and App B both work without re-logging in</td></tr>
+    <tr><td>10</td><td><a class="demo" href="http://localhost:3002/comparison">/comparison</a></td>
+      <td><span class="badge b-fed">SAML vs OIDC</span></td>
+      <td>Side-by-side flow diagrams + a feature comparison table</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Try breaking things</h2>
+  <p class="note">This is where the real learning happens — each demo survives (or instructively
+  fails) an attack you perform yourself.</p>
+  <div class="cards">
+    <div class="card"><h3>Basic: decode the "encryption"</h3>
+      <p>DevTools → Network → copy the <code>Basic YWxpY2…</code> value and run
+      <code>atob("YWxpY2…")</code> in the console → <code>alice:password123</code> in plain sight.</p>
+      <div class="tk">Base64 is trivially reversible — Basic is only safe over HTTPS.</div></div>
+    <div class="card"><h3>Digest: replay the hash</h3>
+      <p>Send the same <code>response</code> hash twice — the server rejects the second
+      (nonces are single-use). Change one character — MD5 mismatch.</p>
+      <div class="tk">An intercepted hash can't be reused.</div></div>
+    <div class="card"><h3>JWT: forge the payload</h3>
+      <p>Copy your token into <b>jwt.io</b>, flip <code>"role":"user"</code> to
+      <code>"admin"</code>, paste it back. The signature check fails. Then backdate
+      <code>exp</code> and watch the expiry error.</p>
+      <div class="tk">The signature makes tampering detectable — but the payload is readable by anyone.</div></div>
+    <div class="card"><h3>Refresh: steal an old token</h3>
+      <p>Log in, wait 30 s for expiry, hit the protected route → 401. Refresh → new token.
+      Now replay the <b>old</b> refresh token — it's been marked <code>used</code>.</p>
+      <div class="tk">Rotation means a stolen refresh token works at most once.</div></div>
+    <div class="card"><h3>Session: kill the cookie</h3>
+      <p>DevTools → Application → Cookies → delete <code>connect.sid</code> → refresh: logged
+      out. On logout, watch <code>Set-Cookie</code> clear it from the server side.</p>
+      <div class="tk">The session lives on the server; the cookie is just a pointer to it.</div></div>
+    <div class="card"><h3>SSO: kill the IdP session</h3>
+      <p>Log in at the IdP, confirm App A and App B both work, then delete
+      <code>connect.sid</code> and try App A again → 401 everywhere at once.</p>
+      <div class="tk">When the IdP session dies, every connected app loses access simultaneously.</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>GitHub OAuth setup <span class="note" style="font-size:13px">(optional — for demos 7 &amp; 8)</span></h2>
+  <div class="panel">
+    <p>Without credentials the OAuth/OIDC pages still load and show the flow diagrams — you
+    just can't press "Login with GitHub". To wire the real flow:</p>
+    <p style="margin-top:8px">1 · <a href="https://github.com/settings/developers">github.com/settings/developers</a>
+    → OAuth Apps → <b>New OAuth App</b> · homepage <code>http://localhost:3002</code>,
+    callback <code>http://localhost:3002/oauth/callback</code><br>
+    2 · Copy the Client ID, generate a Client Secret<br>
+    3 · Paste both into <code>auth-explorer/.env</code>
+    (<code>GITHUB_CLIENT_ID=…</code>, <code>GITHUB_CLIENT_SECRET=…</code>) and restart.</p>
+    <p class="note">The <code>.env</code> is git-ignored — real secrets never enter the repo.
+    And this app is HTTP-only by design: a learning toy, never to be deployed as-is.</p>
+  </div>
+</section>
+
+<div class="footer">
+  <span class="pill">runnable Node/Express · needs npm install</span>
+  <span class="pill">companion to stage 6 (sessions/JWT) &amp; stage 13 (security)</span>
+  <span class="pill">raw README: <a href="README.md">README.md</a></span>
+  <p style="margin-top:10px">Auth Explorer · merged into the software-engineering suite 2026-08-30.</p>
+  <p style="margin-top:6px"><a class="back" href="../index.html">← back to the 19-stage path</a></p>
+</div>
+
+</main>
+<script>
+'use strict';
+(function(){
+const $ = id => document.getElementById(id);
+
+// copy the start command (pages can't spawn processes — browser security)
+const here = decodeURIComponent(location.pathname).replace(/^\//,'').replace(/\/[^/]*$/,'').replace(/\//g,'\\');
+const startCmd = 'cd "' + here + '"; if (!(Test-Path node_modules)) { npm install }; npm start';
+$('copyCmd').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(startCmd); }
+  catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = startCmd; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch(e2){ /* command is visible below the button */ }
+    ta.remove();
+  }
+  $('copyMsg').style.display = 'inline';
+  setTimeout(() => { $('copyMsg').style.display = 'none'; }, 2600);
+});
+
+// status polling — light the links when the server answers
+let up = false;
+function setStatus(){
+  const pill = $('statusPill');
+  pill.className = 'status ' + (up ? 's-up' : 's-down');
+  pill.textContent = up ? '● running — explorer is live' : '● down — double-click START.cmd';
+  $('openBtn').setAttribute('aria-disabled', up ? 'false' : 'true');
+  document.querySelectorAll('a.demo').forEach(a => {
+    a.style.opacity = up ? '' : '.45';
+    a.style.pointerEvents = up ? '' : 'none';
+  });
+}
+async function ping(){
+  try {
+    const r = await fetch('http://localhost:3002/', { signal: AbortSignal.timeout(1500), mode: 'no-cors' });
+    up = true;   // no-cors gives an opaque response — reaching here means the port answered
+  } catch(e){ up = false; }
+  setStatus();
+}
+ping();
+setInterval(() => { if(!document.hidden) ping(); }, 3000);
+})();
+</script>
+</body>
+</html>

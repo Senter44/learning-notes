@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 1 · Programming fundamentals, OOP & FP</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --mem:#5bc8f5; --cpu:#ffc94d; --conc:#ff7fb2; --abs:#c39bff;
+    --net:#ffa06e; --ok:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono:Consolas, Menlo, "Courier New", monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  pre.code{font-family:var(--mono); font-size:12.8px; line-height:1.6; background:var(--panel2);
+      border:1px solid var(--line); border-radius:9px; padding:13px 15px; overflow-x:auto; color:#cdd8ee; margin-top:10px}
+  pre.code .k{color:var(--conc)} pre.code .f{color:var(--mem)} pre.code .s{color:var(--ok)}
+  pre.code .c{color:var(--faint)} pre.code .n{color:var(--cpu)}
+  pre.code b{color:var(--text)}
+  .trio{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:12px}
+  @media (max-width:900px){ .trio{grid-template-columns:1fr} }
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px}
+  @media (max-width:760px){ .duo{grid-template-columns:1fr} }
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  td.l{text-align:left}
+  .tablewrap{overflow-x:auto}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:40ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ok)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .lbl{font-size:12px; color:var(--dim); letter-spacing:.08em; text-transform:uppercase; margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>SWE</b>&nbsp;hub</a>
+  <a href="stage00-computer-fundamentals.html">←&nbsp;Stage&nbsp;0</a>
+  <a href="#ch1"><b>1</b>&nbsp;Call stack</a>
+  <a href="#ch2"><b>2</b>&nbsp;Closures</a>
+  <a href="#ch3"><b>3</b>&nbsp;OOP</a>
+  <a href="#ch4"><b>4</b>&nbsp;FP</a>
+  <a href="#ch5"><b>5</b>&nbsp;Errors</a>
+  <a href="#recap">Recap</a>
+  <a href="stage02-data-structures.html">Stage&nbsp;2&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Software engineering path · stage 1 of 18</div>
+  <h1>Three ways to think in code</h1>
+  <p class="sub">You already write code — this stage is about seeing the <b>paradigms</b>
+  underneath it. Same task ("total price of items in stock"), three honest styles. All
+  three are in your codebase right now.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>One problem, three paradigms</h3><span class="credit">imperative · object-oriented · functional</span></div>
+    <div class="trio">
+      <div><div class="lbl">imperative — HOW, step by step</div>
+<pre class="code"><span class="k">let</span> total = <span class="n">0</span>;
+<span class="k">for</span> (<span class="k">const</span> item <span class="k">of</span> items) {
+  <span class="k">if</span> (item.stock &gt; <span class="n">0</span>) {
+    total += item.price;
+  }
+}</pre></div>
+      <div><div class="lbl">object-oriented — WHO owns the logic</div>
+<pre class="code"><span class="k">class</span> <span class="f">Cart</span> {
+  <span class="f">totalInStock</span>() {
+    <span class="k">return</span> <span class="k">this</span>.items
+      .<span class="f">filter</span>(i =&gt; i.<span class="f">inStock</span>())
+      .<span class="f">reduce</span>((s,i) =&gt; s+i.price, <span class="n">0</span>);
+  }
+}
+cart.<span class="f">totalInStock</span>();</pre></div>
+      <div><div class="lbl">functional — WHAT, as a pipeline</div>
+<pre class="code"><span class="k">const</span> total = items
+  .<span class="f">filter</span>(i =&gt; i.stock &gt; <span class="n">0</span>)
+  .<span class="f">map</span>(i =&gt; i.price)
+  .<span class="f">reduce</span>((a,b) =&gt; a+b, <span class="n">0</span>);
+<span class="c">// no mutation, no loop counter,</span>
+<span class="c">// nothing to get wrong</span></pre></div>
+    </div>
+    <p class="caption">None is "best" — <b>imperative</b> maps directly to stage 0's CPU,
+    <b>OOP</b> groups behavior with the data it guards, <b>FP</b> makes data flow visible
+    and testable. Senior engineers switch styles per problem; this page gives you the
+    mechanics of all three.</p>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="big">🧱</div><h3>Fundamentals aren't beginner</h3>
+      <p>Variables, types, control flow — you know them. What's deeper: how calls, scopes and errors actually work. That's chapters 1, 2, 5.</p></div>
+    <div class="card"><div class="big">🏛️</div><h3>OOP beyond class syntax</h3>
+      <p>The pillars only matter because they manage change. Chapter 3 shows each pillar earning its keep.</p></div>
+    <div class="card"><div class="big">🧪</div><h3>FP is eating your framework</h3>
+      <p>React hooks, Redux reducers, data pipelines — all FP ideas. Chapter 4 gives you the vocabulary.</p></div>
+    <div class="card"><div class="big">🎯</div><h3>One language deeply</h3>
+      <p>The roadmap's advice is right: pick ONE (JS/TS or Python) and learn its object model and its runtime — depth transfers, syntax doesn't.</p></div>
+  </div>
+</header>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker">Chapter 1 · functions, scope &amp; recursion — the call stack</div>
+  <h2>Where function calls actually live</h2>
+  <p class="lead">Every call pushes a <b>frame</b> (arguments, locals, return address) onto
+  the stack; returning pops it. Recursion is just frames stacking up. Step
+  <code style="color:var(--mem)">factorial(4)</code>:</p>
+  <div class="figure">
+    <div class="fighead"><h3>The call stack, frame by frame</h3><span class="credit">why infinite recursion = "stack overflow"</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="csStep">▶ step</button>
+      <button class="play" id="csReset">reset</button>
+    </div>
+    <canvas id="csCan" aria-label="Stack frames for factorial of four pushing one per recursive call, then popping in reverse as each returns its value" role="img"></canvas>
+    <div class="readout" id="csRead"></div>
+    <pre class="code"><span class="k">function</span> <span class="f">factorial</span>(n) {
+  <span class="k">if</span> (n &lt;= <span class="n">1</span>) <span class="k">return</span> <span class="n">1</span>;          <span class="c">// base case — the floor that stops the digging</span>
+  <span class="k">return</span> n * <span class="f">factorial</span>(n - <span class="n">1</span>);  <span class="c">// each call WAITS here, alive on the stack</span>
+}</pre>
+    <p class="caption">Each frame is real memory (stage 0's RAM) — typically a few MB total
+    budget. Recurse ~10,000 deep and you hit <b>stack overflow</b>: the error is named after
+    this picture. This is also why deep recursion gets rewritten as loops or given an
+    explicit stack in production code.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker">Chapter 2 · scope &amp; closures</div>
+  <h2>Functions that remember</h2>
+  <p class="lead">A <b>closure</b> = a function plus the variables it captured from where it
+  was born. Two counters from the same factory keep <b>separate</b> memories. Press them.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The counter factory — closures, live</h3><span class="credit">the most-asked JS interview question, playable</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="clA">call counterA()</button>
+      <button class="play" id="clB">call counterB()</button>
+      <button class="play" id="clReset">new counters</button>
+    </div>
+    <canvas id="clCan" aria-label="Two counter functions each holding a private captured variable; calling one increments its own captured count without touching the other" role="img"></canvas>
+    <pre class="code"><span class="k">function</span> <span class="f">makeCounter</span>() {
+  <span class="k">let</span> count = <span class="n">0</span>;                <span class="c">// born here…</span>
+  <span class="k">return</span> () =&gt; ++count;         <span class="c">// …captured here, kept alive after makeCounter returns</span>
+}
+<span class="k">const</span> counterA = <span class="f">makeCounter</span>();  <span class="c">// separate count</span>
+<span class="k">const</span> counterB = <span class="f">makeCounter</span>();  <span class="c">// separate count</span></pre>
+    <p class="caption">The frame that "should" have died when <code style="color:var(--mem)">makeCounter</code>
+    returned survives because the arrow function still points at it. <b>How you use this
+    daily</b>: event handlers remembering their item, React hooks capturing state, debounce
+    wrappers remembering their timer, module-private variables. The classic bug: a loop
+    variable captured by reference — every handler sees the LAST value.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker">Chapter 3 · object-oriented programming</div>
+  <h2>The four pillars, earning their keep</h2>
+  <p class="lead"><b>Polymorphism</b> is the payoff pillar: one call site,
+  <code style="color:var(--mem)">shape.area()</code>, many behaviors — no if-chains.
+  Click shapes to add them; the same loop handles all.</p>
+  <div class="figure">
+    <div class="fighead"><h3>One loop, many shapes</h3><span class="credit">polymorphism — the reason OOP exists</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="opCircle">+ Circle(r=2)</button>
+      <button class="play" id="opSquare">+ Square(s=3)</button>
+      <button class="play" id="opTri">+ Triangle(b=4,h=3)</button>
+      <button class="play" id="opClear">clear</button>
+    </div>
+    <canvas id="opCan" aria-label="A collection of mixed shapes; one loop calls area on each and each shape answers with its own formula, totals summing live" role="img"></canvas>
+    <div class="readout" id="opRead"></div>
+    <pre class="code"><span class="c">// the caller never asks "what type are you?" — that's the whole trick</span>
+<span class="k">const</span> total = shapes.<span class="f">reduce</span>((sum, s) =&gt; sum + s.<span class="f">area</span>(), <span class="n">0</span>);</pre>
+    <p class="caption">Decoder for the pillars: <b>encapsulation</b> = data hides behind
+    methods (you can change the inside without breaking callers). <b>inheritance</b> =
+    "is-a" reuse (Circle is-a Shape) — powerful, overused; <b>composition</b> ("has-a") ages
+    better. <b>abstraction</b> = callers see the interface, not the machinery.
+    <b>polymorphism</b> = the loop above. <b>SOLID</b> (stage 8 goes deeper): five rules that
+    all reduce to "protect callers from your changes".</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker">Chapter 4 · functional programming</div>
+  <h2>Data flowing through a pipeline</h2>
+  <p class="lead"><b>map</b> transforms every item, <b>filter</b> keeps some, <b>reduce</b>
+  folds them into one value. Watch a real array flow through — every number computed live.</p>
+  <div class="figure">
+    <div class="fighead"><h3>map → filter → reduce, animated</h3><span class="credit">orders → prices → big ones → total</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="fpStep">▶ next stage</button>
+      <button class="play" id="fpReset">reset</button>
+    </div>
+    <canvas id="fpCan" aria-label="An array of order objects flowing through map to become prices, filter keeping those above fifty, and reduce folding them into a single total" role="img"></canvas>
+    <div class="readout" id="fpRead"></div>
+    <pre class="code"><span class="k">const</span> total = orders
+  .<span class="f">map</span>(o =&gt; o.price * o.qty)      <span class="c">// [120, 45, 200, 30, 80]</span>
+  .<span class="f">filter</span>(v =&gt; v &gt;= <span class="n">50</span>)           <span class="c">// [120, 200, 80]</span>
+  .<span class="f">reduce</span>((a, b) =&gt; a + b, <span class="n">0</span>);    <span class="c">// 400</span></pre>
+    <p class="caption">The FP vocabulary in one breath: a <b>pure function</b> returns the
+    same output for the same input and touches nothing else — trivially testable.
+    <b>Immutability</b>: build new arrays instead of editing (no spooky action at a distance;
+    it's why React can diff cheaply). <b>Higher-order functions</b> take/return functions
+    (map itself is one). <b>Currying</b>: <code style="color:var(--ok)">add(2)(3)</code> —
+    functions pre-loading arguments; <b>composition</b>: snap small functions together like
+    pipes. Chapter 2's closures are what make all of this possible.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch5">
+  <div class="chapnum" aria-hidden="true">5</div>
+  <div class="kicker">Chapter 5 · error handling</div>
+  <h2>Two honest ways to fail</h2>
+  <p class="lead"><b>Exceptions</b> jump up the call stack (chapter 1!) until someone
+  catches; <b>result values</b> make failure part of the return type. Both beat the third
+  way — pretending errors don't happen.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Exception unwinding vs result values</h3><span class="credit">same failure, two disciplines</span></div>
+    <div class="duo">
+      <div><div class="lbl">exceptions — jump to the nearest catch</div>
+<pre class="code"><span class="k">try</span> {
+  <span class="k">const</span> user = <span class="k">await</span> <span class="f">getUser</span>(id);   <span class="c">// may throw ── frames</span>
+  <span class="k">const</span> plan = <span class="f">planOf</span>(user);        <span class="c">//    between here and</span>
+  <span class="f">render</span>(plan);                     <span class="c">//    catch just vanish</span>
+} <span class="k">catch</span> (e) {
+  <span class="k">if</span> (e <span class="k">instanceof</span> NotFound) <span class="f">show404</span>();
+  <span class="k">else</span> <span class="k">throw</span> e;                     <span class="c">// ALWAYS rethrow what you can't handle</span>
+}</pre></div>
+      <div><div class="lbl">result values — failure in the type (Go/Rust style)</div>
+<pre class="code"><span class="k">const</span> res = <span class="k">await</span> <span class="f">getUser</span>(id);
+<span class="k">if</span> (!res.ok) {
+  <span class="k">return</span> <span class="f">show404</span>();     <span class="c">// impossible to forget:</span>
+}                        <span class="c">// the data isn't reachable</span>
+<span class="f">render</span>(<span class="f">planOf</span>(res.value)); <span class="c">// until you've checked</span></pre></div>
+    </div>
+    <p class="caption">Rules that survive code review: <b>never swallow silently</b>
+    (<code style="color:var(--err)">catch (e) {}</code> is a crime scene) · catch where you
+    can <b>do something</b> (retry, default, 404) and let the rest fly to a top-level
+    handler that logs with context · make error messages say <b>what was being attempted</b>,
+    not just what broke.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Calls stack, closures remember, objects answer for themselves, data
+    flows through pipelines, failures are part of the design. Next question:
+    <b>where does the data LIVE while all this runs?</b></p>
+    <p style="margin-top:14px"><a href="stage02-data-structures.html" style="color:var(--ok)">Stage 2: data structures →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>Imperative / OOP / FP are lenses</b>, not religions — pick per problem. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>Calls live on a stack</b>; recursion = frames; overflow = the stack's budget. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Closures = function + captured environment</b> — the engine under handlers and hooks. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Polymorphism removes if-chains</b>; composition beats inheritance for reuse. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>map/filter/reduce + purity + immutability</b> = testable data flow. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+    <li><b>Handle errors where you can act</b>; never swallow. (<a href="#ch5" style="color:var(--dim)">ch. 5</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 1 topics)</span></h3>
+  <p class="caption">Covered: <b>functions / scope / recursion</b> (ch. 1) · <b>closures /
+  higher-order functions / pure functions / immutability / map / filter / reduce / currying
+  / composition</b> (ch. 2, 4) · <b>classes / encapsulation / inheritance / polymorphism /
+  abstraction / composition / SOLID</b> (ch. 3, deepened in stage 8) · <b>error handling</b>
+  (ch. 5). Assumed known (you code daily): variables, data types, operators, control flow,
+  arrays, strings — stage 2 treats arrays and strings as machines instead.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">SWE hub</a></span>
+    <span class="pill"><a href="stage00-computer-fundamentals.html" style="color:var(--dim)">← stage 0</a> · <a href="stage02-data-structures.html" style="color:var(--dim)">stage 2 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Software engineering path · stage 1 · built 2026-07-12.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {mem:'#5bc8f5', cpu:'#ffc94d', conc:'#ff7fb2', abs:'#c39bff', net:'#ffa06e',
+  ok:'#7ee0a3', err:'#ff6b6b', slate:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function mono(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px Consolas, Menlo, monospace';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+
+/* ============ CH1: call stack ============ */
+/* script of events for factorial(4) */
+const CS_EVENTS = [
+  {act:'push', n:4, note:'factorial(4) called — frame pushed'},
+  {act:'push', n:3, note:'4 needs factorial(3) — it waits; new frame'},
+  {act:'push', n:2, note:'3 needs factorial(2) — it waits; new frame'},
+  {act:'push', n:1, note:'2 needs factorial(1) — it waits; new frame'},
+  {act:'pop', ret:1, note:'n=1 hits the base case → returns 1'},
+  {act:'pop', ret:2, note:'2 × 1 = 2 → frame pops, returns 2'},
+  {act:'pop', ret:6, note:'3 × 2 = 6 → frame pops, returns 6'},
+  {act:'pop', ret:24, note:'4 × 6 = 24 → final answer, stack empty'}
+];
+let csI = 2, csStack = [4, 3]; // meaningful default: two frames already pushed
+const csFig = fig('csCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const bx = o.w*0.32, bw = Math.min(280, o.w*0.34), fh = Math.min(46, o.h*0.16);
+  const base = o.h*0.88;
+  // stack container
+  lineAt(ctx, bx-10, o.h*0.08, bx-10, base, COL.axis, 1.6);
+  lineAt(ctx, bx+bw+10, o.h*0.08, bx+bw+10, base, COL.axis, 1.6);
+  lineAt(ctx, bx-10, base, bx+bw+10, base, COL.axis, 1.6);
+  text(ctx, 'the call stack', bx+bw/2, o.h*0.05, COL.conc, 12.5, 'center', true);
+  text(ctx, 'grows ↑', bx+bw+22, o.h*0.5, COL.dim, 10.5, 'left');
+  csStack.forEach((f,i) => {
+    const y = base - (i+1)*fh - i*4;
+    const top = i === csStack.length-1;
+    ctx.fillStyle = top ? 'rgba(255,127,178,.16)' : 'rgba(143,163,200,.08)';
+    ctx.strokeStyle = top ? COL.conc : 'rgba(143,163,200,.4)'; ctx.lineWidth = top?2:1.2;
+    ctx.beginPath(); ctx.roundRect(bx, y, bw, fh, 7); ctx.fill(); ctx.stroke();
+    mono(ctx, 'factorial(n=' + f + ')', bx+12, y+fh/2, top?COL.conc:COL.dim, 13, 'left', top);
+    if(top) text(ctx, '← running', bx+bw-10, y+fh/2, COL.conc, 10.5, 'right');
+  });
+  if(csStack.length===0 && csI>0){
+    text(ctx, 'stack empty — returned 24', bx+bw/2, o.h*0.5, COL.ok, 14, 'center', true);
+  }
+  const ev = CS_EVENTS[Math.min(csI, CS_EVENTS.length-1)];
+  $('csRead').innerHTML = csI >= CS_EVENTS.length ?
+    'done: factorial(4) = <b>24</b>. Four pushes, four pops — perfectly matched, like all healthy recursion.' :
+    'step ' + csI + '/8 — next: ' + CS_EVENTS[csI].note;
+});
+$('csStep').addEventListener('click', () => {
+  if(csI >= CS_EVENTS.length) return;
+  const ev = CS_EVENTS[csI];
+  if(ev.act==='push') csStack.push(ev.n); else csStack.pop();
+  csI++; csFig.draw();
+});
+$('csReset').addEventListener('click', () => { csI = 0; csStack = []; csFig.draw(); });
+
+/* ============ CH2: closures ============ */
+let clCountA = 0, clCountB = 0, clGen = 1;
+const clFig = fig('clCan', 0.36, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  function env(x, name, count, col){
+    const w = Math.min(240, o.w*0.34), h = o.h*0.52, y = o.h*0.22;
+    ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.fillStyle = 'rgba(91,200,245,.05)';
+    ctx.beginPath(); ctx.roundRect(x-w/2, y, w, h, 10); ctx.fill(); ctx.stroke();
+    text(ctx, name, x, y+18, col, 13, 'center', true);
+    text(ctx, 'captured environment #' + clGen, x, y+36, COL.faint, 10, 'center');
+    mono(ctx, 'count = ' + count, x, y+h*0.62, COL.text, 16, 'center', true);
+  }
+  env(o.w*0.28, 'counterA', clCountA, COL.mem);
+  env(o.w*0.72, 'counterB', clCountB, COL.conc);
+  text(ctx, 'same factory, two separate memories — neither can see the other', o.w/2, o.h*0.88, COL.dim, 12, 'center');
+});
+$('clA').addEventListener('click', () => { clCountA++; clFig.draw(); });
+$('clB').addEventListener('click', () => { clCountB++; clFig.draw(); });
+$('clReset').addEventListener('click', () => { clCountA = clCountB = 0; clGen++; clFig.draw(); });
+
+/* ============ CH3: polymorphism ============ */
+const SHAPES = [];
+function areaOf(s){
+  if(s.t==='circle') return Math.PI*2*2;         // r=2
+  if(s.t==='square') return 3*3;
+  return 0.5*4*3;                                 // triangle b=4 h=3
+}
+const opFig = fig('opCan', 0.36, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const y = o.h*0.4, size = Math.min(34, o.w*0.04);
+  if(SHAPES.length===0){
+    text(ctx, 'add some shapes — the loop below handles whatever arrives', o.w/2, y, COL.ghost, 13, 'center');
+  }
+  SHAPES.forEach((s,i) => {
+    const x = o.w*0.08 + (i%9)*(o.w*0.1);
+    const yy = y + Math.floor(i/9)*o.h*0.3 - o.h*0.1;
+    ctx.strokeStyle = s.t==='circle' ? COL.mem : s.t==='square' ? COL.cpu : COL.conc;
+    ctx.fillStyle = ctx.strokeStyle.replace(')', ',0.15)').replace('rgb','rgba');
+    ctx.lineWidth = 2;
+    if(s.t==='circle'){ ctx.beginPath(); ctx.arc(x, yy, size*0.62, 0, TAU);
+      ctx.fillStyle = 'rgba(91,200,245,.15)'; ctx.fill(); ctx.stroke(); }
+    else if(s.t==='square'){ ctx.fillStyle = 'rgba(255,201,77,.15)';
+      ctx.beginPath(); ctx.rect(x-size*0.55, yy-size*0.55, size*1.1, size*1.1); ctx.fill(); ctx.stroke(); }
+    else { ctx.fillStyle = 'rgba(255,127,178,.15)'; ctx.beginPath();
+      ctx.moveTo(x, yy-size*0.6); ctx.lineTo(x-size*0.65, yy+size*0.5); ctx.lineTo(x+size*0.65, yy+size*0.5);
+      ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    text(ctx, areaOf(s).toFixed(1), x, yy + size + 10, COL.dim, 10, 'center');
+  });
+  const total = SHAPES.reduce((sum,s) => sum + areaOf(s), 0);
+  mono(ctx, 'shapes.reduce((sum, s) => sum + s.area(), 0)  →  ' + total.toFixed(2),
+    o.w/2, o.h*0.88, COL.ok, Math.min(14, o.w*0.02), 'center', true);
+  $('opRead').innerHTML = SHAPES.length===0 ? 'the collection is empty.' :
+    '<b>' + SHAPES.length + '</b> shapes, <b>3</b> different area() implementations, <b>one</b> call site — ' +
+    'no <code>if (type === ...)</code> anywhere. Adding a Hexagon tomorrow changes ZERO lines of the loop.';
+});
+$('opCircle').addEventListener('click', () => { SHAPES.push({t:'circle'}); opFig.draw(); });
+$('opSquare').addEventListener('click', () => { SHAPES.push({t:'square'}); opFig.draw(); });
+$('opTri').addEventListener('click', () => { SHAPES.push({t:'tri'}); opFig.draw(); });
+$('opClear').addEventListener('click', () => { SHAPES.length = 0; opFig.draw(); });
+SHAPES.push({t:'circle'},{t:'square'},{t:'tri'}); // meaningful default
+
+/* ============ CH4: FP pipeline ============ */
+const ORDERS = [{p:60,q:2},{p:45,q:1},{p:100,q:2},{p:30,q:1},{p:40,q:2}];
+const FP_STAGES = ['orders', 'map: price × qty', 'filter: ≥ 50', 'reduce: sum'];
+let fpStage = 3; // meaningful default: fully reduced
+function fpData(stage){
+  const mapped = ORDERS.map(o => o.p*o.q);          // [120,45,200,30,80]
+  const filtered = mapped.filter(v => v >= 50);     // [120,200,80]
+  const reduced = filtered.reduce((a,b)=>a+b, 0);   // 400
+  if(stage===0) return ORDERS.map(o => o.p + '×' + o.q);
+  if(stage===1) return mapped.map(String);
+  if(stage===2) return filtered.map(String);
+  return [String(reduced)];
+}
+const fpFig = fig('fpCan', 0.4, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const laneY = [0.16, 0.4, 0.64, 0.88];
+  FP_STAGES.forEach((name,si) => {
+    const y = o.h*laneY[si];
+    const active = si===fpStage;
+    text(ctx, name, o.w*0.03, y, active?COL.cpu:COL.faint, 12, 'left', active);
+    if(si > fpStage) return;
+    const vals = fpData(si);
+    const bw = Math.min(74, o.w*0.55/Math.max(1,vals.length));
+    vals.forEach((v,i) => {
+      const x = o.w*0.3 + i*(bw+10);
+      const dropped = si===2 ? false : (si===1 && fpStage>=2 && +v < 50);
+      ctx.fillStyle = si===3 ? 'rgba(126,224,163,.2)' : dropped ? 'rgba(255,107,107,.12)' : 'rgba(91,200,245,.12)';
+      ctx.strokeStyle = si===3 ? COL.ok : dropped ? COL.err : COL.mem;
+      ctx.lineWidth = active ? 2 : 1.2;
+      ctx.beginPath(); ctx.roundRect(x, y-15, bw, 30, 6); ctx.fill(); ctx.stroke();
+      mono(ctx, v, x+bw/2, y, si===3 ? COL.ok : dropped ? 'rgba(255,107,107,.7)' : COL.text, 12.5, 'center', si===3);
+      if(dropped) lineAt(ctx, x+4, y, x+bw-4, y, COL.err, 1.4);
+    });
+    if(si < fpStage){
+      text(ctx, '↓', o.w*0.3 - 20, (o.h*laneY[si]+o.h*laneY[si+1])/2, COL.dim, 14, 'center');
+    }
+  });
+  $('fpRead').innerHTML = fpStage===0 ? '5 raw orders (price × qty).' :
+    fpStage===1 ? 'map computed each order\'s value: [120, 45, 200, 30, 80] — same length, transformed.' :
+    fpStage===2 ? 'filter kept values ≥ 50: [120, 200, 80] — shorter, same items.' :
+    'reduce folded them into one number: 120+200+80 = <b>400</b>. Three tiny pure functions, zero mutation.';
+});
+$('fpStep').addEventListener('click', () => { fpStage = Math.min(3, fpStage+1); fpFig.draw(); });
+$('fpReset').addEventListener('click', () => { fpStage = 0; fpFig.draw(); });
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

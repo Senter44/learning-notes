@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API Battle Arena 🥊</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="header-title">🥊 <span>API Battle</span> Arena</div>
+    <div class="header-sub">REST · GraphQL · gRPC · tRPC · SOAP — same data, 5 different paradigms</div>
+  </div>
+  <div class="header-right">
+    <span id="status-summary" style="font-size:12px;color:var(--muted)">Checking servers…</span>
+    <button class="btn-secondary" onclick="checkStatus()">↺ Refresh</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ── Server Status ── -->
+  <section>
+    <h2>🔌 Server Status</h2>
+    <div class="status-grid" id="status-grid">
+      <div class="status-card" id="status-rest">
+        <div class="api-name rest-color">REST</div>
+        <div class="api-port">localhost:3010</div>
+        <div><span class="status-dot checking" id="dot-rest"></span><span id="label-rest">Checking…</span></div>
+      </div>
+      <div class="status-card" id="status-gql">
+        <div class="api-name gql-color">GraphQL</div>
+        <div class="api-port">localhost:3011 · /graphql</div>
+        <div><span class="status-dot checking" id="dot-gql"></span><span id="label-gql">Checking…</span></div>
+      </div>
+      <div class="status-card" id="status-grpc">
+        <div class="api-name grpc-color">gRPC</div>
+        <div class="api-port">localhost:3012 · binary</div>
+        <div><span class="status-dot checking" id="dot-grpc"></span><span id="label-grpc">Checking…</span></div>
+      </div>
+      <div class="status-card" id="status-trpc">
+        <div class="api-name trpc-color">tRPC</div>
+        <div class="api-port">localhost:3013</div>
+        <div><span class="status-dot checking" id="dot-trpc"></span><span id="label-trpc">Checking…</span></div>
+      </div>
+      <div class="status-card" id="status-soap">
+        <div class="api-name soap-color">SOAP</div>
+        <div class="api-port">localhost:3014 · /soap</div>
+        <div><span class="status-dot checking" id="dot-soap"></span><span id="label-soap">Checking…</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Benchmark ── -->
+  <section>
+    <h2>⚡ Live Benchmark <span class="badge" style="background:#21262d;color:#8b949e">GET all posts with author name</span></h2>
+    <div class="benchmark-controls">
+      <button class="btn-primary" id="btn-benchmark" onclick="runBenchmark()">▶ Run Benchmark</button>
+      <span class="benchmark-note">Fires the same query on all 5 APIs concurrently and measures response time + payload size</span>
+    </div>
+
+    <div class="results-grid" id="results-grid" style="display:none">
+      <!-- filled by JS -->
+    </div>
+
+    <div class="bar-chart" id="time-chart"  style="display:none; margin-top:28px">
+      <h3 style="font-size:14px;margin-bottom:12px;color:var(--muted)">⏱ Response Time (ms) — lower is better</h3>
+      <div id="time-bars"></div>
+    </div>
+    <div class="bar-chart" id="size-chart"  style="display:none; margin-top:20px">
+      <h3 style="font-size:14px;margin-bottom:12px;color:var(--muted)">📦 Payload Size (bytes) — lower is better</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px">💡 gRPC uses binary protobuf — wire bytes are estimated at ~40% of equivalent JSON</p>
+      <div id="size-bars"></div>
+    </div>
+  </section>
+
+  <!-- ── Comparison Table ── -->
+  <section>
+    <h2>📊 Side-by-Side Comparison</h2>
+    <div class="comparison-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th><span class="api-badge"><span class="api-dot" style="background:var(--rest)"></span>REST</span></th>
+            <th><span class="api-badge"><span class="api-dot" style="background:var(--gql)"></span>GraphQL</span></th>
+            <th><span class="api-badge"><span class="api-dot" style="background:var(--grpc)"></span>gRPC</span></th>
+            <th><span class="api-badge"><span class="api-dot" style="background:var(--trpc)"></span>tRPC</span></th>
+            <th><span class="api-badge"><span class="api-dot" style="background:var(--soap)"></span>SOAP</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Transport</td>
+            <td>HTTP/1.1 or 2</td>
+            <td>HTTP/1.1 or 2</td>
+            <td>HTTP/2 only</td>
+            <td>HTTP/1.1 or 2</td>
+            <td>HTTP/1.1</td>
+          </tr>
+          <tr>
+            <td>Payload format</td>
+            <td>JSON</td>
+            <td>JSON</td>
+            <td>Binary protobuf</td>
+            <td>JSON</td>
+            <td>XML (SOAP envelope)</td>
+          </tr>
+          <tr>
+            <td>Schema / contract</td>
+            <td class="feature-partial">⚠ Optional (OpenAPI)</td>
+            <td class="feature-yes">✅ SDL (required)</td>
+            <td class="feature-yes">✅ .proto (required)</td>
+            <td class="feature-yes">✅ TypeScript types</td>
+            <td class="feature-yes">✅ WSDL (required)</td>
+          </tr>
+          <tr>
+            <td>Type safety</td>
+            <td class="feature-partial">⚠ Runtime only</td>
+            <td class="feature-partial">⚠ With codegen</td>
+            <td class="feature-partial">⚠ With codegen</td>
+            <td class="feature-yes">✅ Native TypeScript</td>
+            <td class="feature-partial">⚠ With WSDL tools</td>
+          </tr>
+          <tr>
+            <td>Over-fetching</td>
+            <td class="feature-no">❌ Common problem</td>
+            <td class="feature-yes">✅ Client controls fields</td>
+            <td class="feature-no">❌ Fixed schema</td>
+            <td class="feature-no">❌ Fixed return type</td>
+            <td class="feature-no">❌ Verbose by design</td>
+          </tr>
+          <tr>
+            <td>Streaming</td>
+            <td class="feature-partial">⚠ SSE/WebSocket</td>
+            <td class="feature-partial">⚠ Subscriptions</td>
+            <td class="feature-yes">✅ Native (4 modes)</td>
+            <td class="feature-partial">⚠ Subscriptions</td>
+            <td class="feature-no">❌ Request-response only</td>
+          </tr>
+          <tr>
+            <td>Browser support</td>
+            <td class="feature-yes">✅ Native</td>
+            <td class="feature-yes">✅ Native</td>
+            <td class="feature-partial">⚠ Needs grpc-web proxy</td>
+            <td class="feature-yes">✅ Native</td>
+            <td class="feature-partial">⚠ Needs helper lib</td>
+          </tr>
+          <tr>
+            <td>Versioning</td>
+            <td class="feature-partial">⚠ URL (/v1, /v2)</td>
+            <td class="feature-yes">✅ Additive fields</td>
+            <td class="feature-yes">✅ Field numbers</td>
+            <td class="feature-yes">✅ TypeScript refactor</td>
+            <td class="feature-partial">⚠ New WSDL version</td>
+          </tr>
+          <tr>
+            <td>Cross-language</td>
+            <td class="feature-yes">✅ Any HTTP client</td>
+            <td class="feature-yes">✅ Any language</td>
+            <td class="feature-yes">✅ Generated clients</td>
+            <td class="feature-no">❌ TypeScript only</td>
+            <td class="feature-yes">✅ All enterprise langs</td>
+          </tr>
+          <tr>
+            <td>Caching</td>
+            <td class="feature-yes">✅ HTTP cache headers</td>
+            <td class="feature-partial">⚠ Persisted queries</td>
+            <td class="feature-partial">⚠ Custom</td>
+            <td class="feature-partial">⚠ Custom</td>
+            <td class="feature-no">❌ No HTTP caching</td>
+          </tr>
+          <tr>
+            <td>Error handling</td>
+            <td>HTTP status codes</td>
+            <td>errors[] array in body</td>
+            <td>gRPC status codes</td>
+            <td>TRPCError with code</td>
+            <td>SOAP Fault XML</td>
+          </tr>
+          <tr>
+            <td>Payload size</td>
+            <td>Medium (JSON)</td>
+            <td class="feature-yes">✅ Small (precise)</td>
+            <td class="feature-yes">✅ Smallest (binary)</td>
+            <td>Medium (JSON)</td>
+            <td class="feature-no">❌ Largest (XML)</td>
+          </tr>
+          <tr>
+            <td>Setup complexity</td>
+            <td class="feature-yes">✅ Minimal</td>
+            <td>Medium</td>
+            <td>High</td>
+            <td class="feature-yes">✅ Minimal (full-stack TS)</td>
+            <td class="feature-no">❌ Very high</td>
+          </tr>
+          <tr>
+            <td>Best for</td>
+            <td>Public APIs, CRUD</td>
+            <td>Complex data graphs</td>
+            <td>Microservices, IoT</td>
+            <td>Full-stack TypeScript</td>
+            <td>Enterprise, banking</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ── Decision Guide ── -->
+  <section>
+    <h2>🗺️ When to Use What?</h2>
+    <div class="decision-grid">
+      <div class="decision-card" style="border-color: var(--rest)">
+        <h3 style="color:var(--rest)">🔵 Use REST when…</h3>
+        <ul>
+          <li>Building a public API consumed by unknown clients</li>
+          <li>Your team knows HTTP well</li>
+          <li>You need HTTP caching (GET requests)</li>
+          <li>Simple CRUD without complex relationships</li>
+          <li>You want maximum ecosystem compatibility</li>
+        </ul>
+      </div>
+      <div class="decision-card" style="border-color: var(--gql)">
+        <h3 style="color:var(--gql)">🔴 Use GraphQL when…</h3>
+        <ul>
+          <li>Frontend needs vary wildly (web, mobile, TV)</li>
+          <li>Over/under-fetching is causing real problems</li>
+          <li>Data has complex relationships (social graph, CMS)</li>
+          <li>Multiple frontend teams consume the same API</li>
+          <li>You want a self-documenting API with playground</li>
+        </ul>
+      </div>
+      <div class="decision-card" style="border-color: var(--grpc)">
+        <h3 style="color:var(--grpc)">🟢 Use gRPC when…</h3>
+        <ul>
+          <li>Internal microservices communicate heavily</li>
+          <li>Payload size and latency are critical</li>
+          <li>You need bidirectional streaming</li>
+          <li>Multiple languages must share one contract</li>
+          <li>IoT devices or mobile with limited bandwidth</li>
+        </ul>
+      </div>
+      <div class="decision-card" style="border-color: var(--trpc)">
+        <h3 style="color:var(--trpc)">🟡 Use tRPC when…</h3>
+        <ul>
+          <li>Full-stack TypeScript (Next.js, Remix, etc.)</li>
+          <li>Solo dev or small team — move fast</li>
+          <li>No external API consumers (internal only)</li>
+          <li>You want end-to-end type safety without codegen</li>
+          <li>Rapid prototyping where schema can change often</li>
+        </ul>
+      </div>
+      <div class="decision-card" style="border-color: var(--soap)">
+        <h3 style="color:var(--soap)">⚪ Use SOAP when…</h3>
+        <ul>
+          <li>Integrating with legacy enterprise systems</li>
+          <li>Banking / healthcare requiring WS-Security</li>
+          <li>Distributed ACID transactions needed</li>
+          <li>Compliance mandates proven standards</li>
+          <li>The other party's API is SOAP (no choice!)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Quick Try ── -->
+  <section>
+    <h2>🚀 Quick Try</h2>
+    <pre id="curl-examples">
+# ── REST ──────────────────────────────────────────────────────────────────
+curl http://localhost:3010/posts/full
+
+# ── GraphQL (only title + author name — no over-fetching!) ────────────────
+curl -X POST http://localhost:3011/graphql \
+  -H "Content-Type: application/json" \
+  -d '{"query":"{ posts { title author { name } } }"}'
+
+# ── tRPC ──────────────────────────────────────────────────────────────────
+curl http://localhost:3013/post.getAll
+
+# ── SOAP ──────────────────────────────────────────────────────────────────
+# (See the SOAP demo client — the raw XML is eye-opening)
+npm run soap-client
+
+# ── gRPC ──────────────────────────────────────────────────────────────────
+# (Binary protocol — use the Node.js client)
+npm run grpc-client
+    </pre>
+  </section>
+
+</main>
+
+<script>
+// ── Colors per API ────────────────────────────────────────────────────────────
+const API_COLORS = {
+  'REST':              '#3b82f6',
+  'GraphQL (precise)': '#e535ab',
+  'gRPC (binary)':     '#22c55e',
+  'tRPC':              '#f59e0b',
+  'SOAP':              '#94a3b8',
+};
+const API_CLASSES = {
+  'REST':              'rest',
+  'GraphQL (precise)': 'gql',
+  'gRPC (binary)':     'grpc',
+  'tRPC':              'trpc',
+  'SOAP':              'soap',
+};
+
+// ── Status check ──────────────────────────────────────────────────────────────
+async function checkStatus() {
+  document.getElementById('status-summary').textContent = 'Checking…';
+  ['rest','gql','grpc','trpc','soap'].forEach(id => {
+    document.getElementById(`dot-${id}`).className   = 'status-dot checking';
+    document.getElementById(`label-${id}`).textContent = 'Checking…';
+  });
+
+  try {
+    const res  = await fetch('/api/status');
+    const data = await res.json();
+    const map  = { rest:'rest', graphql:'gql', grpc:'grpc', trpc:'trpc', soap:'soap' };
+    let upCount = 0;
+
+    for (const [key, id] of Object.entries(map)) {
+      const srv = data[key];
+      const up  = srv?.up ?? false;
+      if (up) upCount++;
+      document.getElementById(`dot-${id}`).className    = `status-dot ${up ? 'up' : 'down'}`;
+      document.getElementById(`label-${id}`).textContent = up
+        ? (srv.note ? `✓ Running (${srv.note})` : '✓ Running')
+        : '✗ Not reachable';
+    }
+
+    document.getElementById('status-summary').textContent = `${upCount}/5 servers running`;
+  } catch (e) {
+    document.getElementById('status-summary').textContent = 'Status check failed';
+  }
+}
+
+// ── Benchmark ─────────────────────────────────────────────────────────────────
+async function runBenchmark() {
+  const btn = document.getElementById('btn-benchmark');
+  btn.disabled    = true;
+  btn.innerHTML   = '<span class="spinner"></span> Running…';
+
+  document.getElementById('results-grid').style.display = 'none';
+  document.getElementById('time-chart').style.display   = 'none';
+  document.getElementById('size-chart').style.display   = 'none';
+
+  try {
+    const res  = await fetch('/api/benchmark', { method: 'POST' });
+    const data = await res.json();
+    renderResults(data);
+  } catch (e) {
+    alert('Benchmark failed: ' + e.message + '\n\nMake sure all servers are running (npm start)');
+  } finally {
+    btn.disabled  = false;
+    btn.innerHTML = '▶ Run Benchmark';
+  }
+}
+
+function renderResults(data) {
+  const { results, summary } = data;
+  const grid = document.getElementById('results-grid');
+  grid.style.display = '';
+  grid.innerHTML     = '';
+
+  const maxMs    = Math.max(...results.filter(r => r.ok).map(r => r.ms),    1);
+  const maxBytes = Math.max(...results.filter(r => r.ok).map(r => r.bytes), 1);
+
+  results.forEach(r => {
+    const cls      = API_CLASSES[r.label] || 'rest';
+    const isFastest  = r.label === summary.fastest;
+    const isSmallest = r.label === summary.smallest;
+    const isLargest  = r.label === summary.largest;
+
+    const card = document.createElement('div');
+    card.className = `result-card ${cls}`;
+    card.innerHTML = `
+      <div class="api-label" style="color:${API_COLORS[r.label]}">
+        ${r.label}
+        ${isFastest  ? '<span class="winner-badge">🏆 fastest</span>'  : ''}
+        ${isSmallest ? '<span class="winner-badge">📦 smallest</span>' : ''}
+        ${isLargest  ? '<span class="loser-badge">⚠ largest</span>'   : ''}
+      </div>
+      ${r.ok ? `
+        <div class="metric">
+          <div class="metric-label">Response Time</div>
+          <div><span class="metric-value">${r.ms}</span><span class="metric-unit">ms</span></div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Payload Size</div>
+          <div><span class="metric-value">${r.bytes}</span><span class="metric-unit">bytes</span></div>
+        </div>
+      ` : `
+        <div style="color:var(--danger);font-size:13px">❌ ${r.error}</div>
+      `}
+    `;
+    grid.appendChild(card);
+  });
+
+  // Bar charts
+  renderBars('time-chart', 'time-bars',  results, 'ms',    r => r.ms,    maxMs);
+  renderBars('size-chart', 'size-bars',  results, 'bytes', r => r.bytes, maxBytes);
+}
+
+function renderBars(sectionId, barsId, results, unit, getValue, maxVal) {
+  document.getElementById(sectionId).style.display = '';
+  const container = document.getElementById(barsId);
+  container.innerHTML = '';
+
+  // Sort by value ascending
+  const sorted = [...results].filter(r => r.ok).sort((a, b) => getValue(a) - getValue(b));
+
+  sorted.forEach(r => {
+    const pct   = Math.max((getValue(r) / maxVal) * 100, 2);
+    const color = API_COLORS[r.label] || '#8b949e';
+    const row   = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `
+      <div class="bar-label" style="color:${color}">${r.label}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${pct}%;background:${color}">
+          ${getValue(r)} ${unit}
+        </div>
+      </div>
+    `;
+    container.appendChild(row);
+  });
+}
+
+// ── Boot ─────────────────────────────────────────────────────────────────────
+checkStatus();
+</script>
+
+</body>
+</html>

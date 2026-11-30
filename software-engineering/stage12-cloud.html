@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 12 · Cloud computing — someone else's computers, your rules</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --mem:#5bc8f5; --cpu:#ffc94d; --conc:#ff7fb2; --abs:#c39bff;
+    --net:#ffa06e; --ok:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono:Consolas, Menlo, "Courier New", monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text)}
+  pre.code{font-family:var(--mono); font-size:12.6px; line-height:1.6; background:var(--panel2);
+      border:1px solid var(--line); border-radius:9px; padding:13px 15px; overflow-x:auto; color:#cdd8ee; margin-top:10px}
+  pre.code .k{color:var(--conc)} pre.code .f{color:var(--mem)} pre.code .s{color:var(--ok)}
+  pre.code .c{color:var(--faint)} pre.code .n{color:var(--cpu)} pre.code .bad{color:var(--err)}
+  table{border-collapse:collapse; width:100%; font-size:13px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:6px 9px; text-align:center}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  td.l{text-align:left}
+  .tablewrap{overflow-x:auto}
+  .gatebtns{display:flex; gap:8px; flex-wrap:wrap}
+  .gatebtns button{background:var(--panel2); color:var(--dim); border:1px solid var(--line);
+      border-radius:8px; padding:6px 14px; font-size:13px; cursor:pointer}
+  .gatebtns button.on{color:var(--ink); background:var(--cpu); border-color:var(--cpu); font-weight:600}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:40ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ok)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>SWE</b>&nbsp;hub</a>
+  <a href="stage11-devops.html">←&nbsp;Stage&nbsp;11</a>
+  <a href="#ch1"><b>1</b>&nbsp;Rosetta stone</a>
+  <a href="#ch2"><b>2</b>&nbsp;Compute spectrum</a>
+  <a href="#ch3"><b>3</b>&nbsp;IAM</a>
+  <a href="#ch4"><b>4</b>&nbsp;Observability</a>
+  <a href="#recap">Recap</a>
+  <a href="stage13-security.html">Stage&nbsp;13&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Software engineering path · stage 12 of 18</div>
+  <h1>Cloud:<br>renting exactly enough computer</h1>
+  <p class="sub">The cloud is a <b>responsibility dial</b>: the further right you go, the
+  more the provider manages — and the less you control. Click through the four settings and
+  watch the ownership split move.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>The shared-responsibility dial</h3><span class="credit">what YOU manage (pink) vs what they manage (green)</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <div class="gatebtns" id="srBtns" role="group" aria-label="choose a model"></div>
+    </div>
+    <canvas id="srCan" aria-label="Stacked layers from hardware to application showing which layers you manage versus the provider, shifting as the model moves from on-premises through virtual machines and containers to serverless" role="img"></canvas>
+    <div class="readout" id="srRead"></div>
+    <p class="caption">The trade never changes: <b>control ↔ toil</b>. Note what NEVER moves
+    to the provider: your <b>code, data, and access decisions</b> (chapter 3) — "the cloud
+    is secure" ≠ "your app in the cloud is secure" (stage 13).</p>
+  </div>
+</header>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker">Chapter 1 · the rosetta stone</div>
+  <h2>Same services, three accents</h2>
+  <div class="tablewrap"><table>
+    <tr><th class="l">need</th><th>AWS</th><th>Azure</th><th>GCP</th><th class="l">plain words</th></tr>
+    <tr><td class="l"><b>VMs (compute)</b></td><td>EC2</td><td>Virtual Machines</td><td>Compute Engine</td><td class="l">rent stage-0 machines by the second</td></tr>
+    <tr><td class="l"><b>object storage</b></td><td>S3</td><td>Blob Storage</td><td>Cloud Storage</td><td class="l">infinite files by URL — uploads, backups, static sites</td></tr>
+    <tr><td class="l"><b>managed SQL</b></td><td>RDS</td><td>Azure SQL</td><td>Cloud SQL</td><td class="l">stage 5's Postgres, with backups/patching done for you</td></tr>
+    <tr><td class="l"><b>serverless functions</b></td><td>Lambda</td><td>Functions</td><td>Cloud Functions</td><td class="l">code that runs per-event, billed per-millisecond</td></tr>
+    <tr><td class="l"><b>managed K8s</b></td><td>EKS</td><td>AKS</td><td>GKE</td><td class="l">stage 11's babysitter, babysat</td></tr>
+    <tr><td class="l"><b>private network</b></td><td>VPC</td><td>VNet</td><td>VPC</td><td class="l">your own software-defined network + firewall rules</td></tr>
+    <tr><td class="l"><b>identity</b></td><td>IAM</td><td>Entra ID</td><td>Cloud IAM</td><td class="l">who may do what to which resource (ch. 3)</td></tr>
+    <tr><td class="l"><b>monitoring</b></td><td>CloudWatch</td><td>Monitor</td><td>Cloud Monitoring</td><td class="l">metrics, logs, alarms (ch. 4)</td></tr>
+    <tr><td class="l"><b>queues/events</b></td><td>SQS / SNS</td><td>Service Bus</td><td>Pub/Sub</td><td class="l">stage 7's background jobs, as a service</td></tr>
+    <tr><td class="l"><b>CDN</b></td><td>CloudFront</td><td>Front Door</td><td>Cloud CDN</td><td class="l">stage 6's "move it closer", global</td></tr>
+  </table></div>
+  <p class="caption" style="margin-top:10px">Learn ONE column hands-on (AWS has the most
+  jobs; any transfers). The concepts columns-left are the real knowledge — the names are
+  just vendor trivia. Also real: <b>the bill</b> — cloud converts capital cost into a
+  utility meter; tag resources and set billing alarms on day one.</p>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker">Chapter 2 · the compute spectrum</div>
+  <h2>VM → container → serverless</h2>
+  <p class="lead">Three ways to run the same code, spread across the dial. Numbers below
+  are typical orders of magnitude — the shape is what matters.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Cost model &amp; cold starts</h3><span class="credit">always-on vs per-request</span></div>
+    <canvas id="csCan" aria-label="Comparison of virtual machines, container services and serverless functions on startup time, billing granularity and idle cost" role="img"></canvas>
+    <div class="readout" id="csRead"></div>
+    <p class="caption">Choosing in practice: <b>steady heavy traffic</b> → VMs/containers
+    (always-on is cheaper per request) · <b>spiky or rare traffic</b> → serverless (idle
+    costs zero; a cron job that runs 5 min/day is basically free) · <b>latency-critical
+    paths</b> → beware serverless <b>cold starts</b> (a fresh sandbox boot adds 100 ms–2 s
+    to the unlucky first request). Most real systems mix all three.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker">Chapter 3 · IAM — the security perimeter is identity</div>
+  <h2>Who · can do what · to which</h2>
+  <p class="lead">Every cloud action is checked against policies with three parts. Read one
+  for real:</p>
+  <pre class="code">{
+  <span class="f">"Effect"</span>:   <span class="s">"Allow"</span>,
+  <span class="f">"Principal"</span>: {<span class="s">"Service"</span>: <span class="s">"api-server-role"</span>},      <span class="c">// WHO (a role, not a person!)</span>
+  <span class="f">"Action"</span>:   [<span class="s">"s3:GetObject"</span>, <span class="s">"s3:PutObject"</span>],     <span class="c">// CAN DO WHAT (not s3:*!)</span>
+  <span class="f">"Resource"</span>: <span class="s">"arn:aws:s3:::shop-uploads/*"</span>        <span class="c">// TO WHICH (one bucket, not all)</span>
+}</pre>
+  <p class="caption" style="margin-top:10px">The rules that prevent breaches:
+  <b>least privilege</b> — grant the minimum that works (the policy above can't delete, and
+  can't touch other buckets) · <b>roles over users</b> — machines assume temporary roles;
+  no long-lived keys in code (stage 13's secrets) · <b>audit everything</b> — CloudTrail
+  logs every API call; "who deleted the bucket" should never be a mystery. Most cloud
+  breaches in the news are <b>misconfigured IAM or public buckets</b> — not exotic hacks.</p>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker">Chapter 4 · monitoring &amp; logging — the three pillars</div>
+  <h2>Metrics count, logs explain, traces connect</h2>
+  <p class="lead">One slow request, seen three ways. The <b>trace</b> is the modern
+  star: it follows a single request across every service it touched.</p>
+  <div class="figure">
+    <div class="fighead"><h3>One request's trace — where did 380 ms go?</h3><span class="credit">spans, nested like a flame graph on its side</span></div>
+    <canvas id="obCan" aria-label="A distributed trace showing nested spans: the API gateway calls the order service, which calls the database twice and the payment service once, the second database call dominating the time" role="img"></canvas>
+    <div class="readout" id="obRead"></div>
+    <p class="caption">The trio: <b>metrics</b> = cheap numbers over time (p95 latency,
+    error rate, CPU) — the "something is wrong" alarm · <b>logs</b> = timestamped events
+    with context — the "what exactly happened" record (log <b>structured JSON</b>, not
+    prose!) · <b>traces</b> = one request's journey with per-hop timing — the "WHERE is it
+    slow" answer you just read. Alert on <b>symptoms users feel</b> (error rate, latency),
+    not causes (CPU%) — a hot CPU serving fast responses is fine.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">You can rent the right amount of computer, gate every identity, and
+    see inside the running system. Now the adversarial mindset: <b>security</b>.</p>
+    <p style="margin-top:14px"><a href="stage13-security.html" style="color:var(--ok)">Stage 13: security →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>The cloud is a responsibility dial</b>: control ↔ toil; your code/data/IAM never move. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>Concepts transfer, names don't</b> — EC2 = VMs = Compute Engine. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Steady load → containers; spiky → serverless; mind the cold start.</b> (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>IAM = who · what · which, least privilege</b> — misconfig is the real attack surface. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>Metrics alarm, logs explain, traces localize.</b> (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 12 topics)</span></h3>
+  <p class="caption">Covered: <b>AWS/Azure/GCP · compute · storage · networking · IAM ·
+  monitoring · logging · serverless · containers</b>. Hands-on path: free tier account →
+  host a static site on object storage → one Lambda/Function on a schedule → one managed
+  Postgres — that's 80% of real-world cloud patterns for a few dollars.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">SWE hub</a></span>
+    <span class="pill"><a href="stage11-devops.html" style="color:var(--dim)">← stage 11</a> · <a href="stage13-security.html" style="color:var(--dim)">stage 13 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Software engineering path · stage 12 · built 2026-07-12.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {mem:'#5bc8f5', cpu:'#ffc94d', conc:'#ff7fb2', abs:'#c39bff', net:'#ffa06e',
+  ok:'#7ee0a3', err:'#ff6b6b', slate:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function mono(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px Consolas, Menlo, monospace';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+
+/* ============ HERO: shared responsibility ============ */
+const LAYERS = ['application code', 'runtime & deps', 'OS & patching', 'virtualization', 'hardware & building'];
+const MODELS = [
+  {name:'on-prem', yours:5, note:'you own the building, the disks, the 3am pager for a dead PSU. Total control, total toil.'},
+  {name:'IaaS (VMs)', yours:3, note:'they own metal + hypervisor; you still patch the OS (stage 11 ch. 1 is your life).'},
+  {name:'containers/PaaS', yours:2, note:'you bring an image (stage 11 ch. 2); they run and scale it. The sweet spot for most teams.'},
+  {name:'serverless', yours:1, note:'you bring FUNCTIONS. They own everything below — you own code, data, and IAM. Maximum leverage, least control.'}
+];
+let srSel = 2;
+const sb = $('srBtns');
+MODELS.forEach((m,i) => {
+  const b = document.createElement('button');
+  b.textContent = m.name;
+  if(i===srSel) b.classList.add('on');
+  b.addEventListener('click', () => {
+    srSel = i;
+    sb.querySelectorAll('button').forEach((x,j)=>x.classList.toggle('on', j===i));
+    srFig.draw();
+  });
+  sb.appendChild(b);
+});
+const srFig = fig('srCan', 0.36, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const m = MODELS[srSel];
+  const x0 = o.w*0.3, w2 = o.w*0.4;
+  const lh = (o.h*0.8)/LAYERS.length;
+  LAYERS.forEach((L,i) => {
+    const y = o.h*0.08 + i*lh;
+    const mine = i < m.yours;
+    ctx.fillStyle = mine ? 'rgba(255,127,178,.35)' : 'rgba(126,224,163,.3)';
+    ctx.beginPath(); ctx.roundRect(x0, y, w2, lh-6, 7); ctx.fill();
+    text(ctx, L, x0+w2/2, y+(lh-6)/2, COL.text, 12, 'center', true);
+    text(ctx, mine ? '← YOU' : 'provider →', mine ? x0-10 : x0+w2+10, y+(lh-6)/2,
+      mine ? COL.conc : COL.ok, 11.5, mine ? 'right' : 'left', true);
+  });
+  $('srRead').innerHTML = '<b>' + m.name + '</b>: ' + m.note;
+});
+
+/* ============ CH2: compute spectrum ============ */
+fig('csCan', 0.4, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const rows = [
+    {n:'startup', vals:['minutes','seconds','~100 ms–2 s (cold)'], best:[0,1,1]},
+    {n:'billing', vals:['per hour, always on','per second, mostly on','per REQUEST (ms)'], best:[0,0,1]},
+    {n:'idle cost', vals:['full price','scaled-down price','ZERO'], best:[0,0,1]},
+    {n:'control', vals:['everything (SSH in!)','the container','just your function'], best:[1,1,0]},
+    {n:'fits', vals:['legacy, databases, steady load','most services (default!)','spiky, event-driven, cron'], best:[0,1,0]}
+  ];
+  const cols = [
+    {n:'VMs', x:0.3, col:COL.conc},
+    {n:'containers', x:0.55, col:COL.cpu},
+    {n:'serverless', x:0.8, col:COL.ok}
+  ];
+  cols.forEach(c => text(ctx, c.n, o.w*c.x, o.h*0.08, c.col, 13, 'center', true));
+  rows.forEach((r,i) => {
+    const y = o.h*(0.2 + i*0.17);
+    text(ctx, r.n, o.w*0.14, y, COL.dim, 11.5, 'right', true);
+    r.vals.forEach((v,j) => {
+      text(ctx, v, o.w*cols[j].x, y, COL.text, 10.5, 'center');
+    });
+    if(i<rows.length-1) lineAt(ctx, o.w*0.06, y+o.h*0.085, o.w*0.94, y+o.h*0.085, COL.grid, 1);
+  });
+  $('csRead').innerHTML = 'the dial again, in numbers: left = control, right = leverage. <b>Default to containers; go serverless for spikes; keep VMs for the stubborn stuff.</b>';
+});
+
+/* ============ CH4: trace ============ */
+fig('obCan', 0.4, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const T = 380; // total ms
+  const x0 = o.w*0.2, x1 = o.w*0.94;
+  const X = ms => x0 + ms/T*(x1-x0);
+  const spans = [
+    {n:'API gateway', s:0, e:380, col:COL.slate, y:0.14},
+    {n:'order service', s:15, e:370, col:COL.cpu, y:0.3},
+    {n:'db: SELECT user', s:30, e:65, col:COL.mem, y:0.46},
+    {n:'db: SELECT orders (missing index!)', s:80, e:305, col:COL.err, y:0.62},
+    {n:'payment service', s:315, e:360, col:COL.abs, y:0.78}
+  ];
+  spans.forEach(sp => {
+    const y = o.h*sp.y;
+    text(ctx, sp.n, x0-8, y+9, sp.col, 11, 'right');
+    ctx.fillStyle = sp.col; ctx.globalAlpha = 0.65;
+    ctx.beginPath(); ctx.roundRect(X(sp.s), y, Math.max(3, X(sp.e)-X(sp.s)), 18, 4); ctx.fill();
+    ctx.globalAlpha = 1;
+    mono(ctx, (sp.e-sp.s)+'ms', X(sp.e)+6, y+9, sp.col, 10, 'left');
+  });
+  for(const ms of [0,100,200,300,380]){
+    lineAt(ctx, X(ms), o.h*0.1, X(ms), o.h*0.88, COL.grid, 1);
+    mono(ctx, ms+'', X(ms), o.h*0.94, COL.faint, 9.5, 'center');
+  }
+  $('obRead').innerHTML = 'total 380 ms; the trace shows <b>225 ms (59%)</b> inside one query — ' +
+    'stage 5 says: <b>EXPLAIN it, add the index</b>. Without the trace you\'d be guessing which of 4 services was slow.';
+});
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

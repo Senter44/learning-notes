@@ -1,0 +1,31 @@
+version: "3.9"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# API Battle Arena — Docker Compose
+#
+# Runs all 6 servers (5 APIs + dashboard) in a single container.
+# The SQLite database file is mounted as a volume so data persists.
+#
+# Usage:
+#   docker compose up --build
+#   then open: http://localhost:3015
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  api-battle:
+    build: .
+    ports:
+      - "3010:3010"   # REST
+      - "3011:3011"   # GraphQL
+      - "3012:3012"   # gRPC
+      - "3013:3013"   # tRPC
+      - "3014:3014"   # SOAP
+      - "3015:3015"   # Dashboard
+    volumes:
+      - db-data:/app/data
+    environment:
+      - NODE_ENV=development
+    restart: unless-stopped
+
+volumes:
+  db-data:

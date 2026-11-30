@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4 · Backpropagation calculus — three slopes, multiplied</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --act:#5bc8f5; --wt:#ffc94d; --grad:#7ee0a3; --cost:#ff7fb2; --emb:#c39bff;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  .kicker .swatch{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:baseline}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  em.m{font-family:var(--serif); font-style:italic}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .duo{display:grid; grid-template-columns:1.15fr 1fr; gap:12px; align-items:start}
+  @media (max-width:740px){ .duo{grid-template-columns:1fr} }
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--grad); cursor:pointer}
+  input[type=range].t-w{accent-color:var(--wt)} input[type=range].t-a{accent-color:var(--act)}
+  input[type=range].t-c{accent-color:var(--cost)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .formula{font-family:var(--serif); font-size:clamp(18px,3vw,24px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .formula sup{font-size:.62em} .formula sub{font-size:.62em}
+  .frac{display:inline-block; text-align:center; vertical-align:middle; font-size:.82em; line-height:1.1}
+  .frac .top{display:block; border-bottom:1px solid var(--dim); padding:0 4px}
+  .frac .bot{display:block; padding:0 4px}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-a{color:var(--act)} .c-w{color:var(--wt)} .c-g{color:var(--grad)} .c-c{color:var(--cost)} .c-e{color:var(--emb)}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  td.name{text-align:left; color:var(--dim)}
+  tr.hot td{background:rgba(126,224,163,.08)}
+  .tablewrap{overflow-x:auto}
+  .decoder{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:22px}
+  .decoder h3{font-family:var(--serif); font-weight:400; font-size:22px}
+  .decoder .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 22px; margin-top:12px}
+  @media (max-width:740px){ .decoder .grid{grid-template-columns:1fr} }
+  .decoder .row{font-size:13.5px; color:var(--dim); border-left:2px solid var(--line); padding-left:12px}
+  .decoder .row b{color:var(--text); font-family:var(--serif)}
+  .bridge{background:linear-gradient(160deg, rgba(126,224,163,.10), rgba(255,201,77,.08));
+      border:1px solid rgba(140,220,180,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:38ch; margin:0 auto}
+  .bridge .four{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; max-width:640px; margin:20px auto 0}
+  @media (max-width:600px){ .bridge .four{grid-template-columns:1fr} }
+  .bridge .four div{background:rgba(12,19,34,.55); border:1px solid var(--line); border-radius:10px;
+      padding:10px 8px; font-family:var(--serif); font-size:14.5px}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--grad)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
+  .legend span::before{content:"●"; margin-right:6px}
+  .lg-a::before{color:var(--act)} .lg-w::before{color:var(--wt)}
+  .lg-g::before{color:var(--grad)} .lg-c::before{color:var(--cost)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Neural nets</b>&nbsp;hub</a>
+  <a href="03-backpropagation-intuition.html">←&nbsp;Page&nbsp;3</a>
+  <a href="#why">Why care</a>
+  <a href="#warmup">Warm-up</a>
+  <a href="#ch1"><b>1</b>&nbsp;One chain</a>
+  <a href="#ch2"><b>2</b>&nbsp;Three slopes</a>
+  <a href="#ch3"><b>3</b>&nbsp;Other knobs</a>
+  <a href="#ch4"><b>4</b>&nbsp;Real layers</a>
+  <a href="#recap">Recap</a>
+  <a href="05-llms-explained.html">Page&nbsp;5&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Neural nets series · page 4 of 10 · 3Blue1Brown deep learning ch. 4</div>
+  <h1>Backpropagation, with the math:<br>three little slopes, multiplied</h1>
+  <p class="sub">Page 3 said every knob gets a "wish". This page shows the wish is just a number
+  you can <b>compute</b>: multiply three easy slopes along a chain. That product — the chain rule —
+  is the entire learning algorithm.</p>
+  <div class="legend" aria-hidden="true">
+    <span class="lg-a">activations (data flowing forward)</span><span class="lg-w">weights &amp; biases (knobs)</span>
+    <span class="lg-g">gradients (learning signal)</span><span class="lg-c">cost (how wrong)</span>
+  </div>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>Play: watch the sensitivity flow backward</h3>
+    <span class="credit">every number below is computed live — nothing is typed in</span></div>
+  <canvas id="heroCan" aria-label="A chain of four nodes, w to z to a to C. A green pulse travels backward from the cost C to the weight w, multiplying one slope at each edge until it becomes the gradient of C with respect to w" role="img"></canvas>
+  <div class="controls">
+    <span class="ctl">weight w <input type="range" class="t-w" id="hw" min="-3" max="3" step="0.05" value="1.1"><output id="hwO">1.10</output></span>
+    <button class="play" id="hPlay" type="button">⏸ pause</button>
+  </div>
+  <div class="readout" id="hRead"></div>
+  <p class="caption">Forward (left→right): <b class="c-w">w</b> makes <b class="c-a">z</b>, squishing
+  makes <b class="c-a">a</b>, comparing to the target makes <b class="c-c">C</b>. Backward
+  (right→left): the <b class="c-g">green pulse</b> starts as 1 and gets multiplied by one local
+  slope per edge. What arrives at w <b>is</b> ∂C/∂w — the knob's wish, as an exact number. Slide w
+  and watch every slope recompute.</p>
+</div>
+
+<section id="why">
+  <div class="kicker">Why this is everywhere</div>
+  <h2>Four things that are secretly this page</h2>
+  <div class="cards">
+    <div class="card"><div class="big">🔥</div><h3>Every <code>.backward()</code></h3>
+      <p>PyTorch / TensorFlow "autograd" is literally this page's arithmetic — local slopes multiplied backward, billions of times a second.</p></div>
+    <div class="card"><div class="big">🎛️</div><h3>13,002 knobs, one recipe</h3>
+      <p>Page 1's digit network: every single weight and bias gets its nudge from the same three-factor product. No knob needs its own theory.</p></div>
+    <div class="card"><div class="big">🌫️</div><h3>Why deep nets once stalled</h3>
+      <p>One factor here, σ′(z), is never above 0.25. Multiply 20 layers of it and the signal vanishes — the historic "vanishing gradient", and why ReLU took over.</p></div>
+    <div class="card"><div class="big">💸</div><h3>The training bill</h3>
+      <p>A backward pass costs about 2× a forward pass. Million-dollar training runs are this chain rule, on repeat, on GPUs.</p></div>
+  </div>
+</section>
+
+<section id="warmup">
+  <div class="kicker"><span class="swatch" style="background:var(--grad)"></span>Warm-up · the one tool this page needs</div>
+  <h2>Chain rule: slopes on a path multiply</h2>
+  <p class="lead">Two machines in a row. The first triples its input; the second squares.
+  How much does the <b>final</b> output move when you nudge x? Multiply the two local slopes —
+  that's the whole chain rule.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Nudge x, watch the nudge grow through both machines</h3><span class="credit">slopes measured live vs predicted</span></div>
+    <canvas id="wuCan" aria-label="Two machines in a row: y equals three x, then out equals y squared. A nudge to x becomes a three times bigger nudge to y, then a two-y-times bigger nudge to the output" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">x <input type="range" class="t-a" id="wx" min="-2" max="2" step="0.05" value="0.8"><output id="wxO">0.80</output></span>
+    </div>
+    <div class="readout" id="wuRead"></div>
+    <p class="caption">Machine A always has slope <b>3</b>. Machine B's slope is <b>2y</b> — it
+    depends on where you are. Total slope = <b>3 × 2y</b>. The readout also <b>measures</b> the slope
+    by actually nudging x a tiny bit — prediction and measurement agree. That check returns in chapter 2.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Chapter 1 · the simplest network</div>
+  <h2>One neuron per layer — four numbers, one chain</h2>
+  <p class="lead">Strip the network to one neuron feeding one neuron. Then only four numbers matter:
+  the incoming activation <b class="c-a">a⁰</b>, the knobs <b class="c-w">w</b> and <b class="c-w">b</b>,
+  and the target <b class="c-c">y</b>. Everything else is computed from them.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The computational graph, live</h3><span class="credit">same numbers flow through every figure on this page</span></div>
+    <canvas id="g1Can" aria-label="Computational graph: w, a zero and b feed into z; z is squished into a; a and the target y produce the cost C. Every node shows its current value" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">w <input type="range" class="t-w" id="c1w" min="-3" max="3" step="0.05" value="1.1"><output id="c1wO">1.10</output></span>
+      <span class="ctl">b <input type="range" class="t-w" id="c1b" min="-3" max="3" step="0.05" value="-0.3"><output id="c1bO">−0.30</output></span>
+      <span class="ctl">a⁰ <input type="range" class="t-a" id="c1a0" min="0" max="1" step="0.01" value="0.66"><output id="c1a0O">0.66</output></span>
+      <span class="ctl">target y <input type="range" class="t-c" id="c1y" min="0" max="1" step="0.01" value="1"><output id="c1yO">1.00</output></span>
+    </div>
+    <div class="readout" id="g1Read"></div>
+    <div class="formula">z = <span class="c-w">w</span>·<span class="c-a">a⁰</span> + <span class="c-w">b</span>
+      &nbsp;&nbsp;→&nbsp;&nbsp; <span class="c-a">a</span> = σ(z)
+      &nbsp;&nbsp;→&nbsp;&nbsp; <span class="c-c">C</span> = (<span class="c-a">a</span> − <span class="c-c">y</span>)²</div>
+    <p class="caption">Read it left to right: weigh, shift, squish, compare. <b>w can only reach C
+    through this one corridor</b> — first through z, then through a. That is exactly why the chain
+    rule applies: to know how C feels about w, walk the corridor and multiply the slopes.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker"><span class="swatch" style="background:var(--grad)"></span>Chapter 2 · the heart of it</div>
+  <h2>∂C/∂w is three slopes multiplied</h2>
+  <p class="lead">Each factor answers one plain question. <b>How much does z feel w?</b> (that's a⁰) ·
+  <b>how much does a feel z?</b> (that's σ′(z)) · <b>how much does C feel a?</b> (that's 2(a−y)).
+  Multiply. Done.</p>
+  <div class="formula">
+    <span class="frac"><span class="top c-c">∂C</span><span class="bot c-w">∂w</span></span> =
+    <span class="frac"><span class="top c-a">∂z</span><span class="bot c-w">∂w</span></span> ·
+    <span class="frac"><span class="top c-a">∂a</span><span class="bot c-a">∂z</span></span> ·
+    <span class="frac"><span class="top c-c">∂C</span><span class="bot c-a">∂a</span></span>
+    &nbsp;=&nbsp; <span class="c-a">a⁰</span> · <span class="c-g">σ′(z)</span> · <span class="c-c">2(a−y)</span>
+  </div>
+  <div class="figure">
+    <div class="fighead"><h3>Same idea twice: picture and numbers</h3><span class="credit">dual view · factors recomputed on every input</span></div>
+    <div class="duo">
+      <div><canvas id="g2Can" aria-label="The corridor from w through z and a to C. Each of the three edges is labeled with its local slope; the edge thickness shows the slope's size" role="img"></canvas></div>
+      <div class="tablewrap"><table aria-label="Live table of the three chain rule factors and their product">
+        <thead><tr><th style="text-align:left">factor</th><th>formula</th><th>value now</th></tr></thead>
+        <tbody>
+          <tr><td class="name">how z feels w</td><td>∂z/∂w = a⁰</td><td id="t_f1">—</td></tr>
+          <tr><td class="name">how a feels z</td><td>∂a/∂z = σ′(z)</td><td id="t_f2">—</td></tr>
+          <tr><td class="name">how C feels a</td><td>∂C/∂a = 2(a−y)</td><td id="t_f3">—</td></tr>
+          <tr class="hot"><td class="name"><b>product = ∂C/∂w</b></td><td>multiply ↑</td><td id="t_prod">—</td></tr>
+          <tr><td class="name">wiggle test (measured)</td><td>[C(w+ε)−C(w)] / ε</td><td id="t_fd">—</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="controls">
+      <span class="ctl">w <input type="range" class="t-w" id="c2w" min="-3" max="3" step="0.05" value="1.1"><output id="c2wO">1.10</output></span>
+      <span class="ctl">test nudge ε <input type="range" id="epsS" min="0.001" max="0.5" step="0.001" value="0.1"><output id="epsO">0.100</output></span>
+    </div>
+    <div class="readout" id="g2Read"></div>
+    <p class="caption"><b>Don't take the formula's word for it.</b> The last row really nudges w by ε
+    and measures how much C moves, per unit of nudge. Shrink ε toward 0.001 and the measurement
+    locks onto the product — a derivative is just the wiggle test taken to the limit. Note σ′(z)
+    never exceeds <b>0.25</b> (it peaks at z = 0): every sigmoid in a chain shrinks the signal.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker"><span class="swatch" style="background:var(--wt)"></span>Chapter 3 · same chain, different first link</div>
+  <h2>The bias, and the message sent backward</h2>
+  <p class="lead">Only the <b>first</b> slope changes. z feels the bias with slope <b>1</b>
+  (∂z/∂b = 1). z feels the previous activation with slope <b class="c-w">w</b> (∂z/∂a⁰ = w) —
+  and that last one is how the wishes of page 3 flow backward.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Pick the first link — the rest of the chain is reused</h3><span class="credit">one tail, three heads</span></div>
+    <canvas id="g3Can" aria-label="The same computational graph. A radio choice highlights the first link of the chain: from w, from b, or from the previous activation a zero. The shared tail through z, a and C stays highlighted" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">ask: how does C feel about…
+        <label style="cursor:pointer"><input type="radio" name="lnk" value="w" checked> w</label>
+        <label style="cursor:pointer"><input type="radio" name="lnk" value="b"> b</label>
+        <label style="cursor:pointer"><input type="radio" name="lnk" value="a0"> a⁰</label></span>
+    </div>
+    <div class="tablewrap"><table aria-label="The three sensitivities: with respect to w, b and the previous activation">
+      <thead><tr><th style="text-align:left">knob</th><th>first slope</th><th>× shared tail σ′(z)·2(a−y)</th><th>= sensitivity</th></tr></thead>
+      <tbody>
+        <tr id="r_w"><td class="name">∂C/∂w</td><td>a⁰ = <span id="s_w">—</span></td><td id="tail_w">—</td><td id="v_w">—</td></tr>
+        <tr id="r_b"><td class="name">∂C/∂b</td><td>1</td><td id="tail_b">—</td><td id="v_b">—</td></tr>
+        <tr id="r_a0"><td class="name">∂C/∂a⁰</td><td>w = <span id="s_a0">—</span></td><td id="tail_a0">—</td><td id="v_a0">—</td></tr>
+      </tbody>
+    </table></div>
+    <p class="caption">∂C/∂w and ∂C/∂b feed gradient descent directly — they are knob wishes.
+    <b>∂C/∂a⁰ is different</b>: a⁰ isn't a knob, it's the <b>previous neuron's output</b>. Its
+    sensitivity becomes the "how C feels about you" message for the layer before — attach that
+    layer's own three slopes and recurse. That recursion <b>is</b> backpropagation.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker"><span class="swatch" style="background:var(--emb)"></span>Chapter 4 · real layers</div>
+  <h2>More neurons = add indices, sum over paths</h2>
+  <p class="lead">With full layers, one previous activation <b class="c-a">a<sub>k</sub></b> reaches
+  the cost through <b>every</b> neuron of the next layer. One chain per path — then <b>add the
+  chains up</b>. Nothing else is new.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Every path out of one neuron, summed</h3><span class="credit">2 → 3 network · targets y = (1, 0, 0)</span></div>
+    <div class="duo">
+      <div><canvas id="g4Can" aria-label="A small network: two neurons feed three output neurons which feed the cost. Selecting one input neuron highlights its three paths to the cost" role="img"></canvas></div>
+      <div class="tablewrap"><table aria-label="Per-path chain rule terms for the selected neuron, and their sum">
+        <thead><tr><th style="text-align:left">path via</th><th>w<sub>jk</sub></th><th>σ′(z<sub>j</sub>)</th><th>2(a<sub>j</sub>−y<sub>j</sub>)</th><th>term</th></tr></thead>
+        <tbody id="ch4tb"></tbody>
+      </table></div>
+    </div>
+    <div class="controls">
+      <span class="ctl">follow neuron:
+        <label style="cursor:pointer"><input type="radio" name="pk" value="0" checked> a₁</label>
+        <label style="cursor:pointer"><input type="radio" name="pk" value="1"> a₂</label></span>
+      <span class="ctl">its activation <input type="range" class="t-a" id="pkA" min="0" max="1" step="0.01" value="0.7"><output id="pkAO">0.70</output></span>
+    </div>
+    <div class="readout" id="g4Read"></div>
+    <div class="formula">
+      <span class="frac"><span class="top c-c">∂C</span><span class="bot c-a">∂a<sub>k</sub></span></span> =
+      <span style="font-size:1.15em">Σ</span><sub>j</sub>&nbsp;
+      <span class="c-w">w<sub>jk</sub></span> · <span class="c-g">σ′(z<sub>j</sub>)</span> · <span class="c-c">2(a<sub>j</sub>−y<sub>j</sub>)</span>
+    </div>
+    <p class="caption">Each row of the table is one green path — exactly chapter 2's product with
+    subscripts on. The <b>sum</b> row is this neuron's whole wish. Notice terms can <b>disagree in
+    sign</b> and partly cancel: that is page 3's "output neurons vote", now as arithmetic.</p>
+  </div>
+
+  <div class="decoder">
+    <h3>Jargon decoder — different costumes, one idea</h3>
+    <div class="grid">
+      <div class="row"><b>∂ ("del" / "partial")</b> — a derivative taken while pretending everything else holds still. ∂C/∂w reads "how sensitive is C to w".</div>
+      <div class="row"><b>Chain rule</b> — slopes along a path multiply. The one calculus fact this whole page uses.</div>
+      <div class="row"><b>∇C ("nabla", the gradient)</b> — all the ∂C/∂knob numbers stacked into one long vector: 13,002 entries for page 1's network.</div>
+      <div class="row"><b>σ′(z)</b> — the sigmoid's slope, σ(z)(1−σ(z)). Peaks at 0.25. For ReLU it's just 1 (input positive) or 0 (negative).</div>
+      <div class="row"><b>w<sub>jk</sub></b> — the weight <b>into</b> neuron j <b>from</b> neuron k. Destination first — backwards-feeling, but it makes the matrix algebra tidy.</div>
+      <div class="row"><b>δ ("the error")</b> — textbook shorthand for the shared tail σ′(z)·∂C/∂a. Backprop = pass δ backward, layer by layer.</div>
+      <div class="row"><b>a⁰, a¹ … aᴸ</b> — superscripts are layer numbers, not powers. aᴸ is the output layer's activation.</div>
+      <div class="row"><b>Reverse-mode autodiff</b> — the software name for computing all sensitivities in one backward sweep. <code>loss.backward()</code> is this page.</div>
+    </div>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Four small formulas — and the machine can teach itself.
+    <b>Nothing in them is smarter than multiply and add.</b></p>
+    <div class="four" aria-label="The four sensitivity formulas">
+      <div><span class="c-c">∂C/∂w</span> = <span class="c-a">a⁰</span> · <span class="c-g">σ′(z)</span> · <span class="c-c">2(a−y)</span></div>
+      <div><span class="c-c">∂C/∂b</span> = 1 · <span class="c-g">σ′(z)</span> · <span class="c-c">2(a−y)</span></div>
+      <div><span class="c-c">∂C/∂a⁰</span> = <span class="c-w">w</span> · <span class="c-g">σ′(z)</span> · <span class="c-c">2(a−y)</span> → recurse ↩</div>
+      <div>full layers: same, plus <b>Σ over paths</b></div>
+    </div>
+    <p class="caption" style="margin-top:16px; text-align:center; max-width:none">Average these over training data (page 3), step downhill (page 2), repeat.
+    Scale the same recipe to billions of knobs and you get…</p>
+    <p style="margin-top:10px"><a href="05-llms-explained.html" style="color:var(--grad)">Page 5: large language models →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>Chain rule</b>: slopes along a path multiply — nudges grow or shrink through each machine. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
+    <li><b>The corridor</b>: w reaches C only through z then a — so its sensitivity is a product of local slopes. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>∂C/∂w = a⁰ · σ′(z) · 2(a−y)</b> — three answerable questions, and the wiggle test confirms the product. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Swap the first link</b>: bias gets slope 1; the previous activation gets slope w — the message that recurses backward. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>Full layers</b>: add subscripts, sum one chain per path — votes that can cancel. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">What this page left out</h3>
+  <p class="caption">Averaging the gradient over many training examples and mini-batches — that was
+  <b>page 3</b>'s job. The tidy <b>matrix form</b> of these formulas (one line per layer) — any
+  textbook shows it once you own this page. Other costs and squishers (cross-entropy loss meets you
+  on <b>page 9</b>; ReLU's derivative is in the decoder). Next stop: what happens when this recipe
+  is run at planetary scale — <a href="05-llms-explained.html" style="color:var(--grad)">page 5, LLMs</a>.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">neural nets hub</a></span>
+    <span class="pill"><a href="03-backpropagation-intuition.html" style="color:var(--dim)">← page 3</a> · <a href="05-llms-explained.html" style="color:var(--dim)">page 5 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Neural nets series · page 4 · built 2026-08-25.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {act:'#5bc8f5', wt:'#ffc94d', grad:'#7ee0a3', cost:'#ff7fb2', emb:'#c39bff',
+  line:'rgba(200,215,255,.18)', text:'#e9edf6', dim:'#9aa7c4', panel:'#0f1626'};
+const $ = id => document.getElementById(id);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300;
+    const asp = (typeof o.aspect === 'function') ? o.aspect(w) : o.aspect;
+    const h = Math.max(130, Math.round(w * asp));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function arrowHead(ctx, x0, y0, x1, y1, color, L){
+  const ang = Math.atan2(y1 - y0, x1 - x0); L = L || 8;
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - L * Math.cos(ang - 0.44), y1 - L * Math.sin(ang - 0.44));
+  ctx.lineTo(x1 - L * Math.cos(ang + 0.44), y1 - L * Math.sin(ang + 0.44));
+  ctx.closePath(); ctx.fill();
+}
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+function rrect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function chip(ctx, s, x, y, color, size, bold){
+  ctx.font = (bold ? '600 ' : '') + size + 'px system-ui, sans-serif';
+  const tw = ctx.measureText(s).width;
+  ctx.fillStyle = COL.panel;
+  ctx.fillRect(x - tw / 2 - 4, y - size * 0.72, tw + 8, size * 1.44);
+  text(ctx, s, x, y, color, size, 'center', bold);
+}
+function gnode(ctx, x, y, label, val, color, labelBelow, wd){
+  const w2 = (wd || 62) / 2, h2 = 17;
+  ctx.fillStyle = COL.panel; ctx.strokeStyle = color; ctx.lineWidth = 1.6;
+  rrect(ctx, x - w2, y - h2, w2 * 2, h2 * 2, 8); ctx.fill(); ctx.stroke();
+  text(ctx, label, x, labelBelow ? y + h2 + 11 : y - h2 - 10, color, 11, 'center', true);
+  text(ctx, val, x, y + 0.5, COL.text, 12.5, 'center', true);
+}
+const anims = [];
+let lastT = null;
+function loop(ts){
+  if(lastT !== null){
+    const dt = Math.min(0.05, (ts - lastT) / 1000);
+    for(const a of anims) if(a.playing){ a.t += dt; if(a.step) a.step(dt); a.o.draw(); }
+  }
+  lastT = ts; requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ===== shared math — every displayed number comes from here ===== */
+const sig = z => 1 / (1 + Math.exp(-z));
+const dsig = z => sig(z) * (1 - sig(z));
+const ST = {w: 1.10, b: -0.30, a0: 0.66, y: 1.00};
+function net(s){
+  const z = s.w * s.a0 + s.b, a = sig(z);
+  return {z, a, C: (a - s.y) * (a - s.y)};
+}
+function factors(s){
+  const {z, a} = net(s);
+  return {dzdw: s.a0, dadz: dsig(z), dCda: 2 * (a - s.y), dzdb: 1, dzda0: s.w};
+}
+
+/* ===== slider binding: several sliders may drive the same key ===== */
+const binds = [];
+function bind(id, outId, key, dec){
+  const el = $(id), out = $(outId), d = dec === undefined ? 2 : dec;
+  el.addEventListener('input', () => { ST[key] = +el.value; syncAll(); });
+  binds.push({el, out, key, d});
+}
+function syncAll(){
+  for(const b of binds){ b.el.value = ST[b.key]; b.out.textContent = fmt(ST[b.key], b.d); }
+  heroFig.draw(); g1Fig.draw(); g2Fig.draw(); g3Fig.draw();
+  updateTables();
+}
+
+/* ================= HERO — backward pulse on the chain ================= */
+const HP = {t: 0};
+function heroNodes(o){
+  const y = o.h * 0.55;
+  return [
+    {x: o.w * 0.11, y, key: 'w'},
+    {x: o.w * 0.37, y, key: 'z'},
+    {x: o.w * 0.63, y, key: 'a'},
+    {x: o.w * 0.89, y, key: 'C'}
+  ];
+}
+const heroFig = fig('heroCan', w => w < 560 ? 0.42 : 0.30, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const N = heroNodes(o), {z, a, C} = net(ST), F = factors(ST);
+  const eLbl = ['×a⁰ = ' + fmt(F.dzdw, 2), '×σ′(z) = ' + fmt(F.dadz, 2), '×2(a−y) = ' + fmt(F.dCda, 2)];
+  const small = o.w < 560;
+  // forward edges
+  for(let i = 0; i < 3; i++){
+    lineAt(ctx, N[i].x + 33, N[i].y, N[i + 1].x - 33, N[i + 1].y, COL.line, 1.6);
+    arrowHead(ctx, N[i].x, N[i].y, N[i + 1].x - 33, N[i + 1].y, COL.line);
+    const mx = (N[i].x + N[i + 1].x) / 2;
+    text(ctx, eLbl[i], mx, N[i].y + 30, COL.grad, small ? 9.5 : 11.5, 'center', true);
+    if(!small) text(ctx, ['weigh + shift', 'squish σ', 'compare to y'][i], mx, N[i].y - 26, COL.dim, 10.5, 'center');
+  }
+  const vals = [fmt(ST.w, 2), fmt(z, 2), fmt(a, 2), fmt(C, 3)];
+  const cols = [COL.wt, COL.act, COL.act, COL.cost];
+  const names = small ? ['w', 'z', 'a', 'C'] : ['w  (knob)', 'z = wa⁰+b', 'a = σ(z)', 'C = (a−y)²'];
+  N.forEach((n, i) => gnode(ctx, n.x, n.y, names[i], vals[i], cols[i], false, small ? 56 : 74));
+  text(ctx, small ? 'z = wa⁰+b · a = σ(z) · C = (a−y)² · a⁰ = ' + fmt(ST.a0, 2) + ', b = ' + fmt(ST.b, 2) + ', y = ' + fmt(ST.y, 2)
+    : 'a⁰ = ' + fmt(ST.a0, 2) + ' · b = ' + fmt(ST.b, 2) + ' · target y = ' + fmt(ST.y, 2),
+    o.w / 2, N[0].y + (small ? 50 : 56), COL.dim, small ? 8.5 : 10.5, 'center');
+  // backward pulse: C → a → z → w carrying the running product
+  const facBack = [F.dCda, F.dadz, F.dzdw];
+  const grad = F.dzdw * F.dadz * F.dCda;
+  const T = reduced ? 2.999 : HP.t % 4;          // reduced motion: rest at the end
+  const seg = Math.min(2, Math.floor(T)), fr = Math.min(1, T - seg);
+  const from = N[3 - seg], to = N[2 - seg];
+  const px = from.x + (to.x - from.x) * fr, py = o.h * 0.20;
+  let run = 1; for(let i = 0; i <= seg; i++) run *= facBack[i];
+  lineAt(ctx, N[3].x, py, px, py, 'rgba(126,224,163,.5)', 2);
+  arrowHead(ctx, N[3].x, py, px, py, COL.grad, 9);
+  dot(ctx, px, py, 5, COL.grad);
+  const tx = Math.max(44, Math.min(o.w - 44, px));
+  text(ctx, 'carrying ' + fmt(run, 3), tx, py - 13, COL.grad, small ? 10 : 11.5, 'center', true);
+  if(!small) text(ctx, '← backward sweep', N[3].x, py + 15, COL.grad, 10, 'right');
+  $('hRead').innerHTML = '∂C/∂w = ' + fmt(F.dzdw, 3) + ' × ' + fmt(F.dadz, 3) + ' × ' +
+    fmt(F.dCda, 3) + ' = <b>' + fmt(grad, 3) + '</b> → gradient descent says: nudge w ' +
+    (Math.abs(grad) < 1e-4 ? 'nowhere — it’s at a flat spot' : (grad < 0 ? '<b>up</b>' : '<b>down</b>')) + '.';
+});
+anims.push({o: heroFig, playing: !reduced, t: 0, step: dt => { HP.t += dt * 0.85; }});
+$('hPlay').addEventListener('click', function(){
+  const a = anims[0]; a.playing = !a.playing;
+  this.textContent = a.playing ? '⏸ pause' : '▶ play';
+  if(!a.playing) heroFig.draw();
+});
+
+/* ================= WARM-UP — two machines ================= */
+const wuFig = fig('wuCan', w => w < 560 ? 0.44 : 0.30, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const x = +$('wx').value, y = 3 * x, out = y * y;
+  const slopeA = 3, slopeB = 2 * y, total = slopeA * slopeB;
+  const eps = 0.1;
+  const measured = ((3 * (x + eps)) ** 2 - out) / eps;
+  const yy = o.h * 0.36, small = o.w < 560;
+  const P = [o.w * 0.13, o.w * 0.5, o.w * 0.87];
+  for(let i = 0; i < 2; i++){
+    lineAt(ctx, P[i] + 34, yy, P[i + 1] - 34, yy, COL.line, 1.6);
+    arrowHead(ctx, P[i], yy, P[i + 1] - 34, yy, COL.line);
+  }
+  if(!small){
+    text(ctx, 'machine A: ×3', (P[0] + P[1]) / 2, yy - 26, COL.dim, 11, 'center');
+    text(ctx, 'machine B: square it', (P[1] + P[2]) / 2, yy - 26, COL.dim, 11, 'center');
+  }
+  text(ctx, small ? '×3 → slope 3' : 'slope 3', (P[0] + P[1]) / 2, yy + 28, COL.grad, small ? 9.5 : 11.5, 'center', true);
+  text(ctx, small ? '(·)² → slope ' + fmt(slopeB, 2) : 'slope 2y = ' + fmt(slopeB, 2), (P[1] + P[2]) / 2, yy + 28, COL.grad, small ? 9.5 : 11.5, 'center', true);
+  gnode(ctx, P[0], yy, 'x', fmt(x, 2), COL.act, false, small ? 54 : 66);
+  gnode(ctx, P[1], yy, 'y = 3x', fmt(y, 2), COL.act, false, small ? 54 : 66);
+  gnode(ctx, P[2], yy, 'out = y²', fmt(out, 2), COL.cost, false, small ? 54 : 66);
+  // the nudge story, drawn as growing brackets
+  const nY = o.h * 0.74;
+  const widths = [eps, eps * slopeA, Math.abs(eps * total)];
+  const lbl = ['nudge x by 0.1', 'y moves 0.30', 'out moves ' + fmt(eps * total, 2)];
+  for(let i = 0; i < 3; i++){
+    const half = Math.max(2, widths[i] * o.w * 0.05);
+    lineAt(ctx, P[i] - half, nY, P[i] + half, nY, COL.grad, 4);
+    text(ctx, lbl[i], P[i], nY + 15, COL.grad, small ? 9 : 10.5, 'center');
+  }
+  $('wuRead').innerHTML = 'predicted total slope: 3 × ' + fmt(slopeB, 2) + ' = <b>' + fmt(total, 2) +
+    '</b> · measured with a real nudge (ε = 0.1): <b>' + fmt(measured, 2) +
+    '</b> — the leftover gap is just the nudge being finite; chapter 2 shrinks it.';
+});
+$('wx').addEventListener('input', () => { $('wxO').textContent = fmt(+$('wx').value, 2); wuFig.draw(); });
+
+/* ================= graph layout shared by ch1 / ch3 ================= */
+function gpos(o){
+  return {
+    w:  {x: o.w * 0.11, y: o.h * 0.18}, a0: {x: o.w * 0.11, y: o.h * 0.50},
+    b:  {x: o.w * 0.11, y: o.h * 0.82}, z:  {x: o.w * 0.42, y: o.h * 0.50},
+    a:  {x: o.w * 0.65, y: o.h * 0.50}, C:  {x: o.w * 0.88, y: o.h * 0.50},
+    y:  {x: o.w * 0.65, y: o.h * 0.86}
+  };
+}
+function edge(ctx, p, q, color, width){
+  lineAt(ctx, p.x, p.y, q.x, q.y, color, width || 1.6);
+  const mx = p.x + (q.x - p.x) * 0.6, my = p.y + (q.y - p.y) * 0.6;
+  arrowHead(ctx, p.x, p.y, mx, my, color, 7 + (width || 1.6));
+}
+function drawGraph(o, hi){    // hi: set of edge names to highlight green
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const P = gpos(o), {z, a, C} = net(ST), small = o.w < 520;
+  const E = [['w','z'], ['a0','z'], ['b','z'], ['z','a'], ['a','C'], ['y','C']];
+  for(const [u, v] of E){
+    const name = u + v, hot = hi && hi.has(name);
+    edge(ctx, P[u], P[v], hot ? COL.grad : COL.line, hot ? 3 : 1.6);
+  }
+  const wd = small ? 52 : 64;
+  gnode(ctx, P.w.x, P.w.y, 'w', fmt(ST.w, 2), COL.wt, false, wd);
+  gnode(ctx, P.a0.x, P.a0.y, 'a⁰', fmt(ST.a0, 2), COL.act, false, wd);
+  gnode(ctx, P.b.x, P.b.y, 'b', fmt(ST.b, 2), COL.wt, true, wd);
+  gnode(ctx, P.z.x, P.z.y, 'z = wa⁰+b', fmt(z, 2), COL.act, false, wd + 8);
+  gnode(ctx, P.a.x, P.a.y, 'a = σ(z)', fmt(a, 3), COL.act, false, wd + 4);
+  gnode(ctx, P.C.x, P.C.y, 'C = (a−y)²', fmt(C, 3), COL.cost, false, wd + 8);
+  gnode(ctx, P.y.x, P.y.y, 'target y', fmt(ST.y, 2), COL.cost, true, wd);
+  return P;
+}
+
+/* ================= CH1 — the graph, live ================= */
+const g1Fig = fig('g1Can', w => w < 520 ? 0.80 : 0.50, function(o){
+  drawGraph(o, null);
+  const {z, a, C} = net(ST);
+  text(o.ctx, 'forward →', o.w * 0.5, o.h * 0.08, COL.dim, 10.5, 'center');
+  $('g1Read').innerHTML = 'right now: z = <b>' + fmt(z, 3) + '</b> · a = <b>' + fmt(a, 3) +
+    '</b> · cost C = <b>' + fmt(C, 4) + '</b>' +
+    (C < 0.005 ? ' — nearly perfect; watch every slope in ch. 2 go quiet' : '');
+});
+bind('c1w', 'c1wO', 'w'); bind('c1b', 'c1bO', 'b');
+bind('c1a0', 'c1a0O', 'a0'); bind('c1y', 'c1yO', 'y');
+
+/* ================= CH2 — three factors, dual view ================= */
+const g2Fig = fig('g2Can', w => w < 520 ? 0.52 : 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const F = factors(ST), {z, a, C} = net(ST), small = o.w < 520;
+  const yy = o.h * 0.36;
+  const X = [o.w * 0.12, o.w * 0.38, o.w * 0.63, o.w * 0.88];
+  const fac = [F.dzdw, F.dadz, F.dCda];
+  const lbl = ['∂z/∂w = a⁰', '∂a/∂z = σ′(z)', '∂C/∂a = 2(a−y)'];
+  for(let i = 0; i < 3; i++){
+    const wdt = 1 + Math.min(7, Math.abs(fac[i]) * 7);
+    lineAt(ctx, X[i] + 30, yy, X[i + 1] - 30, yy, COL.grad, wdt);
+    arrowHead(ctx, X[i], yy, X[i + 1] - 30, yy, COL.grad, 8 + wdt);
+    const mx = (X[i] + X[i + 1]) / 2;
+    text(ctx, lbl[i], mx, yy - 26, COL.dim, small ? 8.5 : 10, 'center');
+    text(ctx, fmt(fac[i], 3), mx, yy + 24, COL.grad, small ? 10.5 : 12, 'center', true);
+  }
+  const wd = small ? 48 : 60;
+  gnode(ctx, X[0], yy, 'w', fmt(ST.w, 2), COL.wt, false, wd);
+  gnode(ctx, X[1], yy, 'z', fmt(z, 2), COL.act, false, wd);
+  gnode(ctx, X[2], yy, 'a', fmt(a, 2), COL.act, false, wd);
+  gnode(ctx, X[3], yy, 'C', fmt(C, 3), COL.cost, false, wd);
+  text(ctx, 'arrow thickness = size of that slope', o.w / 2, o.h * 0.64, COL.dim, small ? 9.5 : 10.5, 'center');
+  const prod = fac[0] * fac[1] * fac[2];
+  text(ctx, '∂C/∂w = product = ' + fmt(prod, 4), o.w / 2, o.h * 0.81, COL.grad, small ? 12 : 14, 'center', true);
+});
+bind('c2w', 'c2wO', 'w');
+$('epsS').addEventListener('input', () => { $('epsO').textContent = fmt(+$('epsS').value, 3); updateTables(); });
+
+/* ================= CH3 — pick the first link ================= */
+const g3Fig = fig('g3Can', w => w < 520 ? 0.80 : 0.50, function(o){
+  const sel = document.querySelector('input[name=lnk]:checked').value;
+  const hi = new Set([sel + 'z', 'za', 'aC']);
+  drawGraph(o, hi);
+  const P = gpos(o), F = factors(ST);
+  const firstSlope = sel === 'w' ? 'first slope: ∂z/∂w = a⁰ = ' + fmt(F.dzdw, 2) :
+    sel === 'b' ? 'first slope: ∂z/∂b = 1 (b shifts z one-for-one)' :
+    'first slope: ∂z/∂a⁰ = w = ' + fmt(F.dzda0, 2) + ' — the backward message';
+  text(o.ctx, firstSlope, o.w * 0.5, o.h * 0.08, COL.grad, o.w < 520 ? 10 : 12, 'center', true);
+  text(o.ctx, 'shared tail', (P.z.x + P.C.x) / 2, P.z.y + 30, COL.grad, 10.5, 'center');
+});
+for(const el of document.querySelectorAll('input[name=lnk]'))
+  el.addEventListener('change', () => { g3Fig.draw(); updateTables(); });
+
+/* ===== tables for ch2 + ch3 (all values computed) ===== */
+function updateTables(){
+  const F = factors(ST);
+  const tail = F.dadz * F.dCda;
+  const prod = F.dzdw * tail;
+  $('t_f1').textContent = fmt(F.dzdw, 4);
+  $('t_f2').textContent = fmt(F.dadz, 4);
+  $('t_f3').textContent = fmt(F.dCda, 4);
+  $('t_prod').textContent = fmt(prod, 4);
+  const eps = +$('epsS').value;
+  const fd = (net({...ST, w: ST.w + eps}).C - net(ST).C) / eps;
+  $('t_fd').textContent = fmt(fd, 4);
+  $('g2Read').innerHTML = 'product says <b>' + fmt(prod, 4) + '</b>; actually nudging w by ε = ' +
+    fmt(eps, 3) + ' measures <b>' + fmt(fd, 4) + '</b> — off by ' + fmt(Math.abs(fd - prod), 4) +
+    '. Shrink ε and the gap closes.';
+  // ch3
+  $('s_w').textContent = fmt(ST.a0, 2);
+  $('s_a0').textContent = fmt(ST.w, 2);
+  for(const k of ['w', 'b', 'a0']) $('tail_' + k).textContent = fmt(tail, 4);
+  $('v_w').textContent = fmt(F.dzdw * tail, 4);
+  $('v_b').textContent = fmt(F.dzdb * tail, 4);
+  $('v_a0').textContent = fmt(F.dzda0 * tail, 4);
+  const sel = document.querySelector('input[name=lnk]:checked').value;
+  for(const k of ['w', 'b', 'a0']) $('r_' + k).className = (k === sel) ? 'hot' : '';
+}
+
+/* ================= CH4 — sum over paths ================= */
+const L4 = {
+  A0: [0.70, 0.40], sel: 0,
+  W: [[1.4, -0.8], [-0.6, 0.9], [0.3, 1.1]],   // W[j][k]
+  B: [-0.2, 0.1, -0.5], Y: [1, 0, 0]
+};
+function l4net(){
+  const Z = L4.W.map((row, j) => row[0] * L4.A0[0] + row[1] * L4.A0[1] + L4.B[j]);
+  const A = Z.map(sig);
+  const C = A.reduce((s, aj, j) => s + (aj - L4.Y[j]) ** 2, 0);
+  return {Z, A, C};
+}
+function l4terms(k){
+  const {Z, A} = l4net();
+  return L4.W.map((row, j) => ({
+    w: row[k], s: dsig(Z[j]), e: 2 * (A[j] - L4.Y[j]),
+    term: row[k] * dsig(Z[j]) * 2 * (A[j] - L4.Y[j])
+  }));
+}
+const g4Fig = fig('g4Can', 0.62, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const {Z, A, C} = l4net(), k = L4.sel, small = o.w < 520;
+  const aX = o.w * 0.13, jX = o.w * 0.55, cX = o.w * 0.87;
+  const aY = [o.h * 0.32, o.h * 0.66];
+  const jY = [o.h * 0.18, o.h * 0.48, o.h * 0.78];
+  // edges
+  for(let j = 0; j < 3; j++) for(let kk = 0; kk < 2; kk++){
+    const hot = kk === k;
+    lineAt(ctx, aX, aY[kk], jX, jY[j], hot ? COL.grad : COL.line, hot ? 2.6 : 1.2);
+    if(hot){
+      const t = 0.34 + j * 0.16;
+      const mx = aX + (jX - aX) * t, my = aY[kk] + (jY[j] - aY[kk]) * t;
+      chip(ctx, 'w' + '₁₂₃'[j] + '₁₂'[kk] + ' = ' + fmt(L4.W[j][kk], 1), mx, my, COL.wt, small ? 9 : 10.5, true);
+    }
+  }
+  for(let j = 0; j < 3; j++) lineAt(ctx, jX, jY[j], cX, o.h * 0.48, COL.line, 1.2);
+  // nodes: circles
+  for(let kk = 0; kk < 2; kk++){
+    dot(ctx, aX, aY[kk], small ? 15 : 18, COL.panel);
+    ctx.strokeStyle = kk === k ? COL.grad : COL.act; ctx.lineWidth = kk === k ? 2.4 : 1.6;
+    ctx.beginPath(); ctx.arc(aX, aY[kk], small ? 15 : 18, 0, TAU); ctx.stroke();
+    text(ctx, fmt(L4.A0[kk], 2), aX, aY[kk] + 0.5, COL.text, small ? 9.5 : 11, 'center', true);
+    text(ctx, 'a' + '₁₂'[kk], aX, aY[kk] - (small ? 24 : 28), COL.act, 11, 'center', true);
+  }
+  for(let j = 0; j < 3; j++){
+    dot(ctx, jX, jY[j], small ? 15 : 18, COL.panel);
+    ctx.strokeStyle = COL.act; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(jX, jY[j], small ? 15 : 18, 0, TAU); ctx.stroke();
+    text(ctx, fmt(A[j], 2), jX, jY[j] + 0.5, COL.text, small ? 9.5 : 11, 'center', true);
+    text(ctx, 'a' + '₁₂₃'[j] + "'" , jX + (small ? 20 : 24), jY[j] - (small ? 14 : 16), COL.act, 10.5, 'left', true);
+    text(ctx, 'y=' + L4.Y[j], jX + (small ? 20 : 24), jY[j] + (small ? 14 : 16), COL.cost, 9.5, 'left');
+  }
+  gnode(ctx, cX, o.h * 0.48, 'C', fmt(C, 3), COL.cost, false, small ? 50 : 60);
+  text(ctx, 'previous layer', aX, o.h * 0.94, COL.dim, small ? 9 : 10.5, 'center');
+  text(ctx, 'output layer', jX, o.h * 0.94, COL.dim, small ? 9 : 10.5, 'center');
+  text(ctx, (k === 0 ? 'a₁' : 'a₂') + ' reaches C along 3 paths', o.w * 0.5, o.h * 0.06, COL.grad, small ? 10 : 12, 'center', true);
+});
+function updateCh4(){
+  const k = L4.sel, T = l4terms(k);
+  const sum = T.reduce((s, t) => s + t.term, 0);
+  let rows = '';
+  T.forEach((t, j) => {
+    rows += '<tr><td class="name">output ' + (j + 1) + '</td><td>' + fmt(t.w, 2) +
+      '</td><td>' + fmt(t.s, 3) + '</td><td>' + fmt(t.e, 3) + '</td><td>' + fmt(t.term, 4) + '</td></tr>';
+  });
+  rows += '<tr class="hot"><td class="name"><b>sum = ∂C/∂a' + '₁₂'[k] + '</b></td><td colspan="3">add the paths ↑</td><td><b>' + fmt(sum, 4) + '</b></td></tr>';
+  $('ch4tb').innerHTML = rows;
+  const {C} = l4net();
+  $('g4Read').innerHTML = 'cost now C = <b>' + fmt(C, 3) + '</b> · this neuron’s whole wish: ∂C/∂a' +
+    '₁₂'[k] + ' = <b>' + fmt(sum, 4) + '</b> → the cost wants a' + '₁₂'[k] +
+    (Math.abs(sum) < 1e-4 ? ' left alone' : (sum < 0 ? ' <b>bigger</b>' : ' <b>smaller</b>')) + '.';
+  g4Fig.draw();
+}
+for(const el of document.querySelectorAll('input[name=pk]'))
+  el.addEventListener('change', () => {
+    L4.sel = +document.querySelector('input[name=pk]:checked').value;
+    $('pkA').value = L4.A0[L4.sel]; $('pkAO').textContent = fmt(L4.A0[L4.sel], 2);
+    updateCh4();
+  });
+$('pkA').addEventListener('input', () => {
+  L4.A0[L4.sel] = +$('pkA').value; $('pkAO').textContent = fmt(L4.A0[L4.sel], 2);
+  updateCh4();
+});
+
+sizeAll();
+syncAll();
+updateCh4();
+})();
+</script>
+</body>
+</html>

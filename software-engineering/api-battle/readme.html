@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Battle Arena — the same app, 5 API styles</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --mem:#5bc8f5; --cpu:#ffc94d; --conc:#ff7fb2; --abs:#c39bff;
+    --net:#ffa06e; --ok:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono:ui-monospace, "Cascadia Code", Consolas, monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,56px); line-height:1.06; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(23px,3.6vw,32px); line-height:1.15; margin-bottom:12px}
+  h3{font-size:16.5px; font-weight:600; margin-bottom:8px}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:70ch}
+  .hero-head .sub b{color:var(--text)}
+  a{color:var(--mem)}
+  section{margin-top:52px}
+  p{margin-bottom:10px}
+  p.note{color:var(--dim); font-size:14px}
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin:16px 0}
+  pre{background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:13px 16px;
+      font-family:var(--mono); font-size:13.5px; line-height:1.6; overflow-x:auto; margin:10px 0}
+  code{font-family:var(--mono); font-size:.92em; background:var(--panel2); border:1px solid var(--line);
+      border-radius:5px; padding:1px 6px}
+  pre code{background:none; border:none; padding:0}
+  .cmt{color:var(--faint)}
+  .k{color:var(--cpu)} .s{color:var(--ok)} .fn{color:var(--mem)} .tag{color:var(--conc)}
+  table{width:100%; border-collapse:collapse; font-size:14px; margin:12px 0}
+  th{font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); text-align:left;
+     padding:8px 12px; border-bottom:1px solid var(--line)}
+  td{padding:8px 12px; border-bottom:1px solid var(--line); vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .twrap{overflow-x:auto}
+  .badge{display:inline-block; font-size:11.5px; font-weight:600; border-radius:999px; padding:2px 10px; margin-right:6px}
+  .b-rest{background:rgba(91,200,245,.14); color:var(--mem)}
+  .b-gql{background:rgba(255,127,178,.14); color:var(--conc)}
+  .b-grpc{background:rgba(255,201,77,.14); color:var(--cpu)}
+  .b-trpc{background:rgba(126,224,163,.14); color:var(--ok)}
+  .b-soap{background:rgba(195,155,255,.14); color:var(--abs)}
+  .cards{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:14px}
+  @media (max-width:760px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:15px 17px}
+  .card p{font-size:13.5px; color:var(--dim); margin:6px 0 0}
+  .btn{background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:7px 15px; font-size:13.5px; font-family:var(--sans); cursor:pointer; transition:border-color .15s}
+  .btn:hover:not(:disabled){border-color:var(--dim)}
+  .btn:disabled{opacity:.38; cursor:not-allowed}
+  .btn.big{font-size:15px; padding:10px 22px; border-color:rgba(126,224,163,.4); color:var(--ok)}
+  .btn .cmt{color:var(--faint); font-size:.85em}
+  .btnrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+  .status{display:inline-block; font-family:var(--sans); font-size:12.5px; font-weight:600;
+      border-radius:999px; padding:3px 12px; vertical-align:middle; margin-left:10px}
+  .s-wait{background:rgba(255,201,77,.12); color:var(--cpu)}
+  .s-down{background:rgba(255,107,107,.12); color:var(--err)}
+  .s-up{background:rgba(126,224,163,.14); color:var(--ok)}
+  pre.out{max-height:260px; overflow:auto; margin-top:10px; white-space:pre-wrap; word-break:break-word}
+  .meta{font-size:12px; color:var(--dim); font-family:var(--sans); margin-bottom:6px; display:block}
+  .meta b{color:var(--ok)}
+  textarea{width:100%; margin-top:10px; background:var(--panel2); color:var(--text);
+      border:1px solid var(--line); border-radius:9px; padding:10px 12px;
+      font-family:var(--mono); font-size:13.5px; resize:vertical}
+  textarea:focus{outline:none; border-color:var(--dim)}
+  .bench-row{display:grid; grid-template-columns:130px 1fr 1fr; gap:6px 12px; align-items:center;
+      font-size:13px; margin-top:8px}
+  .bench-row .lbl{color:var(--text); font-weight:600}
+  .bar-wrap{background:var(--panel2); border-radius:5px; overflow:hidden; height:20px; position:relative}
+  .bar{height:100%; border-radius:5px; display:flex; align-items:center; min-width:2px;
+      transition:width .5s cubic-bezier(.16,1,.3,1)}
+  .bar span{font-size:11px; padding-left:7px; white-space:nowrap; color:#0c1322; font-weight:700}
+  .bench-head{display:grid; grid-template-columns:130px 1fr 1fr; gap:12px; font-size:11px;
+      letter-spacing:.1em; text-transform:uppercase; color:var(--faint); margin-top:14px}
+  .back{display:inline-block; margin-top:26px; font-size:13px; color:var(--dim); text-decoration:none;
+      border:1px solid var(--line); border-radius:999px; padding:5px 14px}
+  .back:hover{border-color:var(--dim); color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+</style>
+</head>
+<body>
+<main>
+
+<header class="hero-head">
+  <div class="kicker">Companion project · runs locally · pairs with stage 6</div>
+  <h1>🥊 API Battle Arena</h1>
+  <p class="sub">The same Blog app (users, posts, comments) implemented <b>5 different ways</b> —
+  REST, GraphQL, gRPC, tRPC, and SOAP — all sharing one SQLite database. Open the dashboard
+  and run the benchmark to <b>feel</b> the differences instead of reading about them.</p>
+  <a class="back" href="../index.html">← back to the 19-stage path</a>
+</header>
+
+<section id="launch">
+  <h2>Start the servers</h2>
+  <div class="panel">
+    <p><b>Easiest:</b> double-click <code>START.cmd</code> in the <code>api-battle/</code> folder
+    (next to this page). First run installs dependencies — give it a minute or two — then all
+    6 servers boot. Keep the window open; <code>STOP.cmd</code> shuts everything down.</p>
+    <p class="note" style="margin-top:8px">A web page can't launch programs itself (browser
+    security), so the button below copies the command instead — paste it into any terminal:</p>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:8px">
+      <button class="btn" id="copyCmd">⧉ copy the start command</button>
+      <span id="copyMsg" class="note" style="display:none">copied — paste into PowerShell ✓</span>
+    </div>
+    <pre style="margin-top:10px"><code id="cmdPre"><span class="cmt"># or by hand, from docs/software-engineering/</span>
+cd api-battle
+npm install     <span class="cmt"># first time only</span>
+npm start       <span class="cmt"># seeds data/blog.db, boots all 6 servers</span></code></pre>
+    <p>Then use the <b>live arena below</b> — or open
+    <a href="http://localhost:3015">http://localhost:3015</a>, the full dashboard.</p>
+  </div>
+</section>
+
+<section id="arena">
+  <h2>Live arena <span id="statusPill" class="status s-wait">● checking…</span></h2>
+  <p class="note" id="arenaHint">This page polls <code>localhost:3010–3015</code> every few
+  seconds. Start the servers and the buttons light up — no reload needed.</p>
+
+  <div class="panel">
+    <h3>🏁 The benchmark — same query, all 5 APIs at once</h3>
+    <p class="note">Fires "get all posts with author names" against every implementation
+    (gRPC and SOAP are proxied through the dashboard server, since browsers can't speak
+    binary protobuf or raw SOAP easily).</p>
+    <button class="btn big" id="benchBtn" disabled>▶ run the benchmark</button>
+    <div id="benchOut"></div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <span class="badge b-rest">REST</span> <b>feel over- and under-fetching</b>
+      <div class="btnrow">
+        <button class="btn" data-try="rest-under" disabled>GET /posts <span class="cmt">(no author — under-fetch)</span></button>
+        <button class="btn" data-try="rest-over" disabled>GET /posts/full <span class="cmt">(everything — over-fetch)</span></button>
+      </div>
+      <pre class="out" id="out-rest" hidden></pre>
+    </div>
+    <div class="card">
+      <span class="badge b-gql">GraphQL</span> <b>ask for exactly what you need</b>
+      <p style="font-size:13px; color:var(--dim); margin:6px 0 0">Edit the query — try deleting
+      <code>author { name }</code> and watch the bytes drop.</p>
+      <textarea id="gqlQuery" rows="3" spellcheck="false">{ posts { title author { name } } }</textarea>
+      <div class="btnrow">
+        <button class="btn" data-try="gql" disabled>POST /graphql</button>
+      </div>
+      <pre class="out" id="out-gql" hidden></pre>
+    </div>
+    <div class="card">
+      <span class="badge b-trpc">tRPC</span> <b>JSON over HTTP, typed end-to-end</b>
+      <div class="btnrow">
+        <button class="btn" data-try="trpc" disabled>post.getAll.query()</button>
+      </div>
+      <pre class="out" id="out-trpc" hidden></pre>
+    </div>
+    <div class="card">
+      <span class="badge b-soap">SOAP</span> <b>the XML envelope, measured</b>
+      <p style="font-size:13px; color:var(--dim); margin:6px 0 0">Runs via the dashboard proxy;
+      the byte count includes the request envelope + response XML.</p>
+      <div class="btnrow">
+        <button class="btn" data-try="soap" disabled>GetAllPosts (XML)</button>
+      </div>
+      <pre class="out" id="out-soap" hidden></pre>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>What's running</h2>
+  <div class="twrap"><table>
+    <tr><th>API</th><th>Port</th><th>URL</th><th>Notes</th></tr>
+    <tr><td><span class="badge b-rest">REST</span></td><td>3010</td><td><a href="http://localhost:3010/posts">localhost:3010</a></td><td>Standard CRUD over Express</td></tr>
+    <tr><td><span class="badge b-gql">GraphQL</span></td><td>3011</td><td><a href="http://localhost:3011/graphql">localhost:3011/graphql</a></td><td>Apollo Sandbox opens in the browser</td></tr>
+    <tr><td><span class="badge b-grpc">gRPC</span></td><td>3012</td><td><code>localhost:3012</code></td><td>Binary; no browser — use the client script</td></tr>
+    <tr><td><span class="badge b-trpc">tRPC</span></td><td>3013</td><td><a href="http://localhost:3013">localhost:3013</a></td><td>JSON over HTTP, typed end to end</td></tr>
+    <tr><td><span class="badge b-soap">SOAP</span></td><td>3014</td><td><a href="http://localhost:3014/soap?wsdl">localhost:3014/soap</a></td><td>XML; WSDL at <code>?wsdl</code></td></tr>
+    <tr><td><b>Dashboard</b></td><td><b>3015</b></td><td><a href="http://localhost:3015"><b>localhost:3015</b></a></td><td>← start here</td></tr>
+  </table></div>
+
+  <h3 style="margin-top:18px">Client demo scripts</h3>
+  <pre><code>npm run grpc-client   <span class="cmt"># server-streaming + binary proto wire format</span>
+npm run soap-client   <span class="cmt"># raw XML envelopes and their size vs JSON</span>
+npm run trpc-client   <span class="cmt"># end-to-end TypeScript type safety in action</span></code></pre>
+</section>
+
+<section>
+  <h2>The same query, 5 ways</h2>
+  <p class="note"><b style="color:var(--text)">Goal:</b> get all posts with the author's name.</p>
+  <div class="cards">
+    <div class="card"><span class="badge b-rest">REST</span> <b>over-fetching</b>
+      <pre><code>curl http://localhost:3010/posts/full</code></pre>
+      <p>Returns ALL fields on every post and author — even if you only wanted the title.
+      And plain <code>GET /posts</code> under-fetches: no author, second request needed.</p></div>
+    <div class="card"><span class="badge b-gql">GraphQL</span> <b>ask for exactly what you need</b>
+      <pre><code>curl -X POST http://localhost:3011/graphql \
+  -H "Content-Type: application/json" \
+  -d '{"query":"{ posts { title author { name } } }"}'</code></pre>
+      <p>Only <code>title</code> and <code>author.name</code> come back — compare the response size.</p></div>
+    <div class="card"><span class="badge b-grpc">gRPC</span> <b>binary streaming</b>
+      <pre><code>npm run grpc-client</code></pre>
+      <p>Posts arrive one-by-one over a stream. The wire payload is binary protobuf —
+      ~3–5× smaller than JSON.</p></div>
+    <div class="card"><span class="badge b-trpc">tRPC</span> <b>typed, no schema file</b>
+      <pre><code>npm run trpc-client</code></pre>
+      <p>Same JSON as REST under the hood, but <code>client.post.getAll.query()</code> is fully
+      typed — change the server return type and the client gets a red squiggle instantly.</p></div>
+    <div class="card"><span class="badge b-soap">SOAP</span> <b>XML envelope</b>
+      <pre><code>npm run soap-client</code></pre>
+      <p>Watch the raw XML request and response print to the terminal. Note the byte size;
+      compare it to the others.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Key concepts to notice</h2>
+
+  <div class="panel">
+    <h3>N+1 problem (GraphQL)</h3>
+    <p>Without DataLoader, fetching 5 posts + authors = <b>6 SQL queries</b> (1 for posts + 1
+    per author). With DataLoader (see <code>src/graphql/resolvers.ts</code>): <b>2 queries</b>
+    (1 for posts + 1 batched <code>IN (1,2,3)</code> for all authors). Stage 15's N+1 figure,
+    but real.</p>
+  </div>
+
+  <div class="panel">
+    <h3>Binary vs text — one post on the wire</h3>
+    <div class="twrap"><table>
+      <tr><th>Format</th><th>Single post (bytes)</th></tr>
+      <tr><td>SOAP XML</td><td>~867</td></tr>
+      <tr><td>REST JSON</td><td>~290</td></tr>
+      <tr><td>tRPC JSON</td><td>~290</td></tr>
+      <tr><td>GraphQL JSON (full)</td><td>~200</td></tr>
+      <tr><td>gRPC protobuf</td><td>~80–100</td></tr>
+      <tr><td>GraphQL JSON (precise query)</td><td>~60</td></tr>
+    </table></div>
+  </div>
+
+  <div class="panel">
+    <h3>End-to-end types (tRPC)</h3>
+    <p>1. Open <code>src/trpc/router.ts</code> · 2. Change <code>getAll</code> to return
+    <code>posts.map(p =&gt; ({ id: p.id, title: p.title }))</code> (drop <code>author_name</code>) ·
+    3. Open <code>src/trpc/client.ts</code> — TypeScript immediately flags
+    <code>post.author_name</code>. No codegen, no schema sync, no runtime surprise.</p>
+  </div>
+
+  <div class="panel">
+    <h3>SOAP: why the verbosity?</h3>
+    <pre><code><span class="tag">&lt;?xml version="1.0" encoding="utf-8"?&gt;</span>
+<span class="tag">&lt;soap:Envelope</span> xmlns:soap=<span class="s">"http://schemas.xmlsoap.org/soap/envelope/"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;soap:Body&gt;</span>
+    <span class="tag">&lt;tns:GetPostRequest&gt;</span><span class="tag">&lt;id&gt;</span>1<span class="tag">&lt;/id&gt;</span><span class="tag">&lt;/tns:GetPostRequest&gt;</span>
+  <span class="tag">&lt;/soap:Body&gt;</span>
+<span class="tag">&lt;/soap:Envelope&gt;</span></code></pre>
+    <p>That overhead buys WS-Security (sign/encrypt individual messages), WS-AtomicTransaction
+    (ACID across services), and a strict machine-readable contract (WSDL). Enterprise systems
+    accept the cost for the guarantees.</p>
+  </div>
+</section>
+
+<section>
+  <h2>How each API handles key concerns</h2>
+  <div class="twrap"><table>
+    <tr><th>Concern</th><th>REST</th><th>GraphQL</th><th>gRPC</th><th>tRPC</th><th>SOAP</th></tr>
+    <tr><td><b>Typing</b></td><td>Optional (OpenAPI)</td><td>SDL → codegen</td><td>.proto → codegen</td><td>Native TypeScript</td><td>WSDL → codegen</td></tr>
+    <tr><td><b>Versioning</b></td><td>URL (<code>/v2/</code>)</td><td>Add fields (avoid breaking)</td><td>Field numbers (backward compat)</td><td>Refactor TypeScript</td><td>New WSDL</td></tr>
+    <tr><td><b>Errors</b></td><td>HTTP status codes</td><td><code>errors[]</code> array</td><td>gRPC status codes</td><td><code>TRPCError</code> with code</td><td>SOAP Fault XML</td></tr>
+    <tr><td><b>Real-time</b></td><td>SSE / WebSocket (separate)</td><td>Subscriptions</td><td>Native bidirectional streaming</td><td>Subscriptions</td><td>Not supported</td></tr>
+    <tr><td><b>Caching</b></td><td>HTTP cache (ETags…)</td><td>Persisted queries</td><td>Custom</td><td>Custom</td><td>No HTTP caching</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Project structure</h2>
+  <pre><code>src/
+├── <span class="fn">main.ts</span>              <span class="cmt">← starts all 6 servers</span>
+├── shared/
+│   ├── <span class="fn">db.ts</span>            <span class="cmt">← SQLite setup + seeding (shared by all)</span>
+│   └── <span class="fn">types.ts</span>         <span class="cmt">← TypeScript interfaces</span>
+├── rest/<span class="fn">server.ts</span>       <span class="cmt">← Express CRUD API</span>
+├── graphql/              <span class="cmt">← schema.ts (SDL) · resolvers.ts (DataLoader) · Apollo 4</span>
+├── grpc/                 <span class="cmt">← blog.proto (THE contract) · server · demo client</span>
+├── trpc/                 <span class="cmt">← router.ts (procedures + Zod) · server · demo client</span>
+├── soap/                 <span class="cmt">← blog.wsdl (THE contract) · server · demo client</span>
+└── dashboard/            <span class="cmt">← benchmark endpoint + comparison UI (port 3015)</span></code></pre>
+  <p class="note"><code>node_modules/</code> and <code>data/</code> are intentionally absent —
+  <code>npm install</code> restores the first, and the app creates + seeds the database on
+  first run.</p>
+</section>
+
+<div class="footer">
+  <span class="pill">runnable Node/TypeScript · needs npm install</span>
+  <span class="pill">companion to stage 6 · networking &amp; APIs</span>
+  <span class="pill">raw README: <a href="README.md">README.md</a></span>
+  <p style="margin-top:10px">API Battle Arena · merged into the software-engineering suite 2026-08-30.</p>
+  <p style="margin-top:6px"><a class="back" href="../index.html">← back to the 19-stage path</a></p>
+</div>
+
+</main>
+<script>
+'use strict';
+(function(){
+const $ = id => document.getElementById(id);
+const COLORS = { 'REST':'#5bc8f5', 'GraphQL (precise)':'#ff7fb2', 'tRPC':'#7ee0a3',
+                 'SOAP':'#c39bff', 'gRPC (binary)':'#ffc94d' };
+const fmtKB = b => b >= 1024 ? (b/1024).toFixed(1)+' KB' : b+' B';
+const byteLen = s => new TextEncoder().encode(s).length;
+
+// ── copy the start command ────────────────────────────────────────────────────
+// Derive the absolute api-battle folder from this page's own location
+const here = decodeURIComponent(location.pathname).replace(/^\//,'').replace(/\/[^/]*$/,'').replace(/\//g,'\\');
+const startCmd = 'cd "' + here + '"; if (!(Test-Path node_modules)) { npm install }; npm start';
+$('copyCmd').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(startCmd); }
+  catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = startCmd; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch(e2){ /* clipboard unavailable — command is visible below */ }
+    ta.remove();
+  }
+  $('copyMsg').style.display = 'inline';
+  setTimeout(() => { $('copyMsg').style.display = 'none'; }, 2600);
+});
+
+// ── server status polling ─────────────────────────────────────────────────────
+let up = false;
+const tryButtons = () => document.querySelectorAll('#arena button');
+function setStatus(state, label){
+  const pill = $('statusPill');
+  pill.className = 'status ' + state;
+  pill.textContent = '● ' + label;
+  tryButtons().forEach(b => { b.disabled = !up; });
+  $('arenaHint').hidden = up;
+}
+async function ping(){
+  try {
+    const r = await fetch('http://localhost:3010/health', { signal: AbortSignal.timeout(1500) });
+    up = r.ok;
+  } catch(e){ up = false; }
+  setStatus(up ? 's-up' : 's-down',
+            up ? 'servers up — arena is live' : 'servers down — double-click START.cmd');
+}
+ping();
+setInterval(() => { if(!document.hidden) ping(); }, 3000);
+
+// ── generic "call and show" helper ────────────────────────────────────────────
+async function callAndShow(outId, fn){
+  const out = $(outId);
+  out.hidden = false; out.textContent = '… calling';
+  try {
+    const t0 = performance.now();
+    const { text, pretty } = await fn();
+    const ms = Math.round(performance.now() - t0);
+    const bytes = byteLen(text);
+    out.innerHTML = '';
+    const meta = document.createElement('span');
+    meta.className = 'meta';
+    meta.innerHTML = '<b>' + fmtKB(bytes) + '</b> on the wire · ' + ms + ' ms';
+    out.appendChild(meta);
+    out.appendChild(document.createTextNode(
+      (pretty ?? text).slice(0, 4000) + ((pretty ?? text).length > 4000 ? '\n… (truncated)' : '')));
+  } catch(e){
+    out.textContent = '✗ ' + e.message + '\n\nAre the servers running? Double-click START.cmd.';
+  }
+}
+async function fetchText(url, opts){
+  const r = await fetch(url, opts);
+  const text = await r.text();
+  if(!r.ok && !text) throw new Error(url + ' → HTTP ' + r.status);
+  let pretty = null;
+  try { pretty = JSON.stringify(JSON.parse(text), null, 2); } catch(e){ /* not JSON (e.g. XML) — show raw */ }
+  return { text, pretty };
+}
+
+// ── the try-it buttons ────────────────────────────────────────────────────────
+const SOAP_ENVELOPE = '<?xml version="1.0" encoding="utf-8"?>\n' +
+  '<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" ' +
+  'xmlns:tns="http://blog.api-battle.example/wsdl">\n' +
+  '  <soap:Body>\n    <tns:GetAllPostsRequest/>\n  </soap:Body>\n</soap:Envelope>';
+
+const ACTIONS = {
+  'rest-under': () => callAndShow('out-rest', () => fetchText('http://localhost:3010/posts')),
+  'rest-over':  () => callAndShow('out-rest', () => fetchText('http://localhost:3010/posts/full')),
+  'gql': () => callAndShow('out-gql', () => fetchText('http://localhost:3011/graphql', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: $('gqlQuery').value }) })),
+  'trpc': () => callAndShow('out-trpc', () => fetchText('http://localhost:3013/post.getAll')),
+  'soap': () => callAndShow('out-soap', () => fetchText('http://localhost:3014/soap', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/xml; charset=utf-8', 'SOAPAction': 'GetAllPosts' },
+      body: SOAP_ENVELOPE })),
+};
+document.querySelectorAll('[data-try]').forEach(btn =>
+  btn.addEventListener('click', () => ACTIONS[btn.dataset.try]()));
+
+// ── the 5-way benchmark ───────────────────────────────────────────────────────
+$('benchBtn').addEventListener('click', async () => {
+  const out = $('benchOut');
+  out.innerHTML = '<p class="note" style="margin-top:12px">… racing all 5 APIs</p>';
+  try {
+    const r = await fetch('http://localhost:3015/api/benchmark', { method: 'POST' });
+    if(!r.ok) throw new Error('dashboard → HTTP ' + r.status);
+    const data = await r.json();
+    const rows = data.results;
+    const maxMs = Math.max(...rows.map(x => x.ms), 1);
+    const maxB  = Math.max(...rows.map(x => x.bytes), 1);
+    let html = '<div class="bench-head"><span></span><span>latency</span><span>payload size</span></div>';
+    rows.forEach(x => {
+      const col = COLORS[x.label] || '#8fa3c8';
+      if(!x.ok){
+        html += '<div class="bench-row"><span class="lbl">' + x.label + '</span>' +
+                '<span style="color:var(--err); grid-column:span 2">✗ ' + (x.error || 'failed') + '</span></div>';
+        return;
+      }
+      html += '<div class="bench-row"><span class="lbl" style="color:' + col + '">' + x.label + '</span>' +
+        '<div class="bar-wrap"><div class="bar" style="background:' + col + '; width:' +
+          Math.max(4, x.ms / maxMs * 100) + '%"><span>' + x.ms + ' ms</span></div></div>' +
+        '<div class="bar-wrap"><div class="bar" style="background:' + col + '; width:' +
+          Math.max(4, x.bytes / maxB * 100) + '%"><span>' + fmtKB(x.bytes) + '</span></div></div></div>';
+    });
+    html += '<p class="note" style="margin-top:12px">fastest: <b style="color:var(--ok)">' +
+            (data.summary.fastest || '—') + '</b> · smallest payload: <b style="color:var(--ok)">' +
+            (data.summary.smallest || '—') + '</b> · largest: <b style="color:var(--err)">' +
+            (data.summary.largest || '—') + '</b> — run it a few times; first run pays connection setup.</p>';
+    out.innerHTML = html;
+  } catch(e){
+    out.innerHTML = '<p class="note" style="color:var(--err); margin-top:12px">✗ ' + e.message +
+      ' — the benchmark needs the dashboard server (START.cmd starts everything).</p>';
+  }
+});
+})();
+</script>
+</body>
+</html>

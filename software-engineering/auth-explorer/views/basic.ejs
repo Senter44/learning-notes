@@ -1,0 +1,166 @@
+<%- include('partials/head', { title: 'Basic Auth' }) %>
+<%- include('partials/nav', { active: 'basic' }) %>
+
+<main class="main-content">
+  <div class="page-header">
+    <h1>&#128274; Basic Authentication</h1>
+    <span class="badge badge-standard">HTTP Standard (RFC 7617)</span>
+  </div>
+
+  <!-- How it works -->
+  <section class="card explain-card">
+    <h2>How It Works</h2>
+    <div class="flow-steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">Client encodes <code>username:password</code> as Base64</div>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">Sends <code>Authorization: Basic &lt;base64&gt;</code> on <strong>every request</strong></div>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">Server decodes Base64, splits on <code>:</code>, checks credentials</div>
+      </div>
+    </div>
+
+    <div class="info-box warning">
+      &#9888;&#65039; <strong>Security Note:</strong> Base64 is encoding, NOT encryption — it's trivially reversible.
+      <code>atob('YWxpY2U6cGFzc3dvcmQxMjM=')</code> → <code>"alice:password123"</code>.
+      Always use HTTPS with Basic Auth!
+    </div>
+
+    <pre class="code-block">// Browser-side encoding
+const credentials = btoa('alice:password123');
+// → "YWxpY2U6cGFzc3dvcmQxMjM="
+
+fetch('/basic/api/protected', {
+  headers: {
+    'Authorization': 'Basic ' + credentials
+  }
+});
+
+// Server-side decoding (Node.js)
+const authHeader = req.headers['authorization'];      // "Basic YWxpY2U6..."
+const base64part = authHeader.slice(6);               // Remove "Basic "
+const decoded    = Buffer.from(base64part, 'base64')  // "alice:password123"
+                         .toString('utf8');
+const [username, password] = decoded.split(':');</pre>
+  </section>
+
+  <!-- Live Demo -->
+  <section class="card demo-card">
+    <h2>&#127918; Live Demo</h2>
+    <p>Try logging in as <code>alice / password123</code> or <code>bob / letmein</code></p>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Username</label>
+        <input id="username" type="text" placeholder="Username" value="alice" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="password" type="password" placeholder="Password" value="password123" />
+      </div>
+      <button id="btn-login" class="btn-primary">Send Request</button>
+    </div>
+
+    <div id="result" class="result-box hidden"></div>
+  </section>
+
+  <!-- HTTP Inspector -->
+  <section class="card inspector-card">
+    <h2>&#128269; HTTP Inspector</h2>
+    <div class="inspector-grid">
+      <div class="inspector-pane">
+        <div class="pane-label">REQUEST</div>
+        <pre id="req-display" class="inspector-pre">Click "Send Request" to see the HTTP exchange</pre>
+      </div>
+      <div class="inspector-pane">
+        <div class="pane-label">RESPONSE</div>
+        <pre id="res-display" class="inspector-pre"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Security summary -->
+  <section class="card">
+    <h2>When to Use Basic Auth</h2>
+    <div class="comparison-mini">
+      <div class="pro-con pro">
+        <h4>&#10003; Pros</h4>
+        <ul>
+          <li>Extremely simple — supported everywhere</li>
+          <li>No token management needed</li>
+          <li>Works for server-to-server communication</li>
+        </ul>
+      </div>
+      <div class="pro-con con">
+        <h4>&#10007; Cons</h4>
+        <ul>
+          <li>Credentials sent on every single request</li>
+          <li>No built-in logout mechanism</li>
+          <li>MUST use HTTPS (encoding ≠ encryption)</li>
+          <li>No expiry — compromised credentials must be changed</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const btnLogin   = document.getElementById('btn-login');
+const reqDisplay = document.getElementById('req-display');
+const resDisplay = document.getElementById('res-display');
+const result     = document.getElementById('result');
+
+btnLogin.addEventListener('click', async () => {
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+  const encoded  = btoa(`${username}:${password}`);
+  const url      = '/basic/api/protected';
+
+  // Show what we're about to send — the raw HTTP request
+  reqDisplay.textContent = [
+    `GET ${url} HTTP/1.1`,
+    `Host: localhost:3002`,
+    `Authorization: Basic ${encoded}`,
+    ``,
+    `// Decoded: "${atob(encoded)}"`,
+    `// Base64 is NOT encryption — paste "${encoded}"`,
+    `// into https://www.base64decode.org/ to verify`,
+  ].join('\n');
+
+  try {
+    const res  = await fetch(url, {
+      headers: { 'Authorization': `Basic ${encoded}` },
+    });
+    const data = await res.json();
+    const headerLines = [];
+    res.headers.forEach((v, k) => headerLines.push(`${k}: ${v}`));
+
+    resDisplay.textContent = [
+      `HTTP/1.1 ${res.status} ${res.statusText}`,
+      ...headerLines,
+      ``,
+      JSON.stringify(data, null, 2),
+    ].join('\n');
+
+    if (data.ok) {
+      result.className = 'result-box success';
+      result.innerHTML = `&#10003; Welcome, <strong>${data.name}</strong>! Role: <code>${data.role}</code>`;
+    } else {
+      result.className = 'result-box error';
+      result.innerHTML = `&#10007; ${data.error}<br><small>${data.hint || ''}</small>`;
+    }
+    result.classList.remove('hidden');
+  } catch(e) {
+    resDisplay.textContent = `Error: ${e.message}`;
+  }
+});
+</script>
+
+<%- include('partials/foot') %>

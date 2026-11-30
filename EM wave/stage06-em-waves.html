@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 6 · Electromagnetic waves — light falls out of the algebra</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --efield:#ffc94d; --bfield:#5bc8f5; --plus:#ffa06e; --minus:#8fa3c8;
+    --flow:#7ee0a3; --med:#c39bff; --force:#ff7fb2;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  .kicker .swatch{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:baseline}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  em.m{font-family:var(--serif); font-style:italic}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media (max-width:740px){ .duo{grid-template-columns:1fr} }
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--force); cursor:pointer}
+  input[type=range].t-e{accent-color:var(--efield)} input[type=range].t-b{accent-color:var(--bfield)}
+  input[type=range].t-flow{accent-color:var(--flow)} input[type=range].t-med{accent-color:var(--med)}
+  input[type=range].t-plus{accent-color:var(--plus)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .formula{font-family:var(--serif); font-size:clamp(19px,3vw,25px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .formula sup{font-size:.62em} .formula sub{font-size:.62em}
+  .formula.small{font-size:clamp(16px,2.4vw,20px)}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-e{color:var(--efield)} .c-b{color:var(--bfield)} .c-plus{color:var(--plus)}
+  .c-minus{color:var(--minus)} .c-flow{color:var(--flow)} .c-med{color:var(--med)} .c-force{color:var(--force)}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  .tablewrap{overflow-x:auto}
+  .decoder{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:22px}
+  .decoder h3{font-family:var(--serif); font-weight:400; font-size:22px}
+  .decoder .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 22px; margin-top:12px}
+  @media (max-width:740px){ .decoder .grid{grid-template-columns:1fr} }
+  .decoder .row{font-size:13.5px; color:var(--dim); border-left:2px solid var(--line); padding-left:12px}
+  .decoder .row b{color:var(--text); font-family:var(--serif)}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:36ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--flow)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
+  .legend span::before{content:"●"; margin-right:6px}
+  .lg-e::before{color:var(--efield)} .lg-b::before{color:var(--bfield)} .lg-flow::before{color:var(--flow)}
+  .lg-med::before{color:var(--med)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>EM</b>&nbsp;hub</a>
+  <a href="stage05-maxwell.html">←&nbsp;Stage&nbsp;5</a>
+  <a href="#why">Why care</a>
+  <a href="#warmup">Warm-up</a>
+  <a href="#ch1"><b>1</b>&nbsp;Derivation</a>
+  <a href="#ch2"><b>2</b>&nbsp;v&nbsp;=&nbsp;fλ</a>
+  <a href="#ch3"><b>3</b>&nbsp;Wave shapes</a>
+  <a href="#ch4"><b>4</b>&nbsp;Group&nbsp;v</a>
+  <a href="#ch5"><b>5</b>&nbsp;Polarization</a>
+  <a href="#ch6"><b>6</b>&nbsp;Energy</a>
+  <a href="#recap">Recap</a>
+  <a href="stage07-propagation.html">Stage&nbsp;7&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">EM wave path · stage 6 of 13 · the payoff</div>
+  <h1>The EM wave:<br>light falls out of the algebra</h1>
+  <p class="sub">Grind Maxwell's two swirl equations together and out drops a wave equation whose speed is
+  <b>1/√(μ₀ε₀)</b>. Put in the two lab-measured constants… and get the speed of light. Maxwell, 1865:
+  <i>"light itself is an electromagnetic disturbance."</i> This page is that moment, playable.</p>
+  <div class="legend" aria-hidden="true">
+    <span class="lg-e">E field</span><span class="lg-b">B field</span>
+    <span class="lg-flow">propagation / energy</span><span class="lg-med">the medium</span>
+  </div>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>Play: the plane wave — E ⊥ B ⊥ direction</h3>
+    <span class="credit">the picture behind every photon</span></div>
+  <canvas id="heroCan" aria-label="A three-dimensional view of an electromagnetic plane wave: vertical E arrows and horizontal B arrows leapfrogging along the propagation axis" role="img"></canvas>
+  <div class="controls">
+    <span class="ctl">frequency f <input type="range" class="t-e" id="hF" min="50" max="400" step="10" value="100"><output id="hFO">100</output> MHz</span>
+    <span class="ctl">medium ε_r <input type="range" class="t-med" id="hEr" min="1" max="9" step="0.5" value="1"><output id="hErO">1.0</output></span>
+    <button class="play" id="hPlay" type="button">⏸ pause</button>
+  </div>
+  <div class="readout" id="hRead"></div>
+  <p class="caption"><b class="c-e">E</b> wiggles vertically, <b class="c-b">B</b> wiggles horizontally,
+  the wave runs along the <b class="c-flow">green axis</b> — three directions, mutually perpendicular,
+  locked in phase. Nothing material moves: it's the <b>fields themselves</b> leapfrogging (Faraday: B→E,
+  Maxwell: E→B). Slide ε_r up (glass ≈ 2.25, water ≈ 81 at low f): the wave <b>slows</b> and the
+  wavelength <b>shrinks</b> — same f, smaller λ.</p>
+</div>
+
+<section id="why">
+  <div class="kicker">Why this is everywhere</div>
+  <h2>Four things that are secretly this page</h2>
+  <div class="cards">
+    <div class="card"><div class="big">🌞</div><h3>Sunlight</h3>
+      <p>1361 W/m² of exactly this figure, at ~500 THz. Chapter 6 computes the actual E field on your skin: ~1000 V/m.</p></div>
+    <div class="card"><div class="big">📶</div><h3>Wi-Fi &amp; 5G</h3>
+      <p>2.4 GHz → λ = 12.5 cm. Antenna sizes, router placement, why walls hurt — all start at v = fλ.</p></div>
+    <div class="card"><div class="big">🔭</div><h3>Astronomy's only messenger</h3>
+      <p>Radio to gamma: one equation, 20 orders of magnitude of f. Everything we know beyond the solar system arrived as this wave.</p></div>
+    <div class="card"><div class="big">🍿</div><h3>Microwave ovens</h3>
+      <p>2.45 GHz, λ ≈ 12 cm. The "rotate your food" rule exists because of standing-wave nulls — stage 8's picture.</p></div>
+  </div>
+</section>
+
+<section id="warmup">
+  <div class="kicker"><span class="swatch" style="background:var(--flow)"></span>Warm-up · the one thing to know first</div>
+  <h2>What a wave equation says: curvature pulls you back</h2>
+  <p class="lead">∂²y/∂t² = v²&thinsp;∂²y/∂x² reads: <b>where the shape curves, it accelerates toward
+  straight</b>. That one rule makes any disturbance glide at speed v without changing shape.</p>
+  <div class="figure">
+    <div class="fighead"><h3>A pulse on a string</h3><span class="credit">the wave equation, live-integrated</span></div>
+    <canvas id="wCan" aria-label="A bump travelling along a string, simulated from the wave equation" role="img"></canvas>
+    <div class="controls">
+      <button class="play" id="wPlay" type="button">⏸ pause</button>
+      <button class="play" id="wKick" type="button">✋ pluck again</button>
+    </div>
+    <div class="formula small">∂²y/∂t² = v² ∂²y/∂x²</div>
+    <div class="fnote"><span>curvy → accelerate</span><span>the bump splits and glides both ways at exactly v</span></div>
+    <p class="caption">This is a real simulation of the equation (not a drawing): each point only knows its
+    neighbors' curvature, yet the pulse travels. Stage 6's job: show E and B obey <b>this same equation</b>.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker"><span class="swatch" style="background:var(--efield)"></span>Chapter 1 · the derivation</div>
+  <h2>Two swirls in, one wave out</h2>
+  <p class="lead">In empty space (no charge, no current) take Maxwell's two curl equations and eliminate B:
+  three moves, no tricks.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The three-move derivation</h3><span class="credit">Maxwell (1865) — the punchline of physics</span></div>
+    <div class="formula small" style="padding-top:10px">① ∇×<span class="c-e">E</span> = −∂<span class="c-b">B</span>/∂t &nbsp;&nbsp;&nbsp; ② ∇×<span class="c-b">B</span> = μ₀ε₀&thinsp;∂<span class="c-e">E</span>/∂t</div>
+    <div class="fnote"><span>the vacuum swirl pair from stage 5</span></div>
+    <div class="formula small">take ∇× of ①: &nbsp; ∇×(∇×<span class="c-e">E</span>) = −∂(∇×<span class="c-b">B</span>)/∂t &nbsp;
+      <span style="color:var(--faint)">…insert ②…</span> &nbsp;= −μ₀ε₀&thinsp;∂²<span class="c-e">E</span>/∂t²</div>
+    <div class="formula small">use the identity ∇×(∇×E) = ∇(∇·E) − ∇²E, and ∇·E = 0 in vacuum:</div>
+    <div class="formula">∇²<span class="c-e">E</span> = μ₀ε₀ ∂²<span class="c-e">E</span>/∂t²</div>
+    <div class="fnote"><span>the warm-up's equation in 3D — with v² = 1/μ₀ε₀</span><span>the same steps give ∇²B = μ₀ε₀∂²B/∂t²</span></div>
+    <div class="tablewrap"><table aria-label="Computing the wave speed from the two static constants">
+      <tr><th>μ₀ (from stage 4's forces)</th><td>1.2566×10⁻⁶ T·m/A</td></tr>
+      <tr><th>ε₀ (from stage 3's forces)</th><td>8.854×10⁻¹² F/m</td></tr>
+      <tr><th>v = 1/√(μ₀ε₀)</th><td id="cCell" style="color:var(--flow); font-weight:600">·</td></tr>
+      <tr><th>measured speed of light (1860s)</th><td>≈ 3.1×10⁸ m/s (Fizeau, Foucault)</td></tr>
+    </table></div>
+    <p class="caption">Read that table slowly. Two constants measured with <b>batteries, pith balls and
+    wires</b> — nothing optical — combine into the measured speed of <b>light</b>. That coincidence is how
+    humanity learned what light is. (The cell above is computed live from μ₀ and ε₀, not typed in.)</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker"><span class="swatch" style="background:var(--flow)"></span>Chapter 2 · v = fλ</div>
+  <h2>The wave-speed relation you'll use forever</h2>
+  <p class="lead">Crests pass the post f times per second, each λ apart — so the pattern moves at
+  <b>v = fλ</b>. One line, no exceptions, radio to gamma.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Count crests past the post</h3><span class="credit">the roadmap's own example: f = 2 Hz, λ = 3 m</span></div>
+    <canvas id="vflCan" aria-label="A moving wave passing a fixed post, with wavelength marked and crests counted" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">frequency f <input type="range" class="t-e" id="vF" min="0.5" max="4" step="0.1" value="2"><output id="vFO">2.0 Hz</output></span>
+      <span class="ctl">wavelength λ <input type="range" class="t-med" id="vL" min="1" max="6" step="0.1" value="3"><output id="vLO">3.0 m</output></span>
+      <button class="play" id="vPlay" type="button">⏸ pause</button>
+    </div>
+    <div class="readout" id="vRead"></div>
+    <div class="tablewrap"><table aria-label="v equals f lambda across the electromagnetic spectrum">
+      <tr><th></th><th>AM radio</th><th>Wi-Fi</th><th>green light</th><th>dental X-ray</th></tr>
+      <tr><th>f</th><td>1 MHz</td><td>2.4 GHz</td><td>560 THz</td><td>3×10¹⁸ Hz</td></tr>
+      <tr><th>λ = c/f</th><td>300 m</td><td>12.5 cm</td><td>536 nm</td><td>0.1 nm</td></tr>
+    </table></div>
+    <p class="caption">Same equation, 12 orders of magnitude apart — only λ and f trade places while
+    v stays c. In a medium, v drops (hero figure) and λ shrinks with it; <b>f never changes</b> when a wave
+    crosses into glass — remember that for stage 7.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker"><span class="swatch" style="background:var(--bfield)"></span>Chapter 3 · wave shapes</div>
+  <h2>Plane, cylindrical, spherical — geometry sets the fade</h2>
+  <p class="lead">Far from any source, waves look flat (plane). Near a line source they're cylinders; near
+  a point source, spheres. Energy conservation fixes how each fades.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Three wavefront geometries</h3><span class="credit">amplitude ∝ 1, 1/√r, 1/r</span></div>
+    <canvas id="shCan" aria-label="Three panels showing plane wavefronts, cylindrical wavefronts fading slowly, and spherical wavefronts fading faster" role="img"></canvas>
+    <div class="fnote"><span><b>plane</b>: same energy per slab → amplitude constant</span>
+      <span><b>cylinder</b>: energy over 2πr → amplitude ∝ 1/√r</span>
+      <span><b>sphere</b>: energy over 4πr² → amplitude ∝ 1/r</span></div>
+    <p class="caption">This is why your phone's signal dies with distance (1/r in amplitude, 1/r² in power —
+    the antenna is a point-ish source) while a laser barely fades (it manufactures near-plane waves).
+    Every "far-field" formula in stage 10 starts with the 1/r sphere.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker"><span class="swatch" style="background:var(--med)"></span>Chapter 4 · phase vs group velocity</div>
+  <h2>The ripples and the envelope can move at different speeds</h2>
+  <p class="lead">Real signals are wave <b>groups</b>. The little crests move at the phase velocity
+  <em class="m">v_p = ω/k</em>; the lump that carries the message moves at the group velocity
+  <em class="m">v_g = dω/dk</em>. In vacuum they agree. In a medium they can split.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Crest-rider vs lump-rider</h3><span class="credit">two waves superposed → beats</span></div>
+    <canvas id="pgCan" aria-label="A wave packet whose internal crests move at one speed while its envelope moves at an adjustable different speed" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">group velocity v_g <input type="range" class="t-med" id="pgG" min="0" max="2" step="0.05" value="0.5"><output id="pgGO">0.50</output> × v_p</span>
+      <button class="play" id="pgPlay" type="button">⏸ pause</button>
+    </div>
+    <p class="caption">The <b class="c-e">yellow dot</b> rides one crest (phase velocity, fixed here).
+    The <b class="c-med">purple marker</b> rides the envelope — drag its speed. At v_g = v_p they travel
+    together (vacuum). Slower envelope = normal dispersion (glass, waveguides — stage 9 lives here).
+    Information and energy travel at <b>v_g</b> — that's the one that must stay ≤ c.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch5">
+  <div class="chapnum" aria-hidden="true">5</div>
+  <div class="kicker"><span class="swatch" style="background:var(--efield)"></span>Chapter 5 · polarization</div>
+  <h2>Which way does E wiggle? That's a degree of freedom</h2>
+  <p class="lead">The wave moves along z, but E may point anywhere in the x–y plane — and trace a line,
+  a circle, or an ellipse as it goes. Two knobs: the y-amplitude and its phase lag.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Trace what the E tip draws</h3><span class="credit">looking straight down the beam</span></div>
+    <div class="duo">
+      <div><canvas id="polT" aria-label="The x and y components of the electric field over time" role="img"></canvas></div>
+      <div><canvas id="polXY" aria-label="The path traced by the electric field tip in the transverse plane: line, circle, or ellipse" role="img"></canvas></div>
+    </div>
+    <div class="controls">
+      <span class="ctl">E_y amplitude <input type="range" class="t-e" id="polA" min="0" max="1" step="0.05" value="1"><output id="polAO">1.00</output></span>
+      <span class="ctl">phase lag φ <input type="range" class="t-med" id="polP" min="0" max="360" step="5" value="90"><output id="polPO">90°</output></span>
+      <button class="play" id="polPlay" type="button">⏸ pause</button>
+    </div>
+    <div class="readout" id="polRead"></div>
+    <p class="caption">φ = 0 → a tilted <b>line</b> (linear polarization: FM radio, most lasers).
+    φ = 90° with equal amplitudes → a <b>circle</b> (GPS uses circular so your phone's tilt doesn't
+    matter). Anything else → an ellipse. Polarized sunglasses: a filter that only passes one line —
+    stage 7's Brewster angle explains why glare is polarized.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch6">
+  <div class="chapnum" aria-hidden="true">6</div>
+  <div class="kicker"><span class="swatch" style="background:var(--flow)"></span>Chapter 6 · impedance &amp; energy</div>
+  <h2>Space itself has an impedance: 377 Ω</h2>
+  <p class="lead">In every EM wave, E and B keep a fixed ratio — E/H = √(μ₀/ε₀) ≈ 377 Ω, the
+  <b>impedance of free space</b>. And the wave carries power: the Poynting flow S = E×H along the
+  propagation axis.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Sunlight, by the numbers</h3><span class="credit">computed live from S = 1361 W/m²</span></div>
+    <div class="formula small">η₀ = √(μ₀/ε₀) = <span class="c-med" id="etaCell">·</span> &nbsp;·&nbsp; E = η₀H &nbsp;·&nbsp; S = E×H</div>
+    <div class="tablewrap"><table aria-label="The fields inside raw sunlight, computed from the solar constant">
+      <tr><th>solar power density S (above atmosphere)</th><td>1361 W/m²</td></tr>
+      <tr><th>peak electric field E = √(2Sη₀)</th><td id="sunE" style="color:var(--efield)">·</td></tr>
+      <tr><th>peak magnetic field B = E/c</th><td id="sunB" style="color:var(--bfield)">·</td></tr>
+    </table></div>
+    <p class="caption">A kilovolt-per-meter E field is crossing your skin right now in daylight — but at
+    500 THz your nerves can't follow it. The B part is tiny (µT), which is why we call the E direction
+    "the" polarization. <b>Impedance</b> returns with a vengeance in stage 8: when a wave meets a region of
+    different impedance, part of it <b>reflects</b>.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Two swirls → one wave → speed = c. You now own the wave equation.
+    Everything after this page is just <b>what happens when the wave meets stuff</b>.</p>
+    <p style="margin-top:14px"><a href="stage07-propagation.html" style="color:var(--flow)">Stage 7: waves meet matter →</a></p>
+  </div>
+
+  <div class="decoder">
+    <h3>Jargon decoder — different costumes, one idea</h3>
+    <div class="grid">
+      <div class="row"><b>k = 2π/λ</b> — wavelength as an angular rate ("radians per meter"); ω = 2πf is its time twin. v = ω/k = fλ.</div>
+      <div class="row"><b>c, v, v_p, v_g</b> — c: vacuum speed; v = c/n in a medium; v_p: crest speed ω/k; v_g: envelope speed dω/dk.</div>
+      <div class="row"><b>n = √(ε_r μ_r)</b> — refractive index; usually μ_r ≈ 1 so n ≈ √ε_r.</div>
+      <div class="row"><b>H vs B</b> — H = B/μ₀ in vacuum; engineers write impedance as E/H so it comes out in ohms.</div>
+      <div class="row"><b>Poynting vector S = E×H</b> — power per area, pointing where the energy goes. (Yes, it's someone's name.)</div>
+      <div class="row"><b>e^{i(kz−ωt)}</b> — the physicist's cosine: same wave, complex-number costume (your Fourier page's spinning arrow!).</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>A wave equation = curvature pulls back</b>; disturbances glide at v unchanged. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
+    <li><b>Curl of curl → ∇²E = μ₀ε₀∂²E/∂t²</b>, and 1/√(μ₀ε₀) computes to the speed of light. That's how we learned what light is. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>v = fλ</b> everywhere; in a medium v and λ shrink, f never changes. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Geometry sets the fade</b>: plane 1, cylinder 1/√r, sphere 1/r. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>Crests move at v_p, the message moves at v_g</b> — they split in dispersive media. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+    <li><b>Polarization = the E-tip's drawing</b>: line, circle, ellipse from two knobs. (<a href="#ch5" style="color:var(--dim)">ch. 5</a>)</li>
+    <li><b>E/H = 377 Ω and S = E×H</b>: sunlight is ~1 kV/m of wiggling E. (<a href="#ch6" style="color:var(--dim)">ch. 6</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 6 topics)</span></h3>
+  <p class="caption">Covered: <b>wave equation derivation</b> (ch. 1) · <b>plane/spherical/cylindrical waves</b>
+  (ch. 3) · <b>phase &amp; group velocity</b> (ch. 4) · <b>wave impedance</b> (ch. 6) · <b>polarization</b>
+  (ch. 5) · <b>energy transport</b> (ch. 6) · <b>v = fλ</b> (ch. 2, with the roadmap's own 2 Hz × 3 m example).
+  Left for the books: the full vector solution details, complex (phasor) notation practice, and radiation
+  from accelerating charges (previewed in stage 10).</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">EM wave hub</a></span>
+    <span class="pill"><a href="stage05-maxwell.html" style="color:var(--dim)">← stage 5</a> · <a href="stage07-propagation.html" style="color:var(--dim)">stage 7 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">EM wave path · stage 6 · built 2026-07-11 · c, η₀ and the sunlight fields are computed in your browser from μ₀ and ε₀.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {e:'#ffc94d', b:'#5bc8f5', plus:'#ffa06e', minus:'#8fa3c8', flow:'#7ee0a3',
+  med:'#c39bff', force:'#ff7fb2', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function arrow(ctx, x0, y0, x1, y1, color, width){
+  lineAt(ctx, x0, y0, x1, y1, color, width || 2);
+  const ang = Math.atan2(y1 - y0, x1 - x0), L = Math.min(9, 3 + (width || 2) * 2);
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - L * Math.cos(ang - 0.44), y1 - L * Math.sin(ang - 0.44));
+  ctx.lineTo(x1 - L * Math.cos(ang + 0.44), y1 - L * Math.sin(ang + 0.44));
+  ctx.closePath(); ctx.fill();
+}
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+const anims = [];
+let lastT = null;
+function loop(ts){
+  if(lastT !== null){
+    const dt = Math.min(0.05, (ts - lastT) / 1000);
+    for(const a of anims) if(a.playing){ a.t += dt; a.o.draw(); if(a.step) a.step(dt); }
+  }
+  lastT = ts; requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function mkAnim(o, btnId, stepFn){
+  const a = {o, playing: !reduced, t: reduced ? 0.8 : 0, step: stepFn};
+  const b = $(btnId);
+  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
+  upd(); anims.push(a); return a;
+}
+
+/* physical constants — computed, never typed */
+const MU0 = 4 * Math.PI * 1e-7, EPS0 = 8.854e-12;
+const C_LIGHT = 1 / Math.sqrt(MU0 * EPS0);
+const ETA0 = Math.sqrt(MU0 / EPS0);
+$('cCell').textContent = (C_LIGHT / 1e8).toFixed(4) + '×10⁸ m/s';
+$('etaCell').textContent = ETA0.toFixed(1) + ' Ω';
+const S_SUN = 1361;
+const E_SUN = Math.sqrt(2 * S_SUN * ETA0);
+$('sunE').textContent = Math.round(E_SUN) + ' V/m  (≈ 1 kV/m!)';
+$('sunB').textContent = (E_SUN / C_LIGHT * 1e6).toFixed(1) + ' µT — a tenth of Earth’s field';
+
+/* ================= HERO — 3D plane wave ================= */
+const heroFig = fig('heroCan', 0.52, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const fMHz = +$('hF').value, er = +$('hEr').value;
+  const v = C_LIGHT / Math.sqrt(er);
+  const lam = v / (fMHz * 1e6);
+  // axonometric projection: z right, x up (E), y depth (B)
+  const cx = 60, cy = o.h * 0.52;
+  const Sz = (o.w - 110) / 10;         // 10 z-units across
+  const Sx = o.h * 0.3, Sy = o.h * 0.17;
+  function P(x, y, z){ return [cx + z * Sz + y * Sy * 0.62, cy - x * Sx + y * Sy * 0.5]; }
+  // axes
+  let p0 = P(0, 0, -0.3), p1 = P(0, 0, 10.2);
+  arrow(ctx, p0[0], p0[1], p1[0], p1[1], COL.flow, 1.8);
+  const zl = P(0, 0, 10.2); text(ctx, 'direction', zl[0] - 4, zl[1] + 14, COL.flow, 11.5, 'right', true);
+  p0 = P(-1.15, 0, 0); p1 = P(1.2, 0, 0);
+  arrow(ctx, p0[0], p0[1], p1[0], p1[1], 'rgba(255,201,77,.4)', 1.2);
+  text(ctx, 'E axis', p1[0], p1[1] - 10, COL.e, 11, 'center');
+  p0 = P(0, -1.15, 0); p1 = P(0, 1.25, 0);
+  arrow(ctx, p0[0], p0[1], p1[0], p1[1], 'rgba(91,200,245,.4)', 1.2);
+  text(ctx, 'B axis', p1[0] + 14, p1[1], COL.b, 11, 'left');
+  // wave: k in z-units per world unit — show lam scaled so 100MHz/vac ≈ 3 z-units
+  const lamZ = lam / 1;               // meters → z-units (1 m per unit); clamp for display
+  const k = TAU / Math.max(0.8, Math.min(6, lamZ));
+  const om = heroAnim.t * 2.2;
+  // E curve + arrows
+  const N = 140;
+  ctx.strokeStyle = COL.e; ctx.lineWidth = 2; ctx.beginPath();
+  for(let i = 0; i <= N; i++){
+    const z = 10 * i / N, Ev = Math.cos(k * z - om);
+    const [sx, sy] = P(Ev, 0, z);
+    if(i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+  }
+  ctx.stroke();
+  ctx.strokeStyle = COL.b; ctx.lineWidth = 2; ctx.beginPath();
+  for(let i = 0; i <= N; i++){
+    const z = 10 * i / N, Bv = Math.cos(k * z - om);
+    const [sx, sy] = P(0, Bv, z);
+    if(i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+  }
+  ctx.stroke();
+  for(let i = 0; i <= 20; i++){
+    const z = 10 * i / 20, A = Math.cos(k * z - om);
+    let a0 = P(0, 0, z), a1 = P(A, 0, z);
+    if(Math.abs(A) > 0.08) arrow(ctx, a0[0], a0[1], a1[0], a1[1], 'rgba(255,201,77,.65)', 1.3);
+    a1 = P(0, A, z);
+    if(Math.abs(A) > 0.08) arrow(ctx, a0[0], a0[1], a1[0], a1[1], 'rgba(91,200,245,.65)', 1.3);
+  }
+  text(ctx, 'E (vertical)', o.w - 14, 18, COL.e, 12, 'right', true);
+  text(ctx, 'B (horizontal)', o.w - 14, 34, COL.b, 12, 'right', true);
+  $('hRead').innerHTML = 'f = <b>' + fMHz + ' MHz</b> · ε_r = <b>' + fmt(er, 1) + '</b> → v = c/√ε_r = <b>' +
+    fmt(v / 1e6, 0) + '×10⁶ m/s</b> · λ = v/f = <b>' + fmt(lam, 2) + ' m</b> · check: fλ = <b>' +
+    fmt(fMHz * 1e6 * lam / 1e8, 3) + '×10⁸ m/s</b> ✓';
+});
+const heroAnim = mkAnim(heroFig, 'hPlay');
+$('hF').addEventListener('input', () => { $('hFO').value = $('hF').value; heroFig.draw(); });
+$('hEr').addEventListener('input', () => { $('hErO').value = fmt(+$('hEr').value, 1); heroFig.draw(); });
+
+/* ================= WARM-UP — string FDTD ================= */
+const W_N = 240;
+let wY = new Float64Array(W_N), wV = new Float64Array(W_N);
+function wPluck(){
+  for(let i = 0; i < W_N; i++){
+    const x = (i - W_N * 0.5) / 9;
+    wY[i] += Math.exp(-x * x);
+  }
+}
+wPluck();
+const wFig = fig('wCan', 0.34, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const mid = o.h * 0.55, amp = o.h * 0.34;
+  lineAt(ctx, 8, mid, o.w - 8, mid, COL.grid, 1);
+  ctx.strokeStyle = COL.e; ctx.lineWidth = 2.2; ctx.beginPath();
+  for(let i = 0; i < W_N; i++){
+    const x = 8 + (o.w - 16) * i / (W_N - 1), y = mid - wY[i] * amp;
+    if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  text(ctx, 'y(x, t) — each point pulled by its neighbors’ curvature', 12, 14, COL.dim, 11.5);
+});
+function wStep(){
+  // wave equation, fixed ends; 3 substeps per frame
+  for(let s = 0; s < 3; s++){
+    for(let i = 1; i < W_N - 1; i++){
+      wV[i] += 0.28 * (wY[i - 1] - 2 * wY[i] + wY[i + 1]);
+      wV[i] *= 0.9995;
+    }
+    for(let i = 1; i < W_N - 1; i++) wY[i] += wV[i];
+  }
+}
+const wAnim = mkAnim(wFig, 'wPlay', wStep);
+$('wKick').addEventListener('click', () => { wPluck(); wFig.draw(); });
+
+/* ================= CH2 — v = f λ ================= */
+const vflFig = fig('vflCan', 0.36, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const f = +$('vF').value, lam = +$('vL').value, v = f * lam;
+  const sc = o.w / 14;                    // 14 m across
+  const mid = o.h * 0.48, amp = o.h * 0.26;
+  const k = TAU / lam, om = TAU * f;
+  const t = vflAnim.t;
+  ctx.strokeStyle = COL.e; ctx.lineWidth = 2.2; ctx.beginPath();
+  for(let px = 0; px <= o.w; px += 2){
+    const x = px / sc;
+    const y = mid - amp * Math.cos(k * x - om * t);
+    if(px === 0) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+  }
+  ctx.stroke();
+  // post
+  const postX = o.w * 0.5;
+  lineAt(ctx, postX, mid - amp - 14, postX, o.h - 10, COL.ghost, 1.6, [4, 4]);
+  text(ctx, 'post', postX + 6, o.h - 16, COL.ghost, 11);
+  // λ marker between two crests: crest positions where k x - om t = 2πn → x = (om t)/k mod λ
+  let x0 = ((om * t) / k) % lam; if(x0 < 0) x0 += lam;
+  while(x0 * sc < o.w * 0.12) x0 += lam;
+  const xa = x0 * sc, xb = (x0 + lam) * sc;
+  if(xb < o.w - 10){
+    lineAt(ctx, xa, mid - amp - 8, xb, mid - amp - 8, COL.med, 1.6);
+    lineAt(ctx, xa, mid - amp - 13, xa, mid - amp - 3, COL.med, 1.6);
+    lineAt(ctx, xb, mid - amp - 13, xb, mid - amp - 3, COL.med, 1.6);
+    text(ctx, 'λ = ' + fmt(lam, 1) + ' m', (xa + xb) / 2, mid - amp - 18, COL.med, 11.5, 'center', true);
+  }
+  $('vRead').innerHTML = 'v = fλ = ' + fmt(f, 1) + ' × ' + fmt(lam, 1) + ' = <b>' + fmt(v, 1) +
+    ' m/s</b> — the pattern slides ' + fmt(v, 1) + ' m every second';
+});
+const vflAnim = mkAnim(vflFig, 'vPlay');
+$('vF').addEventListener('input', () => { $('vFO').value = fmt(+$('vF').value, 1) + ' Hz'; vflFig.draw(); });
+$('vL').addEventListener('input', () => { $('vLO').value = fmt(+$('vL').value, 1) + ' m'; vflFig.draw(); });
+
+/* ================= CH3 — wave shapes trio ================= */
+fig('shCan', 0.38, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const pw = o.w / 3;
+  lineAt(ctx, pw, 8, pw, o.h - 8, COL.grid, 1);
+  lineAt(ctx, 2 * pw, 8, 2 * pw, o.h - 8, COL.grid, 1);
+  // plane
+  for(let i = 0; i < 6; i++){
+    const x = pw * 0.18 + pw * 0.64 * i / 5;
+    lineAt(ctx, x, o.h * 0.22, x, o.h * 0.85, COL.b, 2);
+  }
+  text(ctx, 'plane · amp constant', pw / 2, 16, COL.b, 11.5, 'center', true);
+  // cylindrical
+  {
+    const cx = pw * 1.5, cy = o.h * 0.55;
+    for(let i = 1; i <= 5; i++){
+      const r = i * Math.min(pw, o.h) * 0.09;
+      ctx.strokeStyle = 'rgba(91,200,245,' + (0.85 / Math.sqrt(i)) + ')';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
+    }
+    lineAt(ctx, cx, cy - 8, cx, cy + 8, COL.plus, 3);
+    text(ctx, 'cylindrical · amp ∝ 1/√r', cx, 16, COL.b, 11.5, 'center', true);
+    text(ctx, 'line source', cx, o.h - 14, COL.dim, 10.5, 'center');
+  }
+  // spherical
+  {
+    const cx = pw * 2.5, cy = o.h * 0.55;
+    for(let i = 1; i <= 5; i++){
+      const r = i * Math.min(pw, o.h) * 0.09;
+      ctx.strokeStyle = 'rgba(91,200,245,' + (0.85 / i) + ')';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
+    }
+    dot(ctx, cx, cy, 4, COL.plus);
+    text(ctx, 'spherical · amp ∝ 1/r', cx, 16, COL.b, 11.5, 'center', true);
+    text(ctx, 'point source', cx, o.h - 14, COL.dim, 10.5, 'center');
+  }
+});
+
+/* ================= CH4 — phase vs group ================= */
+const pgFig = fig('pgCan', 0.4, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const vg = +$('pgG').value;             // in units of vp
+  const mid = o.h * 0.52, amp = o.h * 0.3;
+  const kbar = TAU / 1.1, dk = kbar * 0.09;
+  const vp = 1.0;
+  const t = pgAnim.t * 1.1;
+  const sc = o.w / 12;
+  // envelope: 2cos(dk(x - vg t)); carrier: cos(kbar(x - vp t))
+  ctx.strokeStyle = 'rgba(195,155,255,.55)'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  for(let px = 0; px <= o.w; px += 2){
+    const x = px / sc;
+    const env = Math.abs(Math.cos(dk * (x - vg * t)));
+    const y = mid - amp * env;
+    if(px === 0) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = COL.e; ctx.lineWidth = 1.8; ctx.beginPath();
+  for(let px = 0; px <= o.w; px += 2){
+    const x = px / sc;
+    const y = mid - amp * Math.cos(dk * (x - vg * t)) * Math.cos(kbar * (x - vp * t));
+    if(px === 0) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+  }
+  ctx.stroke();
+  // markers: crest rider at x = vp t (mod), envelope rider at x = vg t (mod)
+  const xc = ((vp * t) % 12 + 12) % 12, xe = ((vg * t) % 12 + 12) % 12;
+  dot(ctx, xc * sc, mid - amp * Math.cos(dk * (xc - vg * t)) * 1, 5, COL.e);
+  ctx.fillStyle = COL.med;
+  ctx.beginPath(); ctx.moveTo(xe * sc, mid - amp - 16); ctx.lineTo(xe * sc - 7, mid - amp - 28); ctx.lineTo(xe * sc + 7, mid - amp - 28); ctx.closePath(); ctx.fill();
+  text(ctx, 'crest rider · v_p', Math.min(xc * sc + 10, o.w - 90), mid + amp * 0.7, COL.e, 11.5, 'left', true);
+  text(ctx, 'lump rider · v_g', Math.min(xe * sc + 10, o.w - 96), mid - amp - 22, COL.med, 11.5, 'left', true);
+});
+const pgAnim = mkAnim(pgFig, 'pgPlay');
+$('pgG').addEventListener('input', () => { $('pgGO').value = fmt(+$('pgG').value, 2); pgFig.draw(); });
+
+/* ================= CH5 — polarization ================= */
+function polState(){ return {A: +$('polA').value, ph: +$('polP').value * Math.PI / 180}; }
+const polTFig = fig('polT', 0.72, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const {A, ph} = polState();
+  const mid = o.h * 0.5, amp = o.h * 0.3;
+  lineAt(ctx, 8, mid, o.w - 8, mid, COL.grid, 1);
+  const t0 = polAnim.t * 2;
+  function comp(color, fn, lbl, yLbl){
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+    for(let px = 8; px <= o.w - 8; px += 2){
+      const t = t0 - (o.w - 8 - px) / 40;
+      const y = mid - fn(t) * amp;
+      if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+    }
+    ctx.stroke();
+    text(ctx, lbl, 12, yLbl, color, 11.5, 'left', true);
+  }
+  comp(COL.e, t => Math.cos(t), 'E_x = cos(ωt)', 14);
+  comp(COL.plus, t => A * Math.cos(t - ph), 'E_y = ' + fmt(A, 2) + '·cos(ωt − φ)', 30);
+  text(ctx, 'time →', o.w - 12, o.h - 12, COL.dim, 11, 'right');
+});
+const polXYFig = fig('polXY', 0.72, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const {A, ph} = polState();
+  const cx = o.w / 2, cy = o.h / 2, R = Math.min(o.w, o.h) * 0.36;
+  lineAt(ctx, cx - R - 10, cy, cx + R + 10, cy, COL.grid, 1);
+  lineAt(ctx, cx, cy - R - 10, cx, cy + R + 10, COL.grid, 1);
+  text(ctx, 'E_x', cx + R + 8, cy - 10, COL.e, 11, 'center');
+  text(ctx, 'E_y', cx + 14, cy - R - 8, COL.plus, 11, 'center');
+  ctx.strokeStyle = COL.med; ctx.lineWidth = 2.2; ctx.beginPath();
+  for(let i = 0; i <= 140; i++){
+    const t = TAU * i / 140;
+    const x = cx + Math.cos(t) * R, y = cy - A * Math.cos(t - ph) * R;
+    if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  const t0 = polAnim.t * 2;
+  dot(ctx, cx + Math.cos(t0) * R, cy - A * Math.cos(t0 - ph) * R, 6, COL.e);
+  text(ctx, 'the E tip, looking down the beam', 10, 14, COL.dim, 11);
+  const kind = A < 0.04 ? 'LINE (horizontal)' :
+    (Math.abs(Math.sin(ph)) < 0.09 ? 'LINE (tilted)' :
+    (Math.abs(A - 1) < 0.07 && Math.abs(Math.abs(Math.sin(ph)) - 1) < 0.05 ? 'CIRCLE' : 'ELLIPSE'));
+  $('polRead').innerHTML = 'E_y amplitude = <b>' + fmt(A, 2) + '</b>, lag φ = <b>' + $('polP').value +
+    '°</b> → the tip draws: <b>' + kind + '</b>';
+});
+const polAnim = mkAnim(polTFig, 'polPlay');
+// keep XY in sync with the same clock: piggyback on polAnim by also drawing XY in its draw cycle
+const _oldDraw = polTFig.draw;
+polTFig.draw = () => { _oldDraw(); polXYFig.draw(); };
+$('polA').addEventListener('input', () => { $('polAO').value = fmt(+$('polA').value, 2); polTFig.draw(); });
+$('polP').addEventListener('input', () => { $('polPO').value = $('polP').value + '°'; polTFig.draw(); });
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

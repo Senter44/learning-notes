@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 11 · Optics — the same wave, 10,000× faster</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --efield:#ffc94d; --bfield:#5bc8f5; --plus:#ffa06e; --minus:#8fa3c8;
+    --flow:#7ee0a3; --med:#c39bff; --force:#ff7fb2;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  .kicker .swatch{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:baseline}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  em.m{font-family:var(--serif); font-style:italic}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media (max-width:740px){ .duo{grid-template-columns:1fr} }
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--force); cursor:pointer}
+  input[type=range].t-e{accent-color:var(--efield)} input[type=range].t-b{accent-color:var(--bfield)}
+  input[type=range].t-flow{accent-color:var(--flow)} input[type=range].t-med{accent-color:var(--med)}
+  input[type=range].t-plus{accent-color:var(--plus)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .formula{font-family:var(--serif); font-size:clamp(19px,3vw,25px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .formula sup{font-size:.62em} .formula sub{font-size:.62em}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-e{color:var(--efield)} .c-b{color:var(--bfield)} .c-plus{color:var(--plus)}
+  .c-minus{color:var(--minus)} .c-flow{color:var(--flow)} .c-med{color:var(--med)} .c-force{color:var(--force)}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  .tablewrap{overflow-x:auto}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:36ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--flow)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
+  .legend span::before{content:"●"; margin-right:6px}
+  .lg-e::before{color:var(--efield)} .lg-b::before{color:var(--bfield)} .lg-flow::before{color:var(--flow)}
+  .lg-med::before{color:var(--med)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>EM</b>&nbsp;hub</a>
+  <a href="stage10-antennas.html">←&nbsp;Stage&nbsp;10</a>
+  <a href="#why">Why care</a>
+  <a href="#warmup">Warm-up</a>
+  <a href="#ch1"><b>1</b>&nbsp;Lenses</a>
+  <a href="#ch2"><b>2</b>&nbsp;Diffraction</a>
+  <a href="#ch3"><b>3</b>&nbsp;Gaussian beams</a>
+  <a href="#ch4"><b>4</b>&nbsp;Fiber</a>
+  <a href="#recap">Recap</a>
+  <a href="stage12-computational.html">Stage&nbsp;12&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">EM wave path · stage 11 of 13</div>
+  <h1>Optics:<br>the same wave, 10,000× faster</h1>
+  <p class="sub">Visible light is stage 6's wave at ~500 THz, λ ≈ half a micrometer. So small that rays
+  usually suffice (lenses) — until light meets slits and edges its own size, and the <b>wave</b> roars
+  back: interference, diffraction, lasers, fiber.</p>
+  <div class="legend" aria-hidden="true">
+    <span class="lg-e">light / rays</span><span class="lg-b">wavefronts</span>
+    <span class="lg-flow">intensity on a screen</span><span class="lg-med">glass</span>
+  </div>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>Play: the double slit — light + light = darkness</h3>
+    <span class="credit">Young (1801), the experiment that settled it</span></div>
+  <canvas id="heroCan" aria-label="Two slits producing an interference pattern of bright and dark fringes on a screen, with adjustable slit separation and wavelength" role="img"></canvas>
+  <div class="controls">
+    <span class="ctl">slit spacing d <input type="range" class="t-med" id="hD" min="0.05" max="0.5" step="0.01" value="0.2"><output id="hDO">0.20 mm</output></span>
+    <span class="ctl">wavelength λ <input type="range" class="t-e" id="hL" min="400" max="700" step="5" value="550"><output id="hLO">550 nm</output></span>
+  </div>
+  <div class="readout" id="hRead"></div>
+  <div class="formula">bright fringes every &nbsp;Δy = λL/d</div>
+  <div class="fnote"><span>two paths differing by a whole λ → crests meet crests → bright</span>
+    <span>by half a λ → crest meets trough → <b>dark</b>. Light cancels light.</span></div>
+  <p class="caption">Slide λ: red fringes spread wider than blue — this pattern is a wavelength
+  <b>ruler</b>, good to nanometers. Slide d smaller: fringes widen (tighter slits, bigger spread — hold
+  that thought for chapter 2). The fringe color updates with the actual wavelength you chose.</p>
+</div>
+
+<section id="why">
+  <div class="kicker">Why this is everywhere</div>
+  <h2>Four things that are secretly this page</h2>
+  <div class="cards">
+    <div class="card"><div class="big">📷</div><h3>Every camera &amp; eyeball</h3>
+      <p>Chapter 1's thin-lens equation focuses your photos and your retina. Autofocus = solving 1/f = 1/d_o + 1/d_i fast.</p></div>
+    <div class="card"><div class="big">🫧</div><h3>Soap bubbles &amp; coatings</h3>
+      <p>Colors from films a few λ thick: interference. Anti-reflective lens coatings are engineered destructive interference.</p></div>
+    <div class="card"><div class="big">💿</div><h3>Blu-ray's blue laser</h3>
+      <p>Diffraction caps how small a spot any lens can make (~λ). Blu-ray went blue (405 nm) purely to focus smaller than DVD's red.</p></div>
+    <div class="card"><div class="big">🌐</div><h3>The internet is glass</h3>
+      <p>99% of intercontinental data rides chapter 4's fibers — total internal reflection, 10,000 km at a time.</p></div>
+  </div>
+</section>
+
+<section id="warmup">
+  <div class="kicker"><span class="swatch" style="background:var(--efield)"></span>Warm-up · the one thing to know first</div>
+  <h2>Where "light" sits on the dial</h2>
+  <p class="lead">One octave. Out of ~60 octaves of EM spectrum, eyes see <b>one</b> — 400 to 700 nm,
+  where the Sun is brightest and water is transparent. Everything on this page happens in that sliver.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The spectrum, with the visible sliver zoomed</h3><span class="credit">stage 6's v = fλ, end to end</span></div>
+    <canvas id="spCan" aria-label="The electromagnetic spectrum from radio to gamma rays with the narrow visible band expanded to show its colors" role="img"></canvas>
+    <p class="caption">Same equation everywhere on this strip. The zoom shows why λ is the natural unit
+    here: at 500 nm, a human hair (~70 µm) is 140 wavelengths wide — huge. Ray optics works until
+    something approaches ~1 λ. Then chapter 2 happens.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker"><span class="swatch" style="background:var(--med)"></span>Chapter 1 · geometrical optics</div>
+  <h2>Lenses: Snell's law, mass-produced</h2>
+  <p class="lead">A lens is a million tiny Snell refractions shaped so all rays from one point meet at
+  another point. Three special rays find the image without any math:</p>
+  <div class="figure">
+    <div class="fighead"><h3>The thin lens, playable</h3><span class="credit">1/f = 1/d_o + 1/d_i, live</span></div>
+    <canvas id="lnCan" aria-label="Thin lens ray diagram with a movable object showing the image forming where the principal rays cross" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">object distance <input type="range" class="t-e" id="lnO" min="0.55" max="4" step="0.05" value="2"><output id="lnOO">2.0 f</output></span>
+    </div>
+    <div class="readout" id="lnRead"></div>
+    <p class="caption">Drag the object toward the lens: the image recedes and grows. Cross inside the
+    focal length (&lt; 1f) and the rays <b>never meet</b> — they only <i>seem</i> to come from a bigger
+    upright image behind the object: a <b>virtual image</b>. You've built a magnifying glass. Camera,
+    projector, magnifier: one equation, three regimes.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker"><span class="swatch" style="background:var(--flow)"></span>Chapter 2 · diffraction</div>
+  <h2>Squeeze a wave, and it spreads — the resolution tax</h2>
+  <p class="lead">Even one slit makes a pattern: the wave exiting a width-a opening fans out by
+  θ ≈ λ/a. Smaller opening → wider fan. This one tradeoff caps every optical instrument.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Single slit: the sinc² fan</h3><span class="credit">I(θ) = [sin(x)/x]², x = πa·sinθ/λ</span></div>
+    <canvas id="dfCan" aria-label="Single slit diffraction pattern that widens as the slit narrows" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">slit width a <input type="range" class="t-flow" id="dfA" min="2" max="30" step="0.5" value="8"><output id="dfAO">8 λ</output></span>
+    </div>
+    <div class="readout" id="dfRead"></div>
+    <p class="caption">The central fan halts at sinθ = λ/a. Consequences: a telescope's mirror is a "slit"
+    (bigger mirror → sharper stars); a camera stopped to f/22 goes soft (tiny aperture diffracts);
+    microscopes can't resolve below ~λ/2 — which is why electron microscopes (tiny λ) exist. Nature
+    charges λ/a for every attempt to corner a wave.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker"><span class="swatch" style="background:var(--force)"></span>Chapter 3 · Gaussian beams &amp; lasers</div>
+  <h2>The laser beam: diffraction negotiated to a draw</h2>
+  <p class="lead">A laser's beam isn't a cylinder — it's a <b>Gaussian beam</b>: a waist w₀, a gentle
+  hourglass, and a far-field spread θ = λ/πw₀. Tight waist ⇒ fast spread. Diffraction again, wearing
+  a lab coat.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The beam waist hourglass</h3><span class="credit">w(z) = w₀√(1+(z/z_R)²), green laser pointer</span></div>
+    <canvas id="gbCan" aria-label="A Gaussian laser beam profile with adjustable waist, showing the Rayleigh range and far-field divergence" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">waist w₀ <input type="range" class="t-force" id="gbW" min="0.1" max="1.5" step="0.05" value="0.5"><output id="gbWO">0.50 mm</output></span>
+    </div>
+    <div class="readout" id="gbRead"></div>
+    <div class="fnote"><span>z_R = πw₀²/λ — the "stays-tight" range</span>
+      <span>laser eye surgery: tiny w₀ on purpose · laser ranging to the Moon: huge w₀ on purpose</span></div>
+    <p class="caption">Slide the waist tighter: the hourglass pinches but the cone opens — w₀·θ is a
+    conserved deal with diffraction. A pointer's 0.5 mm waist stays tight for the readout's z_R
+    (about a meter and a half) then spreads ~0.3 m per km. The "laser" part (stimulated emission,
+    one phase, one color) is what makes such a clean single-mode beam possible at all.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker"><span class="swatch" style="background:var(--bfield)"></span>Chapter 4 · fiber optics</div>
+  <h2>Light in a glass hair, kept by total internal reflection</h2>
+  <p class="lead">A fiber is stage 7's TIR plus stage 9's waveguide, drawn out to kilometers: a core
+  (n₁) in a cladding (n₂ slightly less). Rays steeper than the acceptance cone leak; the rest are
+  trapped forever.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The acceptance cone</h3><span class="credit">NA = √(n₁² − n₂²), computed live</span></div>
+    <canvas id="fbCan" aria-label="A ray entering an optical fiber at an adjustable angle, either guided by total internal reflection or leaking into the cladding" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">entry angle <input type="range" class="t-e" id="fbA" min="0" max="30" step="0.5" value="8"><output id="fbAO">8°</output></span>
+    </div>
+    <div class="readout" id="fbRead"></div>
+    <p class="caption">Core n₁ = 1.48, cladding n₂ = 1.46 — a whisper of a difference, yet it traps
+    every ray within ±14° of the axis. Attenuation is ~0.2 dB/km at λ = 1550 nm: after 100 km, 1% of
+    the photons still arrive, which optical amplifiers happily fix. Undersea cables are this figure,
+    8000 km long.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Rays, fringes, beams, fibers — all stage 6's wave at half a micron.
+    Two stages remain: how engineers <b>compute</b> real EM problems, and what light does when you
+    look <b>too</b> closely.</p>
+    <p style="margin-top:14px"><a href="stage12-computational.html" style="color:var(--flow)">Stage 12: computational EM →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>Visible light = one octave</b> of the EM dial, 400–700 nm; rays suffice until things shrink toward λ. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
+    <li><b>Two slits: light cancels light</b> — fringes every λL/d, a nanometer ruler you can compute by eye. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>Lenses obey 1/f = 1/d_o + 1/d_i</b> — camera, projector and magnifier are three regimes of one line. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Squeezing a wave spreads it</b>: θ ≈ λ/a — the diffraction tax on telescopes, cameras and chips. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>A laser beam is a Gaussian hourglass</b>: w₀ and θ trade off, z_R = πw₀²/λ. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>Fiber = TIR + waveguide</b>: NA = √(n₁²−n₂²) ≈ 0.24 catches a ±14° cone and carries the internet. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 11 topics)</span></h3>
+  <p class="caption">Covered: <b>geometrical optics</b> (ch. 1) · <b>interference</b> (hero) ·
+  <b>diffraction</b> (ch. 2) · <b>Gaussian beams</b> (ch. 3) · <b>fiber optics</b> (ch. 4) ·
+  <b>lasers</b> (ch. 3, concept level) · <b>Fresnel equations</b> were done in
+  <a href="stage07-propagation.html" style="color:var(--dim)">stage 7 ch. 3</a>. Left for the books:
+  aberrations, coherence theory, thin-film math, holography, and how stimulated emission actually works.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">EM wave hub</a></span>
+    <span class="pill"><a href="stage10-antennas.html" style="color:var(--dim)">← stage 10</a> · <a href="stage12-computational.html" style="color:var(--dim)">stage 12 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">EM wave path · stage 11 · built 2026-07-11 · fringe spacings, beam ranges and NA computed live.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {e:'#ffc94d', b:'#5bc8f5', plus:'#ffa06e', minus:'#8fa3c8', flow:'#7ee0a3',
+  med:'#c39bff', force:'#ff7fb2', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function arrow(ctx, x0, y0, x1, y1, color, width){
+  lineAt(ctx, x0, y0, x1, y1, color, width || 2);
+  const ang = Math.atan2(y1 - y0, x1 - x0), L = Math.min(9, 3 + (width || 2) * 2);
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - L * Math.cos(ang - 0.44), y1 - L * Math.sin(ang - 0.44));
+  ctx.lineTo(x1 - L * Math.cos(ang + 0.44), y1 - L * Math.sin(ang + 0.44));
+  ctx.closePath(); ctx.fill();
+}
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+/* wavelength → approx RGB */
+function waveRGB(nm){
+  let r = 0, g = 0, b = 0;
+  if(nm < 440){ r = (440 - nm) / 60; b = 1; }
+  else if(nm < 490){ g = (nm - 440) / 50; b = 1; }
+  else if(nm < 510){ g = 1; b = (510 - nm) / 20; }
+  else if(nm < 580){ r = (nm - 510) / 70; g = 1; }
+  else if(nm < 645){ r = 1; g = (645 - nm) / 65; }
+  else { r = 1; }
+  return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+}
+
+/* ================= HERO — double slit ================= */
+const heroFig = fig('heroCan', 0.5, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const dmm = +$('hD').value, lnm = +$('hL').value;
+  const Lscr = 2;                                     // meters
+  const dy = (lnm * 1e-9) * Lscr / (dmm * 1e-3);       // fringe spacing, m
+  const [cr, cg, cb] = waveRGB(lnm);
+  // layout: slits at left, screen at right
+  const sx = o.w * 0.18, scx = o.w * 0.8;
+  const cy = o.h / 2;
+  const slitGap = 12 + dmm * 60;
+  // barrier
+  lineAt(ctx, sx, 10, sx, cy - slitGap / 2 - 5, COL.text, 3);
+  lineAt(ctx, sx, cy - slitGap / 2 + 5, sx, cy + slitGap / 2 - 5, COL.text, 3);
+  lineAt(ctx, sx, cy + slitGap / 2 + 5, sx, o.h - 10, COL.text, 3);
+  // incoming wavefronts
+  for(let i = 1; i <= 3; i++) lineAt(ctx, sx - i * 18, 14, sx - i * 18, o.h - 14, 'rgba(91,200,245,.35)', 1.4);
+  // circular wavelets from each slit
+  for(const yy of [cy - slitGap / 2, cy + slitGap / 2]){
+    for(let r2 = 16; r2 < (scx - sx) * 0.9; r2 += 26){
+      ctx.strokeStyle = 'rgba(91,200,245,' + Math.max(0.05, 0.3 - r2 / 900) + ')';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(sx, yy, r2, -1.2, 1.2); ctx.stroke();
+    }
+  }
+  // screen with fringes: I ∝ cos²(π y_m / dy)
+  const scH = o.h - 24;
+  const mPerPx = 0.05 / scH;                          // screen shows ±2.5 cm
+  for(let py = 12; py < o.h - 12; py++){
+    const ym = (py - cy) * mPerPx;
+    const I = Math.pow(Math.cos(Math.PI * ym / dy), 2);
+    ctx.fillStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (I * 0.9) + ')';
+    ctx.fillRect(scx, py, 14, 1);
+  }
+  ctx.strokeStyle = COL.axis; ctx.strokeRect(scx, 12, 14, o.h - 24);
+  // intensity curve
+  ctx.strokeStyle = COL.flow; ctx.lineWidth = 1.8; ctx.beginPath();
+  for(let py = 12; py < o.h - 12; py += 2){
+    const ym = (py - cy) * mPerPx;
+    const I = Math.pow(Math.cos(Math.PI * ym / dy), 2);
+    const x = scx + 20 + I * 46;
+    if(py === 12) ctx.moveTo(x, py); else ctx.lineTo(x, py);
+  }
+  ctx.stroke();
+  text(ctx, 'two slits, d apart', sx - 6, 20, COL.text, 11, 'right');
+  text(ctx, 'screen (±2.5 cm shown)', scx + 7, o.h - 4, COL.dim, 10.5, 'center');
+  text(ctx, 'intensity', scx + 40, 20, COL.flow, 11);
+  $('hRead').innerHTML = 'd = <b>' + fmt(dmm, 2) + ' mm</b>, λ = <b>' + lnm + ' nm</b>, screen at L = 2 m → fringe spacing Δy = λL/d = <b>' +
+    fmt(dy * 1000, 1) + ' mm</b>';
+});
+$('hD').addEventListener('input', () => { $('hDO').value = fmt(+$('hD').value, 2) + ' mm'; heroFig.draw(); });
+$('hL').addEventListener('input', () => { $('hLO').value = $('hL').value + ' nm'; heroFig.draw(); });
+
+/* ================= WARM-UP — spectrum strip ================= */
+fig('spCan', 0.34, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const y0 = o.h * 0.2, hh = o.h * 0.2;
+  const bands = [
+    ['radio', 4, '#3a4f78'], ['micro', 2, '#3f5d8a'], ['IR', 3, '#7a4f52'],
+    ['visible', 0.5, null], ['UV', 1.5, '#5a4f8a'], ['X-ray', 2.5, '#4a4a6a'], ['γ', 2, '#3a3a55']
+  ];
+  const total = bands.reduce((s, b) => s + b[1], 0);
+  let x = 14;
+  const W = o.w - 28;
+  let visX0 = 0, visX1 = 0;
+  for(const [name, wgt, col] of bands){
+    const w2 = W * wgt / total;
+    if(name === 'visible'){
+      visX0 = x; visX1 = x + w2;
+      for(let px = 0; px < w2; px++){
+        const nm = 700 - 300 * px / w2;
+        const [r, g, b] = waveRGB(nm);
+        ctx.fillStyle = 'rgb(' + r + ',' + g + ',' + b + ')';
+        ctx.fillRect(x + px, y0, 1.5, hh);
+      }
+    } else {
+      ctx.fillStyle = col;
+      ctx.fillRect(x, y0, w2, hh);
+      text(ctx, name, x + w2 / 2, y0 + hh / 2, 'rgba(233,237,246,.75)', 10.5, 'center');
+    }
+    x += w2;
+  }
+  ctx.strokeStyle = COL.axis; ctx.strokeRect(14, y0, W, hh);
+  text(ctx, 'f: 10⁴ Hz', 16, y0 - 10, COL.dim, 10.5);
+  text(ctx, '10²⁰ Hz', o.w - 16, y0 - 10, COL.dim, 10.5, 'right');
+  // zoom lens on visible
+  const zy = o.h * 0.62, zh = o.h * 0.24;
+  const zx0 = o.w * 0.2, zx1 = o.w * 0.8;
+  lineAt(ctx, visX0, y0 + hh, zx0, zy, COL.ghost, 1, [3, 3]);
+  lineAt(ctx, visX1, y0 + hh, zx1, zy, COL.ghost, 1, [3, 3]);
+  for(let px = 0; px <= zx1 - zx0; px++){
+    const nm = 400 + 300 * px / (zx1 - zx0);
+    const [r, g, b] = waveRGB(nm);
+    ctx.fillStyle = 'rgb(' + r + ',' + g + ',' + b + ')';
+    ctx.fillRect(zx0 + px, zy, 1.5, zh);
+  }
+  ctx.strokeStyle = COL.axis; ctx.strokeRect(zx0, zy, zx1 - zx0, zh);
+  text(ctx, '400 nm', zx0, zy + zh + 11, COL.dim, 10.5, 'center');
+  text(ctx, '700 nm', zx1, zy + zh + 11, COL.dim, 10.5, 'center');
+  text(ctx, 'one octave — all human color lives here', (zx0 + zx1) / 2, zy + zh + 11, COL.dim, 10.5, 'center');
+});
+
+/* ================= CH1 — thin lens ================= */
+const lnFig = fig('lnCan', 0.46, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const doF = +$('lnO').value;                         // object distance in units of f
+  const f = o.w * 0.14;                                 // f in px
+  const cx = o.w * 0.52, cy = o.h * 0.55;               // lens position, axis
+  // axis + lens
+  lineAt(ctx, 10, cy, o.w - 10, cy, COL.axis, 1);
+  ctx.strokeStyle = COL.med; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(cx, cy - o.h * 0.34); ctx.lineTo(cx, cy + o.h * 0.34); ctx.stroke();
+  for(const s of [-1, 1]){
+    ctx.beginPath();
+    ctx.moveTo(cx - 7, cy + s * (o.h * 0.34 - 9)); ctx.lineTo(cx, cy + s * o.h * 0.34); ctx.lineTo(cx + 7, cy + s * (o.h * 0.34 - 9));
+    ctx.stroke();
+  }
+  // focal points
+  dot(ctx, cx - f, cy, 3, COL.ghost); text(ctx, 'F', cx - f, cy + 14, COL.ghost, 11, 'center');
+  dot(ctx, cx + f, cy, 3, COL.ghost); text(ctx, 'F′', cx + f, cy + 14, COL.ghost, 11, 'center');
+  // object
+  const dox = doF * f;
+  const ox = cx - dox, ohh = o.h * 0.17;
+  arrow(ctx, ox, cy, ox, cy - ohh, COL.plus, 3);
+  text(ctx, 'object', ox, cy + 16, COL.plus, 11.5, 'center', true);
+  // image: 1/di = 1/f - 1/do
+  const di = 1 / (1 / f - 1 / dox);
+  const m = -di / dox;
+  const ix = cx + di, ihh = ohh * m;
+  // rays: 1) parallel then through F'; 2) through center; 3) through F then parallel
+  function ray(pts, col){
+    ctx.strokeStyle = col; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(pts[0], pts[1]);
+    for(let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+    ctx.stroke();
+  }
+  const tipY = cy - ohh;
+  const imgY = cy + ihh;                                // note m<0 → below axis for real image
+  if(di > 0){
+    // real image
+    const ext = Math.min(o.w - 12, ix + 40);
+    // ray 1: parallel → refract toward F'
+    const s1 = (imgY - tipY) / (ix - cx);
+    ray([ox, tipY, cx, tipY, ix, imgY, ext, imgY + s1 * (ext - ix)], 'rgba(255,201,77,.8)');
+    // ray 2: center, straight
+    const s2 = (cy - tipY) / (cx - ox);
+    ray([ox, tipY, ix, tipY + s2 * (ix - ox), ext, tipY + s2 * (ext - ox)], 'rgba(91,200,245,.8)');
+    // ray 3: through F, exits parallel
+    const yAtLens = tipY + ((cy - tipY) / (cx - f - ox)) * (cx - ox);
+    ray([ox, tipY, cx, yAtLens, ext, yAtLens], 'rgba(126,224,163,.8)');
+    arrow(ctx, ix, cy, ix, imgY, COL.e, 3);
+    text(ctx, 'image (inverted, real)', ix, imgY + (ihh > 0 ? 16 : -14), COL.e, 11.5, 'center', true);
+    $('lnRead').innerHTML = 'd_o = <b>' + fmt(doF, 2) + ' f</b> → d_i = <b>' + fmt(di / f, 2) +
+      ' f</b> · magnification m = −d_i/d_o = <b>' + fmt(m, 2) + '</b> (inverted)';
+  } else {
+    // virtual image: rays diverge, extensions meet at ix (left side)
+    const s2 = (cy - tipY) / (cx - ox);
+    ray([ox, tipY, o.w - 14, tipY + s2 * (o.w - 14 - ox)], 'rgba(91,200,245,.8)');
+    const s1 = (imgY - tipY) / (ix - cx);
+    ray([ox, tipY, cx, tipY, o.w - 14, tipY + s1 * (o.w - 14 - cx)], 'rgba(255,201,77,.8)');
+    // extensions
+    ctx.setLineDash([4, 4]);
+    ray([cx, tipY, ix, imgY], 'rgba(255,201,77,.4)');
+    ray([ox, tipY, ix, imgY], 'rgba(91,200,245,.4)');
+    ctx.setLineDash([]);
+    arrow(ctx, ix, cy, ix, imgY, 'rgba(255,201,77,.55)', 3);
+    text(ctx, 'virtual image — upright, magnified', ix, imgY - 14, COL.e, 11.5, 'center', true);
+    $('lnRead').innerHTML = 'd_o = <b>' + fmt(doF, 2) + ' f</b> &lt; f → d_i = <b>' + fmt(di / f, 2) +
+      ' f</b> (virtual, same side) · m = <b>+' + fmt(-m, 2) + '</b> — a magnifying glass';
+  }
+});
+$('lnO').addEventListener('input', () => { $('lnOO').value = fmt(+$('lnO').value, 2) + ' f'; lnFig.draw(); });
+
+/* ================= CH2 — single slit ================= */
+const dfFig = fig('dfCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const aL = +$('dfA').value;                     // slit width in λ
+  const sx = o.w * 0.22, cy = o.h / 2;
+  const gap = 6 + aL * 2.2;
+  lineAt(ctx, sx, 10, sx, cy - gap / 2, COL.text, 3);
+  lineAt(ctx, sx, cy + gap / 2, sx, o.h - 10, COL.text, 3);
+  // pattern on right: I(θ) drawn vs y (θ small-angle)
+  const scx = o.w * 0.78;
+  const thMax = 0.55;                              // radians shown
+  for(let py = 10; py < o.h - 10; py++){
+    const th = (py - cy) / (o.h / 2 - 10) * thMax;
+    const x = Math.PI * aL * Math.sin(th);
+    const I = x === 0 ? 1 : Math.pow(Math.sin(x) / x, 2);
+    ctx.fillStyle = 'rgba(255,201,77,' + (I * 0.9) + ')';
+    ctx.fillRect(scx, py, 12, 1);
+  }
+  ctx.strokeStyle = COL.axis; ctx.strokeRect(scx, 10, 12, o.h - 20);
+  // intensity curve
+  ctx.strokeStyle = COL.flow; ctx.lineWidth = 1.8; ctx.beginPath();
+  for(let py = 10; py < o.h - 10; py += 2){
+    const th = (py - cy) / (o.h / 2 - 10) * thMax;
+    const x = Math.PI * aL * Math.sin(th);
+    const I = x === 0 ? 1 : Math.pow(Math.sin(x) / x, 2);
+    const px = scx + 18 + I * 60;
+    if(py === 10) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  // fan lines from slit to first null: sinθ = 1/aL
+  const s1 = Math.min(0.98, 1 / aL);
+  const th1 = Math.asin(s1);
+  for(const sgn of [1, -1]){
+    lineAt(ctx, sx, cy, scx, cy + sgn * Math.tan(th1) / Math.tan(thMax) * (o.h / 2 - 10) * (thMax / Math.atan(thMax)), 'rgba(126,224,163,.4)', 1.2, [4, 4]);
+  }
+  text(ctx, 'slit a = ' + fmt(aL, 1) + ' λ', sx - 6, 20, COL.flow, 11.5, 'right');
+  text(ctx, 'central fan to first dark: sinθ = λ/a', o.w * 0.45, o.h - 16, COL.dim, 11);
+  $('dfRead').innerHTML = 'a = <b>' + fmt(aL, 1) + ' λ</b> → first null at θ = asin(λ/a) = <b>' +
+    fmt(th1 * 180 / Math.PI, 1) + '°</b> — narrower slit, wider fan';
+});
+$('dfA').addEventListener('input', () => { $('dfAO').value = fmt(+$('dfA').value, 1) + ' λ'; dfFig.draw(); });
+
+/* ================= CH3 — Gaussian beam ================= */
+const gbFig = fig('gbCan', 0.38, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const w0 = +$('gbW').value;                       // mm
+  const lam = 532e-9;
+  const zR = Math.PI * (w0 * 1e-3) ** 2 / lam;       // meters
+  const cy = o.h / 2, cx = o.w * 0.5;
+  const zSpanM = 6;                                  // show ±3 m
+  const Xz = z => cx + z / (zSpanM / 2) * (o.w / 2 - 20);
+  const wPx = wmm => wmm * (o.h * 0.3) / 1.8;        // 1.8mm → 30% height
+  // beam envelope
+  ctx.fillStyle = 'rgba(255,127,178,.14)';
+  ctx.strokeStyle = COL.force; ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  for(let px = 20; px <= o.w - 20; px += 3){
+    const z = (px - cx) / (o.w / 2 - 20) * (zSpanM / 2);
+    const wz = w0 * Math.sqrt(1 + (z / zR) ** 2);
+    const y = cy - wPx(wz);
+    if(px === 20) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+  }
+  for(let px = o.w - 20; px >= 20; px -= 3){
+    const z = (px - cx) / (o.w / 2 - 20) * (zSpanM / 2);
+    const wz = w0 * Math.sqrt(1 + (z / zR) ** 2);
+    ctx.lineTo(px, cy + wPx(wz));
+  }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  lineAt(ctx, 20, cy, o.w - 20, cy, COL.grid, 1);
+  // Rayleigh range markers
+  if(zR < zSpanM / 2){
+    for(const s of [-1, 1]){
+      lineAt(ctx, Xz(s * zR), cy - o.h * 0.3, Xz(s * zR), cy + o.h * 0.3, 'rgba(126,224,163,.4)', 1.2, [4, 4]);
+    }
+    text(ctx, '±z_R', Xz(zR), cy + o.h * 0.3 + 12, COL.flow, 11, 'center');
+  }
+  text(ctx, 'waist w₀ = ' + fmt(w0, 2) + ' mm', cx, cy - wPx(w0) - 12, COL.force, 11.5, 'center', true);
+  text(ctx, '−3 m', 24, o.h - 12, COL.dim, 10.5);
+  text(ctx, '+3 m', o.w - 24, o.h - 12, COL.dim, 10.5, 'right');
+  const div = lam / (Math.PI * w0 * 1e-3) * 1000;    // mrad
+  $('gbRead').innerHTML = 'green laser (532 nm), w₀ = <b>' + fmt(w0, 2) + ' mm</b> → z_R = πw₀²/λ = <b>' +
+    fmt(zR, 2) + ' m</b> · far-field divergence θ = λ/πw₀ = <b>' + fmt(div, 2) + ' mrad</b> (' +
+    fmt(div, 1) + ' m per km)';
+});
+$('gbW').addEventListener('input', () => { $('gbWO').value = fmt(+$('gbW').value, 2) + ' mm'; gbFig.draw(); });
+
+/* ================= CH4 — fiber ================= */
+const N1 = 1.48, N2 = 1.46;
+const fbFig = fig('fbCan', 0.36, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const angDeg = +$('fbA').value;
+  const cy = o.h / 2;
+  const coreH = o.h * 0.3, cladH = o.h * 0.62;
+  const fx0 = o.w * 0.22;
+  // cladding + core
+  ctx.fillStyle = 'rgba(143,163,200,.12)';
+  ctx.fillRect(fx0, cy - cladH / 2, o.w - fx0 - 10, cladH);
+  ctx.fillStyle = 'rgba(195,155,255,.16)';
+  ctx.fillRect(fx0, cy - coreH / 2, o.w - fx0 - 10, coreH);
+  lineAt(ctx, fx0, cy - coreH / 2, o.w - 10, cy - coreH / 2, COL.med, 1.4);
+  lineAt(ctx, fx0, cy + coreH / 2, o.w - 10, cy + coreH / 2, COL.med, 1.4);
+  text(ctx, 'core n₁ = 1.48', o.w - 16, cy - coreH / 2 + 12, COL.med, 10.5, 'right');
+  text(ctx, 'cladding n₂ = 1.46', o.w - 16, cy - cladH / 2 + 12, COL.minus, 10.5, 'right');
+  // entry ray from air
+  const thAir = angDeg * Math.PI / 180;
+  const thCore = Math.asin(Math.sin(thAir) / N1);      // inside angle from axis
+  const NA = Math.sqrt(N1 * N1 - N2 * N2);
+  const thMax = Math.asin(NA);
+  const guided = Math.sin(thAir) < NA;
+  arrow(ctx, fx0 - 90 * Math.cos(thAir), cy - 90 * Math.sin(thAir), fx0 - 4, cy, COL.e, 2.2);
+  // ray inside: zigzag between core walls
+  ctx.strokeStyle = guided ? COL.e : 'rgba(255,127,178,.9)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(fx0, cy);
+  if(thCore > 1e-4){
+    const run = (coreH / 2) / Math.tan(thCore);
+    let x = fx0, y = cy, dir = -1;
+    // first leg to wall
+    let firstRun = run;
+    x += firstRun; ctx.lineTo(x, cy - coreH / 2);
+    y = cy - coreH / 2;
+    if(guided){
+      let yCur = cy - coreH / 2;
+      while(x < o.w - 12){
+        const x2 = x + 2 * run, ny = dir < 0 ? cy + coreH / 2 : cy - coreH / 2;
+        if(x2 > o.w - 12){
+          const frac = (o.w - 12 - x) / (2 * run);
+          ctx.lineTo(o.w - 12, yCur + (ny - yCur) * frac);
+        } else ctx.lineTo(x2, ny);
+        x = x2; yCur = ny; dir = -dir;
+      }
+      ctx.stroke();
+    } else {
+      ctx.stroke();
+      // leaks into cladding
+      ctx.strokeStyle = 'rgba(255,127,178,.7)'; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(x, cy - coreH / 2);
+      ctx.lineTo(x + 130, cy - coreH / 2 - 60);
+      ctx.stroke(); ctx.setLineDash([]);
+      text(ctx, 'leaks — angle too steep for TIR', x + 8, cy - coreH / 2 - 30, COL.force, 11.5, 'left', true);
+    }
+  } else { ctx.lineTo(o.w - 12, cy); ctx.stroke(); }
+  text(ctx, 'entry ' + fmt(angDeg, 1) + '° from axis', fx0 - 70, cy + 40, COL.e, 11.5, 'center');
+  $('fbRead').innerHTML = 'NA = √(n₁²−n₂²) = <b>' + fmt(NA, 3) + '</b> → acceptance half-angle = <b>' +
+    fmt(thMax * 180 / Math.PI, 1) + '°</b> · this ray (' + fmt(angDeg, 1) + '°) is ' +
+    (guided ? '<b style="color:#7ee0a3">guided ✓</b>' : '<b style="color:#ff7fb2">lost ✗</b>');
+});
+$('fbA').addEventListener('input', () => { $('fbAO').value = fmt(+$('fbA').value, 1) + '°'; fbFig.draw(); });
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

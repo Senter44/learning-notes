@@ -1,0 +1,168 @@
+<%- include('partials/head', { title: 'SAML vs OIDC' }) %>
+<%- include('partials/nav', { active: 'comparison' }) %>
+
+<main class="main-content">
+  <div class="page-header">
+    <h1>&#128200; SAML 2.0 vs OpenID Connect</h1>
+    <span class="badge badge-info">Reference</span>
+  </div>
+
+  <!-- Comparison Table -->
+  <section class="card">
+    <h2>Side-by-Side Comparison</h2>
+    <div class="table-wrapper">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th class="saml-col">SAML 2.0</th>
+            <th class="oidc-col">OpenID Connect</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Year introduced</td><td>2005</td><td>2014</td></tr>
+          <tr><td>Token format</td><td>XML Assertion</td><td>JSON / JWT (ID Token)</td></tr>
+          <tr><td>Transport</td><td>HTTP POST (form submit)</td><td>HTTP redirect + JSON API</td></tr>
+          <tr><td>Mobile friendly</td><td>&#10060; Difficult (XML + form posts)</td><td>&#10004; Easy (redirect + JSON)</td></tr>
+          <tr><td>API friendly</td><td>&#10060; No (XML parsing required)</td><td>&#10004; Yes (JWT, JSON)</td></tr>
+          <tr><td>Token size</td><td>Large (verbose XML)</td><td>Small (compact JWT)</td></tr>
+          <tr><td>Complexity</td><td>High (XML schemas, certificates)</td><td>Medium (OAuth2 + JWT)</td></tr>
+          <tr><td>Enterprise adoption</td><td>Very High (legacy systems)</td><td>High (modern systems)</td></tr>
+          <tr><td>Built on</td><td>OASIS standard (standalone)</td><td>OAuth 2.0</td></tr>
+          <tr><td>Typical use case</td><td>Enterprise SSO, HR systems, legacy apps</td><td>Modern web apps, SPAs, mobile</td></tr>
+          <tr><td>Provider examples</td><td>Active Directory FS, Okta, OneLogin</td><td>Google, Auth0, Okta, Azure AD B2C</td></tr>
+          <tr><td>Signing</td><td>XML Signature (RSA)</td><td>JWT Signature (RS256 or HS256)</td></tr>
+          <tr><td>Discovery</td><td>Metadata XML file</td><td>/.well-known/openid-configuration</td></tr>
+          <tr><td>Logout</td><td>Single Logout (SLO) via SOAP/redirect</td><td>RP-Initiated Logout (draft spec)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SAML Flow -->
+  <section class="card">
+    <h2>SAML 2.0 — SP-Initiated Flow</h2>
+    <pre class="code-block flow-diagram">User          Browser          Your App (SP)        IdP (e.g. ADFS)
+ │               │                   │                      │
+ │ Visit app     │                   │                      │
+ │──────────────▶│                   │                      │
+ │               │ GET /protected    │                      │
+ │               │──────────────────▶│                      │
+ │               │                   │  Not authenticated   │
+ │               │                   │  Generate SAMLRequest│
+ │               │                   │  (signed XML, base64)│
+ │               │ Redirect to IdP   │                      │
+ │               │◀──────────────────│                      │
+ │               │                   │                      │
+ │               │ GET /sso/saml?SAMLRequest=...            │
+ │               │──────────────────────────────────────────▶│
+ │               │                   │     Login page       │
+ │               │◀──────────────────────────────────────────│
+ │ Enter         │                   │                      │
+ │ credentials   │                   │                      │
+ │──────────────────────────────────────────────────────────▶│
+ │               │                   │  POST to SP          │
+ │               │                   │  (SAMLResponse:      │
+ │               │◀──────────────────────────────────────────│
+ │               │                   │   signed XML          │
+ │               │                   │   assertion)          │
+ │               │ POST /saml/acs    │                      │
+ │               │──────────────────▶│                      │
+ │               │                   │ Validate XML signature│
+ │               │                   │ Extract user claims  │
+ │               │ Set session cookie│                      │
+ │               │◀──────────────────│                      │
+ │               │ Redirect /app     │                      │
+ │               │◀──────────────────│                      │</pre>
+
+    <div class="info-box tip">
+      &#128161; The SAMLResponse is a <strong>signed XML document</strong> posted directly from the browser
+      to your application. The browser acts as a "mailman" — it doesn't understand the XML, just delivers it.
+    </div>
+  </section>
+
+  <!-- OIDC Flow -->
+  <section class="card">
+    <h2>OpenID Connect — Authorization Code Flow</h2>
+    <pre class="code-block flow-diagram">User          Browser          Your App             IdP (e.g. Google)
+ │               │                 │                      │
+ │ Click Login   │                 │                      │
+ │──────────────▶│ GET /auth/login │                      │
+ │               │────────────────▶│                      │
+ │               │                 │ Redirect to IdP      │
+ │               │◀────────────────│ ?response_type=code  │
+ │               │                 │ &scope=openid email  │
+ │               │                 │ &state=random        │
+ │               │ GET /authorize?...                     │
+ │               │──────────────────────────────────────▶│
+ │ Login + consent               │     Login page        │
+ │──────────────────────────────────────────────────────▶│
+ │               │                 │                      │
+ │               │ GET /callback?code=abc&state=random    │
+ │               │◀──────────────────────────────────────│
+ │               │ GET /callback   │                      │
+ │               │────────────────▶│                      │
+ │               │                 │ POST /token          │
+ │               │                 │  (code + secret)     │
+ │               │                 │─────────────────────▶│
+ │               │                 │  {                   │
+ │               │                 │    access_token,     │
+ │               │                 │    id_token (JWT),   │
+ │               │                 │    refresh_token     │
+ │               │                 │  }                   │
+ │               │                 │◀─────────────────────│
+ │               │                 │ Verify id_token JWT  │
+ │               │                 │ Extract: sub, email  │
+ │               │ Set session     │                      │
+ │               │◀────────────────│                      │</pre>
+
+    <div class="info-box tip">
+      &#128161; The key difference from SAML: the token exchange happens <strong>server-to-server</strong>
+      via a direct HTTP POST. The browser never touches the actual tokens — only the short-lived code.
+    </div>
+  </section>
+
+  <!-- When to use what -->
+  <section class="card">
+    <h2>When to Use What</h2>
+    <div class="use-case-grid">
+      <div class="use-case-card">
+        <h4>&#127970; Use SAML when...</h4>
+        <ul>
+          <li>Integrating with enterprise systems (SAP, Salesforce, etc.)</li>
+          <li>Your IT department mandates SAML</li>
+          <li>Working with legacy identity providers (Active Directory)</li>
+          <li>You need strong enterprise compliance requirements</li>
+        </ul>
+      </div>
+      <div class="use-case-card">
+        <h4>&#128421;&#65039; Use OIDC when...</h4>
+        <ul>
+          <li>Building modern web apps, SPAs, or mobile apps</li>
+          <li>"Login with Google/GitHub/Apple"</li>
+          <li>You need API access alongside authentication</li>
+          <li>Starting a new project — prefer OIDC by default</li>
+        </ul>
+      </div>
+      <div class="use-case-card">
+        <h4>&#128101; Use Session Auth when...</h4>
+        <ul>
+          <li>Traditional server-rendered web app</li>
+          <li>You need instant session revocation</li>
+          <li>Same-domain only, no public API</li>
+        </ul>
+      </div>
+      <div class="use-case-card">
+        <h4>&#128196; Use JWT/Bearer when...</h4>
+        <ul>
+          <li>REST API with multiple clients</li>
+          <li>Microservices (stateless verification)</li>
+          <li>Cross-domain authentication</li>
+          <li>Mobile apps</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/foot') %>

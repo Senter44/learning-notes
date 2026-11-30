@@ -1,0 +1,215 @@
+<%- include('partials/head', { title: 'Session Auth' }) %>
+<%- include('partials/nav', { active: 'session' }) %>
+
+<main class="main-content">
+  <div class="page-header">
+    <h1>&#127860; Session Authentication</h1>
+    <span class="badge badge-token">Cookie + Server State</span>
+  </div>
+
+  <!-- How it works -->
+  <section class="card explain-card">
+    <h2>How It Works</h2>
+    <div class="flow-steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">Login: server validates credentials, creates a session entry</div>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">Server sets <code>Set-Cookie: connect.sid=&lt;id&gt;</code></div>
+      </div>
+      <div class="arrow">&#8594;</div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">Browser auto-sends cookie; server looks up session by ID</div>
+      </div>
+    </div>
+
+    <div class="info-box tip">
+      &#128161; <strong>Key difference from JWT:</strong> The cookie only holds a random ID.
+      The actual user data lives on the <strong>server</strong>. This means you CAN invalidate sessions
+      instantly (just delete the server-side entry). With JWTs, you can't revoke a token until it expires.
+    </div>
+
+    <pre class="code-block">// Server stores:  sessions["abc123"] = { user: { username: 'alice', role: 'admin' } }
+// Cookie stores:  connect.sid=abc123   ← just an ID, no user data
+
+// On each request:
+// 1. Browser sends: Cookie: connect.sid=abc123
+// 2. Server looks up sessions["abc123"]
+// 3. Finds user data → request is authenticated</pre>
+  </section>
+
+  <!-- Session state display -->
+  <section class="card">
+    <h2>Current Session State</h2>
+    <div id="session-state" class="session-state-box">
+      <div class="session-indicator idle">&#128308; Checking...</div>
+    </div>
+    <button id="btn-check-session" class="btn-outline" style="margin-top:0.75rem">Check Session</button>
+  </section>
+
+  <!-- Login -->
+  <section class="card demo-card" id="login-section">
+    <h2>&#128274; Login</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Username</label>
+        <input id="username" type="text" value="alice" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="password" type="password" value="password123" />
+      </div>
+      <button id="btn-login" class="btn-primary">Login</button>
+    </div>
+    <div id="login-result" class="result-box hidden"></div>
+  </section>
+
+  <!-- After login actions -->
+  <section class="card demo-card">
+    <h2>&#128100; Authenticated Actions</h2>
+    <p>After logging in, these requests succeed using only the session cookie — no password needed.</p>
+    <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:0.75rem">
+      <button id="btn-me" class="btn-secondary">Check /session/api/me</button>
+      <button id="btn-logout" class="btn-danger">Logout</button>
+    </div>
+    <div id="action-result" class="result-box hidden" style="margin-top:1rem"></div>
+  </section>
+
+  <!-- Inspector -->
+  <section class="card inspector-card">
+    <h2>&#128269; HTTP Inspector — Watch the Cookie!</h2>
+    <div class="inspector-grid">
+      <div class="inspector-pane">
+        <div class="pane-label">REQUEST</div>
+        <pre id="req-display" class="inspector-pre">Click "Login" to see the Set-Cookie header</pre>
+      </div>
+      <div class="inspector-pane">
+        <div class="pane-label">RESPONSE</div>
+        <pre id="res-display" class="inspector-pre"></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const reqDisplay  = document.getElementById('req-display');
+const resDisplay  = document.getElementById('res-display');
+const sessionState = document.getElementById('session-state');
+
+function showResult(elementId, data) {
+  const el = document.getElementById(elementId);
+  el.className = data.ok ? 'result-box success' : 'result-box error';
+  el.innerHTML = data.ok
+    ? `&#10003; ${data.message || JSON.stringify(data)}`
+    : `&#10007; ${data.error || JSON.stringify(data)}<br><small>${data.hint || ''}</small>`;
+  el.classList.remove('hidden');
+}
+
+function updateInspector(method, url, requestHeaders, resStatus, resStatusText, resHeaders, resBody) {
+  const reqLines = [`${method} ${url} HTTP/1.1`, `Host: localhost:3002`];
+  for (const [k, v] of Object.entries(requestHeaders)) reqLines.push(`${k}: ${v}`);
+  reqLines.push('', '// Browser automatically includes cookies from previous responses!');
+  reqDisplay.textContent = reqLines.join('\n');
+
+  const resLines = [`HTTP/1.1 ${resStatus} ${resStatusText}`];
+  resHeaders.forEach((v, k) => resLines.push(`${k}: ${v}`));
+  resLines.push('', JSON.stringify(resBody, null, 2));
+  resDisplay.textContent = resLines.join('\n');
+}
+
+async function checkSession() {
+  const res  = await fetch('/session/api/me');
+  const data = await res.json();
+
+  if (data.ok) {
+    sessionState.innerHTML = `
+      <div class="session-indicator active">&#128994; Active Session</div>
+      <div class="session-details">
+        <span>User: <strong>${data.user.name}</strong></span>
+        <span>Role: <code>${data.user.role}</code></span>
+        <span>Session ID: <code>${data.sessionId.slice(0,12)}...</code></span>
+        <span>Login: ${new Date(data.user.loginAt).toLocaleTimeString()}</span>
+      </div>`;
+  } else {
+    sessionState.innerHTML = `<div class="session-indicator idle">&#128308; No Active Session</div>`;
+  }
+}
+
+checkSession();
+
+document.getElementById('btn-check-session').addEventListener('click', checkSession);
+
+// Login
+document.getElementById('btn-login').addEventListener('click', async () => {
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+
+  reqDisplay.textContent = [
+    `POST /session/api/login HTTP/1.1`,
+    `Host: localhost:3002`,
+    `Content-Type: application/json`,
+    ``,
+    JSON.stringify({ username, password: '***' }, null, 2),
+  ].join('\n');
+
+  const res  = await fetch('/session/api/login', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ username, password }),
+  });
+  const data = await res.json();
+
+  const resLines = [`HTTP/1.1 ${res.status} ${res.statusText}`];
+  res.headers.forEach((v, k) => resLines.push(`${k}: ${v}`));
+  resLines.push('', JSON.stringify(data, null, 2));
+  resDisplay.textContent = resLines.join('\n');
+
+  showResult('login-result', {
+    ok:      data.ok,
+    message: data.ok ? `Session created! Session ID starts with: ${data.sessionId?.slice(0,12)}...` : null,
+    error:   data.error,
+    hint:    data.hint,
+  });
+
+  if (data.ok) checkSession();
+});
+
+// Check /me
+document.getElementById('btn-me').addEventListener('click', async () => {
+  const res  = await fetch('/session/api/me');
+  const data = await res.json();
+  updateInspector('GET', '/session/api/me', {}, res.status, res.statusText, res.headers, data);
+  showResult('action-result', {
+    ok:      data.ok,
+    message: data.ok ? `Identified as ${data.user?.name} — no password sent, just the cookie!` : null,
+    error:   data.error,
+    hint:    data.hint,
+  });
+});
+
+// Logout
+document.getElementById('btn-logout').addEventListener('click', async () => {
+  const res  = await fetch('/session/api/logout', { method: 'POST' });
+  const data = await res.json();
+
+  const resLines = [`HTTP/1.1 ${res.status} ${res.statusText}`];
+  res.headers.forEach((v, k) => resLines.push(`${k}: ${v}`));
+  resLines.push('', JSON.stringify(data, null, 2));
+  reqDisplay.textContent = `POST /session/api/logout HTTP/1.1\nHost: localhost:3002\nCookie: (browser sends connect.sid automatically)`;
+  resDisplay.textContent = resLines.join('\n');
+
+  showResult('action-result', {
+    ok:      data.ok,
+    message: data.ok ? 'Session destroyed! The connect.sid cookie is now invalid.' : null,
+    error:   data.error,
+  });
+
+  if (data.ok) checkSession();
+});
+</script>
+
+<%- include('partials/foot') %>

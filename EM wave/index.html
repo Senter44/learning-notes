@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The EM wave path — hub</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --efield:#ffc94d; --bfield:#5bc8f5; --plus:#ffa06e; --minus:#8fa3c8;
+    --flow:#7ee0a3; --med:#c39bff; --force:#ff7fb2;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  .hero-head{padding:52px 0 8px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(24px,3.6vw,34px); line-height:1.15; margin:44px 0 8px}
+  .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:66ch}
+  .sub b{color:var(--text)}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:12px; border:1px solid var(--line)}
+  .banner{margin-top:22px}
+  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:12px}
+  .legend span::before{content:"●"; margin-right:6px}
+  .lg-e::before{color:var(--efield)} .lg-b::before{color:var(--bfield)} .lg-flow::before{color:var(--flow)}
+  .stages{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px}
+  @media (max-width:800px){ .stages{grid-template-columns:1fr} }
+  a.stage{display:block; background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:16px 18px; text-decoration:none; color:var(--text); position:relative; overflow:hidden;
+      transition:border-color .15s}
+  a.stage:hover, a.stage:focus-visible{border-color:rgba(140,180,255,.45)}
+  a.stage .num{position:absolute; top:2px; right:10px; font-family:var(--serif);
+      font-size:54px; color:rgba(160,180,230,.10); line-height:1}
+  a.stage h3{font-size:16px; font-weight:600; margin-bottom:4px}
+  a.stage h3 .tag{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); display:block; margin-bottom:3px}
+  a.stage p{font-size:13px; color:var(--dim); max-width:52ch}
+  a.stage .stars{color:var(--efield); font-size:12px; margin-left:6px}
+  .routebox{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-top:18px}
+  .routebox p{font-size:14px; color:var(--dim); max-width:76ch}
+  .routebox p b{color:var(--text)}
+  .routebox ol{margin:10px 0 0 22px; font-size:14px; color:var(--dim)}
+  .routebox ol li{margin-bottom:6px}
+  .routebox ol b{color:var(--text)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .footer{margin-top:60px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .footer a{color:var(--dim)}
+  .conv{display:flex; gap:8px 22px; flex-wrap:wrap; font-size:13px; color:var(--dim); margin-top:14px}
+  .conv span b{color:var(--text)}
+</style>
+</head>
+<body>
+<main>
+
+<header class="hero-head">
+  <div class="kicker">A visual field guide · 11 interactive pages</div>
+  <h1>The EM wave path:<br>from pith balls to photons</h1>
+  <p class="sub">Following the ChatGPT roadmap, stages 3–13: static fields → Maxwell's four rules →
+  <b>the wave equation</b> → what waves do when they meet matter, wires, pipes, antennas, lenses,
+  computers — and finally single photons. Every page is self-contained, offline, and playable.</p>
+</header>
+
+<div class="banner">
+  <canvas id="bnCan" aria-label="An animated electromagnetic wave: perpendicular E and B fields travelling together" role="img"></canvas>
+  <div class="legend" aria-hidden="true">
+    <span class="lg-e">E field</span><span class="lg-b">B field</span><span class="lg-flow">propagation</span>
+  </div>
+</div>
+
+<h2>The stages</h2>
+<div class="stages">
+  <a class="stage" href="stage03-electrostatics.html"><span class="num">3</span>
+    <h3><span class="tag">statics · part 1</span>Electrostatics</h3>
+    <p>Fields as arrows in space · Coulomb's 1/r² · superposition · potential landscapes · Gauss's flux-counting · capacitors &amp; dielectrics.</p></a>
+  <a class="stage" href="stage04-magnetostatics.html"><span class="num">4</span>
+    <h3><span class="tag">statics · part 2</span>Magnetostatics</h3>
+    <p>The Lorentz sideways force · fields that circle currents (Biot–Savart) · Ampère's loop-counting · why parallel currents attract · solenoids &amp; inductance.</p></a>
+  <a class="stage" href="stage05-maxwell.html"><span class="num">5</span>
+    <h3><span class="tag">the heart</span>Maxwell's equations <span class="stars">⭐⭐⭐⭐⭐</span></h3>
+    <p>All four laws as pictures — pour vs swirl · Faraday's live flux movie · the displacement-current fix · integral ⟷ differential dictionary.</p></a>
+  <a class="stage" href="stage06-em-waves.html"><span class="num">6</span>
+    <h3><span class="tag">the payoff</span>Electromagnetic waves</h3>
+    <p>Derive ∇²E = μ₀ε₀∂²E/∂t² in three moves · c falls out of two constants · v = fλ · plane/spherical waves · phase vs group velocity · polarization · 377 Ω.</p></a>
+  <a class="stage" href="stage07-propagation.html"><span class="num">7</span>
+    <h3><span class="tag">waves meet matter</span>Wave propagation</h3>
+    <p>Snell's law &amp; total internal reflection, live · the marching-band picture · Brewster's angle · skin depth in conductors · the plasma cutoff (ionosphere radio).</p></a>
+  <a class="stage" href="stage08-transmission-lines.html"><span class="num">8</span>
+    <h3><span class="tag">waves on wires</span>Transmission lines</h3>
+    <p>The telegraph LC ladder · Z₀ = √(L/C) · reflection coefficient Γ · standing waves &amp; VSWR · the Smith chart, playable.</p></a>
+  <a class="stage" href="stage09-waveguides.html"><span class="num">9</span>
+    <h3><span class="tag">waves in pipes</span>Waveguides</h3>
+    <p>Modes as bouncing waves · TE₁₀ and the mode zoo · cutoff frequency (why the microwave door works) · the ω–β dispersion diagram.</p></a>
+  <a class="stage" href="stage10-antennas.html"><span class="num">10</span>
+    <h3><span class="tag">waves set free</span>Antenna theory</h3>
+    <p>Kinked field lines from shaken charge · the dipole donut with live directivity · λ/2 resonance &amp; 73 Ω · loops · the Friis link budget.</p></a>
+  <a class="stage" href="stage11-optics.html"><span class="num">11</span>
+    <h3><span class="tag">waves at 500 THz</span>Optics</h3>
+    <p>Double-slit fringes in real color · thin lenses (real &amp; virtual images) · diffraction's resolution tax · Gaussian laser beams · fiber's acceptance cone.</p></a>
+  <a class="stage" href="stage12-computational.html"><span class="num">12</span>
+    <h3><span class="tag">waves in silicon</span>Computational EM</h3>
+    <p>A <b>live FDTD Maxwell solver</b> in your browser · mesh resolution honesty · the method zoo (FDTD/FEM/MoM/BEM) · Green's functions as phasor chains.</p></a>
+  <a class="stage" href="stage13-qed.html"><span class="num">13</span>
+    <h3><span class="tag">optional outlook</span>Quantum electrodynamics</h3>
+    <p>The double slit one photon at a time · photoelectric threshold · E = hf across the dial · the mode ladder &amp; vacuum hum · 12-digit QED.</p></a>
+  <a class="stage" href="../infographics/fourier.html"><span class="num">✦</span>
+    <h3><span class="tag">siblings · earlier journeys</span>Fourier · Laplace · Stochastic</h3>
+    <p>The earlier field guides live in docs/infographics/ — Fourier's winding machine, Laplace's pole mountains, and the stochastic calculus primer. Same house style.</p></a>
+</div>
+
+<h2>How to walk it</h2>
+<div class="routebox">
+  <p><b>Prerequisites</b> (the roadmap's stages 1–2, not built as pages): comfortable calculus, vectors,
+  and ideally the <a href="../infographics/fourier.html" style="color:var(--bfield)">Fourier</a> /
+  <a href="../infographics/laplace.html" style="color:var(--med)">Laplace</a> pages — waves and transforms
+  keep resurfacing here.</p>
+  <ol>
+    <li><b>The spine (do in order):</b> 3 → 4 → 5 → 6. Statics builds the vocabulary, Maxwell welds it, stage 6 is the payoff. Don't skip 5.</li>
+    <li><b>Applications (any order after 6):</b> 7 (matter), 8 (cables), 9 (pipes), 10 (antennas), 11 (light). Each leans on 6 + one earlier idea, and says which.</li>
+    <li><b>Perspective (whenever):</b> 12 shows how real problems actually get solved; 13 is the optional "what is light, really" dessert.</li>
+  </ol>
+  <p style="margin-top:10px">Suite conventions: <b>same colors mean the same things on every page</b> —
+  yellow E, cyan B, orange charge/current, green propagation/energy, purple materials/impedance, pink force.
+  All numbers on all charts are computed live; 🎲/▶ buttons re-roll and replay.</p>
+  <div class="conv">
+    <span>built: <b>2026-07-11</b></span>
+    <span>source roadmap: <b>ChatGPT EM curriculum, stages 3–13</b></span>
+    <span><b>works offline</b> — every page self-contained</span>
+  </div>
+</div>
+
+<div class="footer">
+  <span class="pill"><a href="../infographics/fourier.html">Fourier</a></span>
+  <span class="pill"><a href="../infographics/laplace.html">Laplace</a></span>
+  <span class="pill"><a href="../infographics/stochastic.html">Stochastic calculus</a></span>
+  <p style="margin-top:10px">Built for the learning-workspace wiki · the EM wave path · start at
+  <a href="stage03-electrostatics.html">stage 3</a> or jump anywhere above.</p>
+</div>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const c = document.getElementById('bnCan');
+const ctx = c.getContext('2d');
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W = 0, H = 0;
+function size(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = c.clientWidth || 300; H = Math.max(140, Math.round(W * 0.24));
+  c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+  c.style.height = H + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw(tGlob);
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(size, 140); });
+let tGlob = reduced ? 0.9 : 0;
+function draw(t){
+  ctx.clearRect(0, 0, W, H);
+  const cx = 46, cy = H * 0.5;
+  const Sz = (W - 80) / 10, Sx = H * 0.34, Sy = H * 0.2;
+  function P(x, y, z){ return [cx + z * Sz + y * Sy * 0.62, cy - x * Sx + y * Sy * 0.5]; }
+  // axis
+  let p0 = P(0, 0, -0.2), p1 = P(0, 0, 10.3);
+  ctx.strokeStyle = 'rgba(126,224,163,.8)'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+  const k = TAU / 3.2, om = 2.0;
+  // E curve
+  ctx.strokeStyle = '#ffc94d'; ctx.lineWidth = 2; ctx.beginPath();
+  for(let i = 0; i <= 160; i++){
+    const z = 10 * i / 160, A = Math.cos(k * z - om * t);
+    const [sx, sy] = P(A, 0, z);
+    if(i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+  }
+  ctx.stroke();
+  // B curve
+  ctx.strokeStyle = '#5bc8f5'; ctx.lineWidth = 2; ctx.beginPath();
+  for(let i = 0; i <= 160; i++){
+    const z = 10 * i / 160, A = Math.cos(k * z - om * t);
+    const [sx, sy] = P(0, A, z);
+    if(i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+  }
+  ctx.stroke();
+  // arrows
+  for(let i = 0; i <= 24; i++){
+    const z = 10 * i / 24, A = Math.cos(k * z - om * t);
+    if(Math.abs(A) < 0.1) continue;
+    const o1 = P(0, 0, z), e1 = P(A, 0, z), b1 = P(0, A, z);
+    ctx.strokeStyle = 'rgba(255,201,77,.5)'; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(o1[0], o1[1]); ctx.lineTo(e1[0], e1[1]); ctx.stroke();
+    ctx.strokeStyle = 'rgba(91,200,245,.5)';
+    ctx.beginPath(); ctx.moveTo(o1[0], o1[1]); ctx.lineTo(b1[0], b1[1]); ctx.stroke();
+  }
+}
+function loop(ts){
+  if(!reduced){ tGlob = ts / 1000; draw(tGlob); }
+  requestAnimationFrame(loop);
+}
+size();
+if(!reduced) requestAnimationFrame(loop); else draw(tGlob);
+})();
+</script>
+</body>
+</html>

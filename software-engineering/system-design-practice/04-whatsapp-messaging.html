@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WhatsApp-like messaging · System Design in Practice</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --mem:#5bc8f5; --cpu:#ffc94d; --conc:#ff7fb2; --abs:#c39bff;
+    --net:#ffa06e; --ok:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono:Consolas, Menlo, "Courier New", monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:170px; accent-color:var(--cpu); cursor:pointer}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text)}
+  pre.code{font-family:var(--mono); font-size:12.6px; line-height:1.6; background:var(--panel2);
+      border:1px solid var(--line); border-radius:9px; padding:13px 15px; overflow-x:auto; color:#cdd8ee; margin-top:10px}
+  table{border-collapse:collapse; width:100%; font-size:13px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:6px 9px; text-align:center}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  td.l{text-align:left}
+  .tablewrap{overflow-x:auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ok)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+.viz{width:100%;display:block;background:var(--panel2);border-radius:9px;font-family:var(--sans)}
+.viz text{font-variant-numeric:tabular-nums}.viz .mono{font-family:var(--mono)}
+a{color:var(--mem)}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cpu);outline-offset:3px}.pill a{color:var(--dim)}
+section[id],header[id]{scroll-margin-top:50px}.figure p{max-width:86ch}section .lead + p{margin-top:10px}
+select,input[type=text]{font:inherit;color:var(--text);background:var(--ink);border:1px solid var(--slate);border-radius:6px;padding:5px 7px;max-width:100%}
+input[type=text]{width:13ch}.controls{gap:8px 14px}.ctl{flex-wrap:wrap}button:disabled{opacity:.55;cursor:default}
+ol.exercises{padding-left:1.5em;margin-top:8px;color:var(--dim);font-size:14.5px}ol.exercises li{padding:4px 0}
+code{font-family:var(--mono);font-size:.94em}pre code{font-size:inherit}.readout{font-variant-numeric:tabular-nums}.subhead{margin-top:26px}
+@media(max-width:540px){main{padding-left:14px;padding-right:14px}.figure{padding:10px}.ctl input[type=range]{width:114px}.ctl{gap:6px}.chapnum{font-size:64px}nav a{padding:5px 8px}}
+</style></head><body>
+<nav aria-label="Chapters"><div class="wrap"><a href="index.html"><b>Practice</b> hub</a><a href="03-booking-reservations.html">← Booking</a><a href="#transport"><b>1</b> Transport</a><a href="#delivery"><b>2</b> Delivery</a><a href="#writes"><b>3</b> Writes</a><a href="#controls"><b>4</b> Controls</a><a href="#recovery"><b>5</b> Recovery</a><a href="#keys"><b>6</b> Encryption</a><a href="#presence"><b>7</b> Presence</a><a href="#data-model"><b>8</b> Data model</a><a href="#cleanup"><b>9</b> Cleanup</a><a href="#regions"><b>10</b> Regions</a><a href="#recap">Recap</a><a href="index.html">Section hub →</a></div></nav>
+<main><header class="hero-head" id="top"><div class="kicker">System Design in Practice · page 4 of 4</div><h1>WhatsApp-like messaging:<br>what does a tick promise?</h1><p class="sub">Ada sends Ben a message on a train. Ben’s phone loses signal, his laptop stays online, and Ada closes the app. Follow the work that makes the ticks on her screen trustworthy.</p><div class="figure"><div class="fighead"><h3>A burst arrives faster than the writers can drain it</h3><span class="credit">capacity estimate</span></div><svg id="burstViz" class="viz" role="img" aria-label="Incoming message rate and storage capacity across a short traffic burst"></svg><div class="controls"><label class="ctl">Peak multiplier <input id="peak" type="range" min="1" max="5" step="1" value="3"><output id="peakVal" for="peak"></output></label><label class="ctl">Workers <input id="workers" type="range" min="2" max="12" step="1" value="4"><output id="workersVal" for="workers"></output></label></div><p class="readout" id="burstRead"></p><p class="caption">The course sizes a hypothetical service at 500 million daily users and twenty messages each. A flat ten-second peak and a fixed worker rate are assumptions for this experiment. Adjust the workers until the queue stops growing.</p></div></header>
+
+<section class="chapter" id="transport"><div class="chapnum" aria-hidden="true">1</div><div class="kicker">Chapter 1 · Transport & discovery</div><h2>How soon can the phone hear back?</h2><p class="lead">A slow poll interval saves radio wakeups but leaves a newly arrived message waiting. Long polling lets an HTTP request wait for the next event. A WebSocket keeps a full-duplex channel open so either end can send a frame.</p><div class="figure"><div class="fighead"><h3>Race the same arrivals</h3><span class="credit">one simulated client</span></div><svg id="raceViz" class="viz" role="img" aria-label="Shared time axis showing server arrivals and client delivery by three transports"></svg><div class="controls"><label class="ctl">Clock (s) <input id="raceTime" type="range" min="0" max="18" step="0.1" value="0"><output id="raceTimeVal" for="raceTime"></output></label><label class="ctl">Poll interval (s) <input id="pollEvery" type="range" min="1" max="5" step="1" value="3"><output id="pollEveryVal" for="pollEvery"></output></label><button type="button" class="play" id="racePlay">Play race</button><button type="button" class="play" id="raceReset">Restart</button></div><p class="readout" id="raceRead"></p><p class="caption">The gray marks are arrivals at the server. Colored dots are deliveries at the client. The model assumes equal one-way network delay. Short polls close after each response, long polls reopen after each response or timeout, and the socket stays open. HTTP keep-alive can reuse a TCP connection across requests in a real client.</p></div><div class="tablewrap"><table><thead><tr><th scope="col">Path</th><th scope="col">Mean delivery lag</th><th scope="col">Empty replies</th><th scope="col">Open now</th></tr></thead><tbody id="raceStats"></tbody></table></div><p class="caption"><b>How to use.</b> Save as <code>chat.conf</code> inside the nginx <code>http</code> block, substitute your upstream addresses, then validate with <code>nginx -t</code>. This location serves HTTP/1.1 WebSocket upgrades.</p><pre class="code"><code>upstream chat {
+    least_conn;
+    server 127.0.0.1:8101;
+    server 127.0.0.1:8102;
+}
+server {
+    listen 8080;
+    location /chat {
+        proxy_pass http://chat;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 75s;
+        proxy_send_timeout 75s;
+    }
+}</code></pre><p class="caption">A layer-seven load balancer can proxy the upgrade. Send heartbeats more frequently than the idle timeout. Least-connections accounts for long-lived sockets. To drain an instance, remove it from new connection routing, give existing sessions time to finish, then reconnect remaining clients using their last acknowledged cursor.</p><div class="figure"><div class="fighead"><h3>Which server receives the next socket?</h3><span class="credit">service discovery</span></div><svg id="discoveryViz" class="viz" role="img" aria-label="Chat servers with actual liveness, health registry results and the load balancer’s cached routing list"></svg><div class="controls"><button type="button" class="play" id="discRegister">Register East</button><button type="button" class="play" id="discCrash">Stop West</button><button type="button" class="play" id="discTick">Advance clock</button><button type="button" class="play" id="discPull">LB pulls list</button><button type="button" class="play" id="discConnect">Connect client</button><button type="button" class="play" id="discReset">Reset</button></div><p class="readout" id="discoveryRead"></p><p class="caption">Registration adds an address. A health probe updates the registry every ten simulated seconds. The load balancer pulls a snapshot and uses least-connections among its candidates. Try stopping West and connecting before either refresh. A dead process also loses its existing sockets.</p></div></section>
+
+<section class="chapter" id="delivery"><div class="chapnum" aria-hidden="true">2</div><div class="kicker">Chapter 2 · Fan-out & receipts</div><h2>A socket belongs to one device on one server</h2><p class="lead">Ada’s phone is on West. Ben’s phone and laptop can land on different servers. Heartbeats refresh a short-lived Redis entry for each device. The accepting server needs those entries to route live delivery, and a durable way for a disconnected device to catch up.</p><div class="figure"><div class="fighead"><h3>Send one message across the device fleet</h3><span class="credit">step through the acknowledgments</span></div><svg id="deliveryViz" class="viz" role="img" aria-label="Per-device online routes, pending inbox entries, and replicated recipient receipt state"></svg><div class="controls"><label class="ctl">Conversation <select id="threadMode"><option value="direct">Ada → Ben</option><option value="group">Ada → Ben + Lin</option></select></label><label class="ctl">Ben starts <select id="benMode"><option value="online">Both devices online</option><option value="mixed" selected>Phone offline, laptop online</option><option value="offline">Both devices offline</option></select></label><button type="button" class="play" id="deliveryStep">Send message</button><button type="button" class="play" id="deliveryReconnect">Reconnect recipients</button><button type="button" class="play" id="deliveryReset">Start over</button></div><p class="readout" id="deliveryRead"></p><p class="caption">In group mode Lin starts offline. Watch the same message ID reach each inbox. A delivered receipt means at least one target device acknowledged it. The read action models a person opening the thread. Connected devices converge on the same per-recipient facts. Offline devices catch up on reconnect.</p></div><p class="caption"><b>One logical group message.</b> Persist its body once in the model and keep per-device pointers, encrypted envelopes, and receipt cursors as needed. Live routes publish to each destination server’s Redis channel. Because Redis pub/sub is ephemeral, retain a durable pending pointer until device acknowledgment. Cache offline pointers in Redis, mirror them from the durable DB, and send a content-free APNs/FCM wake-up. A push attempt grants no delivery receipt.</p><p class="caption"><b>How to use.</b> Run this schema in PostgreSQL, then execute the insert in a transaction for each target device. Use the same message ID when a client times out and resends.</p><pre class="code"><code>CREATE TABLE pending_delivery (
+  device_id text NOT NULL,
+  message_id uuid NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (device_id, message_id)
+);
+CREATE INDEX pending_device_time
+  ON pending_delivery (device_id, created_at, message_id);
+
+INSERT INTO pending_delivery (device_id, message_id)
+VALUES ('ben-phone', '348563fd-67fd-46e6-bbbc-23920ee05a4c')
+ON CONFLICT (device_id, message_id) DO NOTHING;</code></pre><p class="caption">Keep an outbox record or durable event for each committed fan-out. A worker can retry a missing notification, and a device deduplicates by message ID. Store sent → delivered → read as monotonic state per recipient so a late delivery acknowledgment cannot undo a read receipt. A replicated queue acknowledgment can justify “sent” before the long-term message store catches up.</p></section>
+
+<section class="chapter" id="writes"><div class="chapnum" aria-hidden="true">3</div><div class="kicker">Chapter 3 · Write pressure</div><h2>What happens when one record is unreadable?</h2><p class="lead">A Kafka partition is an ordered log. A consumer group assigns each partition to one active worker at a time. A stored offset is the next record to read after a restart. Moving it too early skips work. Holding it forever on a bad record stalls that partition.</p><div class="figure"><div class="fighead"><h3>Follow two partition offsets</h3><span class="credit">red = invalid envelope</span></div><svg id="pipeViz" class="viz" role="img" aria-label="Consumer offsets, per-partition good and poison records, committed writes and dead-letter records"></svg><div class="controls"><button type="button" class="play" id="pipePoison">Append poison + good</button><button type="button" class="play" id="pipeGood">Append good records</button><button type="button" class="play" id="pipeStep">Poll workers</button><button type="button" class="play" id="pipeReset">Reset</button><label class="ctl">Same-partition batch <input id="batchSize" type="range" min="1" max="1000" step="1" value="1000"><output id="batchSizeVal" for="batchSize"></output></label></div><p class="readout" id="pipeRead"></p><p class="caption">Each poll attempts one head record per partition. A poison envelope retries, then goes to a dead-letter topic for diagnosis. Other partitions remain free to commit. In this model a successful DLQ publish precedes the source offset commit. Inspect and replay the repaired record under its original ID.</p></div><p class="caption">The throughput estimate below the queues uses an illustrative fixed request cost and marginal cost for each additional record. Larger batches amortize overhead but wait longer to fill. Group writes to the same Cassandra partition. A multi-partition batch adds coordination and usually reduces throughput. A Kafka partition and a Cassandra storage partition are separate routing decisions.</p><p class="caption"><b>How to use.</b> Given a connected KafkaJS consumer and producer, supply an idempotent <code>saveEnvelope</code> function keyed by message ID and a decoder that returns a validated envelope or null for malformed bytes. Use a conversation ID as the Kafka routing key and the envelope’s message ID for storage deduplication. Call this handler inside a sequential partition loop with auto-commit disabled.</p><pre class="code"><code>async function handle({topic, partition, message}, {
+  consumer, producer, decodeEnvelope, saveEnvelope
+}) {
+  const eventId = [topic, partition, message.offset].join("/");
+  const envelope = decodeEnvelope(message.value);
+  if (message.key?.length &amp;&amp; envelope) {
+    await saveEnvelope(envelope.messageId, message.value);
+  } else {
+    // A malformed envelope is a terminal error. Preserve it for repair.
+    await producer.send({topic: topic + ".DLQ", acks: -1, messages: [{
+      key: eventId, value: message.value,
+      headers: {reason: "invalid-envelope"}
+    }]});
+  }
+  // Kafka offsets are strings and can exceed JS Number precision.
+  await consumer.commitOffsets([{topic, partition,
+    offset: (BigInt(message.offset) + 1n).toString()}]);
+}</code></pre><p class="caption">Transient database or broker errors propagate to the caller for backoff and retry. A crash between the external write and offset commit can deliver a duplicate. Deduplicate both storage writes and DLQ replay by stable identities. For Kafka-only transfer, a producer transaction can publish and commit consumed offsets together.</p><div class="figure"><div class="fighead"><h3>Where does a busy user’s traffic land?</h3><span class="credit">same private-message trace</span></div><svg id="shardViz" class="viz" role="img" aria-label="Histogram of writes per shard for user, message, and dual-participant ownership"></svg><div class="controls"><label class="ctl">Placement <select id="shardKey"><option value="recipient">Recipient user ID</option><option value="message">Message ID</option><option value="dual">Both user IDs</option></select></label><label class="ctl">Traffic to Ben (%) <input id="hotShare" type="range" min="10" max="90" step="5" value="70"><output id="hotShareVal" for="hotShare"></output></label></div><p class="readout" id="shardRead"></p><p class="caption">The trace has one popular recipient and many senders. Recipient ownership makes the incoming mailbox local. An all-directions view must also locate outgoing records. Hashing message IDs spreads the bytes but scatters an unindexed user query. Two per-user projections buy a local full history at the price of a second write and reconciliation.</p></div></section>
+
+<section class="chapter" id="controls"><div class="chapnum" aria-hidden="true">4</div><div class="kicker">Chapter 4 · Rate limits & rollouts</div><h2>How much work may one user create?</h2><p class="lead">A token bucket accumulates permission to send while a client is idle. Its capacity allows a short burst. Its refill rate limits sustained work. With several chat servers, all of them must see the same account balance.</p><div class="figure"><div class="fighead"><h3>Spend a burst, then wait for tokens</h3><span class="credit">simulated clock</span></div><svg id="bucketViz" class="viz" role="img" aria-label="Remaining tokens, previous action and escalating account restrictions"></svg><div class="controls"><label class="ctl">Capacity <input id="bucketCap" type="range" min="1" max="12" step="1" value="5"><output id="bucketCapVal" for="bucketCap"></output></label><label class="ctl">Refill per second <input id="bucketRate" type="range" min="1" max="5" step="1" value="2"><output id="bucketRateVal" for="bucketRate"></output></label><button type="button" class="play" id="bucketSend">Send now</button><button type="button" class="play" id="bucketBurst">Send burst</button><button type="button" class="play" id="bucketTick">Advance one second</button><button type="button" class="play" id="bucketWait">End restriction</button><button type="button" class="play" id="bucketReset">Reset</button></div><p class="readout" id="bucketRead"></p><p class="caption">A rejection warns the user. Repeated new violations trigger a one-hour restriction, a one-day restriction, then suspension for review. Blocked attempts during a restriction do not advance the penalty. Reset starts a new account. This compact policy is an example, and production strike windows should expire.</p></div><p class="caption"><b>How to use.</b> This is the exact bucket used in the figure. In Node 20+, create <code>new Bucket(5, 2, 0)</code>, then pass monotonically increasing elapsed seconds to <code>take</code>. A separate policy layer tracks strikes.</p><pre class="code"><code id="bucketCode"></code></pre><p class="caption">In production store each <code>account + action</code> bucket and its timestamps in shared Redis. Use one atomic script with a consistent server clock to refill, debit, and expire the key. Keep message sends, media uploads, and group invites in separate buckets. Return a retry time where waiting can help.</p><div class="figure"><div class="fighead"><h3>Give each account a stable rollout bucket</h3><span class="credit">release without a redeploy</span></div><svg id="flagViz" class="viz" role="img" aria-label="Sample user cohort showing stable rollout membership and the selected account"></svg><div class="controls"><label class="ctl">Rollout (%) <input id="rollout" type="range" min="0" max="100" step="1" value="20"><output id="rolloutVal" for="rollout"></output></label><label class="ctl">User ID <input type="text" id="flagUser" value="ben" maxlength="32" spellcheck="false"></label></div><p class="readout" id="flagRead"></p><p class="caption">Type the same ID again, or widen the rollout and return to its old value. A fixed ID always maps to the same bucket for this flag. A percentage describes a target share across many accounts. A small sample can land above or below it.</p></div><p class="caption"><b>How to use.</b> Share this function and UTF-8 encoding across clients and servers. Pass a feature-specific namespace so unrelated rollouts can use different cohorts.</p><pre class="code"><code id="flagCode"></code></pre><p class="caption">Gate unsupported client versions before checking the bucket. Compare delivery errors and reconnect latency between cohorts, and keep a server-side kill switch. Send each device the variant chosen for its account.</p></section>
+
+<section class="chapter" id="recovery"><div class="chapnum" aria-hidden="true">5</div><div class="kicker">Chapter 5 · Failure drills</div><h2>Which promises survive a lost dependency?</h2><p class="lead">Redis speeds up routing and inbox reads. Kafka absorbs write spikes. Killing one process, losing an entire broker cluster, and losing disk are different failures. The fallback must preserve the promises already visible to the sender.</p><div class="figure"><div class="fighead"><h3>Take the inbox cache offline</h3><span class="credit">read through and rebuild</span></div><svg id="redisViz" class="viz" role="img" aria-label="Durable offline inbox and Redis cache before a fault and after rebuilding"></svg><div class="controls"><button type="button" class="play" id="redisToggle">Stop Redis</button><button type="button" class="play" id="redisEnqueue">Queue offline message</button><button type="button" class="play" id="redisRead">Read inbox</button><button type="button" class="play" id="redisSync">Rebuild cache</button><button type="button" class="play" id="redisReset">Reset</button></div><p class="readout" id="redisReadout"></p><p class="caption">Queue records while Redis is down. Reads fall back to the durable inbox while a restored cache warms. Rebuild from durable entries before sending readers back. The figure simulates rebuilding one mailbox. A production rebuild with concurrent writes needs a watermark and catch-up or per-key invalidation.</p></div><div class="figure"><div class="fighead"><h3>Lose the entire Kafka cluster</h3><span class="credit">inspect the acceptance boundary</span></div><svg id="outageViz" class="viz" role="img" aria-label="Volatile buffer, local disk spool, and replicated Kafka records with replay actions"></svg><div class="controls"><button type="button" class="play" id="kafkaToggle">Stop Kafka</button><button type="button" class="play" id="kafkaEnqueue">Submit envelope</button><button type="button" class="play" id="kafkaFlush">Flush RAM to disk</button><button type="button" class="play" id="kafkaReplay">Replay backlog</button><button type="button" class="play" id="kafkaReset">Reset</button></div><p class="readout" id="outageRead"></p><p class="caption">When RAM fills, spill the oldest envelope into the local append-only log. Flush before restart. Recovery replays disk first, then memory, and deduplicates by message ID. Local disk survives a process restart on that host. A replicated acknowledgment is the durability boundary for the sent tick in this design.</p></div><p class="caption"><b>How to use.</b> Run in Node 20+ with an existing spool directory unique to a single writer. Await this before releasing an envelope from RAM. Retain the log until each replayed message has a replicated broker acknowledgment.</p><pre class="code"><code>import { open } from "node:fs/promises";
+
+async function appendEnvelope(path, envelope) {
+  const file = await open(path, "a", 0o600);
+  try {
+    await file.writeFile(JSON.stringify(envelope) + "\n", "utf8");
+    await file.sync();
+  } finally {
+    await file.close();
+  }
+}</code></pre><p class="caption">Store ciphertext in the spool. Bound memory and disk, apply backpressure when both fill, and keep the client’s pending copy until the promised acknowledgment. A production spool also needs checksummed records, partial-tail detection, directory durability when creating or rotating files, and a persisted replay cursor. If the host is lost before replication, the client must be able to resend.</p></section>
+
+<section class="chapter" id="keys"><div class="chapnum" aria-hidden="true">6</div><div class="kicker">Chapter 6 · End-to-end encryption</div><h2>Who ever holds the message key?</h2><p class="lead">Ben can receive the first encrypted message while offline. Each of his devices publishes an identity public key, one current signed prekey with its signature, and a batch of one-time public prekeys. Private keys stay on that device.</p><div class="figure"><div class="fighead"><h3>Walk a device-to-device ratchet</h3><span class="credit">symbolic keys · no secret material</span></div><svg id="ratchetViz" class="viz" role="img" aria-label="Published public prekey bundle, key agreement, and fresh symmetric key for each sent message"></svg><div class="controls"><button type="button" class="play" id="ratchetStart">Establish session</button><button type="button" class="play" id="ratchetSend">Ada sends</button><button type="button" class="play" id="ratchetReply">Ben replies</button><button type="button" class="play" id="ratchetPlay">Play exchange</button><button type="button" class="play" id="ratchetReset">Reset</button></div><p class="readout" id="ratchetRead"></p><p class="caption">Each colored key label stands for a different secret value. The numbers are counters for inspection. They cannot generate keys. Alternate directions to see a fresh Diffie–Hellman contribution change the chain. Devices erase used message keys and old chain state after use.</p></div><p class="caption"><b>Session setup.</b> Ada verifies the signed prekey against Ben’s identity key and checks Ben’s identity through the app’s trust mechanism. X3DH combines Diffie–Hellman exchanges involving their identity, ephemeral, and prekeys into a shared secret. The key service consumes one public one-time prekey when available. Ben uses its private counterpart upon receiving the initial envelope. A one-time prekey may be absent if the server has run out.</p><p class="caption"><b>Message bodies.</b> The shared secret seeds a Double Ratchet session between the devices. A key derivation function advances a symmetric chain and produces a fresh message key for authenticated encryption. Fresh DH public values in headers let the peers periodically update the root and sending/receiving chains. Previously erased keys protect earlier messages if current state leaks. Recovery after a compromise requires new secret material the attacker cannot observe.</p><p class="caption"><b>How to use.</b> Run this single symmetric-chain step in Node 20+. In an established session pass a 32-byte chain key to the function. The random seed here stands in for authenticated session setup. Use an audited protocol library for a complete messenger.</p><pre class="code"><code>import { createHmac, randomBytes } from "node:crypto";
+
+function advanceChain(chainKey) {
+  const derive = label =&gt; createHmac("sha256", chainKey)
+    .update(Buffer.from([label])).digest();
+  return { messageKey: derive(0x01), nextChain: derive(0x02) };
+}
+
+const oldChain = randomBytes(32);
+const { messageKey, nextChain } = advanceChain(oldChain);
+oldChain.fill(0);
+// A protocol implementation derives encryption material from messageKey,
+// authenticates the header and ciphertext, and retains nextChain.
+messageKey.fill(0);</code></pre><p class="caption">The service can route opaque envelopes, check size limits, and enforce account-level quotas. Searching text or extracting mentions belongs on a device that holds plaintext. For media, encrypt the file locally, upload ciphertext using a pre-signed URL, and carry the file key inside the end-to-end encrypted envelope. This is the course’s classical X3DH design, an instructional model of the protocol family.</p></section>
+
+<section class="chapter" id="presence">
+<div class="chapnum" aria-hidden="true">7</div><div class="kicker">Chapter 7 · Presence &amp; last seen</div>
+<h2>When does Ben disappear from Ada’s chat?</h2>
+<p class="lead">Ben’s train enters a tunnel. His phone cannot announce its departure. A heartbeat tells the presence service when a device was last reachable. Each beat renews a short Redis time to live (TTL). If every device lease expires, the service can show Ben as offline.</p>
+<div class="figure"><div class="fighead"><h3>Cut the signal between heartbeats</h3><span class="credit">one device · simulated clock</span></div>
+<svg id="presenceViz" class="viz" role="img" aria-label="Phone signal, remaining Redis lease, account presence and number of updates delivered to Ada"></svg>
+<div class="controls">
+<button type="button" class="play" id="presenceNetwork">Disconnect phone</button><button type="button" class="play" id="presenceStep">Advance clock</button><button type="button" class="play" id="presencePlay">Run clock</button><button type="button" class="play" id="presenceReset">Reset</button>
+<label class="ctl"><input type="checkbox" id="presenceWatch" checked> Ada has chat open</label>
+<label class="ctl"><input type="checkbox" id="presencePrivate"> Hide last seen</label></div>
+<p class="readout" id="presenceRead"></p>
+<p class="caption">Run the clock, disconnect the phone and watch the lease count down. Ada gets a snapshot when she opens the chat and an update when Ben’s status changes. Closing the chat removes her subscription in this example. Change the privacy setting while Ben is offline to see what Ada can read.</p></div>
+<p class="caption">Clients typically send heartbeats every 5–10 seconds in this design. Choose a longer TTL to tolerate jitter. A shorter lease detects loss sooner but can make users on a weak signal flicker offline. A presence worker tracks expiration deadlines and rechecks active leases before publishing an account transition. It sends changes only to authorized contacts or open-chat subscribers. Broadcasts on every beat would multiply device traffic by the size of each contact list.</p>
+<p class="caption"><b>How to use.</b> In <code>redis-cli</code>, run the first command on each accepted heartbeat from Ben’s authenticated phone. Run the second between beats. After the final renewal, Redis will report a missing key when the lease expires.</p>
+<pre class="code"><code>SET presence:ben:phone online EX 15
+TTL presence:ben:phone</code></pre>
+<p class="caption">Persist the latest observed activity to <code>users.last_seen</code> less often than the heartbeat interval, coalescing updates across devices. Keep the newest timestamp when delayed writes arrive. The saved value is approximate. Check Ben’s privacy rule before returning it to Ada or including it in a presence update.</p>
+</section>
+
+<section class="chapter" id="data-model">
+<div class="chapnum" aria-hidden="true">8</div><div class="kicker">Chapter 8 · Data model</div>
+<h2>What must one chat-history query touch?</h2>
+<p class="lead">When Ben opens a conversation, the app has a conversation ID and wants the newest messages. Cassandra can find them in one partition if the conversation ID chooses the partition and a time-ordered message ID sorts the rows within it.</p>
+<div class="figure"><div class="fighead"><h3>Read a page from Ben’s chat</h3><span class="credit">newest first · synthetic history</span></div>
+<svg id="historyViz" class="viz" role="img" aria-label="Stored messages grouped by Cassandra partition with returned messages highlighted"></svg>
+<div class="controls"><label class="ctl">Partition key <select id="historyLayout"><option value="chat">Conversation</option><option value="day">Conversation + UTC day</option></select></label>
+<label class="ctl">Page size <input type="range" id="historyLimit" min="1" max="7" value="4"><output id="historyLimitVal" for="historyLimit"></output></label></div>
+<p class="readout" id="historyRead"></p><p class="caption">Green marks rows returned. Try a page that crosses midnight. A time bucket bounds the size of a busy conversation’s partitions. The reader starts at the newest bucket and continues into older buckets until the page is full. A directory of occupied buckets helps skip empty days.</p></div>
+<p class="caption"><b>How to use · Cassandra.</b> In a selected keyspace in <code>cqlsh</code>, create the tables, add a sample body, then run the history query. <code>timeuuid</code> supplies time ordering with a tie-breaker. Assign this storage ID once at acceptance and reuse it on retries. The hexadecimal literal stands in for an encrypted body.</p>
+<pre class="code"><code>CREATE TABLE messages_by_conversation (
+  conversation_id uuid, message_id timeuuid, sender_id uuid,
+  body_ciphertext blob, media_object_key text,
+  PRIMARY KEY ((conversation_id), message_id)
+) WITH CLUSTERING ORDER BY (message_id DESC);
+
+CREATE TABLE key_envelopes_by_device (
+  device_id text, message_id timeuuid, conversation_id uuid,
+  encrypted_key_envelope blob,
+  PRIMARY KEY ((device_id), message_id)
+);
+
+INSERT INTO messages_by_conversation
+  (conversation_id, message_id, sender_id, body_ciphertext)
+VALUES (11111111-1111-4111-8111-111111111111,
+        e58e62c0-022b-11ef-b572-0242ac120002,
+        22222222-2222-4222-8222-222222222222, 0x7a);
+
+SELECT message_id, sender_id, body_ciphertext FROM messages_by_conversation
+WHERE conversation_id = 11111111-1111-4111-8111-111111111111
+LIMIT 20;</code></pre>
+<p class="caption"><b>One body, a key envelope for each device.</b> In this illustrative storage design, Ada’s device generates a fresh random content key and uses authenticated encryption to seal the body once. It then encrypts that content key separately in each target device’s <a href="#keys">Double Ratchet session</a>. Both the body and the key envelopes authenticate the conversation and the same client-generated message reference so devices can verify the pairing. The server stores the sealed body in chat history. Each pending delivery points to its device’s encrypted key envelope and the shared body. Ben’s phone opens its own envelope locally, recovers the content key and decrypts the body. The server never learns the key.</p>
+<p class="caption">Partitioning on <code>message_id</code> alone would require knowing the IDs before reading the chat. For a bucketed table, add <code>bucket_day date</code> and use <code>PRIMARY KEY ((conversation_id, bucket_day), message_id)</code>. A continuation cursor carries the bucket and last message ID. The per-user mailbox in <a href="#writes">chapter 3</a> is a separate access path for pending deliveries.</p>
+<p class="caption"><b>How to use · PostgreSQL.</b> Create these tables together in a scratch database. Unique phone numbers identify accounts. Foreign keys keep membership tied to existing users and groups. The composite key prevents duplicate membership.</p>
+<pre class="code"><code>CREATE TABLE users (
+  id uuid PRIMARY KEY, phone text UNIQUE NOT NULL,
+  username text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
+  last_seen timestamptz
+);
+CREATE TABLE groups (
+  id uuid PRIMARY KEY, name text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  created_by uuid NOT NULL REFERENCES users(id)
+);
+CREATE TABLE group_members (
+  group_id uuid REFERENCES groups(id), user_id uuid REFERENCES users(id),
+  role text NOT NULL CHECK (role IN ('member', 'admin')),
+  joined_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (group_id, user_id)
+);</code></pre>
+<p class="caption"><b>How to use · Redis.</b> At authenticated socket registration, store a route for each user and device. Run these commands in one <code>redis-cli</code> connection. At heartbeat time, renew only if the connection ID still matches the current owner. An old socket closing after a reconnect must also check ownership before clearing the new route.</p>
+<pre class="code"><code>MULTI
+HSET route:ben:phone device phone server chat-sg-a region sg connection_id socket-b last_active 1780000000
+EXPIRE route:ben:phone 15
+EXEC
+HGETALL route:ben:phone</code></pre>
+<p class="caption">The timestamp is an example Unix time. Stamp live routes with server time. Look up the user’s registered devices to find their current routes. SQL membership and retained messages survive a cache restart. Each live socket can register its Redis route again.</p>
+</section>
+
+<section class="chapter" id="cleanup">
+<div class="chapnum" aria-hidden="true">9</div><div class="kicker">Chapter 9 · Retention &amp; cleanup</div>
+<h2>Can yesterday’s cleanup safely run twice?</h2>
+<p class="lead">A phone may never reconnect. In the course scenario, undelivered envelopes and encrypted media have a thirty-day retention window. After the deadline, workers reclaim those items and clear stale connection entries. A separate maintenance queue keeps slow deletes out of the message delivery queue.</p>
+<div class="figure"><div class="fighead"><h3>Run a retention sweep</h3><span class="credit">bounded batches · repeatable jobs</span></div>
+<svg id="cleanupViz" class="viz" role="img" aria-label="Expired candidates, maintenance queue, worker deletes and skipped items"></svg>
+<div class="controls"><button type="button" class="play" id="cleanupSchedule">Schedule sweep</button><button type="button" class="play" id="cleanupRenew">Reconnect device</button><button type="button" class="play" id="cleanupWork">Run next batch</button><button type="button" class="play" id="cleanupRetry">Replay last batch</button><button type="button" class="play" id="cleanupReset">Reset</button></div>
+<p class="readout" id="cleanupRead" aria-live="polite"></p><p class="caption">Schedule the sweep, then reconnect the device before running the workers. Each job carries a stable object ID and the version seen by the scheduler. A worker rechecks the deadline and version at deletion. Replaying a completed batch exercises the same checks.</p></div>
+<p class="caption">Cron or Airflow schedules a sweep. A producer pages through a deadline index and puts small batches onto a job queue. Workers delete expired objects with immutable keys, pending envelopes past retention and expired route records that still belong to the old connection. Acknowledge work after completion. Report queue age, deleted and skipped counts, and failures to monitoring. Back off and retry transient failures.</p>
+<p class="caption"><b>How to use.</b> In PostgreSQL, add the index to the <code>pending_delivery</code> table from <a href="#delivery">chapter 2</a>. Run the statement below once per worker batch and use its returned IDs for the monitoring count. This example assumes <code>created_at</code> is the immutable acceptance time and delivery acknowledgment removes the pending row.</p>
+<pre class="code"><code>CREATE INDEX pending_expiry ON pending_delivery (created_at);
+
+WITH due AS (
+  SELECT device_id, message_id FROM pending_delivery
+  WHERE created_at &lt;= now() - interval '30 days'
+  ORDER BY created_at, device_id, message_id LIMIT 100
+  FOR UPDATE SKIP LOCKED
+)
+DELETE FROM pending_delivery AS p USING due
+WHERE (p.device_id, p.message_id) = (due.device_id, due.message_id)
+RETURNING p.device_id, p.message_id;</code></pre>
+<p class="caption">A replay can run another bounded sweep. Rows already removed cannot be deleted twice. Object-storage lifecycle rules can expire media, and Cassandra TTLs can expire envelope rows. Set remaining TTL from the original deadline on retries. Deletion from storage may finish later, so enforce the cutoff on reads, signed URLs and CDN caches. Managed expiry reduces worker overhead. Custom jobs add queues and monitoring but handle cross-store references and policies that would otherwise leave unbounded garbage.</p>
+</section>
+
+<section class="chapter" id="regions">
+<div class="chapnum" aria-hidden="true">10</div><div class="kicker">Chapter 10 · Global distribution</div>
+<h2>Ben boards a plane. Where does his next message go?</h2>
+<p class="lead">Geo- or latency-aware DNS directs new connections toward a nearby healthy region. Each region has a load balancer, chat servers, Redis and database shards. Ben’s socket follows his network, while the durable owner of his inbox can stay in his home region.</p>
+<div class="figure"><div class="fighead"><h3>Trace Ada’s message to a travelling phone</h3><span class="credit">illustrative regional placement</span></div>
+<svg id="regionViz" class="viz" role="img" aria-label="Regional route from Ada’s ingress through Ben’s durable home inbox to his current socket"></svg>
+<div class="controls"><label class="ctl">Ben connects from <select id="regionCity"><option value="sg">Bangkok</option><option value="de">Berlin</option></select></label>
+<label class="ctl">Ben’s inbox home <select id="regionHome"><option value="de">Frankfurt</option><option value="sg">Singapore</option></select></label></div>
+<p class="readout" id="regionRead" aria-live="polite"></p><p class="caption">Ada always connects to Singapore. Trace the three stops in order. Changing the home selector compares two placement policies for a new inbox. Moving an existing inbox would also require copying its records and fencing the previous writer.</p></div>
+<p class="caption">An inter-region directory maps Ben’s device to its current region. The regional Redis registry maps that device to a server and connection. Ada’s ingress keeps a durable forwarding record until Ben’s home commits the envelope. If that first link fails, ingress retries under the same message ID. After the commit, the home inbox retains the pending pointer if live forwarding fails or the socket moves. A user’s data-placement rules may limit where the durable copy can live.</p>
+<p class="caption"><b>How to use.</b> With a connected Node Redis client for the destination region, call this after the home inbox commits the pending envelope. Pass the user and device from the authenticated delivery record. The destination server listens on its channel and verifies the connection ID before waking the socket to fetch its encrypted envelope.</p>
+<pre class="code"><code>async function wakeDevice(regionalRedis, user, device, messageId) {
+  const route = await regionalRedis.hGetAll(`route:${user}:${device}`);
+  if (!route.connection_id) return { subscribers: 0 };
+  const subscribers = await regionalRedis.publish(
+    `chat:${route.server}`,
+    JSON.stringify({ user, device, connectionId: route.connection_id, messageId })
+  );
+  return { subscribers };
+}</code></pre>
+<p class="caption">A subscriber count reports server listeners. Only a device acknowledgment clears pending delivery. Nearby sockets lower interactive latency, while a fixed home simplifies ordering, retention and recovery. Inter-region hops add latency and link dependency when people travel. Size each region from its peak simultaneous sockets, writes and failover headroom. Regions with different traffic need different capacity.</p>
+</section>
+
+<section class="chapter" id="recap"><div class="kicker">Recap</div><h2>What you can now say out loud</h2>
+<ul class="clean"><li><b>A WebSocket</b> trades per-message polling work for one persistent connection per device.</li>
+<li><b>A sent tick</b> needs an agreed durability boundary, and delivery and read ticks require later recipient events.</li>
+<li><b>Each group recipient</b> can have a different live route, pending inbox entry and receipt for the same logical message.</li>
+<li><b>A worker commits its offset</b> after durable handling, including a confirmed handoff to a dead-letter topic.</li>
+<li><b>The shard key</b> determines whether a mailbox read fans out and whether a busy account concentrates writes.</li>
+<li><b>X3DH</b> establishes the device session, and the Double Ratchet supplies a fresh symmetric key for each message.</li>
+<li><b>Presence</b> lasts until the final device lease expires. Interested viewers receive transitions, and privacy settings govern the saved last-seen time.</li>
+<li><b>A chat-history page</b> starts at the newest clustering key in a conversation partition. Time buckets bound a busy partition and can add another read at the page boundary.</li>
+<li><b>Retention workers</b> process bounded batches and recheck expiration and ownership so a retried job preserves a renewed connection.</li>
+<li><b>A device’s socket region</b> can change while its inbox stays home. The registry connects the two, and the durable pending pointer covers a missed live wake-up.</li></ul>
+<h3 class="subhead">Hands-on exercises</h3><ol class="exercises"><li>Pause the transport race just after a server arrival. Predict which channel wins and identify an interval where long polling spends an empty response.</li><li>Send a group message while Ben and Lin are offline. Reconnect them and trace the pending pointers, the body count and the ticks Ada sees on both devices.</li><li>Inject a poison record, advance the workers and explain each partition’s next offset. Then stop Kafka, fill the RAM buffer, and identify which action makes a pending submission eligible for a sent tick.</li>
+<li>Disconnect Ben just after a heartbeat. Predict when Ada sees him go offline, then hide last seen and reopen the chat. Explain each value she can still see.</li>
+<li>Read the same history page with each partition key. Find the smallest page that crosses a daily boundary and explain what its continuation cursor must remember.</li>
+<li>Schedule cleanup, reconnect the device, drain the queue and replay the last batch. Which objects survived, and why?</li>
+<li>Keep Frankfurt as Ben’s home and move his socket from Berlin to Bangkok. Trace both inter-region legs and identify the copy that can retry if either link fails.</li></ol>
+<div class="footer"><a class="pill" href="03-booking-reservations.html">← Booking reservations</a> <a class="pill" href="index.html">Practice hub →</a> <a class="pill" href="../index.html">SWE hub</a><br>
+<a class="pill" href="../stage05-databases.html">Stage 5 · databases</a> <a class="pill" href="../stage06-networking.html">Stage 6 · networking</a> <a class="pill" href="../stage13-security.html">Stage 13 · security</a> <a class="pill" href="../stage14-system-design.html">Stage 14 · system design</a> <a class="pill" href="../stage15-performance.html">Stage 15 · performance</a> <a class="pill" href="../api-battle/readme.html">API Battle</a> <a class="pill" href="../auth-explorer/readme.html">Auth Explorer</a></div></section></main>
+
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const number=id=>Number($(id).value);
+const set=(id,text)=>{ $(id).textContent=text; };
+const click=(id,action)=>$(id).addEventListener('click',action);
+const input=(id,action)=>$(id).addEventListener('input',action);
+const fmt=(n,digits=0)=>n.toLocaleString('en-US',{maximumFractionDigits:digits});
+const sum=numbers=>numbers.reduce((a,b)=>a+b,0);
+const v=name=>'var(--'+name+')';
+const plots=[];
+function scene(id,height) {
+  const svg=$(id);
+  const width=Math.max(260,Math.round(svg.getBoundingClientRect().width));
+  svg.replaceChildren();
+  svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+  svg.style.height=height+'px';
+  function add(tag,attrs,content) {
+    const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    Object.entries(attrs).forEach(([key,value])=>el.setAttribute(key,value));
+    if(content!==undefined) el.textContent=content;
+    svg.append(el);
+    return el;
+  }
+  return {w:width,h:height,
+    line:(x1,y1,x2,y2,col='slate',dashed=false)=>add('line',{x1,y1,x2,y2,stroke:v(col),'stroke-width':1.5,...(dashed?{'stroke-dasharray':'4 4'}:{})}),
+    rect:(x,y,w,h,col,opacity=1,rad=4)=>add('rect',{x,y,width:Math.max(0,w),height:h,rx:rad,fill:v(col),'fill-opacity':opacity}),
+    dot:(x,y,r,col,opacity=1)=>add('circle',{cx:x,cy:y,r,fill:v(col),'fill-opacity':opacity}),
+    text:(x,y,words,col='text',size=12,anchor='start')=>add('text',{x,y,fill:v(col),'font-size':size,'text-anchor':anchor},words),
+    path:(d,col,fill='none')=>add('path',{d,stroke:v(col),'stroke-width':2,fill})};
+}
+function cards(id,items,accessibleTitle) {
+  if(accessibleTitle)$(id).setAttribute('aria-label',
+    accessibleTitle+'. '+items.map(([label,detail])=>label+': '+detail).join('. '));
+  const width=$(id).getBoundingClientRect().width;
+  const cols=width<550?Math.min(2,items.length):Math.min(4,items.length);
+  const rows=Math.ceil(items.length/cols);
+  const s=scene(id,rows*71+14);
+  const cell=(s.w-16)/cols;
+  items.forEach(([label,detail,col],i)=>{
+    const x=8+i%cols*cell,y=8+Math.floor(i/cols)*71;
+    s.rect(x,y,cell-5,63,col,.10);
+    s.rect(x,y+9,3,44,col,.95,1);
+    s.text(x+9,y+23,label,'dim',11.5);
+    s.text(x+9,y+45,detail,col,12.5);
+  });
+}
+function plot(fn){plots.push(fn);fn();}
+function gate(id,active){$(id).disabled=!active;}
+function slider(id,suffix=''){const value=number(id);set(id+'Val',fmt(value,1)+suffix);return value;}
+function playback(button,label,tick,delay) {
+  let timer=null;
+  const stop=()=>{clearInterval(timer);timer=null;set(button,label);$(button).setAttribute('aria-pressed','false');};
+  stop();
+  click(button,()=>{
+    if(timer!==null){stop();return;}
+    set(button,'Pause');$(button).setAttribute('aria-pressed','true');
+    if(!tick()){stop();return;}
+    timer=setInterval(()=>{if(!tick())stop();},delay);
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  reduce.addEventListener('change',()=>{if(reduce.matches)stop();});
+  return stop;
+}
+function drawBurst(){
+  const dau=500e6, daily=dau*20, average=daily/86400, peak=average*slider('peak','×');
+  const writers=slider('workers'), capacity=writers*50000, burstSeconds=10;
+  const leadSeconds=5;
+  const preburstBacklog=Math.max(0,(average-capacity)*leadSeconds);
+  const backlog=Math.max(0,preburstBacklog+(peak-capacity)*burstSeconds);
+  const s=scene('burstViz',153),left=14,right=s.w-14,base=118,top=34;
+  const y=rate=>base-rate/Math.max(peak,capacity)*75;
+  const x=second=>left+(right-left)*second/20;
+  s.text(left,18,'Incoming messages / second','dim',11);
+  s.path(`M${left} ${base}V${y(average)}H${x(5)}V${y(peak)}H${x(15)}V${y(average)}H${right}V${base}Z`,'mem',v('panel'));
+  s.line(left,y(capacity),right,y(capacity),'cpu',true);
+  s.text(right,top-4,fmt(capacity/1000)+'K/s capacity','cpu',12,'end');
+  for(const t of [0,5,15,20]){s.line(x(t),base,x(t),base+5);s.text(x(t),base+22,fmt(t)+' s','dim',10,t===0?'start':t===20?'end':'middle');}
+  const drain=capacity>average?fmt(backlog/(capacity-average),1)+' s to drain at average load':'capacity is below the daily average';
+  set('burstRead',`${fmt(daily/1e9)}B messages/day ÷ ${fmt(86400)} s = ${fmt(average)} writes/s on average. Peak ${fmt(peak)} writes/s. ${fmt(writers)} workers × ${fmt(capacity/writers)} writes/s each. Starting empty, the first ${leadSeconds} s queue ${fmt(preburstBacklog)}. After the burst: ${fmt(backlog)} waiting; ${drain}. At 1 KB/message: ${fmt(daily*1000/1e12)} TB/day before replicas and expiration. At 50M connected × 10 KB/s: ${fmt(50e6*10000/1e9)} GB/s of connection traffic.`);
+}
+input('workers',drawBurst);input('peak',drawBurst);plot(drawBurst);
+
+// All three transports consume the exact same server arrival array (milliseconds).
+const arrivals=[820,2150,2420,6140,6180,10780,14800],oneWay=80,longTimeout=3000,raceEnd=18000;
+function buildTransport(kind,period){
+  const sessions=[],replies=[],delivered=[];
+  if(kind==='socket'){
+    sessions.push([0,Infinity]);
+    arrivals.forEach(a=>delivered.push({arrival:a,time:a+oneWay}));
+    return {sessions,replies,delivered};
+  }
+  let opened=0,cursor=0;
+  while(opened<=raceEnd){
+    const serverReady=opened+oneWay;
+    const next=arrivals[cursor]??Infinity;
+    const answer=kind==='poll'?serverReady:Math.min(Math.max(serverReady,next),serverReady+longTimeout);
+    const end=answer+oneWay;
+    const before=cursor;
+    while(cursor<arrivals.length && arrivals[cursor]<=answer){
+      delivered.push({arrival:arrivals[cursor++],time:end});
+    }
+    sessions.push([opened,end]);
+    replies.push({time:end,empty:before===cursor});
+    opened=kind==='poll'?opened+period:end;
+  }
+  return {sessions,replies,delivered};
+}
+function drawRace(){
+  const t=Math.round(slider('raceTime',' s')*1000),period=slider('pollEvery',' s')*1000;
+  const s=scene('raceViz',167),left=s.w<450?80:105,right=s.w-13;
+  const x=ms=>left+(right-left)*ms/raceEnd;
+  s.text(10,27,'Arrivals','dim',12);s.line(left,24,right,24,'faint');
+  arrivals.forEach(a=>{s.line(x(a),18,x(a),30,'slate');});
+  const stats=$('raceStats');stats.replaceChildren();
+  const paths=[['Polling','poll','cpu'],['Long poll','long','mem'],['Socket','socket','ok']];
+  paths.forEach(([name,kind,col],i)=>{
+    const run=buildTransport(kind,period),y=53+35*i;
+    const seen=run.delivered.filter(d=>d.time<=t);
+    const empty=run.replies.filter(r=>r.time<=t&&r.empty);
+    const open=run.sessions.filter(([start,end])=>start<=t&&end>t).length;
+    s.text(10,y+4,name,col,12);s.line(left,y,right,y,'faint');
+    empty.forEach(r=>s.line(x(r.time),y-3,x(r.time),y+3,'faint'));
+    const stacks=new Map();
+    seen.forEach(d=>{
+      const count=stacks.get(d.time)||0;stacks.set(d.time,count+1);
+      s.dot(x(d.time),y-count*6,3.5,col);
+    });
+    const tr=document.createElement('tr');
+    for(const value of [name,seen.length?fmt(sum(seen.map(d=>d.time-d.arrival))/seen.length)+' ms':'—',empty.length,open]){
+      const cell=document.createElement('td');cell.textContent=value;tr.append(cell);
+    }
+    stats.append(tr);
+  });
+  s.line(x(t),13,x(t),141,'conc');
+  s.text(left,155,'start','dim',10);s.text(right,155,fmt(raceEnd/1000)+' s','dim',10,'end');
+  set('raceRead',`${fmt(arrivals.filter(a=>a<=t).length)} server arrivals so far. Lag is the mean over delivered messages. One-way delay ${fmt(oneWay)} ms; long-poll timeout ${fmt(longTimeout/1000)} s. Dots at the same instant stack. Small gray ticks mark empty responses.`);
+}
+const stopRace=playback('racePlay','Play race',()=>{
+  let t=number('raceTime');
+  if(t>=raceEnd/1000)t=0;
+  t=Math.min(raceEnd/1000,t+.2);
+  $('raceTime').value=t.toFixed(1);drawRace();return t<raceEnd/1000;
+},120);
+input('raceTime',()=>{stopRace();drawRace();});input('pollEvery',drawRace);
+click('raceReset',()=>{stopRace();$('raceTime').value=0;drawRace();});plot(drawRace);
+
+const healthPeriod=10;
+let clock,servers,lbList,discNote;
+function resetDiscovery(){
+  clock=0;servers=[{name:'West',alive:true,healthy:true,sockets:2},{name:'North',alive:true,healthy:true,sockets:4}];
+  lbList=servers.map(s=>s.name);discNote='The balancer has pulled its initial list.';drawDiscovery();
+}
+function drawDiscovery(){
+  const s=scene('discoveryViz',46+servers.length*34);
+  const x=[10,s.w*.26,s.w*.48,s.w*.73];
+  ['Server','Process','Registry','LB list'].forEach((t,i)=>s.text(x[i],21,t,'dim',11));
+  servers.forEach((node,i)=>{
+    const y=48+i*34;
+    s.text(x[0],y,node.name,'text',12);
+    s.text(x[1],y,node.alive?'running':'down',node.alive?'ok':'err',12);
+    s.text(x[2],y,node.healthy?'healthy':'unready',node.healthy?'ok':'cpu',12);
+    s.text(x[3],y,lbList.includes(node.name)?'listed':'absent','mem',12);
+  });
+  set('discCrash',servers[0].alive?'Stop West':'Restart West');
+  gate('discRegister',!servers.some(n=>n.name==='East'));
+  set('discoveryRead',`Clock ${clock} s. Next health check at ${(Math.floor(clock/healthPeriod)+1)*healthPeriod} s. Open sockets: ${servers.map(n=>n.name+' '+n.sockets).join(', ')}. ${discNote}`);
+}
+click('discRegister',()=>{servers.push({name:'East',alive:true,healthy:false,sockets:0});discNote='East registered. It needs a successful probe and a balancer refresh.';drawDiscovery();});
+click('discCrash',()=>{const n=servers[0];n.alive=!n.alive;n.sockets=0;discNote=n.alive?'West restarted with no sockets.':'West lost its sockets. Clients must reconnect.';drawDiscovery();});
+click('discTick',()=>{clock+=5;const probed=clock%healthPeriod===0;if(probed)servers.forEach(n=>{n.healthy=n.alive;});discNote=probed?'Registry sampled all processes.':'The next probe is still pending.';drawDiscovery();});
+click('discPull',()=>{lbList=servers.filter(n=>n.healthy).map(n=>n.name);discNote='The balancer pulled the healthy names.';drawDiscovery();});
+click('discConnect',()=>{const node=servers.filter(n=>lbList.includes(n.name)).sort((a,b)=>a.sockets-b.sockets)[0];if(node&&node.alive){node.sockets++;discNote='Socket opened on '+node.name+'.';}else{discNote=node?'Connection to stale target '+node.name+' failed.':'No healthy target is listed.';}drawDiscovery();});
+click('discReset',resetDiscovery);resetDiscovery();plots.push(drawDiscovery);
+
+
+// One logical message, per-device delivery pointers and per-recipient receipt facts.
+let devices,group,phase,deliveryNote;
+function resetDelivery(){
+  group=$('threadMode').value==='group';const benMode=$('benMode').value;
+  devices=[
+    {user:'Ada',name:'phone',server:'West',online:true},
+    {user:'Ada',name:'laptop',server:'North',online:true},
+    {user:'Ben',name:'phone',server:'North',online:benMode==='online'},
+    {user:'Ben',name:'laptop',server:'East',online:benMode!=='offline'}
+  ];
+  if(group)devices.push({user:'Lin',name:'tablet',server:'East',online:false});
+  devices.forEach(d=>Object.assign(d,{pending:false,received:false,read:false,route:'',pushed:false}));
+  phase=0;deliveryNote='Ada has drafted an envelope.';drawDelivery();
+}
+function drawDelivery(){
+  const recipients=[...new Set(devices.filter(d=>d.user!=='Ada').map(d=>d.user))];
+  const facts=recipients.map(user=>{
+    const owner=devices.filter(d=>d.user===user);
+    return [user,owner.some(d=>d.read)?'read':owner.some(d=>d.received)?'delivered':phase?'sent':'draft'];
+  });
+  const s=scene('deliveryViz',58+devices.length*46);
+  const small=s.w<510;
+  s.text(10,21,'Device / socket','dim',11);
+  s.text(s.w*.42,21,'Path','dim',11);
+  s.text(s.w*.70,21,'Ticks seen','dim',11);
+  const receipt=facts.map(([user,fact])=>(group?user[0]+' ':'')+({draft:'—',sent:'✓',delivered:'✓✓',read:'●✓✓'})[fact]).join(' / ');
+  devices.forEach((d,i)=>{
+    const y=47+i*46;
+    s.dot(12,y-3,4,d.online?'ok':'faint');
+    s.text(24,y,d.user+' · '+d.name,'text',small?11:13);
+    s.text(24,y+16,d.online?d.server+' socket':'offline','dim',10);
+    s.text(s.w*.42,y,d.user==='Ada'?'sender sync':d.route||'waiting','net',small?10:12);
+    s.text(s.w*.42,y+16,d.pending?'DB pointer':d.received?'ack received':'','dim',10);
+    const synced=d.online&&phase>0&&(d.user==='Ada'||d.received);
+    s.text(s.w*.70,y,synced?receipt:'—',synced?'ok':'dim',small?10:13);
+  });
+  const pending=devices.filter(d=>d.pending);
+  set('deliveryRead',`${deliveryNote} Logical bodies ${phase?1:0}. DB inbox pointers ${pending.length}; cached offline pointers ${pending.filter(d=>!d.online).length}; push attempts ${devices.filter(d=>d.pushed).length}. ${facts.map(([name,state])=>name+': '+state).join(' · ')}. Solid dot beside two ticks means read.`);
+  set('deliveryStep',['Send message','Route fan-out','Deliver and acknowledge','Open conversation'][Math.min(phase,3)]);
+  const unread=devices.some(d=>d.user!=='Ada'&&d.online&&d.received&&!devices.some(x=>x.user===d.user&&x.read));
+  gate('deliveryStep',phase<3||unread);
+  gate('deliveryReconnect',phase>=2&&devices.some(d=>!d.online));
+}
+click('deliveryStep',()=>{
+  if(phase===0){
+    phase=1;deliveryNote='The ingress log acknowledged a replicated write. Ada sees sent.';
+  }else if(phase===1){
+    phase=2;
+    devices.filter(d=>d.user!=='Ada').forEach(d=>{d.pending=true;d.route=d.online?'pub/sub':'inbox + push';d.pushed=!d.online;});
+    deliveryNote='The fan-out worker saved pending pointers, looked up live routes and issued wake-ups.';
+  }else if(phase===2){
+    phase=3;devices.filter(d=>d.user!=='Ada'&&d.online).forEach(d=>{d.received=true;d.pending=false;});
+    deliveryNote=devices.some(d=>d.received)?'Live devices acknowledged the envelope. Receipts reached both Ada devices.':'Every target is offline. The DB inbox retains the message pointers.';
+  }else{
+    const opened=new Set();
+    devices.filter(d=>d.received).forEach(d=>{if(!opened.has(d.user)){d.read=true;opened.add(d.user);}});
+    deliveryNote='One device per available recipient opened the thread. Its user-level receipt propagated to connected devices.';
+  }
+  drawDelivery();
+});
+click('deliveryReconnect',()=>{
+  devices.filter(d=>!d.online).forEach(d=>{d.online=true;d.route='inbox drain';if(d.pending){d.received=true;d.pending=false;}});
+  deliveryNote='Reconnected devices registered new sockets, drained and acknowledged durable inbox work, then synced receipts.';drawDelivery();
+});
+click('deliveryReset',resetDelivery);input('threadMode',resetDelivery);input('benMode',resetDelivery);resetDelivery();plots.push(drawDelivery);
+
+let partitions,stored,dead,nextEvent,pipeNote;
+function appendRecord(part,poison=false){part.records.push({id:++nextEvent,poison,tries:0});}
+function resetPipe(){
+  partitions=Array.from({length:2},()=>({offset:0,records:[]}));
+  stored=0;dead=0;nextEvent=0;pipeNote='Workers are waiting to poll.';
+  partitions.forEach(p=>appendRecord(p));drawPipe();
+}
+function drawPipe(){
+  const n=slider('batchSize'),singleMs=5,marginal=.045;
+  const singleTime=n*singleMs,batchTime=singleMs+(n-1)*marginal;
+  const s=scene('pipeViz',164);
+  partitions.forEach((p,i)=>{
+    const y=31+i*53,left=s.w<450?79:123;
+    s.text(11,y,`P${i} → C${i}`,'mem',12);s.text(11,y+17,`next ${p.offset}`,'dim',11);
+    const slot=25,visible=Math.max(1,Math.floor((s.w-left-16)/slot)),start=Math.max(0,p.offset-1);
+    p.records.slice(start,start+visible).forEach((r,j)=>{
+      const pos=start+j,x=left+j*slot,col=r.poison?'err':'ok';
+      s.rect(x,y-14,20,21,col,pos<p.offset?.2:.8,3);
+      s.text(x+10,y+1,String(pos),pos<p.offset?'dim':'ink',10,'middle');
+      if(pos===p.offset){s.path(`M${x+4} ${y+14}l6 -5 6 5`,'cpu');}
+    });
+  });
+  s.text(11,139,'Persisted '+fmt(stored),'ok',12);s.text(s.w/2,139,'Durable DLQ '+fmt(dead),'err',12);
+  set('pipeRead',`${pipeNote} ${fmt(n)} serial writes × ${singleMs} ms = ${fmt(singleTime)} ms. Same-partition batch = ${singleMs} ms + (${fmt(n)} − 1) × ${marginal} ms = ${fmt(batchTime,2)} ms, or ${fmt(n/(batchTime/1000))} records/s vs ${fmt(1000/singleMs)} serially. Illustrative service times, excluding queueing and replication.`);
+}
+click('pipePoison',()=>{appendRecord(partitions[0],true);partitions.forEach(p=>appendRecord(p));pipeNote='A poison record is followed by a good one on the same partition.';drawPipe();});
+click('pipeGood',()=>{partitions.forEach(p=>appendRecord(p));pipeNote='Appended valid records to both partitions.';drawPipe();});
+click('pipeStep',()=>{
+  const outcomes=partitions.map((p,i)=>{
+    const r=p.records[p.offset];if(!r)return 'P'+i+' idle';
+    r.tries++;
+    if(r.poison&&r.tries<3)return `P${i} retry after backoff (attempt ${r.tries})`;
+    if(r.poison)dead++;else stored++;
+    p.offset++;return `P${i} ${r.poison?'DLQ confirmed':'stored'}, commit next ${p.offset}`;
+  });
+  pipeNote=outcomes.join(' · ')+'.';drawPipe();
+});
+input('batchSize',drawPipe);click('pipeReset',resetPipe);resetPipe();plots.push(drawPipe);
+
+function stableBucket(id,namespace='receipts-v2',buckets=100) {
+  let hash=2166136261;
+  for(const byte of new TextEncoder().encode(namespace+'\0'+id)) {
+    hash=Math.imul(hash^byte,16777619)>>>0;
+  }
+  return hash%buckets;
+}
+function drawShard(){
+  const key=$('shardKey').value,share=slider('hotShare','%'),count=400,shards=8;
+  const bins=Array(shards).fill(0),targets=new Set();
+  for(let i=0;i<count;i++){
+    const sender='sender-'+(i%73);
+    const recipient=(i*37%100)<share?'ben':'recipient-'+(i%121);
+    const destination=key==='message'?stableBucket('msg-'+i,'messages',shards):stableBucket(recipient,'users',shards);
+    bins[destination]++;
+    if(recipient==='ben')targets.add(destination);
+    if(key==='dual')bins[stableBucket(sender,'users',shards)]++;
+  }
+  const s=scene('shardViz',146),peak=Math.max(...bins),step=(s.w-20)/shards;
+  bins.forEach((n,i)=>{
+    const h=82*n/peak,x=10+i*step;
+    s.rect(x,114-h,step-7,h,n===peak?'conc':'mem',.8,3);s.text(x+(step-7)/2,107-h,fmt(n),'text',11,'middle');
+    s.text(x+(step-7)/2,132,'S'+i,'dim',10,'middle');
+  });
+  set('shardRead',`${fmt(count)} logical messages → ${fmt(sum(bins))} placement writes (${fmt(sum(bins)/count)}×). Hottest shard ${fmt(peak)} writes. Ben’s incoming records occupy ${targets.size} of ${shards} shards. ${key==='message'?'A user lookup must query every candidate shard without a secondary index.':key==='dual'?'Both participants can read their own projection locally. A hot recipient can still overload one shard.':'Ben’s inbound lookup is local. Reading the sender’s outgoing history also needs an index or another projection.'}`);
+}
+input('hotShare',drawShard);input('shardKey',drawShard);plot(drawShard);
+
+
+class Bucket {
+  constructor(capacity,refillPerSecond,now=0) {
+    this.capacity=capacity;
+    this.refill=refillPerSecond;
+    this.tokens=capacity;
+    this.last=now;
+  }
+  advance(now) {
+    const elapsed=Math.max(0,now-this.last);
+    this.tokens=Math.min(this.capacity,this.tokens+elapsed*this.refill);
+    this.last=Math.max(now,this.last);
+  }
+  take(now) {
+    this.advance(now);
+    if(this.tokens<1)return false;
+    this.tokens-=1;
+    return true;
+  }
+}
+set('bucketCode',Bucket.toString());
+set('flagCode',stableBucket.toString()+'\n\nconst enabled = stableBucket("ben") < 20;');
+let bucket,seconds,strikes,lockedUntil,accepted,denied,bucketNote;
+function resetBucket(){
+  seconds=0;strikes=0;lockedUntil=0;accepted=0;denied=0;bucketNote='The account starts with a full bucket.';
+  bucket=new Bucket(number('bucketCap'),number('bucketRate'));drawBucket();
+}
+function takeToken(){
+  if(lockedUntil>seconds){denied++;return 'The current restriction still applies.';}
+  if(bucket.take(seconds)){accepted++;return 'Accepted the send.';}
+  denied++;strikes++;
+  if(strikes===1)return 'Empty bucket. Warning recorded.';
+  lockedUntil=strikes===2?seconds+3600:strikes===3?seconds+86400:Infinity;
+  return lockedUntil===Infinity?'Suspended pending human review.':'A new temporary restriction started.';
+}
+function drawBucket(){
+  slider('bucketCap');slider('bucketRate','/s');bucket.advance(seconds);
+  const s=scene('bucketViz',112),width=(s.w-22)/bucket.capacity;
+  s.text(11,23,'Permission to send','dim',12);
+  for(let i=0;i<bucket.capacity;i++)s.rect(11+i*width,38,Math.max(3,width-5),36,i<bucket.tokens?'ok':'slate',i<bucket.tokens?.85:.22);
+  s.text(11,97,`${fmt(bucket.tokens)} / ${fmt(bucket.capacity)} tokens`,'ok',12);
+  const state=lockedUntil===Infinity?'suspended':lockedUntil>seconds?'restricted':'active';
+  s.text(s.w-11,97,state,state==='active'?'ok':'err',12,'end');
+  gate('bucketWait',Number.isFinite(lockedUntil)&&lockedUntil>seconds);
+  const until=lockedUntil>seconds&&Number.isFinite(lockedUntil)?` ${fmt(lockedUntil-seconds)} s remain.`:'';
+  set('bucketRead',`Clock ${fmt(seconds)} s. ${bucketNote}${until} ${fmt(accepted)} accepted, ${fmt(denied)} refused, ${fmt(strikes)} new violations.`);
+}
+click('bucketSend',()=>{bucketNote=takeToken();drawBucket();});
+click('bucketBurst',()=>{const n=bucket.capacity+1;let result;for(let i=0;i<n;i++)result=takeToken();bucketNote=`Burst of ${n}. `+result;drawBucket();});
+click('bucketTick',()=>{seconds++;bucketNote='Refilled up to capacity.';drawBucket();});
+click('bucketWait',()=>{if(Number.isFinite(lockedUntil))seconds=Math.max(seconds,lockedUntil);bucketNote='Temporary restriction expired.';drawBucket();});
+for(const id of ['bucketCap','bucketRate'])input(id,()=>{bucket.advance(seconds);bucket.capacity=number('bucketCap');bucket.refill=number('bucketRate');bucketNote='New limits applied to the existing balance.';drawBucket();});
+click('bucketReset',resetBucket);resetBucket();plots.push(drawBucket);
+
+function drawFlag(){
+  const percent=slider('rollout','%'),id=$('flagUser').value,bucketId=stableBucket(id);
+  const accounts=Array.from({length:60},(_,i)=>'account-'+i);
+  const active=accounts.filter(name=>stableBucket(name)<percent).length;
+  const s=scene('flagViz',141),ncols=20,col=(s.w-23)/ncols,size=Math.min(7,col*.32);
+  s.text(11,22,'Sample cohort','dim',12);
+  accounts.forEach((name,i)=>s.dot(12+col*.5+(i%ncols)*col,42+Math.floor(i/ncols)*17,size,stableBucket(name)<percent?'ok':'faint'));
+  const left=13,right=s.w-13,y=112;
+  s.line(left,y,right,y,'slate');s.line(left,y,left+(right-left)*percent/100,y,'ok');
+  const x=left+(right-left)*(bucketId+.5)/100;
+  s.path(`M${x-5} ${y-10}l5 7 5 -7 Z`,'cpu',v('cpu'));
+  s.text(left,133,'rollout threshold '+fmt(percent)+'%','dim',11);
+  s.text(right,133,'ID bucket '+fmt(bucketId),'cpu',11,'end');
+  set('flagRead',id?`“${id}” → bucket ${bucketId}. ${bucketId} < ${percent} is ${bucketId<percent?'true: enabled':'false: control'}. ${active} of ${accounts.length} sample accounts enabled.`:'Enter a user ID to assign a cohort. The sample above still shows this rollout percentage.');
+}
+input('rollout',drawFlag);input('flagUser',drawFlag);plot(drawFlag);
+
+let redisUp,warmed,dbInbox,cacheInbox,redisNote;
+function resetRedis(){
+  redisUp=true;warmed=true;dbInbox=new Set(['m1','m2']);cacheInbox=new Set(dbInbox);
+  redisNote='The cache mirrors the durable inbox.';drawRedis();
+}
+function drawRedis(){
+  cards('redisViz',[
+    ['DB inbox',dbInbox.size+' pending','mem'],
+    ['Redis',redisUp?(warmed?'ready':'warming'):'down',redisUp?'ok':'err'],
+    ['Cached pointers',cacheInbox.size+' entries','abs'],
+    ['Inbox reads',redisUp&&warmed?'Redis':'database','net']
+  ]);
+  set('redisToggle',redisUp?'Stop Redis':'Recover Redis');gate('redisSync',redisUp&&!warmed);
+  set('redisReadout',redisNote);
+}
+click('redisToggle',()=>{
+  redisUp=!redisUp;warmed=false;cacheInbox.clear();
+  redisNote=redisUp?'Redis restarted empty. Read the database until cache rebuild finishes.':'Redis is down. Cached pointers vanished and durable DB entries survived.';drawRedis();
+});
+click('redisEnqueue',()=>{const id='m'+(dbInbox.size+1);dbInbox.add(id);if(redisUp&&warmed)cacheInbox.add(id);redisNote='Saved '+id+' durably'+(redisUp&&warmed?' and refreshed Redis.':'. The cache will catch up.');drawRedis();});
+click('redisRead',()=>{const cached=redisUp&&warmed,source=cached?cacheInbox:dbInbox;redisNote=`Read ${source.size} pending message IDs from ${cached?'Redis':'the DB fallback'}. A read alone does not acknowledge delivery.`;drawRedis();});
+click('redisSync',()=>{cacheInbox=new Set(dbInbox);warmed=true;redisNote='Rebuilt from DB. Cached and durable IDs agree. Reads switched to Redis.';drawRedis();});
+click('redisReset',resetRedis);resetRedis();plots.push(drawRedis);
+
+const ramCap=2,diskCap=5;
+let kafkaUp,ram,disk,broker,sequence,kafkaNote;
+function resetKafka(){kafkaUp=true;ram=[];disk=[];broker=new Set();sequence=0;kafkaNote='The replicated broker is ready.';drawKafka();}
+function drawKafka(){
+  cards('outageViz',[
+    ['Ingress',kafkaUp?'Kafka online':'Kafka down',kafkaUp?'ok':'err'],
+    ['Volatile buffer',ram.length+' / '+ramCap+' pending','cpu'],
+    ['Local disk spool',disk.length+' / '+diskCap+' pending','mem'],
+    ['Replicated log',broker.size+' confirmed','ok']
+  ]);
+  set('kafkaToggle',kafkaUp?'Stop Kafka':'Recover Kafka');
+  gate('kafkaFlush',ram.length>0&&disk.length<diskCap);
+  gate('kafkaReplay',kafkaUp&&(disk.length+ram.length)>0);
+  set('outageRead',`${kafkaNote} Memory IDs: ${ram.join(', ')||'empty'}. Disk IDs: ${disk.join(', ')||'empty'}.`);
+}
+click('kafkaToggle',()=>{kafkaUp=!kafkaUp;kafkaNote=kafkaUp?'Cluster is healthy. Replay the backlog before resuming direct ingress.':'All brokers are unreachable. Clients retain a pending copy.';drawKafka();});
+click('kafkaEnqueue',()=>{
+  if(kafkaUp&&!ram.length&&!disk.length){const id='m'+(++sequence);broker.add(id);kafkaNote=id+' acknowledged by the replicated log: sent.';}
+  else if(ram.length===ramCap&&disk.length===diskCap){kafkaNote='Spool full. Backpressure: client must retain the submission and retry.';}
+  else{
+    let spill='';
+    if(ram.length===ramCap){const oldest=ram.shift();disk.push(oldest);spill=' Synced '+oldest+' to disk to free a slot.';}
+    const id='m'+(++sequence);ram.push(id);kafkaNote=id+' is pending in RAM.'+spill;
+  }
+  drawKafka();
+});
+click('kafkaFlush',()=>{const take=Math.min(ram.length,diskCap-disk.length);disk.push(...ram.splice(0,take));kafkaNote=`Synced ${take} pending envelopes locally. Replicated acknowledgment is still outstanding.`;drawKafka();});
+click('kafkaReplay',()=>{
+  const list=[...disk,...ram];list.forEach(id=>broker.add(id));ram=[];disk=[];
+  kafkaNote=`Replayed ${list.length} envelopes in arrival order. Confirmed replicated copies before clearing the buffers; clients may show sent.`;drawKafka();
+});
+click('kafkaReset',resetKafka);resetKafka();plots.push(drawKafka);
+
+
+const prekeyBatch=8;
+let session,availablePrekeys,chainIndex,chainEpoch,currentSender,ratchetHistory,ratchetNote;
+function resetRatchet(){
+  session=false;availablePrekeys=prekeyBatch;chainIndex=0;chainEpoch=0;currentSender='Ada';ratchetHistory=[];
+  ratchetNote='Ben’s device registered its public bundle. Ada can start while Ben is offline.';drawRatchet();
+}
+function startSession(){
+  session=true;availablePrekeys--;chainEpoch++;chainIndex=0;currentSender='Ada';
+  ratchetNote='Ada verified the signed prekey and used a one-time prekey in X3DH. Her initial envelope carries public inputs so Ben can derive the same secret.';drawRatchet();
+}
+function advanceRatchet(sender){
+  let change='';
+  if(sender!==currentSender){
+    chainEpoch++;chainIndex=0;currentSender=sender;
+    change=' This exchange includes a fresh DH ratchet public value; root and chain keys advance.';
+  }
+  chainIndex++;
+  ratchetHistory.push({sender,epoch:chainEpoch,index:chainIndex});
+  ratchetNote=`${sender} derived key ${chainEpoch}.${chainIndex}, encrypted the body and discarded its used key. The peer derives the matching symmetric key on receipt.${change}`;drawRatchet();
+}
+function drawRatchet(){
+  const s=scene('ratchetViz',196);
+  const w=s.w,col=(w-24)/3;
+  const nodes=[['Key server',availablePrekeys+' one-time','abs'],['X3DH',session?'agreed':'pending',session?'ok':'dim'],['Ratchet',session?'chain '+chainEpoch:'no session','mem']];
+  nodes.forEach(([a,b,c],i)=>{
+    const x=10+i*col;
+    s.rect(x,11,col-6,56,c,.13);
+    s.text(x+6,33,a,c,12);s.text(x+6,52,b,'text',11);
+    if(i<2)s.line(x+col-6,39,x+col,39,'slate');
+  });
+  s.text(11,94,'Symmetric message keys · oldest → newest','dim',12);
+  const cap=Math.max(3,Math.floor((w-24)/59));
+  const last=ratchetHistory.slice(-cap);
+  if(!last.length)s.text(12,137,'Awaiting first encrypted envelope','dim',12);
+  last.forEach(({sender,index,epoch},i)=>{
+    const x=12+i*(w-24)/cap;
+    const color=sender==='Ada'?'mem':'conc';
+    if(i)s.line(x-13,125,x+1,125,'slate');
+    s.dot(x+10,125,8,color,.9);s.line(x+18,125,x+36,125,color);s.line(x+29,125,x+29,132,color);
+    s.text(x,154,epoch+'.'+index,color,12);s.text(x,173,sender,'dim',10);
+  });
+  gate('ratchetStart',!session);gate('ratchetSend',session);gate('ratchetReply',session&&ratchetHistory.length>0);
+  set('ratchetRead',ratchetNote+' Current bundle on the server: one signed prekey and '+availablePrekeys+' unused one-time prekeys. Messages processed: '+ratchetHistory.length+'.');
+}
+click('ratchetStart',startSession);click('ratchetSend',()=>advanceRatchet('Ada'));click('ratchetReply',()=>advanceRatchet('Ben'));
+let autoSteps=0;
+const stopRatchet=playback('ratchetPlay','Play exchange',()=>{
+  if(!session){startSession();autoSteps=0;}
+  else{advanceRatchet(!ratchetHistory.length||currentSender==='Ben'?'Ada':'Ben');autoSteps++;}
+  if(autoSteps>=6){autoSteps=0;return false;}return true;
+},760);
+click('ratchetReset',()=>{stopRatchet();autoSteps=0;resetRatchet();});resetRatchet();plots.push(drawRatchet);
+const beatInterval=6, leaseSeconds=15, checkpointInterval=30;
+let presenceClock, phoneConnected, lastBeat, savedSeen, transitionCount;
+function leaseRemaining(){return Math.max(0,lastBeat+leaseSeconds-presenceClock);}
+function countPresenceChange(wasOnline){
+  if(wasOnline!==(leaseRemaining()>0) && $('presenceWatch').checked)transitionCount++;
+}
+function resetPresence(){
+  presenceClock=0;phoneConnected=true;lastBeat=0;savedSeen=0;transitionCount=0;
+  $('presenceWatch').checked=true;$('presencePrivate').checked=false;
+  drawPresence();
+}
+function drawPresence(){
+  const remaining=leaseRemaining(),online=remaining>0;
+  const watching=$('presenceWatch').checked,privateSeen=$('presencePrivate').checked;
+  cards('presenceViz',[
+    ['Ben’s signal',phoneConnected?'connected':'disconnected',phoneConnected?'mem':'net'],
+    ['Redis lease',remaining+' s remaining',online?'ok':'dim'],
+    ['Ada sees',watching?(online?'online':'offline'):'unsubscribed',watching?'abs':'dim'],
+    ['Changes sent to Ada',String(transitionCount),'cpu']
+  ],'Presence simulation');
+  set('presenceNetwork',phoneConnected?'Disconnect phone':'Reconnect phone');
+  const viewer=!watching?'No open subscription.':online?'Ada sees Ben online.':
+    privateSeen?'Ada sees Ben offline. Last seen is hidden.':`Ada sees Ben offline, last seen at t=${savedSeen} s.`;
+  set('presenceRead',`${viewer} Inside the service, the clock is ${presenceClock} s and the latest heartbeat arrived at ${lastBeat} s. Beats every ${beatInterval} s renew a ${leaseSeconds} s lease. SQL checkpoint at ${savedSeen} s (at most once per ${checkpointInterval} s).`);
+}
+function tickPresence(){
+  const wasOnline=leaseRemaining()>0;
+  presenceClock++;
+  if(phoneConnected && presenceClock-lastBeat>=beatInterval){
+    lastBeat=presenceClock;
+    if(lastBeat-savedSeen>=checkpointInterval)savedSeen=lastBeat;
+  }
+  countPresenceChange(wasOnline);drawPresence();
+}
+click('presenceNetwork',()=>{
+  const wasOnline=leaseRemaining()>0;
+  phoneConnected=!phoneConnected;
+  if(phoneConnected){
+    lastBeat=presenceClock;
+    if(lastBeat-savedSeen>=checkpointInterval)savedSeen=lastBeat;
+  }
+  countPresenceChange(wasOnline);drawPresence();
+});
+click('presenceStep',tickPresence);
+const stopPresence=playback('presencePlay','Run clock',()=>{tickPresence();return true;},340);
+click('presenceReset',()=>{stopPresence();resetPresence();});
+input('presenceWatch',drawPresence);input('presencePrivate',drawPresence);resetPresence();plots.push(drawPresence);
+
+const chatMidnight=Date.UTC(2026,10,23);
+const chatRows=[18,11,5,-1,-106,-173,-1638].map(minutes=>{
+  const iso=new Date(chatMidnight+minutes*60000).toISOString();
+  return {day:iso.slice(0,10),time:iso.slice(11,16)};
+});
+function drawHistory(){
+  const limit=slider('historyLimit'),daily=$('historyLayout').value==='day';
+  const partitions=new Map();
+  for(const [index,row] of chatRows.entries()){
+    const key=daily?row.day:'Ada + Ben';
+    if(!partitions.has(key))partitions.set(key,[]);
+    partitions.get(key).push({...row,returned:index<limit});
+  }
+  const s=scene('historyViz',partitions.size*67+16),slot=(s.w-24)/chatRows.length;
+  let y=22,touched=0;
+  for(const [key,rows] of partitions){
+    const read=rows.some(row=>row.returned);
+    if(read)touched++;
+    s.text(12,y,key+'  ·  '+(read?'read':'skipped'),read?'text':'dim',12);
+    rows.forEach((row,i)=>{
+      const x=12+i*slot,color=row.returned?'ok':'slate';
+      s.rect(x,y+8,slot-4,25,color,row.returned?.30:.10);
+      s.text(x+(slot-4)/2,y+25,row.time,color,10,'middle');
+    });
+    y+=67;
+  }
+  const oldest=chatRows[limit-1];
+  set('historyRead',`${limit} of ${chatRows.length} messages returned from ${touched} ${touched===1?'partition':'partitions'}. Oldest returned: ${oldest.day} at ${oldest.time} UTC. ${daily?'The next page resumes in the oldest returned bucket at an earlier message ID.':'The reader stays in this conversation and resumes below its last returned message ID.'}`);
+}
+input('historyLayout',drawHistory);input('historyLimit',drawHistory);plot(drawHistory);
+
+const retentionDays=30,retentionSeconds=retentionDays*86400,cleanupBatchSize=2;
+let retained,maintenanceQueue,lastCleanupBatch,deletedItems,skippedItems,cleanupNote;
+function resetCleanup(){
+  retained=new Map([
+    ['media-old',{kind:'media',age:retentionSeconds+86400,ttl:retentionSeconds,version:1}],
+    ['route-old',{kind:'route',age:leaseSeconds+1,ttl:leaseSeconds,version:1}],
+    ['pending-old',{kind:'pending',age:retentionSeconds,ttl:retentionSeconds,version:1}],
+    ['media-new',{kind:'media',age:86400,ttl:retentionSeconds,version:1}],
+    ['pending-new',{kind:'pending',age:86400,ttl:retentionSeconds,version:1}]
+  ]);
+  maintenanceQueue=[];lastCleanupBatch=[];deletedItems=0;skippedItems=0;
+  cleanupNote='The scheduler has yet to inspect this retention snapshot.';drawCleanup();
+}
+function drawCleanup(){
+  const due=[...retained.values()].filter(item=>item.age>=item.ttl);
+  cards('cleanupViz',[
+    ['Expired candidates',due.length+' due','net'],
+    ['Maintenance queue',maintenanceQueue.length+' batches','abs'],
+    ['Worker deletes',String(deletedItems),'ok'],
+    ['No-op attempts',String(skippedItems),'cpu']
+  ],'Retention sweep');
+  const route=retained.get('route-old');
+  gate('cleanupSchedule',maintenanceQueue.length===0);
+  gate('cleanupRenew',!!route&&route.age>=route.ttl);
+  gate('cleanupWork',maintenanceQueue.length>0);gate('cleanupRetry',lastCleanupBatch.length>0);
+  set('cleanupRead',`${cleanupNote} Remaining: ${[...retained.keys()].join(', ')}. Retention is ${retentionDays} days for media and pending items. The route expires after ${leaseSeconds} seconds.`);
+}
+click('cleanupSchedule',()=>{
+  const jobs=[];
+  for(const [key,item] of retained){
+    if(item.age>=item.ttl)jobs.push({key,version:item.version});
+  }
+  for(let i=0;i<jobs.length;i+=cleanupBatchSize)maintenanceQueue.push(jobs.slice(i,i+cleanupBatchSize));
+  cleanupNote=`Scheduled ${jobs.length} items in batches of up to ${cleanupBatchSize}.`;drawCleanup();
+});
+click('cleanupRenew',()=>{
+  const route=retained.get('route-old');
+  route.age=0;route.version++;
+  cleanupNote='A new socket now owns route-old. Any job created before the reconnect carries the earlier version.';drawCleanup();
+});
+function runCleanupBatch(batch){
+  const outcomes=batch.map(job=>{
+    const item=retained.get(job.key);
+    if(!item||item.version!==job.version||item.age<item.ttl){
+      skippedItems++;
+      return job.key+(item?' renewed, skipped':' already gone');
+    }
+    retained.delete(job.key);deletedItems++;return job.key+' deleted';
+  });
+  cleanupNote=outcomes.join(' · ')+'.';drawCleanup();
+}
+click('cleanupWork',()=>{lastCleanupBatch=maintenanceQueue.shift();runCleanupBatch(lastCleanupBatch);});
+click('cleanupRetry',()=>runCleanupBatch(lastCleanupBatch));
+click('cleanupReset',resetCleanup);resetCleanup();plots.push(drawCleanup);
+
+function drawRegion(){
+  const regions={sg:{name:'Singapore',peakSockets:900000},de:{name:'Frankfurt',peakSockets:360000}};
+  const socketsPerServer=30000,headroomFactor=1.25;
+  const current=$('regionCity').value,home=$('regionHome').value;
+  const stops=[{region:'sg',label:'Ada sends'},{region:home,label:'Inbox commit'},{region:current,label:'Ben’s socket'}];
+  const hops=stops.slice(1).filter((stop,i)=>stop.region!==stops[i].region).length;
+  const s=scene('regionViz',206),colX={sg:s.w*.25,de:s.w*.75};
+  for(const [region,config] of Object.entries(regions)){
+    const x=colX[region],nodes=Math.ceil(config.peakSockets*headroomFactor/socketsPerServer);
+    s.rect(x-s.w*.22,8,s.w*.44,191,region==='sg'?'mem':'abs',.09);
+    s.text(x,28,config.name,region==='sg'?'mem':'abs',13,'middle');
+    s.text(x,47,nodes+' chat servers','dim',11,'middle');
+  }
+  const yStart=76,yStep=51;
+  stops.forEach((stop,i)=>{
+    const x=colX[stop.region],y=yStart+i*yStep;
+    if(i){
+      const prev=colX[stops[i-1].region];
+      s.line(prev,y-yStep+12,x,y-13,prev===x?'slate':'net',prev!==x);
+    }
+    s.rect(x-51,y-10,102,22,'panel',1);
+    s.text(x,y+5,(i+1)+' · '+stop.label,i===1?'ok':'text',12,'middle');
+  });
+  const route=stops.map(stop=>regions[stop.region].name).join(' → ');
+  const demand=Object.values(regions).map(r=>r.name+' '+fmt(r.peakSockets)).join(', ');
+  set('regionRead',`${route}. ${hops} inter-region ${hops===1?'hop':'hops'} before the phone receives the envelope. Server sizing assumes peak sockets of ${demand}, ${fmt(socketsPerServer)} sockets per server and ${fmt((headroomFactor-1)*100)}% extra capacity, rounded up.`);
+}
+input('regionCity',drawRegion);input('regionHome',drawRegion);plot(drawRegion);
+
+let redrawRequest=0;
+window.addEventListener('resize',()=>{
+  cancelAnimationFrame(redrawRequest);
+  redrawRequest=requestAnimationFrame(()=>plots.forEach(draw=>draw()));
+});
+
+})();
+</script>
+</body></html>

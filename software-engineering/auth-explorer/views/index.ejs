@@ -1,0 +1,97 @@
+<%- include('partials/head', { title: 'Home' }) %>
+<%- include('partials/nav', { active: 'home' }) %>
+
+<main class="main-content">
+  <div class="page-header">
+    <h1>&#9919; Auth Explorer</h1>
+    <span class="badge badge-info">Learning Project</span>
+  </div>
+
+  <section class="card">
+    <h2>Welcome!</h2>
+    <p>This is an interactive playground for learning every major web authentication method. Each page includes:</p>
+    <ul style="margin: 1rem 0; padding-left: 1.5rem; line-height: 2;">
+      <li>A clear explanation of how the auth method works</li>
+      <li>A live demo you can click through in your browser</li>
+      <li>An HTTP inspector showing the raw request/response headers</li>
+      <li>Educational error messages that explain exactly what went wrong</li>
+    </ul>
+    <div class="info-box tip">
+      <strong>Demo credentials:</strong>&nbsp; <code>alice / password123</code> (admin) &nbsp;|&nbsp; <code>bob / letmein</code> (user)
+    </div>
+  </section>
+
+  <div class="auth-grid">
+    <a href="/basic" class="auth-card">
+      <div class="auth-card-icon">&#128274;</div>
+      <div class="auth-card-title">1. Basic Auth</div>
+      <div class="auth-card-desc">Base64-encoded credentials in every request header</div>
+      <span class="badge badge-standard">HTTP Standard</span>
+    </a>
+
+    <a href="/digest" class="auth-card">
+      <div class="auth-card-icon">&#128272;</div>
+      <div class="auth-card-title">2. Digest Auth</div>
+      <div class="auth-card-desc">Challenge-response with MD5 hashing — password never sent</div>
+      <span class="badge badge-standard">HTTP Standard</span>
+    </a>
+
+    <a href="/apikey" class="auth-card">
+      <div class="auth-card-icon">&#128273;</div>
+      <div class="auth-card-title">3. API Keys</div>
+      <div class="auth-card-desc">Random token sent via header or query param</div>
+      <span class="badge badge-token">Token-Based</span>
+    </a>
+
+    <a href="/session" class="auth-card">
+      <div class="auth-card-icon">&#127860;</div>
+      <div class="auth-card-title">4. Sessions</div>
+      <div class="auth-card-desc">Server-side session with cookie-based session ID</div>
+      <span class="badge badge-token">Token-Based</span>
+    </a>
+
+    <a href="/jwt" class="auth-card">
+      <div class="auth-card-icon">&#128196;</div>
+      <div class="auth-card-title">5. JWT / Bearer</div>
+      <div class="auth-card-desc">Stateless signed tokens — no database lookup needed</div>
+      <span class="badge badge-token">Token-Based</span>
+    </a>
+
+    <a href="/refresh" class="auth-card">
+      <div class="auth-card-icon">&#128260;</div>
+      <div class="auth-card-title">6. Refresh Tokens</div>
+      <div class="auth-card-desc">Short-lived access tokens refreshed without re-login</div>
+      <span class="badge badge-token">Token-Based</span>
+    </a>
+
+    <a href="/oauth" class="auth-card">
+      <div class="auth-card-icon">&#128101;</div>
+      <div class="auth-card-title">7. OAuth 2.0</div>
+      <div class="auth-card-desc">Delegate access — "Login with GitHub" without sharing passwords</div>
+      <span class="badge badge-federated">Federated</span>
+    </a>
+
+    <a href="/oidc" class="auth-card">
+      <div class="auth-card-icon">&#128100;</div>
+      <div class="auth-card-title">8. OpenID Connect</div>
+      <div class="auth-card-desc">Identity layer on top of OAuth2 — the ID Token standard</div>
+      <span class="badge badge-federated">Federated</span>
+    </a>
+
+    <a href="/sso" class="auth-card">
+      <div class="auth-card-icon">&#127970;</div>
+      <div class="auth-card-title">9. Single Sign-On</div>
+      <div class="auth-card-desc">Login once, access multiple apps — with single logout</div>
+      <span class="badge badge-federated">Federated</span>
+    </a>
+
+    <a href="/comparison" class="auth-card">
+      <div class="auth-card-icon">&#128200;</div>
+      <div class="auth-card-title">10. SAML vs OIDC</div>
+      <div class="auth-card-desc">Side-by-side comparison of enterprise SSO standards</div>
+      <span class="badge badge-info">Reference</span>
+    </a>
+  </div>
+</main>
+
+<%- include('partials/foot') %>

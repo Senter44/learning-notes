@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 4 · Quantum mechanics — the heart ⭐</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --a0:#5bc8f5; --a1:#ff7fb2; --prob:#ffc94d; --ph:#c39bff;
+    --cls:#ffa06e; --ent:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  canvas.grab{cursor:grab; touch-action:none}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--prob); cursor:pointer}
+  input[type=range].t-ph{accent-color:var(--ph)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  .tablewrap{overflow-x:auto}
+  .gatebtns{display:flex; gap:8px; flex-wrap:wrap}
+  .gatebtns button{background:var(--panel2); color:var(--dim); border:1px solid var(--line);
+      border-radius:8px; padding:6px 14px; font-size:13px; cursor:pointer}
+  .gatebtns button.on{color:var(--ink); background:var(--prob); border-color:var(--prob); font-weight:600}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:40ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ent)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .duo{display:grid; grid-template-columns:3fr 2fr; gap:14px; align-items:start}
+  @media (max-width:760px){ .duo{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Quantum</b>&nbsp;hub</a>
+  <a href="stage03-modern-physics.html">←&nbsp;Stage&nbsp;3</a>
+  <a href="#ch1"><b>1</b>&nbsp;States</a>
+  <a href="#ch2"><b>2</b>&nbsp;Measurement</a>
+  <a href="#ch3"><b>3</b>&nbsp;Operators</a>
+  <a href="#ch4"><b>4</b>&nbsp;Schrödinger</a>
+  <a href="#ch5"><b>5</b>&nbsp;Entanglement</a>
+  <a href="#ch6"><b>6</b>&nbsp;Density matrix</a>
+  <a href="#recap">Recap</a>
+  <a href="stage05-quantum-info.html">Stage&nbsp;5&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Quantum computing path · stage 4 of 13 · ⭐⭐⭐⭐⭐ the heart</div>
+  <h1>Quantum mechanics:<br>a qubit is an arrow</h1>
+  <p class="sub">Everything on this page lives inside one picture: a quantum two-level system
+  (spin-½, a qubit) is <b>an arrow on a sphere</b>. Superposition, phase, measurement,
+  time evolution, decoherence — all of them are things this arrow does. <b>Drag the sphere
+  to spin it around.</b></p>
+
+  <div class="figure">
+    <div class="fighead"><h3>The Bloch sphere — drag to rotate in 3D</h3><span class="credit">the state space of one qubit</span></div>
+    <canvas id="heroCan" class="grab" aria-label="A rotatable three-dimensional Bloch sphere showing the qubit state as an arrow; north pole is state zero, south pole is state one" role="img"></canvas>
+    <div class="controls">
+      <div class="gatebtns" id="heroPresets" role="group" aria-label="preset states"></div>
+      <span class="ctl">θ (tilt) <input type="range" id="heroTh" min="0" max="180" step="1" value="55"><output id="heroThO">55°</output></span>
+      <span class="ctl">φ (phase) <input type="range" class="t-ph" id="heroPhi" min="0" max="360" step="1" value="30"><output id="heroPhiO">30°</output></span>
+    </div>
+    <div class="readout" id="heroRead"></div>
+    <p class="caption">Poles are the classical bits: <b style="color:var(--a0)">|0⟩ north</b>,
+    <b style="color:var(--a1)">|1⟩ south</b>. Everywhere else is superposition — tilt θ sets
+    the 0/1 balance, and the longitude φ is the <b style="color:var(--ph)">phase</b> (stage 2's
+    circle angle, now attached to a state). A bit has 2 points; a qubit has a whole sphere.</p>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="big">⭐</div><h3>The heart of the path</h3>
+      <p>ChatGPT gave this stage 5 stars. Every later stage — gates, algorithms, errors — is this arrow doing tricks.</p></div>
+    <div class="card"><div class="big">🎲</div><h3>Randomness with rules</h3>
+      <p>You can't read the arrow directly. Measuring casts a weighted coin — the weights ARE the state.</p></div>
+    <div class="card"><div class="big">🧮</div><h3>It's just linear algebra</h3>
+      <p>States are vectors, actions are matrices. If you can multiply a 2×2 matrix, you can do quantum mechanics.</p></div>
+    <div class="card"><div class="big">🔗</div><h3>Then it gets weird</h3>
+      <p>Two arrows can fuse into one object with no individual arrows at all: entanglement (chapter 5).</p></div>
+  </div>
+</header>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker">Chapter 1 · quantum states, Hilbert space &amp; bra-ket</div>
+  <h2>One state, four costumes</h2>
+  <p class="lead">The field writes the same object many ways. Decode them once — they are
+  all THE SAME arrow: two complex numbers α, β (the <b>amplitudes</b>) with |α|²+|β|² = 1.</p>
+  <div class="tablewrap"><table>
+    <tr><th>costume</th><th>looks like</th><th>who wears it</th></tr>
+    <tr><td><b>ket / bra-ket</b></td><td>|ψ⟩ = α|0⟩ + β|1⟩ &nbsp;(bra ⟨ψ| is its mirror)</td><td>physicists (Dirac)</td></tr>
+    <tr><td><b>column vector</b></td><td>[α, β]ᵀ in ℂ² — a tiny "Hilbert space"</td><td>linear algebra, code</td></tr>
+    <tr><td><b>Bloch arrow</b></td><td>angles (θ, φ): α = cos(θ/2), β = e<sup>iφ</sup>sin(θ/2)</td><td>this page, intuition</td></tr>
+    <tr><td><b>wave function</b></td><td>ψ(x) — amplitudes over positions instead of over 0/1</td><td>Griffiths, chemistry</td></tr>
+  </table></div>
+  <div class="figure">
+    <div class="fighead"><h3>Amplitudes ↔ arrow — same knob, two views</h3><span class="credit">|α|² + |β|² = 1, always</span></div>
+    <canvas id="ampCan" aria-label="Two amplitude bars for the zero and one components changing together as the tilt angle moves, keeping the squares summing to one" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">θ (tilt) <input type="range" id="ampTh" min="0" max="180" step="1" value="55"><output id="ampThO">55°</output></span>
+      <span class="ctl">φ (phase) <input type="range" class="t-ph" id="ampPhi" min="0" max="360" step="1" value="30"><output id="ampPhiO">30°</output></span>
+    </div>
+    <div class="readout" id="ampRead"></div>
+    <p class="caption">Amplitudes are <b>not probabilities</b> — they can be negative or
+    complex (note φ rotating β's little phase dial). Squaring them gives probabilities.
+    Keeping negatives around until the last moment is what lets quantum states
+    <b>cancel like stage 2's waves</b>.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker">Chapter 2 · measurement &amp; the Born rule</div>
+  <h2>Asking collapses the answer</h2>
+  <p class="lead">Measure the qubit in the 0/1 basis: you get <b>0 with probability
+  cos²(θ/2)</b>, 1 with sin²(θ/2) — the <b>Born rule</b> — and the arrow <b>snaps</b> to the
+  answer's pole. The superposition is spent. Try it.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The measurement machine</h3><span class="credit">Born rule + collapse, live</span></div>
+    <canvas id="mCan" aria-label="A qubit arrow at an adjustable tilt, a measure button that collapses it to a pole, and a histogram of results converging to the predicted probabilities" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">prepare θ <input type="range" id="mTh" min="0" max="180" step="1" value="60"><output id="mThO">60°</output></span>
+      <button class="play" id="mOne">measure ×1</button>
+      <button class="play" id="mHundred">measure ×100</button>
+      <button class="play" id="mReset">reset counts</button>
+    </div>
+    <div class="readout" id="mRead"></div>
+    <p class="caption">One shot tells you almost nothing — the state's "expectation value" only
+    emerges from <b>statistics over many identically-prepared qubits</b>. That's why quantum
+    programs (stage 11) always run thousands of "shots". Note what measurement destroys:
+    after the snap, θ and φ are gone forever. <b>You cannot read out an unknown arrow.</b></p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker">Chapter 3 · observables, Hermitian operators &amp; expectation values</div>
+  <h2>Observables are axes; averages are shadows</h2>
+  <p class="lead">Each thing you can measure (an <b>observable</b>) is a Hermitian matrix.
+  For qubits, the big three are the <b>Pauli matrices</b> X, Y, Z — one per axis of the
+  sphere. The average answer ⟨X⟩, ⟨Y⟩, ⟨Z⟩ is just <b>the arrow's shadow on that axis</b>.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Shadows of the arrow — drag the sphere, slide the state</h3><span class="credit">⟨X⟩ = sinθ·cosφ · ⟨Y⟩ = sinθ·sinφ · ⟨Z⟩ = cosθ</span></div>
+    <canvas id="opCan" class="grab" aria-label="Rotatable Bloch sphere with the state arrow and its projections onto the three axes shown as colored shadow lines with live values" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">θ <input type="range" id="opTh" min="0" max="180" step="1" value="65"><output id="opThO">65°</output></span>
+      <span class="ctl">φ <input type="range" class="t-ph" id="opPhi" min="0" max="360" step="1" value="40"><output id="opPhiO">40°</output></span>
+    </div>
+    <div class="readout" id="opRead"></div>
+    <p class="caption">The matrices, for the record: X = [[0,1],[1,0]] (flip), Y = [[0,−i],[i,0]],
+    Z = [[1,0],[0,−1]] (sign the |1⟩ part). <b>Hermitian</b> (= equal to its own conjugate
+    transpose) guarantees real measured values; <b>unitary</b> operators (stage 6's gates)
+    are the ones that ROTATE the arrow instead of asking it questions. <b>Projection
+    operators</b> are the "snap to this pole" part of measuring.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker">Chapter 4 · the Schrödinger equation</div>
+  <h2>Energy makes phase spin</h2>
+  <p class="lead">iħ·d|ψ⟩/dt = H|ψ⟩. Decoded: the Hamiltonian H (the energy observable)
+  makes each energy level's amplitude <b>rotate its phase</b> at rate E/ħ — stage 2's circle,
+  running forever. For a superposition of two levels, only the <b>difference</b> matters:
+  the arrow precesses.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Phase precession — the qubit's internal clock</h3><span class="credit">φ(t) = ΔE·t/ħ · drag to rotate</span></div>
+    <canvas id="schCan" class="grab" aria-label="Rotatable Bloch sphere with the state arrow precessing around the vertical axis, leaving a trail on its circle of latitude" role="img"></canvas>
+    <div class="controls">
+      <button class="play" id="schPlay">▶ play</button>
+      <span class="ctl">energy gap ΔE <input type="range" id="schE" min="2" max="20" step="1" value="8"><output id="schEO">8</output></span>
+    </div>
+    <div class="readout" id="schRead"></div>
+    <p class="caption">Bigger energy gap → faster spin. This is not decoration: <b>it is the
+    clock inside every atom</b> (atomic clocks literally count this precession), and quantum
+    gates (stage 6) work by letting this spin run for exactly the right time. The
+    <b>time-independent</b> Schrödinger equation H|ψ⟩ = E|ψ⟩ just asks: which states only
+    spin, without moving? — the energy levels themselves.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch5">
+  <div class="chapnum" aria-hidden="true">5</div>
+  <div class="kicker">Chapter 5 · composite systems, tensor products &amp; entanglement</div>
+  <h2>Two qubits can lose their own arrows</h2>
+  <p class="lead">Two qubits live in the <b>tensor product</b> space: 4 amplitudes over
+  {00, 01, 10, 11}. Most 2-qubit states factor into "arrow ⊗ arrow". The <b>Bell state</b>
+  (|00⟩+|11⟩)/√2 does not — neither qubit has its own arrow, yet their answers are locked
+  together. Measure and see.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Bell pair vs two independent coins</h3><span class="credit">|Φ⁺⟩ = (|00⟩+|11⟩)/√2 · Bell 1964</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <div class="gatebtns" id="bellMode" role="group" aria-label="choose state"></div>
+      <button class="play" id="bellOne">measure a pair</button>
+      <button class="play" id="bellFifty">measure ×50</button>
+      <button class="play" id="bellReset">reset</button>
+    </div>
+    <canvas id="bellCan" aria-label="Histogram of two-qubit measurement outcomes: for the Bell state only 00 and 11 ever occur; for independent qubits all four outcomes appear" role="img"></canvas>
+    <div class="readout" id="bellRead"></div>
+    <p class="caption">Each qubit alone looks like a fair coin — but the Bell pair's coins
+    <b>always agree</b>, even measured light-years apart. No message travels (you can't
+    control your outcome), so relativity survives — but no classical story where each qubit
+    "secretly knew its answer" survives either (that's Bell's theorem). Three qubits locked
+    this way = the <b>GHZ state</b> (|000⟩+|111⟩)/√2. <b>This locked-together-ness is the
+    fuel of stages 8, 9 and 13.</b></p>
+  </div>
+</section>
+
+<section class="chapter" id="ch6">
+  <div class="chapnum" aria-hidden="true">6</div>
+  <div class="kicker">Chapter 6 · density matrix, mixed states &amp; decoherence</div>
+  <h2>Noise pulls the arrow inside the sphere</h2>
+  <p class="lead">Pure states live ON the sphere. When the environment peeks at your qubit
+  (heat, stray fields — <b>decoherence</b>), you must average over what it saw: the state
+  becomes <b>mixed</b>, described by a <b>density matrix</b> ρ, and the arrow shrinks inward.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Decoherence: the shrinking arrow</h3><span class="credit">ρ = ½(I + r·σ) · purity = (1+|r|²)/2</span></div>
+    <canvas id="dmCan" aria-label="Cross-section of the Bloch sphere with the state arrow shrinking toward the center as noise increases, alongside the density matrix entries" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">noise (phase damping) <input type="range" id="dmP" min="0" max="100" step="1" value="20"><output id="dmPO">0.20</output></span>
+    </div>
+    <div class="readout" id="dmRead"></div>
+    <p class="caption">Fully mixed (center) = a classical coin toss, no phase left, no quantum
+    advantage. <b>Decoherence is the villain of the whole path</b>: stage 9 (error correction)
+    exists to fight it, stage 10 (hardware) is a catalog of hiding places from it. "Open
+    quantum systems" is the field that models exactly this shrinking.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">A qubit is an arrow. Energy spins it, gates will rotate it,
+    measurement snaps it, noise shrinks it, and pairs of arrows can fuse into one
+    inseparable thing. <b>That's quantum mechanics.</b> Everything ahead is choreography.</p>
+    <p style="margin-top:14px"><a href="stage05-quantum-info.html" style="color:var(--ent)">Stage 5: quantum information — measuring the quantum stuff itself →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>|ψ⟩ = α|0⟩+β|1⟩</b> — two complex amplitudes, one arrow, four costumes. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Born rule</b>: P(0) = |α|² = cos²(θ/2); measuring collapses the arrow. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Observables are Hermitian matrices</b>; expectation values are the arrow's shadows. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>Schrödinger = phase spins at E/ħ</b>; superpositions precess. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+    <li><b>Bell pairs answer in lock-step</b> with no individual arrows at all. (<a href="#ch5" style="color:var(--dim)">ch. 5</a>)</li>
+    <li><b>Decoherence shrinks the arrow inward</b>; ρ tracks the damage. (<a href="#ch6" style="color:var(--dim)">ch. 6</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 4 topics)</span></h3>
+  <p class="caption">Covered: <b>quantum states / wave function / Hilbert space / state
+  vectors / bra-ket</b> (ch. 1) · <b>observables, Hermitian, unitary &amp; projection
+  operators</b> (ch. 3) · <b>Born rule, amplitudes, expectation values, collapse</b> (ch. 2–3) ·
+  <b>Schrödinger equation</b> (ch. 4) · <b>spin-½, Pauli matrices, Bloch sphere</b> (hero, ch. 3) ·
+  <b>tensor products, entanglement, Bell &amp; GHZ</b> (ch. 5) · <b>density matrix, pure/mixed,
+  decoherence, open systems</b> (ch. 6). Left for Griffiths &amp; Shankar: continuous
+  wave-functions ψ(x) (particle in a box, harmonic oscillator), reduced density matrices done
+  properly, and all the calculus between the pictures.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">quantum hub</a></span>
+    <span class="pill"><a href="stage03-modern-physics.html" style="color:var(--dim)">← stage 3</a> · <a href="stage05-quantum-info.html" style="color:var(--dim)">stage 5 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Quantum computing path · stage 4 · built 2026-07-12.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {a0:'#5bc8f5', a1:'#ff7fb2', prob:'#ffc94d', ph:'#c39bff', cls:'#ffa06e',
+  ent:'#7ee0a3', err:'#ff6b6b', slate:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+function mkAnim(o, btnId, step){
+  const btn = $(btnId);
+  let on = false, raf = 0, tp = 0;
+  function loop(ts){
+    if(!tp) tp = ts;
+    const dt = Math.min(0.05, (ts - tp)/1000); tp = ts;
+    step(dt); o.draw(); raf = requestAnimationFrame(loop);
+  }
+  function set(v){
+    on = v; btn.textContent = on ? '⏸ pause' : '▶ play';
+    cancelAnimationFrame(raf); tp = 0;
+    if(on) raf = requestAnimationFrame(loop);
+  }
+  btn.addEventListener('click', () => set(!on));
+  if(!RM) set(true);
+  return {set};
+}
+/* seeded RNG for reproducible-ish stats */
+let seed = 12345;
+function rnd(){ seed = (seed*1664525 + 1013904223) >>> 0; return seed/4294967296; }
+
+/* ===================== 3D Bloch engine ===================== */
+function mkCam(yaw, pitch){ return {yaw, pitch}; }
+function proj3(cam, x, y, z, cx, cy, R){
+  const cyw = Math.cos(cam.yaw), syw = Math.sin(cam.yaw);
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const x1 = x*cyw - y*syw, y1 = x*syw + y*cyw;
+  const z2 = z*cp + y1*sp;       // screen-vertical component
+  const depth = y1*cp - z*sp;    // + = away from viewer
+  return {x: cx + R*x1, y: cy - R*z2, d: depth};
+}
+function attachDrag(o, cam){
+  let drag = null;
+  o.c.addEventListener('pointerdown', ev => {
+    drag = {x:ev.clientX, y:ev.clientY}; o.c.setPointerCapture(ev.pointerId);
+    o.c.style.cursor = 'grabbing';
+  });
+  o.c.addEventListener('pointermove', ev => {
+    if(!drag) return;
+    cam.yaw += (ev.clientX - drag.x)*0.008;
+    cam.pitch = Math.max(-1.35, Math.min(1.35, cam.pitch + (ev.clientY - drag.y)*0.008));
+    drag = {x:ev.clientX, y:ev.clientY};
+    o.draw();
+  });
+  const up = ev => { drag = null; o.c.style.cursor = 'grab'; };
+  o.c.addEventListener('pointerup', up); o.c.addEventListener('pointercancel', up);
+}
+function pathCircle(ctx, cam, cx, cy, R, fn, colFront, colBack, lw){
+  // draw circle param t in [0,TAU) via fn(t)->[x,y,z]; split by depth
+  for(const back of [true, false]){
+    ctx.strokeStyle = back ? colBack : colFront;
+    ctx.lineWidth = lw || 1.2;
+    ctx.beginPath();
+    let pen = false;
+    for(let i=0;i<=120;i++){
+      const t = i/120*TAU;
+      const v = fn(t);
+      const p = proj3(cam, v[0], v[1], v[2], cx, cy, R);
+      const isBack = p.d > 0;
+      if(isBack === back){
+        if(!pen){ ctx.moveTo(p.x, p.y); pen = true; } else ctx.lineTo(p.x, p.y);
+      } else pen = false;
+    }
+    ctx.stroke();
+  }
+}
+function arrow3(ctx, cam, cx, cy, R, vx, vy, vz, col, lw, lbl){
+  const tip = proj3(cam, vx, vy, vz, cx, cy, R);
+  const base = proj3(cam, 0, 0, 0, cx, cy, R);
+  lineAt(ctx, base.x, base.y, tip.x, tip.y, col, lw || 3);
+  // arrowhead in screen space
+  const dx = tip.x-base.x, dy = tip.y-base.y;
+  const L = Math.hypot(dx,dy) || 1;
+  const ux = dx/L, uy = dy/L;
+  ctx.fillStyle = col; ctx.beginPath();
+  ctx.moveTo(tip.x, tip.y);
+  ctx.lineTo(tip.x - 11*ux + 5*uy, tip.y - 11*uy - 5*ux);
+  ctx.lineTo(tip.x - 11*ux - 5*uy, tip.y - 11*uy + 5*ux);
+  ctx.fill();
+  if(lbl) text(ctx, lbl, tip.x + 14*ux, tip.y + 14*uy, col, 12.5, 'center', true);
+  return tip;
+}
+function drawBlochBase(o, cam, cx, cy, R){
+  const {ctx} = o;
+  // outline
+  ctx.strokeStyle = 'rgba(200,215,255,.30)'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+  // subtle fill
+  const g = ctx.createRadialGradient(cx-R*0.3, cy-R*0.3, R*0.1, cx, cy, R);
+  g.addColorStop(0, 'rgba(120,150,220,.10)'); g.addColorStop(1, 'rgba(120,150,220,.02)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+  const back = 'rgba(200,215,255,.10)', front = 'rgba(200,215,255,.26)';
+  pathCircle(ctx, cam, cx, cy, R, t => [Math.cos(t), Math.sin(t), 0], front, back, 1.1); // equator
+  pathCircle(ctx, cam, cx, cy, R, t => [Math.sin(t), 0, Math.cos(t)], front, back, 1.1); // meridian φ=0
+  pathCircle(ctx, cam, cx, cy, R, t => [0, Math.sin(t), Math.cos(t)], front, back, 1.1); // meridian φ=90
+  // axes
+  const ax = [
+    {v:[1.28,0,0], lbl:'x  |+⟩', col:COL.slate},
+    {v:[0,1.28,0], lbl:'y', col:COL.slate},
+    {v:[0,0,1.28], lbl:'z', col:COL.slate}
+  ];
+  for(const a of ax){
+    const p0 = proj3(cam, -a.v[0], -a.v[1], -a.v[2], cx, cy, R);
+    const p1 = proj3(cam, a.v[0], a.v[1], a.v[2], cx, cy, R);
+    lineAt(ctx, p0.x, p0.y, p1.x, p1.y, 'rgba(143,163,200,.35)', 1, [3,4]);
+    text(ctx, a.lbl, p1.x, p1.y - 10, a.col, 11, 'center');
+  }
+  // pole labels
+  const pn = proj3(cam, 0, 0, 1, cx, cy, R);
+  const ps = proj3(cam, 0, 0, -1, cx, cy, R);
+  dot(o.ctx, pn.x, pn.y, 4, COL.a0); text(ctx, '|0⟩', pn.x + 16, pn.y - 6, COL.a0, 13, 'left', true);
+  dot(o.ctx, ps.x, ps.y, 4, COL.a1); text(ctx, '|1⟩', ps.x + 16, ps.y + 6, COL.a1, 13, 'left', true);
+}
+const sph = (th, phi) => [Math.sin(th)*Math.cos(phi), Math.sin(th)*Math.sin(phi), Math.cos(th)];
+
+/* ===================== HERO ===================== */
+const heroCam = mkCam(-0.7, 0.38);
+let hTh = 55*Math.PI/180, hPhi = 30*Math.PI/180;
+const heroFig = fig('heroCan', 0.62, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const cx = o.w*0.5, cy = o.h*0.52, R = Math.min(o.w*0.30, o.h*0.40);
+  drawBlochBase(o, heroCam, cx, cy, R);
+  // latitude circle of state
+  const zst = Math.cos(hTh), rst = Math.sin(hTh);
+  pathCircle(ctx, heroCam, cx, cy, R, t => [rst*Math.cos(t), rst*Math.sin(t), zst],
+    'rgba(195,155,255,.5)', 'rgba(195,155,255,.16)', 1.2);
+  const v = sph(hTh, hPhi);
+  arrow3(ctx, heroCam, cx, cy, R, v[0], v[1], v[2], COL.prob, 3.4, '|ψ⟩');
+  // phase marker on equator
+  const pe = proj3(heroCam, Math.cos(hPhi), Math.sin(hPhi), 0, cx, cy, R);
+  dot(ctx, pe.x, pe.y, 3.5, COL.ph);
+  text(ctx, 'φ', pe.x + 10, pe.y + 8, COL.ph, 12, 'left', true);
+  text(ctx, 'drag me', o.w - 16, o.h - 14, COL.ghost, 11, 'right');
+  const a = Math.cos(hTh/2), b = Math.sin(hTh/2);
+  $('heroRead').innerHTML = '|ψ⟩ = <b style="color:var(--a0)">' + fmt(a,3) + '</b>|0⟩ + <b style="color:var(--a1)">' +
+    fmt(b,3) + '</b>·e<sup>i·' + Math.round(hPhi*180/Math.PI) + '°</sup>|1⟩ &nbsp;→&nbsp; P(0) = ' +
+    '<b>' + fmt(a*a,3) + '</b>, P(1) = <b>' + fmt(b*b,3) + '</b>';
+});
+attachDrag(heroFig, heroCam);
+const PRESETS = [
+  {n:'|0⟩', th:0, phi:0}, {n:'|1⟩', th:180, phi:0},
+  {n:'|+⟩', th:90, phi:0}, {n:'|−⟩', th:90, phi:180}, {n:'|+i⟩', th:90, phi:90}
+];
+const hp = $('heroPresets');
+PRESETS.forEach(p => {
+  const b = document.createElement('button');
+  b.textContent = p.n;
+  b.addEventListener('click', () => {
+    $('heroTh').value = p.th; $('heroPhi').value = p.phi;
+    $('heroThO').value = p.th + '°'; $('heroPhiO').value = p.phi + '°';
+    hTh = p.th*Math.PI/180; hPhi = p.phi*Math.PI/180; heroFig.draw();
+  });
+  hp.appendChild(b);
+});
+$('heroTh').addEventListener('input', () => {
+  hTh = +$('heroTh').value*Math.PI/180; $('heroThO').value = $('heroTh').value + '°'; heroFig.draw();
+});
+$('heroPhi').addEventListener('input', () => {
+  hPhi = +$('heroPhi').value*Math.PI/180; $('heroPhiO').value = $('heroPhi').value + '°'; heroFig.draw();
+});
+
+/* ===================== CH1: amplitudes ===================== */
+const ampFig = fig('ampCan', 0.4, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const th = +$('ampTh').value*Math.PI/180, phi = +$('ampPhi').value*Math.PI/180;
+  const a = Math.cos(th/2), b = Math.sin(th/2);
+  // amplitude bars (can show sign via direction)
+  const base = o.h*0.62, maxH = o.h*0.42;
+  const bx0 = o.w*0.16, bx1 = o.w*0.38, bw = Math.min(70, o.w*0.09);
+  lineAt(ctx, o.w*0.06, base, o.w*0.52, base, COL.axis, 1);
+  ctx.fillStyle = 'rgba(91,200,245,.7)';
+  ctx.fillRect(bx0-bw/2, base - maxH*a, bw, maxH*a);
+  text(ctx, 'α = ' + fmt(a,3), bx0, base - maxH*a - 12, COL.a0, 12.5, 'center', true);
+  text(ctx, 'amplitude of |0⟩', bx0, base + 16, COL.dim, 11, 'center');
+  ctx.fillStyle = 'rgba(255,127,178,.7)';
+  ctx.fillRect(bx1-bw/2, base - maxH*b, bw, maxH*b);
+  text(ctx, '|β| = ' + fmt(b,3), bx1, base - maxH*b - 12, COL.a1, 12.5, 'center', true);
+  text(ctx, 'amplitude of |1⟩', bx1, base + 16, COL.dim, 11, 'center');
+  // phase dial on beta
+  const dx = bx1 + bw/2 + 26, dy = base - maxH*b/2;
+  if(b > 0.03){
+    ctx.strokeStyle = COL.ph; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(dx, dy, 14, 0, TAU); ctx.stroke();
+    lineAt(ctx, dx, dy, dx + 14*Math.cos(-phi), dy + 14*Math.sin(-phi), COL.ph, 2);
+    text(ctx, 'phase φ', dx, dy + 26, COL.ph, 10.5, 'center');
+  }
+  // probability squares
+  const px = o.w*0.72, pw = Math.min(150, o.w*0.2);
+  text(ctx, 'squared → probabilities', px, o.h*0.12, COL.prob, 12, 'center', true);
+  const p0 = a*a, p1 = b*b;
+  ctx.fillStyle = 'rgba(91,200,245,.55)';
+  ctx.fillRect(px - pw/2, o.h*0.2, pw*p0, o.h*0.16);
+  ctx.fillStyle = 'rgba(255,127,178,.55)';
+  ctx.fillRect(px - pw/2 + pw*p0, o.h*0.2, pw*p1, o.h*0.16);
+  ctx.strokeStyle = COL.axis; ctx.strokeRect(px - pw/2, o.h*0.2, pw, o.h*0.16);
+  text(ctx, 'P(0) = ' + fmt(p0,3), px - pw/2 + Math.max(34,pw*p0/2), o.h*0.44, COL.a0, 11.5, 'center', true);
+  text(ctx, 'P(1) = ' + fmt(p1,3), px + pw/2 - Math.max(34,pw*p1/2), o.h*0.56, COL.a1, 11.5, 'center', true);
+  text(ctx, 'total = ' + fmt(p0+p1,3) + '  (always 1)', px, o.h*0.7, COL.dim, 11.5, 'center');
+  $('ampRead').innerHTML = 'θ = <b>' + $('ampTh').value + '°</b>: α = cos(θ/2) = <b>' + fmt(a,3) +
+    '</b>, |β| = sin(θ/2) = <b>' + fmt(b,3) + '</b>, and |α|²+|β|² = ' + fmt(a*a,3) + ' + ' +
+    fmt(b*b,3) + ' = <b>1.000</b>. The phase φ lives on β and does not change the probabilities — yet.';
+});
+$('ampTh').addEventListener('input', () => { $('ampThO').value = $('ampTh').value + '°'; ampFig.draw(); });
+$('ampPhi').addEventListener('input', () => { $('ampPhiO').value = $('ampPhi').value + '°'; ampFig.draw(); });
+
+/* ===================== CH2: measurement ===================== */
+let mc0 = 0, mc1 = 0, mLast = null;
+function measureOnce(){
+  const th = +$('mTh').value*Math.PI/180;
+  const p0 = Math.cos(th/2)**2;
+  const r = rnd() < p0 ? 0 : 1;
+  if(r===0) mc0++; else mc1++;
+  mLast = r;
+}
+const mFig = fig('mCan', 0.44, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const th = +$('mTh').value*Math.PI/180;
+  const p0 = Math.cos(th/2)**2, p1 = 1-p0;
+  // left: 2D bloch cross-section with prepared arrow + collapsed ghost
+  const cx = o.w*0.2, cy = o.h*0.5, R = Math.min(o.h*0.36, o.w*0.14);
+  ctx.strokeStyle = 'rgba(200,215,255,.3)'; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+  lineAt(ctx, cx, cy-R-6, cx, cy+R+6, 'rgba(143,163,200,.35)', 1, [3,4]);
+  text(ctx, '|0⟩', cx, cy-R-16, COL.a0, 12, 'center', true);
+  text(ctx, '|1⟩', cx, cy+R+16, COL.a1, 12, 'center', true);
+  const vx = cx + R*Math.sin(th), vy = cy - R*Math.cos(th);
+  lineAt(ctx, cx, cy, vx, vy, COL.prob, 3);
+  dot(ctx, vx, vy, 5, COL.prob);
+  text(ctx, 'prepared', vx+10, vy, COL.prob, 11, 'left');
+  if(mLast !== null){
+    const gy = mLast===0 ? cy-R : cy+R;
+    lineAt(ctx, cx, cy, cx, gy, mLast===0?COL.a0:COL.a1, 2.4, [5,4]);
+    dot(ctx, cx, gy, 6, mLast===0?COL.a0:COL.a1);
+    text(ctx, 'snapped to |' + mLast + '⟩', cx+12, gy + (mLast===0?10:-10), mLast===0?COL.a0:COL.a1, 11, 'left', true);
+  }
+  // right: histogram
+  const n = mc0+mc1;
+  const hx = o.w*0.44, hw = o.w*0.5, hy0 = o.h*0.78, hh = o.h*0.56;
+  const f0 = n ? mc0/n : 0, f1 = n ? mc1/n : 0;
+  const bw = hw*0.28;
+  ctx.fillStyle = 'rgba(91,200,245,.6)';
+  ctx.fillRect(hx + hw*0.08, hy0 - hh*f0, bw, hh*f0);
+  ctx.fillStyle = 'rgba(255,127,178,.6)';
+  ctx.fillRect(hx + hw*0.56, hy0 - hh*f1, bw, hh*f1);
+  lineAt(ctx, hx, hy0, hx+hw, hy0, COL.axis, 1);
+  // expected markers
+  lineAt(ctx, hx + hw*0.05, hy0 - hh*p0, hx + hw*0.39, hy0 - hh*p0, COL.prob, 1.8, [5,4]);
+  lineAt(ctx, hx + hw*0.53, hy0 - hh*p1, hx + hw*0.87, hy0 - hh*p1, COL.prob, 1.8, [5,4]);
+  text(ctx, 'Born: ' + fmt(p0,2), hx + hw*0.22, hy0 - hh*p0 - 10, COL.prob, 10.5, 'center');
+  text(ctx, 'Born: ' + fmt(p1,2), hx + hw*0.70, hy0 - hh*p1 - 10, COL.prob, 10.5, 'center');
+  text(ctx, 'got 0: ' + mc0, hx + hw*0.22, hy0 + 13, COL.a0, 11.5, 'center', true);
+  text(ctx, 'got 1: ' + mc1, hx + hw*0.70, hy0 + 13, COL.a1, 11.5, 'center', true);
+  text(ctx, n + ' measurements', hx + hw*0.46, o.h*0.1, COL.dim, 12, 'center', true);
+  $('mRead').innerHTML = 'θ = <b>' + $('mTh').value + '°</b> → Born rule predicts P(0) = cos²(θ/2) = <b>' +
+    fmt(p0,3) + '</b>. Observed so far: <b>' + (n? fmt(f0,3) : '—') + '</b> from ' + n + ' shots' +
+    (n>0 && n<30 ? ' — too few to trust; keep measuring.' : n>=30 ? ' — converging on the prediction.' : '.');
+});
+$('mTh').addEventListener('input', () => { $('mThO').value = $('mTh').value + '°'; mc0=mc1=0; mLast=null; mFig.draw(); });
+$('mOne').addEventListener('click', () => { measureOnce(); mFig.draw(); });
+$('mHundred').addEventListener('click', () => { for(let i=0;i<100;i++) measureOnce(); mFig.draw(); });
+$('mReset').addEventListener('click', () => { mc0=mc1=0; mLast=null; mFig.draw(); });
+
+/* ===================== CH3: expectation shadows ===================== */
+const opCam = mkCam(-0.8, 0.34);
+const opFig = fig('opCan', 0.56, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const th = +$('opTh').value*Math.PI/180, phi = +$('opPhi').value*Math.PI/180;
+  const cx = o.w*0.38, cy = o.h*0.52, R = Math.min(o.w*0.24, o.h*0.38);
+  drawBlochBase(o, opCam, cx, cy, R);
+  const v = sph(th, phi);
+  const tip = arrow3(ctx, opCam, cx, cy, R, v[0], v[1], v[2], COL.prob, 3.2, '|ψ⟩');
+  // shadows: projections onto each axis
+  const shadows = [
+    {vec:[v[0],0,0], col:COL.slate, name:'⟨X⟩', val:v[0]},
+    {vec:[0,v[1],0], col:COL.ph, name:'⟨Y⟩', val:v[1]},
+    {vec:[0,0,v[2]], col:COL.a0, name:'⟨Z⟩', val:v[2]}
+  ];
+  for(const s of shadows){
+    const p = proj3(opCam, s.vec[0], s.vec[1], s.vec[2], cx, cy, R);
+    lineAt(ctx, tip.x, tip.y, p.x, p.y, s.col, 1.2, [4,4]);
+    dot(ctx, p.x, p.y, 4, s.col);
+  }
+  // table on the right
+  const tx = o.w*0.72, ty = o.h*0.2;
+  text(ctx, 'observable   average', tx+o.w*0.10, ty-18, COL.dim, 11.5, 'center', true);
+  const rows = [
+    ['X (flip)', v[0], COL.slate],
+    ['Y', v[1], COL.ph],
+    ['Z (0/1)', v[2], COL.a0]
+  ];
+  rows.forEach((r,i) => {
+    const y = ty + i*26;
+    text(ctx, '⟨'+r[0]+'⟩', tx, y, r[2], 12.5, 'left', true);
+    // mini bar from -1..1
+    const bx = tx + o.w*0.09, bw2 = o.w*0.12;
+    lineAt(ctx, bx, y, bx+bw2, y, COL.grid, 4);
+    lineAt(ctx, bx+bw2/2, y-5, bx+bw2/2, y+5, COL.axis, 1);
+    dot(ctx, bx + bw2*(r[1]+1)/2, y, 4.5, r[2]);
+    text(ctx, fmt(r[1],2), bx + bw2 + 10, y, r[2], 12, 'left');
+  });
+  text(ctx, 'the arrow\'s 3 coordinates', tx+o.w*0.10, ty+3*26+4, COL.dim, 10.5, 'center');
+  text(ctx, 'drag to rotate', o.w-16, o.h-14, COL.ghost, 11, 'right');
+  $('opRead').innerHTML = '⟨X⟩ = sinθ·cosφ = <b>' + fmt(v[0],3) + '</b> · ⟨Y⟩ = sinθ·sinφ = <b>' +
+    fmt(v[1],3) + '</b> · ⟨Z⟩ = cosθ = <b>' + fmt(v[2],3) +
+    '</b> — the expectation values ARE the arrow. Measure any axis: single answers are still only ±1.';
+});
+attachDrag(opFig, opCam);
+$('opTh').addEventListener('input', () => { $('opThO').value = $('opTh').value + '°'; opFig.draw(); });
+$('opPhi').addEventListener('input', () => { $('opPhiO').value = $('opPhi').value + '°'; opFig.draw(); });
+
+/* ===================== CH4: Schrödinger precession ===================== */
+const schCam = mkCam(-0.75, 0.36);
+let schPhi = 0.6;
+const schTrail = [];
+const schFig = fig('schCan', 0.56, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const cx = o.w*0.5, cy = o.h*0.52, R = Math.min(o.w*0.27, o.h*0.38);
+  drawBlochBase(o, schCam, cx, cy, R);
+  const th = Math.PI/3; // fixed tilt 60°
+  // latitude
+  const zst = Math.cos(th), rst = Math.sin(th);
+  pathCircle(ctx, schCam, cx, cy, R, t => [rst*Math.cos(t), rst*Math.sin(t), zst],
+    'rgba(195,155,255,.45)', 'rgba(195,155,255,.14)', 1.2);
+  // trail
+  for(let i=0;i<schTrail.length;i++){
+    const a = i/schTrail.length;
+    const p = proj3(schCam, rst*Math.cos(schTrail[i]), rst*Math.sin(schTrail[i]), zst, cx, cy, R);
+    ctx.globalAlpha = 0.12 + 0.5*a; dot(ctx, p.x, p.y, 2.2, COL.ph); ctx.globalAlpha = 1;
+  }
+  const v = sph(th, schPhi);
+  arrow3(ctx, schCam, cx, cy, R, v[0], v[1], v[2], COL.prob, 3.2, '|ψ(t)⟩');
+  text(ctx, 'precession at rate ΔE/ħ', cx, o.h*0.06, COL.ph, 12.5, 'center', true);
+  text(ctx, 'drag to rotate', o.w-16, o.h-14, COL.ghost, 11, 'right');
+  const dE = +$('schE').value;
+  $('schRead').innerHTML = '|ψ(t)⟩ = (|0⟩ + e<sup>−iΔE·t/ħ</sup>|1⟩)·(cos/sin of 60°/2)… — φ spins at <b>' +
+    dE + ' rad/s</b> (in our units). P(0) never changes — <b>only the phase moves</b> — until a gate or another axis measurement makes the phase matter.';
+});
+attachDrag(schFig, schCam);
+mkAnim(schFig, 'schPlay', dt => {
+  schPhi = (schPhi + dt*(+$('schE').value)*0.35) % TAU;
+  schTrail.push(schPhi); if(schTrail.length>46) schTrail.shift();
+});
+$('schE').addEventListener('input', () => { $('schEO').value = $('schE').value; schFig.draw(); });
+
+/* ===================== CH5: Bell ===================== */
+let bellIsBell = true;
+let bc = [0,0,0,0]; // 00 01 10 11
+const bm = $('bellMode');
+[['Bell pair (|00⟩+|11⟩)/√2', true], ['two independent |+⟩ qubits', false]].forEach((m,i) => {
+  const b = document.createElement('button');
+  b.textContent = m[0];
+  if(i===0) b.classList.add('on');
+  b.addEventListener('click', () => {
+    bellIsBell = m[1]; bc = [0,0,0,0];
+    bm.querySelectorAll('button').forEach((x,j)=>x.classList.toggle('on', j===i));
+    bellFig.draw();
+  });
+  bm.appendChild(b);
+});
+function bellMeasure(){
+  if(bellIsBell){ const r = rnd()<0.5 ? 0 : 3; bc[r]++; }
+  else { const q1 = rnd()<0.5?0:1, q2 = rnd()<0.5?0:1; bc[q1*2+q2]++; }
+}
+const bellFig = fig('bellCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const n = bc.reduce((a,b)=>a+b,0);
+  const labels = ['00','01','10','11'];
+  const hy0 = o.h*0.74, hh = o.h*0.52;
+  const bw = o.w*0.13;
+  lineAt(ctx, o.w*0.08, hy0, o.w*0.92, hy0, COL.axis, 1);
+  labels.forEach((L,i) => {
+    const x = o.w*(0.14 + i*0.21);
+    const f = n ? bc[i]/n : 0;
+    const agree = (i===0||i===3);
+    ctx.fillStyle = agree ? 'rgba(126,224,163,.6)' : 'rgba(255,107,107,.6)';
+    ctx.fillRect(x, hy0-hh*f, bw, hh*f);
+    text(ctx, L, x+bw/2, hy0+14, agree?COL.ent:COL.err, 13, 'center', true);
+    text(ctx, bc[i]+'', x+bw/2, hy0-hh*f-12, COL.text, 12, 'center', true);
+  });
+  // expectations
+  if(bellIsBell){
+    for(const i of [0,3]){
+      const x = o.w*(0.14 + i*0.21);
+      lineAt(ctx, x-6, hy0-hh*0.5, x+bw+6, hy0-hh*0.5, COL.prob, 1.6, [5,4]);
+    }
+    text(ctx, 'prediction: ½ each, 01 & 10 NEVER', o.w/2, o.h*0.08, COL.prob, 12, 'center', true);
+  } else {
+    for(let i=0;i<4;i++){
+      const x = o.w*(0.14 + i*0.21);
+      lineAt(ctx, x-6, hy0-hh*0.25, x+bw+6, hy0-hh*0.25, COL.prob, 1.6, [5,4]);
+    }
+    text(ctx, 'prediction: ¼ each — no correlation', o.w/2, o.h*0.08, COL.prob, 12, 'center', true);
+  }
+  const agreeN = bc[0]+bc[3];
+  $('bellRead').innerHTML = n===0 ? 'press <b>measure a pair</b> — both qubits get measured at once.' :
+    'pairs measured: <b>' + n + '</b> · agreements (00 or 11): <b>' + agreeN + '</b> = ' +
+    fmt(100*agreeN/n,1) + '% ' + (bellIsBell ?
+    '— <b style="color:var(--ent)">always in lock-step</b>, though each side alone is a fair coin.' :
+    '— hovering near 50%: agreements happen only by luck. No lock-step.');
+});
+$('bellOne').addEventListener('click', () => { bellMeasure(); bellFig.draw(); });
+$('bellFifty').addEventListener('click', () => { for(let i=0;i<50;i++) bellMeasure(); bellFig.draw(); });
+$('bellReset').addEventListener('click', () => { bc=[0,0,0,0]; bellFig.draw(); });
+for(let i=0;i<30;i++) bellMeasure(); // meaningful default: the lock-step is visible at first paint
+
+/* ===================== CH6: density matrix ===================== */
+const dmFig = fig('dmCan', 0.44, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const p = +$('dmP').value/100;
+  const th = Math.PI/3, phi0 = 0;      // fixed pure state 60°
+  // phase damping: rx,ry shrink by (1-p), rz keeps
+  const rx = Math.sin(th)*(1-p), rz = Math.cos(th);
+  const r = Math.hypot(rx, rz);
+  const cx = o.w*0.25, cy = o.h*0.5, R = Math.min(o.h*0.38, o.w*0.17);
+  ctx.strokeStyle = 'rgba(200,215,255,.3)'; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+  lineAt(ctx, cx, cy-R-6, cx, cy+R+6, 'rgba(143,163,200,.35)', 1, [3,4]);
+  lineAt(ctx, cx-R-6, cy, cx+R+6, cy, 'rgba(143,163,200,.35)', 1, [3,4]);
+  text(ctx, '|0⟩', cx, cy-R-15, COL.a0, 12, 'center', true);
+  text(ctx, '|1⟩', cx, cy+R+15, COL.a1, 12, 'center', true);
+  text(ctx, 'x', cx+R+14, cy, COL.slate, 11, 'center');
+  // pure ghost
+  const gx = cx + R*Math.sin(th), gy = cy - R*Math.cos(th);
+  lineAt(ctx, cx, cy, gx, gy, 'rgba(255,201,77,.3)', 2, [4,4]);
+  text(ctx, 'pure (was)', gx+8, gy-8, 'rgba(255,201,77,.55)', 10.5, 'left');
+  // mixed arrow
+  const mx2 = cx + R*rx, my2 = cy - R*rz;
+  lineAt(ctx, cx, cy, mx2, my2, COL.prob, 3);
+  dot(ctx, mx2, my2, 5, COL.prob);
+  text(ctx, '|r| = ' + fmt(r,2), mx2+10, my2+10, COL.prob, 11.5, 'left', true);
+  // density matrix numbers: rho = 1/2 (I + rx X + rz Z) → [[ (1+rz)/2, rx/2 ],[ rx/2, (1-rz)/2 ]]
+  const tx = o.w*0.56, ty = o.h*0.3;
+  text(ctx, 'density matrix ρ', tx + o.w*0.16, ty - o.h*0.13, COL.dim, 12.5, 'center', true);
+  const d00 = (1+rz)/2, d11 = (1-rz)/2, off = rx/2;
+  ctx.strokeStyle = COL.axis; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(tx-8, ty-22); ctx.lineTo(tx-16, ty-22); ctx.lineTo(tx-16, ty+46); ctx.lineTo(tx-8, ty+46); ctx.stroke();
+  const txr = tx + o.w*0.32;
+  ctx.beginPath(); ctx.moveTo(txr+8, ty-22); ctx.lineTo(txr+16, ty-22); ctx.lineTo(txr+16, ty+46); ctx.lineTo(txr+8, ty+46); ctx.stroke();
+  text(ctx, fmt(d00,3), tx + o.w*0.07, ty-6, COL.a0, 13.5, 'center', true);
+  text(ctx, fmt(off,3), tx + o.w*0.25, ty-6, COL.ph, 13.5, 'center', true);
+  text(ctx, fmt(off,3), tx + o.w*0.07, ty+30, COL.ph, 13.5, 'center', true);
+  text(ctx, fmt(d11,3), tx + o.w*0.25, ty+30, COL.a1, 13.5, 'center', true);
+  text(ctx, 'diagonal: probabilities (unhurt)', tx + o.w*0.16, ty + o.h*0.24, COL.dim, 10.5, 'center');
+  text(ctx, 'off-diagonal: "coherences" — the quantum part, dying', tx + o.w*0.16, ty + o.h*0.32, COL.ph, 10.5, 'center');
+  const purity = (1 + r*r)/2;
+  $('dmRead').innerHTML = 'noise p = <b>' + fmt(p,2) + '</b> → arrow length |r| = <b>' + fmt(r,3) +
+    '</b>, purity Tr(ρ²) = (1+|r|²)/2 = <b>' + fmt(purity,3) + '</b>. ' +
+    (p<0.05 ? 'Pure state: on the sphere.' : p>0.9 ? '<b style="color:var(--err)">Nearly fully mixed — a classical coin. Quantum-ness gone.</b>' :
+    'Partly mixed: the phase information is leaking into the environment.');
+});
+$('dmP').addEventListener('input', () => { $('dmPO').value = fmt(+$('dmP').value/100,2); dmFig.draw(); });
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

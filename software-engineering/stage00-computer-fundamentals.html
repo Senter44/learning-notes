@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 0 · Computer fundamentals & operating systems</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --mem:#5bc8f5; --cpu:#ffc94d; --conc:#ff7fb2; --abs:#c39bff;
+    --net:#ffa06e; --ok:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono:Consolas, Menlo, "Courier New", monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--cpu); cursor:pointer}
+  input[type=text]{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      border-radius:8px; padding:6px 10px; font-size:14px; font-family:var(--mono); width:180px}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  pre.code{font-family:var(--mono); font-size:12.8px; line-height:1.6; background:var(--panel2);
+      border:1px solid var(--line); border-radius:9px; padding:13px 15px; overflow-x:auto; color:#cdd8ee; margin-top:10px}
+  pre.code .k{color:var(--conc)} pre.code .f{color:var(--mem)} pre.code .s{color:var(--ok)}
+  pre.code .c{color:var(--faint)} pre.code .n{color:var(--cpu)}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  td.l{text-align:left}
+  .tablewrap{overflow-x:auto}
+  .gatebtns{display:flex; gap:8px; flex-wrap:wrap}
+  .gatebtns button{background:var(--panel2); color:var(--dim); border:1px solid var(--line);
+      border-radius:8px; padding:6px 14px; font-size:13px; cursor:pointer}
+  .gatebtns button.on{color:var(--ink); background:var(--cpu); border-color:var(--cpu); font-weight:600}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:40ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ok)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>SWE</b>&nbsp;hub</a>
+  <a href="#ch1"><b>1</b>&nbsp;CPU</a>
+  <a href="#ch2"><b>2</b>&nbsp;Bits</a>
+  <a href="#ch3"><b>3</b>&nbsp;Processes</a>
+  <a href="#ch4"><b>4</b>&nbsp;Virtual memory</a>
+  <a href="#ch5"><b>5</b>&nbsp;Deadlocks</a>
+  <a href="#recap">Recap</a>
+  <a href="stage01-programming.html">Stage&nbsp;1&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Software engineering path · stage 0 of 18</div>
+  <h1>The machine under your code</h1>
+  <p class="sub">You ship code every week that runs on this thing — CPU, RAM, disk, network.
+  The single most useful mental model in all of computing is <b>how far away your data
+  is</b>. Click each level: the right column shows the same delay scaled so one CPU cycle
+  = one second.</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>The memory hierarchy — click a level</h3><span class="credit">"latency numbers every programmer should know"</span></div>
+    <canvas id="heroCan" aria-label="The memory hierarchy from CPU registers through cache, RAM, SSD, disk and network, each with its real latency and a humanized equivalent where one nanosecond becomes one second" role="img"></canvas>
+    <div class="readout" id="heroRead"></div>
+    <p class="caption">This is why <b>cache-friendly code</b> is fast, why <b>the database
+    call dominates</b> your API's response time, and why "just read it from disk" can be a
+    100,000× slowdown. Every performance conversation you'll ever have (stage 15) is really
+    a conversation about this ladder.</p>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="big">🧭</div><h3>You already use this daily</h3>
+      <p>Every "why is this slow?", every OOM kill, every Docker memory limit — it's all this page. Now with the mechanism visible.</p></div>
+    <div class="card"><div class="big">🧠</div><h3>RAM is not one thing</h3>
+      <p>Registers, three cache levels, then RAM — a 100× spread hiding inside "memory". Chapter 1 shows who touches what.</p></div>
+    <div class="card"><div class="big">🎭</div><h3>The OS is an illusionist</h3>
+      <p>Every process believes it owns the whole machine. Chapters 3–4: how the OS fakes infinite CPUs and infinite memory.</p></div>
+    <div class="card"><div class="big">📖</div><h3>The book</h3>
+      <p>Operating Systems: Three Easy Pieces (OSTEP) — free online, genuinely readable. This page is a map to its chapters.</p></div>
+  </div>
+</header>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker">Chapter 1 · CPU — fetch, decode, execute</div>
+  <h2>The only trick a CPU knows</h2>
+  <p class="lead">A CPU repeats one loop billions of times per second: <b>fetch</b> the next
+  instruction from memory, <b>decode</b> what it means, <b>execute</b> it. Step this tiny
+  program that computes 5 + 7.</p>
+  <div class="figure">
+    <div class="fighead"><h3>A 4-instruction CPU — press step</h3><span class="credit">registers, program counter, the loop</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="cpuStep">▶ step</button>
+      <button class="play" id="cpuReset">reset</button>
+    </div>
+    <canvas id="cpuCan" aria-label="A minimal CPU with a program counter, two registers and four instructions; stepping fetches each instruction, highlights it, and updates the registers" role="img"></canvas>
+    <div class="readout" id="cpuRead"></div>
+    <p class="caption">Everything your compiler emits is variations on this: move data into
+    registers, do arithmetic on registers, move results back. <b>Cache</b> (the hero ladder)
+    exists because step 1 — fetching from RAM — would otherwise leave the CPU idle ~99% of
+    the time. Modern CPUs add pipelining and branch prediction, but the contract is this loop.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker">Chapter 2 · binary, hex, unicode</div>
+  <h2>Everything is a number wearing a costume</h2>
+  <p class="lead">One fact: computers store only bits. Numbers, text, emoji — all
+  <b>encodings</b> layered on bits. Slide the number; type in the box.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The number, three costumes</h3><span class="credit">binary ↔ decimal ↔ hex, live</span></div>
+    <canvas id="binCan" aria-label="A number shown simultaneously in decimal, binary bits and hexadecimal, updating together as the slider moves" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">value <input type="range" id="binV" min="0" max="255" step="1" value="202"><output id="binVO">202</output></span>
+      <span class="ctl">text → UTF-8: <input type="text" id="uniT" value="Hi 🙂" maxlength="8" aria-label="text to encode"></span>
+    </div>
+    <div class="readout" id="uniRead"></div>
+    <p class="caption"><b>Hex is just binary shorthand</b> — one hex digit = exactly 4 bits;
+    that's its whole job (0xCA = 1100 1010). <b>Unicode</b> assigns every character a number
+    ("code point"); <b>UTF-8</b> encodes that number in 1–4 bytes — ASCII stays 1 byte, emoji
+    take 4. This is why <code style="color:var(--ok)">"🙂".length</code> is 2 in JavaScript
+    (it counts UTF-16 units, not characters) — a real bug you have probably already shipped.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker">Chapter 3 · processes, threads &amp; scheduling</div>
+  <h2>The illusion of many CPUs</h2>
+  <p class="lead">A <b>process</b> = a running program with its own private memory. A
+  <b>thread</b> = an execution lane inside one; threads share their process's memory.
+  One core runs them all by <b>time-slicing</b>. Watch the scheduler juggle.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Round-robin scheduler — 3 processes, 1 core</h3><span class="credit">context switches cost real time</span></div>
+    <canvas id="schCan" aria-label="Timeline of one CPU core alternating between three processes in fixed time slices, with context switch gaps between the slices" role="img"></canvas>
+    <div class="controls">
+      <button class="play" id="schPlay">▶ play</button>
+      <span class="ctl">time slice <input type="range" id="schQ" min="2" max="20" step="1" value="8"><output id="schQO">8 ms</output></span>
+    </div>
+    <div class="readout" id="schRead"></div>
+    <p class="caption">Each switch means saving one process's registers and loading
+    another's (~1–10 µs, plus cold caches — the hidden cost). Small slices feel responsive
+    but pay more switch tax; big slices are efficient but janky. <b>This tradeoff is why
+    your laptop stutters when a build is running.</b> Threads switch cheaper than processes
+    (same memory, no page-table swap) — that's their point, and their danger (chapter 5).</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker">Chapter 4 · virtual memory &amp; paging</div>
+  <h2>The illusion of infinite private memory</h2>
+  <p class="lead">Your pointer <code style="color:var(--mem)">0x7ffe...</code> is a
+  <b>virtual</b> address — a fiction. The OS + hardware translate it: split into
+  <b>page number + offset</b>, look the page up in a table, land in a real RAM frame.
+  Slide an address through the machinery.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Address translation — virtual → physical</h3><span class="credit">16-byte pages, 8-entry page table (toy scale)</span></div>
+    <canvas id="vmCan" aria-label="A virtual address split into page number and offset, the page number looked up in a page table, and the resulting physical frame highlighted in RAM, including a page fault case" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">virtual address <input type="range" id="vmA" min="0" max="127" step="1" value="52"><output id="vmAO">52</output></span>
+    </div>
+    <div class="readout" id="vmRead"></div>
+    <p class="caption">Wins you get for free: <b>isolation</b> (no process can even name
+    another's memory — the table won't take it there), <b>swapping</b> (a page can live on
+    disk; touching it triggers a <b>page fault</b> and the OS fetches it — try pages 5–6
+    above), and <b>copy-on-write</b> (fork is cheap because pages are shared until written).
+    When your container gets OOM-killed, it's this bookkeeping that pulled the trigger.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch5">
+  <div class="chapnum" aria-hidden="true">5</div>
+  <div class="kicker">Chapter 5 · synchronization, mutexes &amp; deadlocks</div>
+  <h2>Sharing memory is a loaded gun</h2>
+  <p class="lead">Threads share memory (chapter 3), so they must take turns — a <b>mutex</b>
+  is the turn-taking lock. But locks create a new failure: two threads each holding what the
+  other needs. <b>Pick the lock order and run it.</b></p>
+  <div class="figure">
+    <div class="fighead"><h3>The deadlock machine — 2 threads, 2 locks</h3><span class="credit">the circular wait, live</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <div class="gatebtns" id="dlBtns" role="group" aria-label="choose thread B's lock order"></div>
+      <button class="play" id="dlRun">▶ run both threads</button>
+    </div>
+    <canvas id="dlCan" aria-label="Two threads acquiring two locks; when they take them in opposite orders each holds one lock and waits forever for the other, shown as a red cycle" role="img"></canvas>
+    <div class="readout" id="dlRead"></div>
+    <pre class="code"><span class="c"># the fix is boring and absolute: EVERYONE takes locks in the same global order</span>
+<span class="k">def</span> <span class="f">transfer</span>(a, b, amount):
+    first, second = <span class="f">sorted</span>([a, b], key=<span class="k">lambda</span> acct: acct.id)   <span class="c"># order by id!</span>
+    <span class="k">with</span> first.lock, second.lock:
+        a.balance -= amount
+        b.balance += amount</pre>
+    <p class="caption">Decoder ring: <b>mutex</b> = 1-key lock (one holder). <b>semaphore</b> =
+    N-key lock (a counter — e.g. "max 10 DB connections"). <b>condition variable</b> = "sleep
+    until someone signals". <b>IPC</b> = how separate processes talk instead: pipes, sockets,
+    shared memory, message queues — your microservices (stage 14) are IPC over a network.
+    Deadlock needs four conditions at once (mutual exclusion, hold-and-wait, no preemption,
+    circular wait); the sorted-order trick kills the circle.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">CPU loops, bits wear costumes, the OS fakes infinite CPUs and infinite
+    memory, and sharing needs locks. That's the machine. <b>Now let's talk to it.</b></p>
+    <p style="margin-top:14px"><a href="stage01-programming.html" style="color:var(--ok)">Stage 1: programming fundamentals — one language, deeply →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>Data distance dominates</b>: L1 ≈ 1 ns, RAM ≈ 100 ns, SSD ≈ 100 µs, network ≈ 100 ms — a 10⁸ spread. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>A CPU only fetch-decode-executes</b>; cache exists to keep that loop fed. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Hex = 4 bits per digit; UTF-8 = 1–4 bytes per character</b> — and string length lies. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Scheduling is time-slicing with a switch tax</b>; threads share memory, processes don't. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>Virtual addresses are fiction</b>: page table → frame; faults fetch from disk. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+    <li><b>Deadlock = circular wait</b>; kill it with a global lock order. (<a href="#ch5" style="color:var(--dim)">ch. 5</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 0 topics)</span></h3>
+  <p class="caption">Covered: <b>how computers work / CPU / memory / cache / storage</b> ·
+  <b>binary / hex / unicode / character encoding</b> · <b>processes / threads /
+  scheduling</b> · <b>virtual memory / paging</b> · <b>synchronization / mutex / semaphore /
+  deadlocks / IPC</b>. Named but left to OSTEP: <b>file systems</b> (inodes, journaling) and
+  <b>permissions</b> (rwx bits — they return in stage 11's Linux chapter), motherboard/I-O
+  hardware detail. Read OSTEP chapters 4–32 alongside this page.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">SWE hub</a></span>
+    <span class="pill"><a href="stage01-programming.html" style="color:var(--dim)">stage 1 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Software engineering path · stage 0 · built 2026-07-12.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {mem:'#5bc8f5', cpu:'#ffc94d', conc:'#ff7fb2', abs:'#c39bff', net:'#ffa06e',
+  ok:'#7ee0a3', err:'#ff6b6b', slate:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function mono(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px Consolas, Menlo, monospace';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+function canvasXY(o, ev){
+  const r = o.c.getBoundingClientRect();
+  return {x: ev.clientX - r.left, y: ev.clientY - r.top};
+}
+
+/* ============ HERO: memory hierarchy ============ */
+/* real latencies in ns; humanized = ns value in seconds (×1e9 scale) */
+const LEVELS = [
+  {name:'CPU register', ns:0.3, human:'0.3 s — a blink', col:COL.cpu, size:'~1 KB'},
+  {name:'L1 cache', ns:1, human:'1 s — a heartbeat', col:COL.cpu, size:'~64 KB'},
+  {name:'L2/L3 cache', ns:10, human:'10 s — tie your shoes', col:COL.cpu, size:'~8–64 MB'},
+  {name:'RAM', ns:100, human:'100 s — brew coffee', col:COL.mem, size:'~16–64 GB'},
+  {name:'SSD read', ns:1e5, human:'~28 hours — a weekend trip', col:COL.mem, size:'~1 TB'},
+  {name:'HDD seek', ns:1e7, human:'~4 months — a semester', col:COL.slate, size:'~4 TB'},
+  {name:'network round-trip', ns:1e8, human:'~3 years — a degree', col:COL.net, size:'the internet'}
+];
+let heroSel = 3;
+const heroFig = fig('heroCan', 0.5, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const n = LEVELS.length;
+  const rowH = (o.h - 40)/n;
+  o.hit = [];
+  // log-scale bars: log10(ns) from -0.7 to 8.3
+  const lgMin = -0.7, lgMax = 8.3;
+  const x0 = o.w*0.26, x1 = o.w*0.72;
+  LEVELS.forEach((L,i) => {
+    const y = 26 + i*rowH;
+    const sel = i===heroSel;
+    const w = (Math.log10(L.ns) - lgMin)/(lgMax-lgMin)*(x1-x0);
+    ctx.fillStyle = sel ? L.col : 'rgba(143,163,200,.28)';
+    ctx.beginPath(); ctx.roundRect(x0, y, Math.max(6,w), rowH*0.52, 5); ctx.fill();
+    text(ctx, L.name, x0-8, y+rowH*0.26, sel?L.col:COL.dim, 12.5, 'right', sel);
+    const nsTxt = L.ns < 1000 ? L.ns+' ns' : L.ns<1e6 ? (L.ns/1000)+' µs' : L.ns<1e9 ? (L.ns/1e6)+' ms' : (L.ns/1e9)+' s';
+    text(ctx, nsTxt, x0+Math.max(6,w)+8, y+rowH*0.26, sel?COL.text:COL.faint, 11.5, 'left', sel);
+    o.hit.push({y0:y-4, y1:y+rowH*0.62, i});
+  });
+  text(ctx, 'latency (log scale) — each gridline = 10× further', (x0+x1)/2, 12, COL.dim, 11, 'center');
+  for(let lg=0; lg<=8; lg+=2){
+    const x = x0 + (lg-lgMin)/(lgMax-lgMin)*(x1-x0);
+    lineAt(ctx, x, 22, x, o.h-14, COL.grid, 1);
+  }
+  const L = LEVELS[heroSel];
+  $('heroRead').innerHTML = '<b>' + L.name + '</b> (' + L.size + '): real latency <b>' +
+    (L.ns<1000? L.ns+' ns' : L.ns<1e6 ? (L.ns/1000)+' µs' : L.ns<1e9 ? (L.ns/1e6)+' ms' : (L.ns/1e9)+' s') +
+    '</b>. If one CPU cycle were one second: <b>' + L.human + '</b>.';
+});
+heroFig.c.addEventListener('click', ev => {
+  const p = canvasXY(heroFig, ev);
+  for(const h of heroFig.hit||[]){
+    if(p.y >= h.y0 && p.y <= h.y1){ heroSel = h.i; heroFig.draw(); return; }
+  }
+});
+
+/* ============ CH1: CPU stepper ============ */
+const PROG = [
+  {asm:'LOAD  R1, [5]', desc:'fetch the value 5 into register R1'},
+  {asm:'LOAD  R2, [7]', desc:'fetch the value 7 into register R2'},
+  {asm:'ADD   R1, R2', desc:'R1 ← R1 + R2 (pure register work: fast)'},
+  {asm:'STORE R1, [sum]', desc:'write the result back to memory'}
+];
+let cpuPC = 0, cpuR1 = null, cpuR2 = null, cpuSum = null, cpuDone = false;
+const cpuFig = fig('cpuCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  // program listing
+  const px = o.w*0.06, py = o.h*0.2, lh = o.h*0.16;
+  text(ctx, 'program (in RAM)', px, o.h*0.08, COL.mem, 12, 'left', true);
+  PROG.forEach((ins,i) => {
+    const y = py + i*lh;
+    const active = i===cpuPC && !cpuDone;
+    if(active){ ctx.fillStyle='rgba(255,201,77,.12)'; ctx.fillRect(px-6, y-lh*0.38, o.w*0.36, lh*0.78); }
+    mono(ctx, ins.asm, px, y, active?COL.cpu:COL.dim, 13, 'left', active);
+  });
+  // PC arrow
+  if(!cpuDone){
+    const y = py + cpuPC*lh;
+    text(ctx, 'PC →', px-10, y, COL.cpu, 11.5, 'right', true);
+  }
+  // registers
+  const rx = o.w*0.56, rw = Math.min(120, o.w*0.16);
+  text(ctx, 'CPU registers', rx+rw/2, o.h*0.08, COL.cpu, 12, 'center', true);
+  [['R1', cpuR1], ['R2', cpuR2]].forEach((r,i) => {
+    const y = o.h*(0.22 + i*0.26);
+    ctx.strokeStyle = COL.cpu; ctx.lineWidth = 2; ctx.fillStyle='rgba(255,201,77,.06)';
+    ctx.beginPath(); ctx.roundRect(rx, y, rw, o.h*0.16, 7); ctx.fill(); ctx.stroke();
+    mono(ctx, r[0] + ' = ' + (r[1]===null?'?':r[1]), rx+rw/2, y+o.h*0.08, r[1]===null?COL.faint:COL.text, 14, 'center', true);
+  });
+  // memory cell
+  const mx = o.w*0.82;
+  text(ctx, 'RAM', mx+rw/2, o.h*0.08, COL.mem, 12, 'center', true);
+  ctx.strokeStyle = COL.mem; ctx.lineWidth = 2; ctx.fillStyle='rgba(91,200,245,.06)';
+  ctx.beginPath(); ctx.roundRect(mx, o.h*0.22, rw, o.h*0.16, 7); ctx.fill(); ctx.stroke();
+  mono(ctx, 'sum = ' + (cpuSum===null?'?':cpuSum), mx+rw/2, o.h*0.30, cpuSum===null?COL.faint:COL.ok, 13.5, 'center', true);
+  text(ctx, cpuDone ? 'HALT — result in memory' : 'fetch → decode → execute', o.w*0.68, o.h*0.85,
+    cpuDone?COL.ok:COL.dim, 12.5, 'center', cpuDone);
+  $('cpuRead').innerHTML = cpuDone ? 'done: 5 + 7 = <b>12</b> — four instructions, two memory reads, one memory write.' :
+    'next: <b>' + PROG[cpuPC].asm + '</b> — ' + PROG[cpuPC].desc;
+});
+$('cpuStep').addEventListener('click', () => {
+  if(cpuDone) return;
+  if(cpuPC===0) cpuR1 = 5;
+  else if(cpuPC===1) cpuR2 = 7;
+  else if(cpuPC===2) cpuR1 = cpuR1 + cpuR2;
+  else if(cpuPC===3){ cpuSum = cpuR1; cpuDone = true; }
+  if(!cpuDone) cpuPC++;
+  cpuFig.draw();
+});
+$('cpuReset').addEventListener('click', () => {
+  cpuPC = 0; cpuR1 = cpuR2 = cpuSum = null; cpuDone = false; cpuFig.draw();
+});
+
+/* ============ CH2: binary/hex/unicode ============ */
+const binFig = fig('binCan', 0.3, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const v = +$('binV').value;
+  // decimal
+  text(ctx, 'decimal', o.w*0.14, o.h*0.16, COL.dim, 11.5, 'center');
+  mono(ctx, String(v), o.w*0.14, o.h*0.42, COL.text, Math.min(30, o.w*0.045), 'center', true);
+  // binary bits
+  const bits = v.toString(2).padStart(8,'0');
+  const bw = Math.min(40, o.w*0.045), gap = 6;
+  const x0 = o.w*0.30;
+  text(ctx, 'binary — 8 bits', x0 + 4*(bw+gap), o.h*0.16, COL.dim, 11.5, 'center');
+  for(let i=0;i<8;i++){
+    const x = x0 + i*(bw+gap);
+    const on = bits[i]==='1';
+    ctx.fillStyle = on ? 'rgba(255,201,77,.2)' : 'rgba(143,163,200,.08)';
+    ctx.strokeStyle = on ? COL.cpu : 'rgba(143,163,200,.3)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.roundRect(x, o.h*0.28, bw, o.h*0.3, 5); ctx.fill(); ctx.stroke();
+    mono(ctx, bits[i], x+bw/2, o.h*0.43, on?COL.cpu:COL.faint, 15, 'center', true);
+    text(ctx, String(128>>i), x+bw/2, o.h*0.68, COL.faint, 9.5, 'center');
+  }
+  // group brackets for hex
+  const g1x = x0 + 2*(bw+gap) - gap/2, g2x = x0 + 6*(bw+gap) - gap/2;
+  lineAt(ctx, x0, o.h*0.78, x0+4*bw+3*gap, o.h*0.78, COL.abs, 1.6);
+  lineAt(ctx, x0+4*(bw+gap), o.h*0.78, x0+8*bw+7*gap, o.h*0.78, COL.abs, 1.6);
+  const hex = v.toString(16).toUpperCase().padStart(2,'0');
+  mono(ctx, hex[0], x0 + 2*bw+1.5*gap, o.h*0.9, COL.abs, 15, 'center', true);
+  mono(ctx, hex[1], x0 + 6*bw+5.5*gap, o.h*0.9, COL.abs, 15, 'center', true);
+  text(ctx, 'hex: 0x' + hex + ' — one digit per 4 bits', o.w*0.86, o.h*0.42, COL.abs, 12.5, 'center', true);
+});
+$('binV').addEventListener('input', () => { $('binVO').value = $('binV').value; binFig.draw(); });
+function uniUpdate(){
+  const t = $('uniT').value || '';
+  const bytes = Array.from(new TextEncoder().encode(t));
+  const parts = bytes.map(b => b.toString(16).toUpperCase().padStart(2,'0'));
+  const cps = Array.from(t).map(ch => 'U+' + ch.codePointAt(0).toString(16).toUpperCase());
+  $('uniRead').innerHTML = '"<b>' + t.replace(/</g,'&lt;') + '</b>" → code points: <b>' + cps.join(' ') +
+    '</b> → UTF-8 bytes (' + bytes.length + '): <b style="color:var(--ok)">' + parts.join(' ') +
+    '</b>' + (bytes.length > Array.from(t).length ? ' — non-ASCII characters take 2–4 bytes each.' : ' — pure ASCII: 1 byte each.');
+}
+$('uniT').addEventListener('input', uniUpdate);
+uniUpdate();
+
+/* ============ CH3: scheduler ============ */
+let schT = 0;
+const schFig = fig('schCan', 0.36, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const q = +$('schQ').value;         // ms slice
+  const sw = 1.2;                      // ms switch cost
+  const total = 96;                    // ms shown
+  const x0 = o.w*0.08, x1 = o.w*0.95;
+  const X = t => x0 + t/total*(x1-x0);
+  const rows = [
+    {name:'process A', col:COL.conc, y:0.22},
+    {name:'process B', col:COL.mem, y:0.42},
+    {name:'process C', col:COL.cpu, y:0.62}
+  ];
+  rows.forEach(r => {
+    text(ctx, r.name, x0-6, o.h*r.y + o.h*0.05, r.col, 11.5, 'right');
+    lineAt(ctx, x0, o.h*r.y+o.h*0.1, x1, o.h*r.y+o.h*0.1, COL.grid, 1);
+  });
+  // build schedule
+  let t = 0, p = 0, switches = 0;
+  const now = schT % total;
+  while(t < total){
+    const runEnd = Math.min(t+q, total);
+    const r = rows[p];
+    ctx.fillStyle = r.col; ctx.globalAlpha = 0.75;
+    ctx.fillRect(X(t), o.h*r.y, X(runEnd)-X(t), o.h*0.1);
+    ctx.globalAlpha = 1;
+    t = runEnd;
+    if(t < total){
+      // context switch gap
+      ctx.fillStyle = 'rgba(255,107,107,.5)';
+      ctx.fillRect(X(t), o.h*0.18, Math.max(1.5, X(t+sw)-X(t)), o.h*0.56);
+      switches++;
+      t += sw;
+      p = (p+1)%3;
+    }
+  }
+  // playhead
+  lineAt(ctx, X(now), o.h*0.14, X(now), o.h*0.78, COL.ghost, 1.4, [4,4]);
+  text(ctx, 'time →', x1, o.h*0.85, COL.dim, 11, 'right');
+  text(ctx, 'red slivers = context switches (wasted work)', o.w*0.5, o.h*0.92, COL.err, 11, 'center');
+  const waste = switches*sw/total*100;
+  $('schRead').innerHTML = 'slice = <b>' + q + ' ms</b> → <b>' + switches + '</b> switches in ' + total +
+    ' ms → <b>' + fmt(waste,1) + '%</b> of the CPU burned on switching. ' +
+    (q<=4 ? 'Very responsive, but the tax is real.' : q>=16 ? 'Efficient, but each process waits up to ' + (2*(q+sw)).toFixed(0) + ' ms for its turn — that\'s visible jank.' : 'A reasonable middle.');
+});
+mkAnimStub();
+function mkAnimStub(){
+  const btn = $('schPlay');
+  let on = false, raf = 0, tp = 0;
+  function loop(ts){
+    if(!tp) tp = ts;
+    schT += Math.min(0.05,(ts-tp)/1000)*30; tp = ts;
+    schFig.draw(); raf = requestAnimationFrame(loop);
+  }
+  function set(v){
+    on = v; btn.textContent = on ? '⏸ pause' : '▶ play';
+    cancelAnimationFrame(raf); tp = 0;
+    if(on) raf = requestAnimationFrame(loop);
+  }
+  btn.addEventListener('click', () => set(!on));
+  if(!RM) set(true);
+}
+$('schQ').addEventListener('input', () => { $('schQO').value = $('schQ').value + ' ms'; schFig.draw(); });
+
+/* ============ CH4: virtual memory ============ */
+/* 8 pages of 16 bytes; page table maps some to frames, pages 5,6 on disk */
+const PT = [ {f:3}, {f:0}, {f:5}, {f:1}, {f:7}, {disk:true}, {disk:true}, {f:2} ];
+const vmFig = fig('vmCan', 0.46, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const va = +$('vmA').value;
+  const page = va >> 4, off = va & 15;
+  const entry = PT[page];
+  // address split
+  const bx = o.w*0.06, by = o.h*0.1;
+  mono(ctx, 'virtual address ' + va + ' = ', bx, by, COL.text, 13, 'left');
+  const bin = va.toString(2).padStart(7,'0');
+  const pageBits = bin.slice(0,3), offBits = bin.slice(3);
+  mono(ctx, pageBits, bx + o.w*0.27, by, COL.abs, 14, 'left', true);
+  mono(ctx, offBits, bx + o.w*0.27 + 34, by, COL.mem, 14, 'left', true);
+  text(ctx, 'page ' + page, bx + o.w*0.27 + 14, by + 18, COL.abs, 10.5, 'center');
+  text(ctx, 'offset ' + off, bx + o.w*0.27 + 34 + 22, by + 18, COL.mem, 10.5, 'center');
+  // page table
+  const tx = o.w*0.12, ty = o.h*0.3, th = o.h*0.075;
+  text(ctx, 'page table', tx + o.w*0.09, ty - 14, COL.abs, 12, 'center', true);
+  PT.forEach((e,i) => {
+    const y = ty + i*th;
+    const sel = i===page;
+    if(sel){ ctx.fillStyle = 'rgba(195,155,255,.14)'; ctx.fillRect(tx-4, y, o.w*0.19, th); }
+    ctx.strokeStyle = 'rgba(200,215,255,.15)'; ctx.strokeRect(tx-4, y, o.w*0.19, th);
+    mono(ctx, 'pg ' + i + ' → ' + (e.disk ? 'DISK' : 'frame ' + e.f), tx, y+th/2,
+      sel ? (e.disk?COL.err:COL.abs) : (e.disk?'rgba(255,107,107,.5)':COL.dim), 11.5, 'left', sel);
+  });
+  // RAM frames
+  const fx = o.w*0.52, fw = o.w*0.4, fh = o.h*0.058;
+  text(ctx, 'physical RAM (8 frames × 16 B)', fx+fw/2, ty-14, COL.mem, 12, 'center', true);
+  for(let f=0; f<8; f++){
+    const y = ty + f*fh;
+    const isTarget = !entry.disk && entry.f===f;
+    ctx.fillStyle = isTarget ? 'rgba(91,200,245,.2)' : 'rgba(143,163,200,.05)';
+    ctx.strokeStyle = isTarget ? COL.mem : 'rgba(200,215,255,.12)'; ctx.lineWidth = isTarget?2:1;
+    ctx.beginPath(); ctx.roundRect(fx, y, fw, fh-3, 4); ctx.fill(); ctx.stroke();
+    mono(ctx, 'frame ' + f, fx+8, y+fh/2-1.5, isTarget?COL.mem:COL.faint, 10.5, 'left', isTarget);
+    if(isTarget){
+      // offset marker inside frame
+      const px = fx + 8 + (off/16)*(fw-50);
+      dot(ctx, fx + fw*0.3 + (off/16)*(fw*0.65), y+fh/2-1.5, 4, COL.cpu);
+      mono(ctx, '+' + off, fx + fw*0.3 + (off/16)*(fw*0.65) + 10, y+fh/2-1.5, COL.cpu, 10.5, 'left', true);
+    }
+  }
+  if(entry.disk){
+    text(ctx, '⚠ PAGE FAULT — page ' + page + ' is on disk; OS loads it, THEN retries (≈100,000× slower)',
+      o.w*0.52, o.h*0.9, COL.err, 12, 'center', true);
+  } else {
+    // arrow from PT row to frame
+    const y1 = ty + page*th + th/2, y2 = ty + entry.f*fh + fh/2;
+    ctx.strokeStyle = COL.abs; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(tx + o.w*0.16, y1);
+    ctx.bezierCurveTo(o.w*0.42, y1, o.w*0.42, y2, fx-4, y2); ctx.stroke();
+  }
+  $('vmRead').innerHTML = 'virtual <b>' + va + '</b> → page <b>' + page + '</b>, offset <b>' + off + '</b> → ' +
+    (entry.disk ? '<b style="color:var(--err)">page fault</b> (try sliding elsewhere — pages 5–6 live on disk)' :
+     'frame <b>' + entry.f + '</b> → physical address <b>' + (entry.f*16+off) + '</b>');
+});
+$('vmA').addEventListener('input', () => { $('vmAO').value = $('vmA').value; vmFig.draw(); });
+
+/* ============ CH5: deadlock ============ */
+let dlOrder = 'BA'; // thread B's order; thread A always takes A then B
+let dlRan = false;
+const db = $('dlBtns');
+[['B takes lock B, then lock A (opposite of A)', 'BA'], ['B takes lock A, then lock B (same as A)', 'AB']].forEach((m,i) => {
+  const b = document.createElement('button');
+  b.textContent = m[0]; b.dataset.o = m[1];
+  if(m[1]===dlOrder) b.classList.add('on');
+  b.addEventListener('click', () => {
+    dlOrder = m[1]; dlRan = false;
+    db.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x.dataset.o===dlOrder));
+    dlFig.draw();
+  });
+  db.appendChild(b);
+});
+const dlFig = fig('dlCan', 0.4, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const t1x = o.w*0.2, t2x = o.w*0.8, cy = o.h*0.5;
+  const l1 = {x:o.w*0.42, y:o.h*0.28}, l2 = {x:o.w*0.58, y:o.h*0.72};
+  // threads
+  function threadBox(x, name, col){
+    ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.fillStyle = 'rgba(255,127,178,.05)';
+    ctx.beginPath(); ctx.roundRect(x-56, cy-30, 112, 60, 10); ctx.fill(); ctx.stroke();
+    text(ctx, name, x, cy-8, col, 13, 'center', true);
+  }
+  threadBox(t1x, 'thread A', COL.conc);
+  threadBox(t2x, 'thread B', COL.mem);
+  text(ctx, 'takes A → B', t1x, cy+12, COL.dim, 11, 'center');
+  text(ctx, dlOrder==='BA' ? 'takes B → A' : 'takes A → B', t2x, cy+12, COL.dim, 11, 'center');
+  // locks
+  function lockBox(l, name){
+    ctx.strokeStyle = COL.cpu; ctx.lineWidth = 2; ctx.fillStyle = 'rgba(255,201,77,.07)';
+    ctx.beginPath(); ctx.roundRect(l.x-30, l.y-18, 60, 36, 8); ctx.fill(); ctx.stroke();
+    text(ctx, name, l.x, l.y, COL.cpu, 12.5, 'center', true);
+  }
+  lockBox(l1, '🔒 A'); lockBox(l2, '🔒 B');
+  if(dlRan){
+    if(dlOrder==='BA'){
+      // deadlock: A holds l1 wants l2; B holds l2 wants l1
+      lineAt(ctx, t1x+40, cy-20, l1.x-24, l1.y+8, COL.conc, 2.4);
+      text(ctx, 'holds', (t1x+l1.x)/2-8, (cy+l1.y)/2-16, COL.conc, 10.5, 'center');
+      lineAt(ctx, t2x-40, cy+20, l2.x+26, l2.y-6, COL.mem, 2.4);
+      text(ctx, 'holds', (t2x+l2.x)/2+14, (cy+l2.y)/2+6, COL.mem, 10.5, 'center');
+      lineAt(ctx, t1x+44, cy+16, l2.x-28, l2.y-2, COL.err, 2, [6,4]);
+      text(ctx, 'waits…', (t1x+l2.x)/2-20, (cy+l2.y)/2+18, COL.err, 10.5, 'center', true);
+      lineAt(ctx, t2x-44, cy-16, l1.x+28, l1.y+2, COL.err, 2, [6,4]);
+      text(ctx, 'waits…', (t2x+l1.x)/2+20, (cy+l1.y)/2-14, COL.err, 10.5, 'center', true);
+      text(ctx, '💀 DEADLOCK — a circular wait: nobody can ever proceed', o.w/2, o.h*0.09, COL.err, 13, 'center', true);
+      $('dlRead').innerHTML = 'A holds 🔒A and waits for 🔒B; B holds 🔒B and waits for 🔒A. ' +
+        '<b style="color:var(--err)">Neither can advance, forever.</b> No error is thrown — the app just… stops. ' +
+        'This is the bug that only appears in production on Friday night.';
+    } else {
+      lineAt(ctx, t1x+40, cy-20, l1.x-24, l1.y+8, COL.conc, 2.4);
+      lineAt(ctx, t1x+44, cy+16, l2.x-28, l2.y-2, COL.conc, 2.4);
+      text(ctx, '✓ A finishes with both, releases, then B runs', o.w/2, o.h*0.09, COL.ok, 13, 'center', true);
+      $('dlRead').innerHTML = 'Same order = no cycle. One thread may <b>wait</b> its turn, but waiting ends. ' +
+        '<b style="color:var(--ok)">Global lock ordering makes deadlock impossible</b> — see the code below.';
+    }
+  } else {
+    text(ctx, 'press "run both threads"', o.w/2, o.h*0.09, COL.ghost, 12.5, 'center');
+    $('dlRead').innerHTML = 'Thread A always locks A-then-B. You choose thread B\'s order, then run.';
+  }
+});
+$('dlRun').addEventListener('click', () => { dlRan = true; dlFig.draw(); });
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 9 · Frequency response — Bode plots &amp; stability</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --volt:#ffc94d; --curr:#5bc8f5; --ptype:#ffa06e; --ntype:#8fa3c8;
+    --sig:#ff7fb2; --imp:#c39bff; --pwr:#7ee0a3;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  .kicker .swatch{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:baseline}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media (max-width:740px){ .duo{grid-template-columns:1fr} }
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--sig); cursor:pointer}
+  input[type=range].t-z{accent-color:var(--imp)} input[type=range].t-w{accent-color:var(--pwr)}
+  input[type=range].t-i{accent-color:var(--curr)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .formula{font-family:var(--serif); font-size:clamp(19px,3vw,25px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-z{color:var(--imp)} .c-w{color:var(--pwr)} .c-s{color:var(--sig)} .c-i{color:var(--curr)}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  .tablewrap{overflow-x:auto}
+  .decoder{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:22px}
+  .decoder h3{font-family:var(--serif); font-weight:400; font-size:22px}
+  .decoder .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 22px; margin-top:12px}
+  @media (max-width:740px){ .decoder .grid{grid-template-columns:1fr} }
+  .decoder .row{font-size:13.5px; color:var(--dim); border-left:2px solid var(--line); padding-left:12px}
+  .decoder .row b{color:var(--text); font-family:var(--serif)}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:36ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--pwr)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Circuits</b>&nbsp;hub</a>
+  <a href="stage08-opamps.html">←&nbsp;Stage&nbsp;8</a>
+  <a href="#why">Why care</a>
+  <a href="#warmup">Warm-up</a>
+  <a href="#ch1"><b>1</b>&nbsp;Phase margin</a>
+  <a href="#ch2"><b>2</b>&nbsp;Compensation</a>
+  <a href="#recap">Recap</a>
+  <a href="stage10-feedback.html">Stage&nbsp;10&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Electronic circuits path · stage 9 of 15</div>
+  <h1>Frequency response:<br>Bode plots &amp; the stability game</h1>
+  <p class="sub">Every capacitance in every stage bends the gain curve. Bode plots make the bending
+  readable: straight-line asymptotes, poles and zeros as corner points — <b>your Laplace page's
+  s-plane, drawn the engineer's way</b>. And phase, the quiet column, decides whether feedback
+  amplifies or screams.</p>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>Play: the Bode builder — one pole, one zero</h3>
+    <span class="credit">magnitude + phase, computed live</span></div>
+  <canvas id="heroCan" aria-label="Bode magnitude and phase plots for a system with an adjustable pole and zero, showing the corner frequencies and slope changes" role="img"></canvas>
+  <div class="controls">
+    <span class="ctl">pole at <input type="range" class="t-z" id="hP" min="1.5" max="5" step="0.05" value="2.5"><output id="hPO">316 Hz</output></span>
+    <span class="ctl">zero at <input type="range" class="t-w" id="hZ" min="1.5" max="6" step="0.05" value="4.5"><output id="hZO">31.6 kHz</output></span>
+  </div>
+  <div class="readout" id="hRead"></div>
+  <div class="fnote"><span>pole: −20 dB/decade kink down, −45° at the corner</span>
+    <span>zero: +20 dB/decade kink up, +45° at the corner</span>
+    <span>slopes and phases simply <b>add</b> — that's the whole reading skill</span></div>
+  <p class="caption">Slide the <b class="c-z">pole</b> and <b class="c-w">zero</b> around: magnitude
+  kinks at each corner, and the <b>phase moves a decade early</b> — phase is the advance scout.
+  Every RC filter from stage 1 is one pole of exactly this shape; a real amplifier is several of them
+  stacked, and the phase column is about to become a matter of life and death.</p>
+</div>
+
+<div class="figure">
+  <div class="fighead"><h3>What a pole actually is — drag the mountain</h3>
+    <span class="credit">|H(s)| over the s-plane, in 3D · the Bode plot is the cut along the jω axis</span></div>
+  <canvas id="spCan" aria-label="A rotatable three-dimensional surface of the transfer function magnitude over the s-plane: a conjugate pole pair raises two peaks, and the slice along the imaginary axis is the Bode magnitude plot" role="img" style="cursor:grab; touch-action:none"></canvas>
+  <div class="controls">
+    <span class="ctl">pole damping σ <input type="range" class="t-z" id="s3Sig" min="0.05" max="1.6" step="0.05" value="0.5"><output id="s3SigO">0.50</output></span>
+    <span class="ctl">pole frequency ω₀ <input type="range" class="t-i" id="s3Om" min="0.4" max="2" step="0.05" value="1.2"><output id="s3OmO">1.20</output></span>
+    <button class="play" id="s3Spin" type="button">⏸ spin</button>
+  </div>
+  <div class="readout" id="s3Read"></div>
+  <p class="caption"><b>Drag to rotate.</b> A pole is not a "corner on a chart" — it's a
+  <b>tent-pole</b>: the surface is |H(s)| over the whole s-plane, and a conjugate pole pair props it
+  up at s = −σ ± jω₀. Your circuit only ever gets to <em>live</em> on the
+  <b class="c-i">jω axis</b> (real sine waves), so the Bode magnitude above is literally the
+  <b class="c-i">highlighted slice</b> along that edge. Now slide <b class="c-z">σ</b> toward zero:
+  the poles creep toward the axis, the slice grows a resonant hump, and at σ = 0 the tent-pole
+  punctures the axis — the response at ω₀ becomes infinite, meaning output with no input:
+  <b>an oscillator</b> (stage 11's whole business plan). This surface is also why compensation works:
+  chapter 2's trick is dragging a pole far left, where its tent-pole barely lifts the axis.</p>
+</div>
+
+<section id="why">
+  <div class="kicker">Why this is everywhere</div>
+  <h2>Four things that are secretly this page</h2>
+  <div class="cards">
+    <div class="card"><div class="big">🎛️</div><h3>Speaker specs</h3>
+      <p>"±3 dB, 60 Hz–18 kHz" is a Bode magnitude plot summarized in one line. −3 dB = the half-power corner.</p></div>
+    <div class="card"><div class="big">🔊</div><h3>Howling microphones</h3>
+      <p>PA feedback squeal is loop gain hitting 1 at a frequency where phase wraps — chapter 1's criterion, live on stage.</p></div>
+    <div class="card"><div class="big">🚁</div><h3>Drone tuning</h3>
+      <p>PID tuning = shaping a loop's Bode plot for phase margin. Your Laplace page's root locus is this page's cousin.</p></div>
+    <div class="card"><div class="big">📉</div><h3>Every datasheet plot</h3>
+      <p>Op-amp open-loop gain curves, filter responses, PSRR vs f — all Bode plots. Learn to read one, read them all.</p></div>
+  </div>
+</section>
+
+<section id="warmup">
+  <div class="kicker"><span class="swatch" style="background:var(--imp)"></span>Warm-up · the one thing to know first</div>
+  <h2>Decibels: multiplication turned into addition</h2>
+  <p class="lead">dB = 20·log₁₀(gain). Chained stages multiply gains — in dB they just <b>add</b>,
+  which is why Bode plots are straight lines you can stack.</p>
+  <div class="tablewrap"><table aria-label="Decibel conversion anchors">
+    <tr><th>gain ×</th><td>0.1</td><td>0.707</td><td>1</td><td>2</td><td>10</td><td>100</td><td>10⁵</td></tr>
+    <tr><th>in dB</th><td>−20</td><td><b>−3</b></td><td>0</td><td>+6</td><td>+20</td><td>+40</td><td>+100</td></tr>
+  </table></div>
+  <p class="caption">Memorize two anchors: <b>×10 = 20 dB</b> and <b>−3 dB = 70.7% = half power</b>
+  (the standard "corner"). Everything else is addition.</p>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker"><span class="swatch" style="background:var(--sig)"></span>Chapter 1 · phase margin</div>
+  <h2>The stability game: how much phase is left at crossover?</h2>
+  <p class="lead">Close a feedback loop and one question decides everything: when the loop's gain has
+  fallen to 1 (0 dB), <b>how far is the phase from −180°?</b> That distance is the <b>phase margin</b>.
+  Slim margin → ringing. Zero → oscillator (whether you wanted one or not).</p>
+  <div class="figure">
+    <div class="fighead"><h3>Two poles and a step response</h3><span class="credit">PM computed live · ringing shown live</span></div>
+    <div class="duo">
+      <div><canvas id="pmCan" aria-label="Loop gain Bode plot with two poles; markers show the crossover frequency and the phase margin there" role="img"></canvas></div>
+      <div><canvas id="stCan" aria-label="The closed loop step response ringing more as phase margin shrinks" role="img"></canvas></div>
+    </div>
+    <div class="controls">
+      <span class="ctl">2nd pole position <input type="range" class="t-z" id="pP2" min="3" max="6" step="0.05" value="5"><output id="pP2O">100 kHz</output></span>
+    </div>
+    <div class="readout" id="pmRead"></div>
+    <p class="caption">Drag the second pole toward the crossover: each pole donates −90° of phase, and
+    as the margin melts the step response grows <b>overshoot, then ringing, then disaster</b>.
+    Design rule of thumb: <b>PM ≥ 60°</b> = calm, 45° = acceptable, &lt; 30° = the customer will hear it.
+    (Gain margin is the same audit run at the −180° frequency instead.)</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker"><span class="swatch" style="background:var(--pwr)"></span>Chapter 2 · compensation</div>
+  <h2>The fix: make one pole boss</h2>
+  <p class="lead"><b>Dominant-pole compensation</b>: deliberately slow one pole way down so the gain
+  crosses 0 dB long before the other poles wake up — buying back phase margin by spending bandwidth.
+  Every internally-compensated op-amp (stage 8) has a capacitor doing exactly this.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Slide the dominant pole, watch the margin heal</h3><span class="credit">the Miller capacitor's day job</span></div>
+    <canvas id="cpCan" aria-label="Loop gain with a movable dominant pole: moving it lower pushes the crossover away from the second pole and restores phase margin" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">dominant pole <input type="range" class="t-w" id="cP1" min="0.5" max="3.5" step="0.05" value="1"><output id="cP1O">10 Hz</output></span>
+    </div>
+    <div class="readout" id="cpRead"></div>
+    <div class="fnote"><span>the compensation cap is usually tiny — the <b>Miller effect</b> multiplies it by the stage gain</span>
+      <span>price paid: bandwidth. The GBW constant of stages 4 &amp; 8 is this design choice</span></div>
+    <p class="caption">Left position: crossover sits a safe two decades below the second pole — ~90°
+    of margin, boring and beautiful. Slide the dominant pole up (less compensation): bandwidth grows,
+    margin shrinks. Op-amp designers pick the compromise once so you don't have to — that's what
+    "unity-gain stable" on a datasheet means.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Poles cost phase; phase costs stability; compensation buys it back with bandwidth.
+    Now zoom out: <b>what is feedback actually doing for us</b> — and when does it turn on its master?</p>
+    <p style="margin-top:14px"><a href="stage10-feedback.html" style="color:var(--pwr)">Stage 10: feedback →</a></p>
+  </div>
+
+  <div class="decoder">
+    <h3>Jargon decoder — different costumes, one idea</h3>
+    <div class="grid">
+      <div class="row"><b>Pole / zero</b> — denominator / numerator roots of H(s): downhill and uphill corners. Literally your Laplace page's mountain peaks, read as slopes.</div>
+      <div class="row"><b>Corner / cutoff / −3 dB / break frequency</b> — four names for the same point: f = 1/2πRC for an RC.</div>
+      <div class="row"><b>Decade vs octave</b> — ×10 vs ×2 in frequency. −20 dB/decade = −6 dB/octave, same slope.</div>
+      <div class="row"><b>Crossover f_c</b> — where loop gain = 0 dB. The place stability is judged.</div>
+      <div class="row"><b>Phase margin / gain margin</b> — distance from −180° at crossover / distance from 0 dB at −180°. Two views of one safety budget.</div>
+      <div class="row"><b>Dominant pole, Miller compensation</b> — the deliberately slowest pole; made cheap by multiplying a small C by the stage gain (Miller).</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>dB turns chains into sums</b>; ×10 = 20 dB, corner = −3 dB. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
+    <li><b>Poles kink −20 dB/dec and −90°; zeros the opposite; everything adds.</b> Phase moves a decade early. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>Phase margin = phase distance from −180° at crossover</b>; under ~45° the step response rings. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Dominant-pole compensation trades bandwidth for margin</b> — the Miller cap inside every friendly op-amp. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 9 topics)</span></h3>
+  <p class="caption">Covered: <b>Bode plots</b> · <b>poles &amp; zeros</b> · <b>stability</b> ·
+  <b>phase margin &amp; gain margin</b> · <b>compensation</b> (+ Miller) · <b>feedback</b> (previewed,
+  deep-dive next stage). Left for the books: Nyquist plots (the rigorous cousin), exact second-order
+  overshoot formulas, and feedforward/lead compensation tricks.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">circuits hub</a></span>
+    <span class="pill"><a href="stage08-opamps.html" style="color:var(--dim)">← stage 8</a> · <a href="stage10-feedback.html" style="color:var(--dim)">stage 10 →</a></span>
+    <span class="pill">sibling: <a href="../infographics/laplace.html" style="color:var(--dim)">Laplace page (s-plane, root locus)</a></span>
+    <p style="margin-top:10px">Electronic circuits path · stage 9 · built 2026-07-12 · margins computed live.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
+  z:'#c39bff', w:'#7ee0a3', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+function fLabel(lf){
+  const f = Math.pow(10, lf);
+  if(f >= 1e6) return fmt(f / 1e6, f >= 3e6 ? 0 : 1) + ' MHz';
+  if(f >= 1e3) return fmt(f / 1e3, f >= 3e3 ? 0 : 1) + ' kHz';
+  return fmt(f, 0) + ' Hz';
+}
+
+/* ================= HERO — bode builder ================= */
+const heroFig = fig('heroCan', 0.56, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const lp = +$('hP').value, lz = +$('hZ').value;
+  const fp = Math.pow(10, lp), fz = Math.pow(10, lz);
+  const pl = 52, pr = 16;
+  const magT = 12, magB = o.h * 0.52;
+  const phT = o.h * 0.58, phB = o.h - 28;
+  const X = lf => pl + (lf - 1) / 5.5 * (o.w - pl - pr);
+  const Ym = db => magT + (26 - db) / 52 * (magB - magT);         // +26..-26 dB
+  const Yp = deg => phT + (50 - deg) / 145 * (phB - phT);          // +50..-95°
+  // axes
+  lineAt(ctx, pl, Ym(0), o.w - pr, Ym(0), COL.grid, 1);
+  lineAt(ctx, pl, magT, pl, magB, COL.axis, 1);
+  lineAt(ctx, pl, Yp(0), o.w - pr, Yp(0), COL.grid, 1);
+  lineAt(ctx, pl, phT, pl, phB, COL.axis, 1);
+  for(const lf of [2, 3, 4, 5, 6]){
+    lineAt(ctx, X(lf), magT, X(lf), phB, COL.grid, 1);
+    text(ctx, fLabel(lf), X(lf), o.h - 14, COL.dim, 10, 'center');
+  }
+  text(ctx, '|H| (dB)', pl + 6, magT + 8, COL.dim, 10.5);
+  text(ctx, 'phase (°)', pl + 6, phT + 8, COL.dim, 10.5);
+  // curves
+  function H(lf){
+    const f = Math.pow(10, lf);
+    const mag = 20 * Math.log10(Math.sqrt(1 + (f / fz) ** 2) / Math.sqrt(1 + (f / fp) ** 2));
+    const ph = (Math.atan(f / fz) - Math.atan(f / fp)) * 180 / Math.PI;
+    return [mag, ph];
+  }
+  ctx.strokeStyle = COL.i; ctx.lineWidth = 2.3; ctx.beginPath();
+  for(let lf = 1; lf <= 6.5; lf += 0.02){
+    const [m] = H(lf);
+    const y = Ym(Math.max(-26, Math.min(26, m)));
+    if(lf === 1) ctx.moveTo(X(lf), y); else ctx.lineTo(X(lf), y);
+  }
+  ctx.stroke();
+  ctx.strokeStyle = COL.s; ctx.lineWidth = 2; ctx.beginPath();
+  for(let lf = 1; lf <= 6.5; lf += 0.02){
+    const [, p] = H(lf);
+    if(lf === 1) ctx.moveTo(X(lf), Yp(p)); else ctx.lineTo(X(lf), Yp(p));
+  }
+  ctx.stroke();
+  // corners
+  lineAt(ctx, X(lp), magT, X(lp), phB, 'rgba(195,155,255,.4)', 1.2, [4, 4]);
+  text(ctx, 'pole', X(lp), magT + 8, COL.z, 11, 'center', true);
+  lineAt(ctx, X(lz), magT, X(lz), phB, 'rgba(126,224,163,.4)', 1.2, [4, 4]);
+  text(ctx, 'zero', X(lz), magT + 8, COL.w, 11, 'center', true);
+  $('hPO').value = fLabel(lp); $('hZO').value = fLabel(lz);
+  $('hRead').innerHTML = 'pole at <b>' + fLabel(lp) + '</b> (−20 dB/dec after it) · zero at <b>' +
+    fLabel(lz) + '</b> (+20 dB/dec) · between them the slope is −20; past both, flat again';
+});
+$('hP').addEventListener('input', () => heroFig.draw());
+$('hZ').addEventListener('input', () => heroFig.draw());
+
+/* ================= CH1 — phase margin ================= */
+const A0 = 1000, LP1 = 2;                          // DC gain 60 dB, first pole 100 Hz
+function loopMagPhase(f, fp1, fp2){
+  const mag = A0 / (Math.sqrt(1 + (f / fp1) ** 2) * Math.sqrt(1 + (f / fp2) ** 2));
+  const ph = -(Math.atan(f / fp1) + Math.atan(f / fp2)) * 180 / Math.PI;
+  return [mag, ph];
+}
+function crossover(fp1, fp2){
+  let lo = 0, hi = 8;
+  for(let i = 0; i < 50; i++){
+    const mid = (lo + hi) / 2;
+    const [m] = loopMagPhase(Math.pow(10, mid), fp1, fp2);
+    if(m > 1) lo = mid; else hi = mid;
+  }
+  return Math.pow(10, (lo + hi) / 2);
+}
+const pmFig = fig('pmCan', 0.66, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const lp2 = +$('pP2').value, fp1 = Math.pow(10, LP1), fp2 = Math.pow(10, lp2);
+  const pl = 50, pr = 12;
+  const magT = 12, magB = o.h * 0.5, phT = o.h * 0.56, phB = o.h - 26;
+  const X = lf => pl + (lf - 1) / 6 * (o.w - pl - pr);
+  const Ym = db => magT + (65 - db) / 90 * (magB - magT);
+  const Yp = deg => phT + (0 - deg) / 190 * (phB - phT);
+  lineAt(ctx, pl, Ym(0), o.w - pr, Ym(0), COL.ghost, 1, [4, 4]);
+  text(ctx, '0 dB', pl - 4, Ym(0), COL.dim, 9.5, 'right');
+  lineAt(ctx, pl, Yp(-180), o.w - pr, Yp(-180), 'rgba(255,127,178,.4)', 1, [4, 4]);
+  text(ctx, '−180°', pl - 4, Yp(-180), COL.s, 9.5, 'right');
+  ctx.strokeStyle = COL.i; ctx.lineWidth = 2.2; ctx.beginPath();
+  for(let lf = 1; lf <= 7; lf += 0.02){
+    const [m] = loopMagPhase(Math.pow(10, lf), fp1, fp2);
+    const y = Ym(Math.max(-25, Math.min(65, 20 * Math.log10(m))));
+    if(lf === 1) ctx.moveTo(X(lf), y); else ctx.lineTo(X(lf), y);
+  }
+  ctx.stroke();
+  ctx.strokeStyle = COL.s; ctx.lineWidth = 2; ctx.beginPath();
+  for(let lf = 1; lf <= 7; lf += 0.02){
+    const [, p] = loopMagPhase(Math.pow(10, lf), fp1, fp2);
+    if(lf === 1) ctx.moveTo(X(lf), Yp(p)); else ctx.lineTo(X(lf), Yp(p));
+  }
+  ctx.stroke();
+  const fc = crossover(fp1, fp2);
+  const [, phC] = loopMagPhase(fc, fp1, fp2);
+  const PM = 180 + phC;
+  lineAt(ctx, X(Math.log10(fc)), magT, X(Math.log10(fc)), phB, COL.ghost, 1.2, [3, 4]);
+  dot(ctx, X(Math.log10(fc)), Ym(0), 5, COL.v);
+  dot(ctx, X(Math.log10(fc)), Yp(phC), 5, COL.v);
+  // PM bracket
+  lineAt(ctx, X(Math.log10(fc)) + 8, Yp(phC), X(Math.log10(fc)) + 8, Yp(-180), COL.w, 2);
+  text(ctx, 'PM ' + fmt(PM, 0) + '°', X(Math.log10(fc)) + 14, (Yp(phC) + Yp(-180)) / 2, COL.w, 11.5, 'left', true);
+  text(ctx, 'loop gain', pl + 8, magT + 8, COL.i, 11, 'left', true);
+  text(ctx, 'phase', pl + 8, phT + 8, COL.s, 11, 'left', true);
+  pmState.PM = PM;
+  $('pP2O').value = fLabel(lp2);
+  $('pmRead').innerHTML = 'crossover f_c = <b>' + fLabel(Math.log10(fc)) + '</b> · phase there = <b>' +
+    fmt(phC, 0) + '°</b> → phase margin = <b>' + fmt(PM, 0) + '°</b> — ' +
+    (PM > 60 ? '<b style="color:#7ee0a3">calm</b>' : PM > 40 ? '<b style="color:#ffc94d">acceptable</b>' : PM > 20 ? '<b style="color:#ffa06e">ringing hard</b>' : '<b style="color:#ff7fb2">on the edge of oscillation</b>');
+});
+const pmState = {PM: 60};
+const stFig = fig('stCan', 0.66, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const PM = pmState.PM;
+  const zeta = Math.max(0.05, PM / 100);          // classic approximation
+  const pl = 40, pr = 12, pt = 14, pb = 26;
+  const X = t => pl + t / 30 * (o.w - pl - pr);
+  const Y = v => pt + (1.9 - v) / 2.0 * (o.h - pt - pb);
+  lineAt(ctx, pl, Y(0), o.w - pr, Y(0), COL.axis, 1);
+  lineAt(ctx, pl, Y(1), o.w - pr, Y(1), COL.grid, 1, [4, 4]);
+  text(ctx, 'target', pl - 4, Y(1), COL.dim, 9.5, 'right');
+  ctx.strokeStyle = COL.w; ctx.lineWidth = 2.3; ctx.beginPath();
+  const wd = Math.sqrt(Math.max(0.01, 1 - zeta * zeta));
+  for(let t = 0; t <= 30; t += 0.1){
+    const v = 1 - Math.exp(-zeta * t) / wd * Math.sin(wd * t + Math.acos(zeta));
+    if(t === 0) ctx.moveTo(X(t), Y(Math.max(0, v))); else ctx.lineTo(X(t), Y(Math.min(1.9, Math.max(0, v))));
+  }
+  ctx.stroke();
+  const over = Math.exp(-Math.PI * zeta / wd) * 100;
+  text(ctx, 'closed-loop step response', pl + 8, pt + 8, COL.w, 11.5, 'left', true);
+  text(ctx, 'overshoot ≈ ' + fmt(over, 0) + '%', o.w - pr - 6, pt + 8, COL.s, 11.5, 'right');
+  text(ctx, 'time →', o.w - pr, o.h - 12, COL.dim, 10.5, 'right');
+});
+$('pP2').addEventListener('input', () => { pmFig.draw(); stFig.draw(); });
+
+/* ================= CH2 — compensation ================= */
+const cpFig = fig('cpCan', 0.5, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const lp1 = +$('cP1').value;                     // dominant pole log-f
+  const fp1 = Math.pow(10, lp1), fp2 = 1e5;        // fixed 2nd pole 100 kHz
+  const pl = 50, pr = 12, pt = 12, pb = 28;
+  const X = lf => pl + (lf - 0) / 7 * (o.w - pl - pr);
+  const Ym = db => pt + (65 - db) / 95 * (o.h - pt - pb);
+  lineAt(ctx, pl, Ym(0), o.w - pr, Ym(0), COL.ghost, 1, [4, 4]);
+  text(ctx, '0 dB', pl - 4, Ym(0), COL.dim, 9.5, 'right');
+  for(const lf of [1, 3, 5, 7]) text(ctx, fLabel(lf), X(lf), o.h - 12, COL.dim, 10, 'center');
+  ctx.strokeStyle = COL.i; ctx.lineWidth = 2.3; ctx.beginPath();
+  for(let lf = 0; lf <= 7; lf += 0.02){
+    const f = Math.pow(10, lf);
+    const m = A0 / (Math.sqrt(1 + (f / fp1) ** 2) * Math.sqrt(1 + (f / fp2) ** 2));
+    const y = Ym(Math.max(-28, Math.min(65, 20 * Math.log10(m))));
+    if(lf === 0) ctx.moveTo(X(lf), y); else ctx.lineTo(X(lf), y);
+  }
+  ctx.stroke();
+  const fc = crossover(fp1, fp2);
+  const phC = -(Math.atan(fc / fp1) + Math.atan(fc / fp2)) * 180 / Math.PI;
+  const PM = 180 + phC;
+  lineAt(ctx, X(Math.log10(fc)), pt, X(Math.log10(fc)), Ym(0) + 8, COL.ghost, 1.2, [3, 4]);
+  text(ctx, 'crossover', X(Math.log10(fc)), pt + 8, COL.ghost, 10.5, 'center');
+  lineAt(ctx, X(5), pt, X(5), o.h - pb, 'rgba(255,127,178,.35)', 1.2, [4, 4]);
+  text(ctx, '2nd pole (fixed)', X(5), o.h - pb - 8, COL.s, 10.5, 'center');
+  lineAt(ctx, X(lp1), pt, X(lp1), o.h - pb, 'rgba(126,224,163,.4)', 1.2, [4, 4]);
+  text(ctx, 'dominant pole', X(lp1), pt + 22, COL.w, 10.5, 'center');
+  $('cP1O').value = fLabel(lp1);
+  $('cpRead').innerHTML = 'crossover = <b>' + fLabel(Math.log10(fc)) + '</b> · phase margin = <b>' +
+    fmt(PM, 0) + '°</b> · bandwidth traded: crossover sits ' + fmt(Math.log10(1e5 / fc), 1) +
+    ' decades below the 2nd pole — ' + (PM > 60 ? '<b style="color:#7ee0a3">unity-gain stable</b>' : PM > 45 ? 'acceptable' : '<b style="color:#ff7fb2">too hot</b>');
+});
+$('cP1').addEventListener('input', () => cpFig.draw());
+
+/* ============ 3D s-PLANE — |H(s)| surface, rotatable ============ */
+const s3Reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S3 = {yaw: -0.85, pitch: 0.52, spin: !s3Reduced, drag: null};
+const S3_SIG = [-2.4, 0.6], S3_OM = [-2.4, 2.4], S3_DBLO = -24, S3_DBHI = 26;
+function s3Rot(p){
+  const cy = Math.cos(S3.yaw), sy = Math.sin(S3.yaw);
+  const cp = Math.cos(S3.pitch), sp = Math.sin(S3.pitch);
+  const x1 = p[0] * cy + p[2] * sy, z1 = -p[0] * sy + p[2] * cy;
+  return [x1, -p[1] * cp - z1 * sp, -p[1] * sp + z1 * cp];
+}
+function s3Proj(o, sig, om, db){
+  const [x, y, z] = s3Rot([sig / 2.4, (db - 1) / 50 * 1.35, om / 2.4]);
+  const f = 4.6 / (4.6 - z), s = Math.min(o.w, o.h) * 0.5;
+  return {x: o.w / 2 + x * s * f, y: o.h / 2 + y * s * f, z};
+}
+function s3db(sig, om, a, b){
+  const d1 = Math.hypot(sig + a, om - b), d2 = Math.hypot(sig + a, om + b);
+  const db = 20 * Math.log10((a * a + b * b) / Math.max(1e-4, d1 * d2));
+  return Math.max(S3_DBLO, Math.min(S3_DBHI, db));
+}
+const s3Fig = fig('spCan', 0.64, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const a = +$('s3Sig').value, b = +$('s3Om').value;
+  const NX = 31, NZ = 33;
+  const sigAt = i => S3_SIG[0] + (S3_SIG[1] - S3_SIG[0]) * i / (NX - 1);   // step 0.1, σ=0 at i=24
+  const omAt = j => S3_OM[0] + (S3_OM[1] - S3_OM[0]) * j / (NZ - 1);
+  // project every grid vertex once
+  const G = [];
+  for(let i = 0; i < NX; i++){
+    G.push([]);
+    for(let j = 0; j < NZ; j++)
+      G[i].push(s3Proj(o, sigAt(i), omAt(j), s3db(sigAt(i), omAt(j), a, b)));
+  }
+  const prims = [];
+  for(let i = 0; i < NX - 1; i++) for(let j = 0; j < NZ - 1; j++){
+    const q = [G[i][j], G[i + 1][j], G[i + 1][j + 1], G[i][j + 1]];
+    const db = s3db(sigAt(i) + 0.05, omAt(j) + 0.075, a, b);
+    const t = (db - S3_DBLO) / (S3_DBHI - S3_DBLO);
+    const col = [22 + t * 173, 32 + t * 123, 58 + t * 197];               // deep blue → COL.z purple
+    prims.push({z: (q[0].z + q[2].z) / 2, draw(c2){
+      c2.beginPath(); c2.moveTo(q[0].x, q[0].y);
+      for(let k = 1; k < 4; k++) c2.lineTo(q[k].x, q[k].y);
+      c2.closePath();
+      c2.fillStyle = 'rgba(' + col.map(Math.round).join(',') + ',.9)'; c2.fill();
+      c2.strokeStyle = 'rgba(12,19,34,.55)'; c2.lineWidth = 0.7; c2.stroke();
+    }});
+  }
+  // the jω-axis slice = the Bode magnitude, highlighted (σ grid index 24 is exactly 0)
+  for(let j = 0; j < NZ - 1; j++){
+    const p0 = G[24][j], p1 = G[24][j + 1];
+    prims.push({z: Math.max(p0.z, p1.z) + 0.03, draw(c2){
+      c2.strokeStyle = COL.i; c2.lineWidth = 3;
+      c2.beginPath(); c2.moveTo(p0.x, p0.y); c2.lineTo(p1.x, p1.y); c2.stroke();
+    }});
+  }
+  // pole markers on the floor + dashed risers
+  for(const om of [b, -b]){
+    const base = s3Proj(o, -a, om, S3_DBLO), top = s3Proj(o, -a, om, s3db(-a, om, a, b));
+    prims.push({z: top.z + 0.04, draw(c2){
+      c2.strokeStyle = 'rgba(195,155,255,.7)'; c2.lineWidth = 1.4; c2.setLineDash([4, 4]);
+      c2.beginPath(); c2.moveTo(base.x, base.y); c2.lineTo(top.x, top.y); c2.stroke();
+      c2.setLineDash([]);
+      text(c2, '×', base.x, base.y, COL.z, 15, 'center', true);
+    }});
+  }
+  prims.sort((u, v) => u.z - v.z);
+  for(const pr of prims) pr.draw(ctx);
+  // axis labels at the floor corners
+  const axS = s3Proj(o, S3_SIG[1], S3_OM[0], S3_DBLO), axW = s3Proj(o, S3_SIG[0], S3_OM[1], S3_DBLO);
+  text(ctx, 'σ →', axS.x, axS.y + 14, COL.dim, 11.5, 'center', true);
+  text(ctx, 'jω →', axW.x, axW.y + 14, COL.i, 11.5, 'center', true);
+  text(ctx, '↻ drag to rotate', o.w - 14, 18, COL.dim, 11, 'right');
+  text(ctx, 'height = |H(s)| in dB', 14, 18, COL.dim, 11);
+  const Q = Math.hypot(a, b) / (2 * a);
+  $('s3Read').innerHTML = 'poles at s = <b>−' + fmt(a, 2) + ' ± j' + fmt(b, 2) + '</b> · Q = <b>' +
+    fmt(Q, 1) + '</b> · ' + (a < 0.15 ? '<b style="color:#ff7fb2">nearly on the axis — one nudge from an oscillator</b>' :
+    a < 0.45 ? '<b style="color:#ffc94d">resonant hump on the jω slice</b>' :
+    'well-damped — the slice barely notices the peaks');
+});
+let s3Last = null;
+(function s3Tick(ts){
+  if(ts !== undefined && S3.spin && !S3.drag && s3Fig.w > 0){
+    if(s3Last !== null) S3.yaw += Math.min(0.05, (ts - s3Last) / 1000) * 0.2;
+    s3Fig.draw();
+  }
+  s3Last = ts === undefined ? null : ts;
+  requestAnimationFrame(s3Tick);
+})();
+$('s3Spin').addEventListener('click', function(){
+  S3.spin = !S3.spin; this.textContent = S3.spin ? '⏸ spin' : '▶ spin';
+});
+s3Fig.c.addEventListener('pointerdown', e => {
+  S3.drag = {x: e.clientX, y: e.clientY};
+  s3Fig.c.setPointerCapture(e.pointerId); s3Fig.c.style.cursor = 'grabbing';
+});
+s3Fig.c.addEventListener('pointermove', e => {
+  if(!S3.drag) return;
+  S3.yaw += (e.clientX - S3.drag.x) * 0.008;
+  S3.pitch = Math.max(-1.45, Math.min(1.45, S3.pitch + (e.clientY - S3.drag.y) * 0.008));
+  S3.drag = {x: e.clientX, y: e.clientY}; s3Fig.draw();
+});
+s3Fig.c.addEventListener('pointerup', () => { S3.drag = null; s3Fig.c.style.cursor = 'grab'; });
+$('s3Sig').addEventListener('input', () => { $('s3SigO').value = fmt(+$('s3Sig').value, 2); s3Fig.draw(); });
+$('s3Om').addEventListener('input', () => { $('s3OmO').value = fmt(+$('s3Om').value, 2); s3Fig.draw(); });
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

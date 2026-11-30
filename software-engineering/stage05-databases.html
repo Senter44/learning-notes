@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 5 · Databases — where the data actually lives</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --mem:#5bc8f5; --cpu:#ffc94d; --conc:#ff7fb2; --abs:#c39bff;
+    --net:#ffa06e; --ok:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono:Consolas, Menlo, "Courier New", monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--cpu); cursor:pointer}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
+      padding:6px 14px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  pre.code{font-family:var(--mono); font-size:12.8px; line-height:1.6; background:var(--panel2);
+      border:1px solid var(--line); border-radius:9px; padding:13px 15px; overflow-x:auto; color:#cdd8ee; margin-top:10px}
+  pre.code .k{color:var(--conc)} pre.code .f{color:var(--mem)} pre.code .s{color:var(--ok)}
+  pre.code .c{color:var(--faint)} pre.code .n{color:var(--cpu)}
+  table{border-collapse:collapse; width:100%; font-size:13px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:6px 9px; text-align:center}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  td.l{text-align:left}
+  .tablewrap{overflow-x:auto}
+  .gatebtns{display:flex; gap:8px; flex-wrap:wrap}
+  .gatebtns button{background:var(--panel2); color:var(--dim); border:1px solid var(--line);
+      border-radius:8px; padding:6px 14px; font-size:13px; cursor:pointer}
+  .gatebtns button.on{color:var(--ink); background:var(--cpu); border-color:var(--cpu); font-weight:600}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:40ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ok)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>SWE</b>&nbsp;hub</a>
+  <a href="stage03-algorithms.html">←&nbsp;Stage&nbsp;3</a>
+  <a href="#ch1"><b>1</b>&nbsp;Joins</a>
+  <a href="#ch2"><b>2</b>&nbsp;Indexes</a>
+  <a href="#ch3"><b>3</b>&nbsp;ACID</a>
+  <a href="#ch4"><b>4</b>&nbsp;Normalization</a>
+  <a href="#ch5"><b>5</b>&nbsp;NoSQL &amp; scale</a>
+  <a href="#recap">Recap</a>
+  <a href="stage06-networking.html">Stage&nbsp;6&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Software engineering path · stage 5 of 18 (the roadmap skips 4)</div>
+  <h1>Databases:<br>a query's secret journey</h1>
+  <p class="sub">You write one line of SQL; the database runs a small compiler, consults
+  statistics, picks an algorithm from stage 3, and walks a tree from stage 2. Knowing this
+  pipeline is what separates "it's slow" from "it's missing an index".</p>
+
+  <div class="figure">
+    <div class="fighead"><h3>What happens to your SELECT</h3><span class="credit">parser → planner → executor → storage</span></div>
+    <canvas id="heroCan" aria-label="Pipeline showing a SQL string parsed into a tree, the planner choosing between a sequential scan and an index scan based on cost, and the executor pulling rows from storage" role="img"></canvas>
+    <p class="caption">The step that matters to you is the <b>planner</b>: it estimates
+    costs and picks scan vs index vs join order. When a query is slow, ask the planner
+    what it chose: <code style="color:var(--ok)">EXPLAIN ANALYZE SELECT …</code> — reading
+    that output is the single highest-paid database skill.</p>
+  </div>
+</header>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker">Chapter 1 · SQL joins</div>
+  <h2>Joins: match two tables on a key</h2>
+  <p class="lead">Two tiny tables — note <b>Chai has no orders</b> and <b>order #4 has no
+  user</b> (a dangling user_id). Pick a join and watch who survives.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The join machine</h3><span class="credit">computed live from the two tables</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <div class="gatebtns" id="jnBtns" role="group" aria-label="choose join type"></div>
+    </div>
+    <canvas id="jnCan" aria-label="A users table and an orders table with a result table below showing which rows survive each join type, unmatched sides shown as NULL" role="img"></canvas>
+    <div class="readout" id="jnRead"></div>
+    <pre class="code"><span class="k">SELECT</span> u.name, o.item
+<span class="k">FROM</span> users u
+<span class="k">LEFT JOIN</span> orders o <span class="k">ON</span> o.user_id = u.id;   <span class="c">-- keep ALL users, NULL where no order</span></pre>
+    <p class="caption"><b>INNER</b> = matches only. <b>LEFT</b> = all of the left table +
+    matches (the daily workhorse: "all users and their orders, if any"). <b>RIGHT</b> =
+    mirror. <b>FULL</b> = everyone, NULLs where lonely. The bug this figure inoculates you
+    against: an INNER join silently <b>deleting rows</b> from your report because the other
+    side was missing.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker">Chapter 2 · indexes — the log n lever</div>
+  <h2>The B-tree under CREATE INDEX</h2>
+  <p class="lead">Without an index: check every row. With one: walk a bushy tree (stage 2's
+  balanced BST, fattened for disk pages). Slide the table size.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Rows touched: full scan vs index</h3><span class="credit">WHERE email = '…' on N rows</span></div>
+    <canvas id="ixCan" aria-label="Comparison of rows touched by a sequential scan versus a B-tree index lookup as table size grows, on a log scale, with a small B-tree drawing" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">table size N <input type="range" id="ixN" min="3" max="9" step="1" value="6"><output id="ixNO">10⁶</output></span>
+    </div>
+    <div class="readout" id="ixRead"></div>
+    <pre class="code"><span class="k">CREATE INDEX</span> idx_users_email <span class="k">ON</span> users(email);   <span class="c">-- turns O(N) into O(log N)</span>
+<span class="k">EXPLAIN</span> <span class="k">SELECT</span> * <span class="k">FROM</span> users <span class="k">WHERE</span> email = <span class="s">'a@b.co'</span>;
+<span class="c">-- before: Seq Scan on users (cost=0.00..18334.00)</span>
+<span class="c">-- after:  Index Scan using idx_users_email (cost=0.42..8.44)  ← 2000× cheaper</span></pre>
+    <p class="caption">Why not index everything? Every index is a <b>second copy</b> kept
+    sorted: each INSERT/UPDATE now pays log N per index, and storage doubles. Index the
+    columns your WHERE/JOIN/ORDER BY actually use — and know that a <b>composite index
+    (a, b)</b> serves "WHERE a" and "WHERE a AND b" but NOT "WHERE b" alone (it's sorted by
+    a first — a phone book sorted by last name can't find first names).</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker">Chapter 3 · transactions &amp; ACID</div>
+  <h2>All or nothing, even mid-crash</h2>
+  <p class="lead">Transfer ฿500 between accounts = two writes. A crash between them would
+  <b>invent or destroy money</b>. A transaction makes the pair atomic. Crash it yourself:</p>
+  <div class="figure">
+    <div class="fighead"><h3>The transfer — with and without a crash</h3><span class="credit">atomicity, demonstrated</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <button class="play" id="txStep">▶ step</button>
+      <button class="play" id="txCrash">💥 crash now</button>
+      <button class="play" id="txReset">reset</button>
+    </div>
+    <canvas id="txCan" aria-label="Two account balances and a transaction log; stepping performs debit then credit then commit, and crashing mid-transaction rolls back to the original balances" role="img"></canvas>
+    <div class="readout" id="txRead"></div>
+    <p class="caption">The ACID contract: <b>A</b>tomic (all or nothing — the rollback you
+    just saw, powered by a write-ahead log), <b>C</b>onsistent (constraints hold before and
+    after), <b>I</b>solated (concurrent transactions don't see each other's half-done work —
+    isolation LEVELS trade safety for speed; READ COMMITTED is the common default),
+    <b>D</b>urable (once COMMIT returns, a power cut can't undo it). When you hear "we lost
+    orders during the deploy", someone skipped the transaction.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker">Chapter 4 · design — ER thinking &amp; normalization</div>
+  <h2>One fact, one place</h2>
+  <p class="lead">The wide table below repeats the customer's city on every order — update
+  one row and miss another, and your data now <b>disagrees with itself</b>. Normalization
+  splits it so each fact lives once.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Before / after — toggle</h3><span class="credit">to third normal form (3NF)</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <div class="gatebtns" id="nfBtns" role="group" aria-label="before or after"></div>
+    </div>
+    <canvas id="nfCan" aria-label="A wide denormalized orders table with repeated customer data and its update anomaly, toggling to two clean tables linked by a foreign key" role="img"></canvas>
+    <div class="readout" id="nfRead"></div>
+    <p class="caption">Rules of thumb that cover 95% of real design: give every table a
+    primary key · move repeating groups to their own table · if column B depends on column
+    A (city depends on customer, not on order), B belongs in A's table · connect with
+    <b>foreign keys</b>; many-to-many gets a junction table. Then — sparingly, consciously —
+    <b>denormalize for read speed</b> where measured hotspots demand it (that's a stage 14
+    decision, not a default).</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch5">
+  <div class="chapnum" aria-hidden="true">5</div>
+  <div class="kicker">Chapter 5 · NoSQL &amp; scaling out</div>
+  <h2>The zoo, and the two knives</h2>
+  <div class="tablewrap"><table>
+    <tr><th class="l">family</th><th class="l">data looks like</th><th class="l">shines at</th><th class="l">names</th></tr>
+    <tr><td class="l"><b>document</b></td><td class="l">JSON blobs, flexible schema</td><td class="l">product catalogs, user profiles, fast iteration</td><td class="l">MongoDB, Firestore</td></tr>
+    <tr><td class="l"><b>key-value</b></td><td class="l">giant hash table (stage 2!)</td><td class="l">caches, sessions, counters — microsecond reads</td><td class="l">Redis, DynamoDB</td></tr>
+    <tr><td class="l"><b>column</b></td><td class="l">rows grouped by column families</td><td class="l">write-heavy time series at huge scale</td><td class="l">Cassandra, HBase</td></tr>
+    <tr><td class="l"><b>graph</b></td><td class="l">nodes + edges, native</td><td class="l">friend-of-friend, fraud rings, recommendations</td><td class="l">Neo4j</td></tr>
+  </table></div>
+  <div class="figure" style="margin-top:18px">
+    <div class="fighead"><h3>Replication vs sharding — the two scaling knives</h3><span class="credit">copies for reads &amp; safety · slices for size</span></div>
+    <canvas id="rsCan" aria-label="Left: one primary database replicating to two read replicas. Right: data split by key range across three shards, each holding a different slice" role="img"></canvas>
+    <p class="caption"><b>Replication</b> = same data, many copies: reads scale, failover
+    exists, but replicas lag (read-your-own-write bugs live here). <b>Sharding /
+    partitioning</b> = different data per box, split by a key: size scales, but cross-shard
+    joins and transactions get painful — choose the shard key like it's permanent, because
+    it nearly is. Stage 14 returns here with the CAP theorem.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">Joins match, indexes jump, transactions promise, normalization keeps
+    one fact in one place, and scale means copies or slices. Next: the wire those queries
+    travel on — <b>networking</b>.</p>
+    <p style="margin-top:14px"><a href="stage06-networking.html" style="color:var(--ok)">Stage 6: networking →</a></p>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>EXPLAIN shows the planner's choice</b> — read it before guessing. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
+    <li><b>LEFT JOIN keeps the lonely rows</b>; INNER silently drops them. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>An index is a sorted second copy</b> — log N reads, paid on every write. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>Transactions make write-pairs atomic</b>; ACID is the four-part contract. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>Normalize so facts live once</b>; denormalize only on measured evidence. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+    <li><b>Replicate for reads, shard for size</b> — both cost you somewhere. (<a href="#ch5" style="color:var(--dim)">ch. 5</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 5 topics)</span></h3>
+  <p class="caption">Covered: <b>SQL · joins · indexes · query optimization (EXPLAIN) ·
+  transactions · ACID · normalization · ER thinking · document/key-value/column/graph ·
+  replication · sharding · partitioning</b>. Left for the docs: <b>views</b> (a saved query
+  wearing a table costume) and <b>stored procedures</b> (code living in the DB — use
+  sparingly), isolation-level details, and vendor-specific tuning. Practice: install
+  Postgres, import a CSV, and EXPLAIN five of your own queries this week.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">SWE hub</a></span>
+    <span class="pill"><a href="stage03-algorithms.html" style="color:var(--dim)">← stage 3</a> · <a href="stage06-networking.html" style="color:var(--dim)">stage 6 →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Software engineering path · stage 5 · built 2026-07-12.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {mem:'#5bc8f5', cpu:'#ffc94d', conc:'#ff7fb2', abs:'#c39bff', net:'#ffa06e',
+  ok:'#7ee0a3', err:'#ff6b6b', slate:'#8fa3c8',
+  grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function mono(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px Consolas, Menlo, monospace';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function arrow(ctx, x0, y0, x1, y1, col, w){
+  lineAt(ctx, x0, y0, x1, y1, col, w||1.6);
+  const a = Math.atan2(y1-y0, x1-x0);
+  ctx.fillStyle = col; ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x1-9*Math.cos(a-0.4), y1-9*Math.sin(a-0.4));
+  ctx.lineTo(x1-9*Math.cos(a+0.4), y1-9*Math.sin(a+0.4));
+  ctx.fill();
+}
+const fmt = (v,d) => v.toFixed(d===undefined?2:d);
+
+/* ============ HERO: query pipeline ============ */
+fig('heroCan', 0.3, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const cy = o.h*0.42;
+  const steps = [
+    {x:0.1, t:'SQL text', s:'"SELECT…"', col:COL.text},
+    {x:0.3, t:'parser', s:'syntax tree', col:COL.abs},
+    {x:0.5, t:'planner', s:'cost: scan vs index', col:COL.cpu},
+    {x:0.7, t:'executor', s:'runs the plan', col:COL.conc},
+    {x:0.9, t:'storage', s:'B-tree / heap pages', col:COL.mem}
+  ];
+  steps.forEach((s,i) => {
+    const x = o.w*s.x, bw = Math.min(150, o.w*0.17);
+    ctx.strokeStyle = s.col; ctx.lineWidth = 2; ctx.fillStyle = 'rgba(255,201,77,.04)';
+    ctx.beginPath(); ctx.roundRect(x-bw/2, cy-28, bw, 56, 9); ctx.fill(); ctx.stroke();
+    text(ctx, s.t, x, cy-8, s.col, 13, 'center', true);
+    text(ctx, s.s, x, cy+11, COL.dim, 10.5, 'center');
+    if(i<steps.length-1) arrow(ctx, x+bw/2+3, cy, o.w*steps[i+1].x-bw/2-6, cy, COL.slate, 1.8);
+  });
+  text(ctx, 'the planner is where "slow" is usually decided — ask it with EXPLAIN', o.w/2, o.h*0.82, COL.cpu, 12, 'center', true);
+});
+
+/* ============ CH1: joins ============ */
+const USERS = [[1,'Anna'],[2,'Beam'],[3,'Chai']];
+const ORDERS = [[101,1,'laptop'],[102,1,'mouse'],[103,2,'desk'],[104,9,'lamp']];
+let jnMode = 'INNER';
+const jb = $('jnBtns');
+['INNER','LEFT','RIGHT','FULL'].forEach((m,i) => {
+  const b = document.createElement('button');
+  b.textContent = m + ' JOIN'; b.dataset.m = m;
+  if(m===jnMode) b.classList.add('on');
+  b.addEventListener('click', () => {
+    jnMode = m;
+    jb.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x.dataset.m===m));
+    jnFig.draw();
+  });
+  jb.appendChild(b);
+});
+function joinRows(){
+  const rows = [];
+  const matchedOrder = new Set(), matchedUser = new Set();
+  for(const u of USERS) for(const ord of ORDERS){
+    if(ord[1]===u[0]){ rows.push([u[1], ord[2], 'match']); matchedUser.add(u[0]); matchedOrder.add(ord[0]); }
+  }
+  if(jnMode==='LEFT' || jnMode==='FULL')
+    for(const u of USERS) if(!matchedUser.has(u[0])) rows.push([u[1], 'NULL', 'lonely-left']);
+  if(jnMode==='RIGHT' || jnMode==='FULL')
+    for(const ord of ORDERS) if(!matchedOrder.has(ord[0])) rows.push(['NULL', ord[2], 'lonely-right']);
+  return rows;
+}
+const jnFig = fig('jnCan', 0.52, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  function drawTable(x, y, title, heads, rows, col, hi){
+    const cw = o.w*0.115, rh = 24;
+    text(ctx, title, x + heads.length*cw/2, y-12, col, 12, 'center', true);
+    heads.forEach((h,j) => {
+      ctx.fillStyle = 'rgba(143,163,200,.12)';
+      ctx.fillRect(x+j*cw, y, cw-2, rh-2);
+      mono(ctx, h, x+j*cw+cw/2, y+rh/2-1, COL.dim, 10.5, 'center', true);
+    });
+    rows.forEach((r,i) => {
+      r.forEach((v,j) => {
+        const flag = hi ? hi(r) : null;
+        ctx.fillStyle = flag==='drop' ? 'rgba(255,107,107,.1)' : 'rgba(91,200,245,.06)';
+        ctx.fillRect(x+j*cw, y+(i+1)*rh, cw-2, rh-2);
+        mono(ctx, String(v), x+j*cw+cw/2, y+(i+1)*rh+rh/2-1,
+          String(v)==='NULL' ? COL.faint : COL.text, 10.5, 'center');
+      });
+    });
+  }
+  drawTable(o.w*0.06, o.h*0.1, 'users', ['id','name'], USERS, COL.mem);
+  drawTable(o.w*0.5, o.h*0.1, 'orders', ['id','user_id','item'], ORDERS, COL.net);
+  // result
+  const res = joinRows();
+  drawTable(o.w*0.24, o.h*0.52, jnMode + ' JOIN result', ['name','item'], res.map(r=>[r[0],r[1]]), COL.cpu);
+  // annotations
+  text(ctx, 'Chai: no orders →', o.w*0.06, o.h*0.44, COL.conc, 10.5, 'left');
+  text(ctx, 'order 104: user_id 9 doesn\'t exist →', o.w*0.5, o.h*0.44, COL.conc, 10.5, 'left');
+  const lonely = res.filter(r => r[0]==='NULL' || r[1]==='NULL').length;
+  $('jnRead').innerHTML = jnMode + ' JOIN → <b>' + res.length + '</b> rows (' +
+    (res.length-lonely) + ' matches' + (lonely? ', ' + lonely + ' with NULL' : '') + '). ' +
+    (jnMode==='INNER' ? 'Chai and order 104 both vanished — silently.' :
+     jnMode==='LEFT' ? 'Chai survives with NULL item; order 104 still gone.' :
+     jnMode==='RIGHT' ? 'order 104 survives with NULL name; Chai gone.' :
+     'everyone survives; NULLs mark the lonely sides.');
+});
+
+/* ============ CH2: index ============ */
+const ixFig = fig('ixCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const e = +$('ixN').value;
+  const N = Math.pow(10, e);
+  const scan = N/2;                       // average rows touched
+  const idx = Math.ceil(Math.log2(N));    // ~tree height (B-tree is even shallower)
+  // bars (log scale)
+  const X0 = o.w*0.24, X1 = o.w*0.62;
+  const lgMax = 9;
+  function bar(y, v, col, lbl){
+    const w = Math.max(4, Math.log10(Math.max(1.5,v))/lgMax*(X1-X0));
+    ctx.fillStyle = col; ctx.globalAlpha = 0.75;
+    ctx.beginPath(); ctx.roundRect(X0, y, w, o.h*0.14, 6); ctx.fill(); ctx.globalAlpha = 1;
+    text(ctx, lbl, X0-10, y+o.h*0.07, COL.dim, 12, 'right');
+    mono(ctx, Math.round(v).toLocaleString('en-US') + ' rows', X0+w+8, y+o.h*0.07, col, 12, 'left', true);
+  }
+  bar(o.h*0.16, scan, COL.err, 'full scan (avg)');
+  bar(o.h*0.44, idx, COL.ok, 'B-tree index');
+  text(ctx, '(log scale)', (X0+X1)/2, o.h*0.06, COL.faint, 10, 'center');
+  // mini B-tree
+  const tx = o.w*0.82, ty = o.h*0.2;
+  text(ctx, 'the index: a bushy sorted tree', tx, ty-14, COL.mem, 11.5, 'center', true);
+  const nodes = [[0.5,0],[0.25,1],[0.75,1],[0.12,2],[0.38,2],[0.62,2],[0.88,2]];
+  nodes.forEach(([fx,d],i) => {
+    if(i>0){
+      const p = nodes[(i-1)>>1];
+      lineAt(ctx, tx+(p[0]-0.5)*o.w*0.26, ty+p[1]*o.h*0.2+8, tx+(fx-0.5)*o.w*0.26, ty+d*o.h*0.2-8, 'rgba(91,200,245,.4)', 1.4);
+    }
+    ctx.fillStyle = 'rgba(91,200,245,.7)';
+    ctx.beginPath(); ctx.roundRect(tx+(fx-0.5)*o.w*0.26-14, ty+d*o.h*0.2-8, 28, 16, 4); ctx.fill();
+  });
+  text(ctx, 'each hop = one disk page', tx, ty+o.h*0.52, COL.dim, 10.5, 'center');
+  $('ixRead').innerHTML = 'N = <b>10' + '⁰¹²³⁴⁵⁶⁷⁸⁹'[e] + '</b> rows → full scan touches ~<b>' +
+    scan.toLocaleString('en-US') + '</b>; index touches ~<b>' + idx +
+    '</b> → <b style="color:var(--ok)">' + Math.round(scan/idx).toLocaleString('en-US') + '× fewer</b>.';
+});
+$('ixN').addEventListener('input', () => {
+  $('ixNO').value = '10' + '⁰¹²³⁴⁵⁶⁷⁸⁹'[+$('ixN').value];
+  ixFig.draw();
+});
+
+/* ============ CH3: transaction ============ */
+let txState = 0; // 0 idle, 1 begun, 2 debited, 3 credited, 4 committed, -1 rolled back
+let txA = 1500, txB = 700;
+const txFig = fig('txCan', 0.4, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  // accounts
+  function acct(x, name, val, hot){
+    const bw = Math.min(190, o.w*0.24);
+    ctx.strokeStyle = hot ? COL.cpu : COL.mem; ctx.lineWidth = 2;
+    ctx.fillStyle = 'rgba(91,200,245,.06)';
+    ctx.beginPath(); ctx.roundRect(x-bw/2, o.h*0.12, bw, o.h*0.3, 10); ctx.fill(); ctx.stroke();
+    text(ctx, name, x, o.h*0.2, COL.dim, 12, 'center', true);
+    mono(ctx, '฿' + val.toLocaleString('en-US'), x, o.h*0.32, hot?COL.cpu:COL.text, 17, 'center', true);
+  }
+  acct(o.w*0.3, 'account A', txA, txState===2);
+  acct(o.w*0.7, 'account B', txB, txState===3);
+  const total = txA + txB;
+  text(ctx, 'total in system: ฿' + total.toLocaleString('en-US') + (total===2200 ? '  ✓' : '  ⚠ MONEY ' + (total<2200?'DESTROYED':'INVENTED') + '!'),
+    o.w/2, o.h*0.52, total===2200 ? COL.ok : COL.err, 13.5, 'center', true);
+  // log
+  const steps = ['BEGIN', 'UPDATE A: −500', 'UPDATE B: +500', 'COMMIT'];
+  steps.forEach((s,i) => {
+    const done = txState > i || txState===4;
+    const y = o.h*(0.64 + i*0.085);
+    mono(ctx, (done?'✓ ':'· ') + s, o.w*0.32, y, done ? COL.ok : COL.faint, 12, 'left', done);
+  });
+  if(txState===-1) text(ctx, 'CRASH → recovery read the log → ROLLBACK. Balances restored.', o.w*0.5, o.h*0.95, COL.err, 12, 'center', true);
+  $('txRead').innerHTML = txState===0 ? 'press step to BEGIN a transfer of ฿500 from A to B.' :
+    txState===1 ? 'transaction open. (Changes so far exist only in the log.)' :
+    txState===2 ? 'A debited — <b>this is the dangerous moment</b>. Try 💥 crash now.' :
+    txState===3 ? 'B credited. One more step: COMMIT makes it permanent.' :
+    txState===4 ? '<b style="color:var(--ok)">COMMITTED.</b> Durable now — a crash can no longer undo it.' :
+    'crashed mid-transaction → the database rolled back automatically. <b>No half-transfer ever became visible.</b>';
+});
+$('txStep').addEventListener('click', () => {
+  if(txState===-1 || txState===4) return;
+  txState++;
+  if(txState===2) txA -= 500;
+  if(txState===3) txB += 500;
+  txFig.draw();
+});
+$('txCrash').addEventListener('click', () => {
+  if(txState===4 || txState===0){ return; }
+  // rollback
+  if(txState>=2) txA = 1500;
+  if(txState>=3) txB = 700;
+  txState = -1;
+  txFig.draw();
+});
+$('txReset').addEventListener('click', () => { txState = 0; txA = 1500; txB = 700; txFig.draw(); });
+
+/* ============ CH4: normalization ============ */
+let nfAfter = false;
+const nb = $('nfBtns');
+[['before: one wide table', false], ['after: normalized (3NF)', true]].forEach((m,i) => {
+  const b = document.createElement('button');
+  b.textContent = m[0];
+  if(i===0) b.classList.add('on');
+  b.addEventListener('click', () => {
+    nfAfter = m[1];
+    nb.querySelectorAll('button').forEach((x,j)=>x.classList.toggle('on', j===i));
+    nfFig.draw();
+  });
+  nb.appendChild(b);
+});
+const nfFig = fig('nfCan', 0.44, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  function drawT(x, y, title, heads, rows, col, wf){
+    const cw = o.w*wf, rh = 24;
+    text(ctx, title, x + heads.length*cw/2, y-11, col, 12, 'center', true);
+    heads.forEach((h,j) => {
+      ctx.fillStyle = 'rgba(143,163,200,.12)';
+      ctx.fillRect(x+j*cw, y, cw-2, rh-2);
+      mono(ctx, h, x+j*cw+cw/2, y+rh/2-1, COL.dim, 10, 'center', true);
+    });
+    rows.forEach((r,i) => {
+      r.forEach((v,j) => {
+        const bad = !nfAfter && j>=2 && String(v).includes('Bangkok') && i===2;
+        ctx.fillStyle = bad ? 'rgba(255,107,107,.22)' : 'rgba(91,200,245,.06)';
+        ctx.fillRect(x+j*cw, y+(i+1)*rh, cw-2, rh-2);
+        mono(ctx, String(v), x+j*cw+cw/2, y+(i+1)*rh+rh/2-1, bad?COL.err:COL.text, 10, 'center');
+      });
+    });
+  }
+  if(!nfAfter){
+    drawT(o.w*0.14, o.h*0.14, 'orders (wide — city repeated per order)',
+      ['order','item','customer','city'],
+      [[101,'laptop','Anna','Chiangmai'],[102,'mouse','Anna','Chiangmai'],[103,'desk','Beam','Bangkok'],[104,'chair','Beam','Phuket ⚠']],
+      COL.err, 0.18);
+    text(ctx, 'Beam moved: row 103 says Bangkok, row 104 says Phuket — the data disagrees with itself (update anomaly)',
+      o.w/2, o.h*0.82, COL.err, 11.5, 'center');
+  } else {
+    drawT(o.w*0.08, o.h*0.16, 'customers', ['id','name','city'],
+      [[1,'Anna','Chiangmai'],[2,'Beam','Phuket']], COL.ok, 0.13);
+    drawT(o.w*0.58, o.h*0.16, 'orders', ['id','cust_id','item'],
+      [[101,1,'laptop'],[102,1,'mouse'],[103,2,'desk'],[104,2,'chair']], COL.mem, 0.12);
+    arrow(ctx, o.w*0.58+o.w*0.12*1.5, o.h*0.16+24*3, o.w*0.08+o.w*0.13*0.5+o.w*0.05, o.h*0.16+24*2.5, COL.abs, 1.8);
+    mono(ctx, 'FK: cust_id → customers.id', o.w*0.46, o.h*0.75, COL.abs, 11, 'center');
+    text(ctx, 'Beam\'s city lives in exactly ONE cell — updating it can\'t disagree', o.w/2, o.h*0.88, COL.ok, 11.5, 'center');
+  }
+  $('nfRead').innerHTML = nfAfter ?
+    'normalized: each fact once, linked by keys. Cost: reads need a JOIN (ch. 1) — a fair trade almost always.' :
+    'the wide table duplicates customer facts onto every order row — storage waste, and worse: <b>update anomalies</b>.';
+});
+
+/* ============ CH5: replication vs sharding ============ */
+fig('rsCan', 0.36, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  function db(x, y, lbl, col, sub){
+    const w2 = Math.min(110, o.w*0.13), h2 = o.h*0.24;
+    ctx.strokeStyle = col; ctx.lineWidth = 2;
+    ctx.fillStyle = 'rgba(91,200,245,.05)';
+    ctx.beginPath();
+    ctx.ellipse(x, y-h2/2+7, w2/2, 7, 0, 0, TAU); ctx.stroke();
+    ctx.strokeRect(x-w2/2, y-h2/2+7, w2, h2-14);
+    ctx.beginPath(); ctx.ellipse(x, y+h2/2-7, w2/2, 7, 0, Math.PI, 0, true);
+    ctx.stroke();
+    text(ctx, lbl, x, y, col, 11.5, 'center', true);
+    if(sub) text(ctx, sub, x, y+h2/2+13, COL.dim, 10, 'center');
+  }
+  // replication
+  text(ctx, 'REPLICATION — same data, three copies', o.w*0.25, o.h*0.08, COL.mem, 12.5, 'center', true);
+  db(o.w*0.25, o.h*0.32, 'primary', COL.cpu, 'all writes');
+  db(o.w*0.12, o.h*0.72, 'replica', COL.mem, 'reads');
+  db(o.w*0.38, o.h*0.72, 'replica', COL.mem, 'reads');
+  arrow(ctx, o.w*0.22, o.h*0.44, o.w*0.135, o.h*0.6, COL.slate, 1.6);
+  arrow(ctx, o.w*0.28, o.h*0.44, o.w*0.365, o.h*0.6, COL.slate, 1.6);
+  text(ctx, '(lag!)', o.w*0.25, o.h*0.55, COL.err, 10, 'center');
+  // sharding
+  text(ctx, 'SHARDING — different slice per box', o.w*0.75, o.h*0.08, COL.net, 12.5, 'center', true);
+  db(o.w*0.62, o.h*0.52, 'shard 1', COL.net, 'users A–H');
+  db(o.w*0.76, o.h*0.52, 'shard 2', COL.net, 'users I–Q');
+  db(o.w*0.9, o.h*0.52, 'shard 3', COL.net, 'users R–Z');
+  text(ctx, 'router: hash(user_id) picks the shard', o.w*0.76, o.h*0.86, COL.dim, 10.5, 'center');
+});
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

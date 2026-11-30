@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page 8 · How LLMs store facts — a fact is a direction</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --act:#5bc8f5; --wt:#ffc94d; --grad:#7ee0a3; --cost:#ff7fb2; --emb:#c39bff; --attn:#ffa06e;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  .kicker .swatch{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:baseline}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .duo{display:grid; grid-template-columns:1.15fr 1fr; gap:12px; align-items:start}
+  @media (max-width:740px){ .duo{grid-template-columns:1fr} }
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--emb); cursor:pointer}
+  input[type=range].t-w{accent-color:var(--wt)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .formula{font-family:var(--serif); font-size:clamp(19px,3vw,25px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-e{color:var(--emb)} .c-w{color:var(--wt)} .c-a{color:var(--act)}
+  .c-t{color:var(--attn)} .c-c{color:var(--cost)} .c-g{color:var(--grad)}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13px; margin-top:0}
+  th,td{border:1px solid var(--line); padding:6px 8px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  td.name{text-align:left; color:var(--dim); white-space:nowrap}
+  tr.sel td{background:rgba(195,155,255,.10)}
+  tr.sel td.name{color:var(--text); font-weight:600}
+  .tablewrap{overflow-x:auto}
+  .decoder{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:22px}
+  .decoder h3{font-family:var(--serif); font-weight:400; font-size:22px}
+  .decoder .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 22px; margin-top:12px}
+  @media (max-width:740px){ .decoder .grid{grid-template-columns:1fr} }
+  .decoder .row{font-size:13.5px; color:var(--dim); border-left:2px solid var(--line); padding-left:12px}
+  .decoder .row b{color:var(--text); font-family:var(--serif)}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:38ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--grad)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
+  .legend span::before{content:"●"; margin-right:6px}
+  .lg-e::before{color:var(--emb)} .lg-w::before{color:var(--wt)} .lg-a::before{color:var(--act)}
+  .lg-t::before{color:var(--attn)} .lg-c::before{color:var(--cost)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Neural nets</b>&nbsp;hub</a>
+  <a href="07-attention.html">←&nbsp;Attention</a>
+  <a href="#why">Why care</a>
+  <a href="#warmup">Warm-up</a>
+  <a href="#ch1"><b>1</b>&nbsp;MLP blocks</a>
+  <a href="#ch2"><b>2</b>&nbsp;Ask&nbsp;→&nbsp;add</a>
+  <a href="#ch3"><b>3</b>&nbsp;AND gate</a>
+  <a href="#ch4"><b>4</b>&nbsp;Superposition</a>
+  <a href="#recap">Recap</a>
+  <a href="09-cross-entropy.html">Cross-entropy&nbsp;→</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Neural nets path · page 8 of 10 · video: “How might LLMs store facts” (3b1b ch. 7)</div>
+  <h1>Where does a model keep<br>“Michael Jordan plays basketball”?</h1>
+  <p class="sub">Not in a database. A fact is a <b>direction in meaning-space</b>, and the MLP
+  blocks are where a matching vector gets that direction <b>added</b> to it. This page: the
+  ask-then-add machine, the ReLU AND-gate, and the superposition trick that lets the space hold
+  far more facts than it has dimensions.</p>
+  <div class="legend" aria-hidden="true">
+    <span class="lg-e">meaning directions / vectors</span><span class="lg-w">weights &amp; biases</span>
+    <span class="lg-a">activations &amp; probabilities</span><span class="lg-t">attention</span>
+    <span class="lg-c">mismatch / worst pair</span>
+  </div>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>The whole page in one picture: a vector picks up a fact</h3>
+    <span class="credit">every number below is computed live</span></div>
+  <canvas id="heroCan" aria-label="A token vector shown at three stages: after embedding it only names the token, after attention it holds both halves of the name Michael Jordan, and after the MLP a basketball direction has been added, driving the next-word probability of basketball to nearly one" role="img"></canvas>
+  <div class="controls">
+    <button class="play" id="hPlay" type="button">⏸ pause</button>
+    <span class="ctl">the moving pulse is decoration — the three stages are the story</span>
+  </div>
+  <p class="caption">Follow one vector through the network for the prompt <b>“Michael Jordan plays
+  the sport of ___”</b>. After <b class="c-e">embedding</b> it only says which token it is. After
+  <b class="c-t">attention</b> (page 7) it holds <i>both</i> halves of the name. Then the
+  <b class="c-w">MLP</b> recognizes the pair and <b>adds a basketball direction</b> — and the
+  next-word bars flip from clueless to ~certain. Each stage's bars are a real softmax over this
+  toy space, recomputed live.</p>
+</div>
+
+<section id="why">
+  <div class="kicker">Why this is worth caring about</div>
+  <h2>Four everyday mysteries this page explains</h2>
+  <div class="cards">
+    <div class="card"><div class="big">🧠</div><h3>Chatbots “know” trivia</h3>
+      <p>No lookup table anywhere — your chatbot answers “who won the 1998 NBA finals?” because
+      training carved that fact into weight directions like the ones on this page.</p></div>
+    <div class="card"><div class="big">👻</div><h3>Confident hallucinations</h3>
+      <p>A near-miss vector (“Alexis Jordan…”) can partially trip a fact's gate. Facts stored as
+      directions blur into neighbors — wrong answers arrive with the same confidence as right ones.</p></div>
+    <div class="card"><div class="big">📈</div><h3>Why scale buys knowledge</h3>
+      <p>Superposition (ch. 4): the number of almost-perpendicular directions explodes with
+      dimension. Bigger vectors ⇒ disproportionately more storable facts.</p></div>
+    <div class="card"><div class="big">🔬</div><h3>Editable minds</h3>
+      <p>Researchers have located and rewritten single facts inside models (and famously cranked up a
+      “Golden Gate Bridge” direction). Possible only because facts are directions.</p></div>
+  </div>
+</section>
+
+<section id="warmup">
+  <div class="kicker"><span class="swatch" style="background:var(--attn)"></span>Warm-up · what pages 6–7 already gave us</div>
+  <h2>One vector can carry several meanings at once</h2>
+  <p class="lead">From page 6: meanings are <b class="c-e">directions</b>, and a vector “contains” a
+  meaning if its <b>dot product</b> with that direction is big. From page 7: <b class="c-t">attention</b>
+  copies meaning between tokens — so after attention, the “Jordan” vector also carries “Michael”.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Attention loads the question's ingredients</h3><span class="credit">dot products computed live</span></div>
+    <canvas id="warmCan" aria-label="Two token vectors shown as strips of eight numbers. With attention off, the Jordan vector contains only the Jordan direction. Toggling attention on copies the Michael direction into it, and the dot product with the Michael direction jumps from zero to one" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl"><label style="cursor:pointer"><input type="checkbox" id="wAttn" checked> attention has run (page 7)</label></span>
+    </div>
+    <div class="readout" id="wRead"></div>
+    <p class="caption">Each strip is one vector in our 8-D toy meaning-space (real GPT-3: 12,288-D).
+    Asking “does this vector contain <i>Michael</i>?” is just a dot product with the
+    <b class="c-e">Michael direction</b>. The MLP below asks exactly such questions — attention's job
+    was to make sure both name-halves sit in <b>one</b> vector first.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker"><span class="swatch" style="background:var(--wt)"></span>Chapter 1 · where the facts live</div>
+  <h2>Two thirds of the model is MLP</h2>
+  <p class="lead">A transformer is just <b class="c-t">attention</b> and <b class="c-w">MLP</b> blocks,
+  alternating ~96 times. Attention lets vectors talk; the MLP processes each vector <b>alone</b> —
+  and it holds about <b>2/3 of all 175B parameters</b>. Interpretability work keeps finding facts there.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Block anatomy &amp; the parameter budget</h3><span class="credit">GPT-3 counts computed from d=12288, 96 layers, vocab 50257</span></div>
+    <canvas id="mlpCan" aria-label="Left: the residual stream passing through an attention block then an MLP block, repeated 96 times. Right: a stacked bar of GPT-3's parameters, roughly two thirds MLP, one third attention, and a sliver of embedding" role="img"></canvas>
+    <div class="readout" id="mRead"></div>
+    <p class="caption">Every vector flows along the <b>residual stream</b> and each block only
+    <b>adds</b> a correction to it. The MLP's inside is embarrassingly simple — multiply by a big
+    matrix, clip negatives, multiply by another big matrix — yet that's where most of the model's
+    capacity sits. Next chapter: what those two matrices are <i>for</i>.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker"><span class="swatch" style="background:var(--emb)"></span>Chapter 2 · the ask-then-add machine</div>
+  <h2>Rows ask questions, columns add answers</h2>
+  <p class="lead">Each <b class="c-w">row of the up-matrix</b> is a question: “is this vector
+  <i>Michael Jordan</i>?” (a dot product). <b class="c-a">ReLU</b> cleans the score into a yes/no
+  gate. Each <b class="c-w">column of the down-matrix</b> is a fact to add: the
+  <b class="c-e">basketball direction</b>, added only if the gate fired.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Walk one vector through one MLP neuron</h3><span class="credit">pick a person — all numbers recomputed</span></div>
+    <div class="controls" style="margin-top:0; margin-bottom:10px">
+      <span class="ctl">token vector after attention:
+        <label style="cursor:pointer"><input type="radio" name="person" value="mj" checked> Michael Jordan</label>
+        <label style="cursor:pointer"><input type="radio" name="person" value="mp"> Michael Phelps</label>
+        <label style="cursor:pointer"><input type="radio" name="person" value="aj"> Alexis Jordan</label></span>
+    </div>
+    <div class="duo">
+      <div><canvas id="askCan" aria-label="Pipeline for one MLP neuron: the input vector strip, the question row strip, their dot product, the bias, the ReLU gate, and the basketball direction being scaled by the gate and added to the vector" role="img"></canvas></div>
+      <div>
+        <div class="tablewrap"><table aria-label="Live dot product table for all three candidate names">
+          <thead><tr><th>input vector v</th><th>r · v</th><th>+ bias −1</th><th>ReLU gate</th><th>🏀 added</th></tr></thead>
+          <tbody id="askBody"></tbody>
+        </table></div>
+        <p class="caption" style="margin-top:8px">The dual view: same computation as the picture,
+        for all three people at once. Only the <b>full pair</b> scores ≈ 2, survives the −1 bias,
+        and gets basketball added. One near-miss half scores ≈ 1 → gate stays shut.</p>
+      </div>
+    </div>
+    <div class="formula"><span class="c-e">v′</span> = <span class="c-e">v</span> + <span class="c-w">W↓</span> · ReLU(<span class="c-w">W↑</span><span class="c-e">v</span> + <span class="c-w">b</span>)</div>
+    <div class="fnote"><span><span class="c-w">W↑ rows</span>: thousands of parallel questions</span>
+      <span><span class="c-a">ReLU</span>: turn scores into clean yes/no</span>
+      <span><span class="c-w">W↓ columns</span>: what to add for each “yes”</span></div>
+    <p class="caption">GPT-3's MLP asks <b>49,152 questions at once</b> (the up-matrix has that many
+    rows), gates each answer, and sums 49,152 possible additions. Our single neuron —
+    “Michael Jordan? → add basketball” — is one of them. That's the whole fact-storage mechanism.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Chapter 3 · why the bias matters</div>
+  <h2>ReLU + bias = an AND gate</h2>
+  <p class="lead">Each name-half aligned with the question row is worth ≈ 1. The bias of
+  <b class="c-w">−1</b> means: one half alone lands at zero — you need <b>both</b> to clear the
+  gate. Slide the bias and break the gate yourself.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Before and after the ReLU</h3><span class="credit">gate = ReLU(r·v + b), live</span></div>
+    <canvas id="reluCan" aria-label="Bar chart of the pre-activation score and the post-ReLU gate for the three candidate names. With bias at minus one only Michael Jordan clears zero; raising the bias makes single-half matches fire too" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">bias b <input type="range" class="t-w" id="rB" min="-2" max="0.5" step="0.05" value="-1"><output id="rBO">−1.00</output></span>
+    </div>
+    <p class="caption">At <b>b = −1</b> the neuron computes “<i>Michael</i> AND <i>Jordan</i>”.
+    Drag toward <b>0</b> and single halves start firing — the neuron degrades into a sloppy OR, and
+    Michael <i>Phelps</i> would get basketball added (hello, hallucinations). Drag past −2 and even
+    the true pair goes silent.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker"><span class="swatch" style="background:var(--emb)"></span>Chapter 4 · superposition</div>
+  <h2>Cheat the space: almost-perpendicular is almost-free</h2>
+  <p class="lead">n dimensions hold only <b>n</b> exactly-perpendicular directions. But allow
+  89–91° instead of exactly 90°, and the number of directions that fit grows
+  <b>exponentially</b> with n. Facts don't need their own axis — just their own <i>direction</i>.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Drag it: cramming directions into a sphere</h3>
+      <span class="credit">3-D, rotatable · vectors repel until as-perpendicular-as-possible</span></div>
+    <canvas id="spCan" aria-label="A rotatable three-dimensional sphere filled with unit vectors that have been spread out to be as mutually perpendicular as possible. A slider adds more vectors and a readout tracks how far the worst pair is from ninety degrees" role="img" style="cursor:grab; touch-action:none"></canvas>
+    <div class="controls">
+      <span class="ctl">directions <input type="range" id="spN" min="3" max="40" step="1" value="12"><output id="spNO">12</output></span>
+      <button class="play" id="spSpin" type="button">⏸ spin</button>
+    </div>
+    <div class="readout" id="spRead"></div>
+    <p class="caption"><b>Drag to rotate.</b> The <b class="c-c">pink pair</b> is the worst one —
+    the two directions most tangled with each other. In 3-D the crowding hurts fast: past 3 vectors
+    the worst pair collapses well below 90°, and every fact “leaks” into its neighbors. <b>But the
+    trend reverses with dimension</b>: in GPT-3's 12,288-D space you can pack <i>millions</i> of
+    directions all within 89–91° of each other (this is the Johnson–Lindenstrauss phenomenon — a 3-D
+    picture literally cannot show it). That's why doubling a model's size more-than-doubles what it
+    can know.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">A fact is a <b>direction</b>. The MLP is a wall of if-this-then-add-that switches,
+    and superposition lets n dimensions hold vastly more than n facts — <b>scale buys knowledge
+    exponentially, not linearly.</b></p>
+    <p style="margin-top:14px"><a href="09-cross-entropy.html" style="color:var(--grad)">Page 9: cross-entropy — the score that trains all of it →</a></p>
+  </div>
+
+  <div class="decoder">
+    <h3>Jargon decoder — different costumes, one idea</h3>
+    <div class="grid">
+      <div class="row"><b>MLP / feed-forward / FFN</b> — three names for the same block: up-project, clip, down-project. Every vector goes through it alone, in parallel.</div>
+      <div class="row"><b>W↑, W↓ (up / down projection)</b> — the two big matrices. Rows of W↑ = questions asked of the vector; columns of W↓ = directions available to add.</div>
+      <div class="row"><b>ReLU / GELU</b> — the clip between them. ReLU(x) = max(0, x); GELU is its smooth sibling (what GPT-3 actually uses). Either way: negatives → silence.</div>
+      <div class="row"><b>Neuron</b> — on this page: one row + its gate + one column. “The neuron fires” = the gate came out positive.</div>
+      <div class="row"><b>Residual stream</b> — the running vector each block adds its correction to. Facts are deposited into it, not stored “in” a layer.</div>
+      <div class="row"><b>Superposition</b> — storing more features than dimensions by using nearly-perpendicular directions that mildly interfere.</div>
+      <div class="row"><b>Polysemantic neuron</b> — a consequence: one neuron ends up part of many unrelated features, which is why single neurons are hard to read.</div>
+      <div class="row"><b>Sparse autoencoder / features</b> — the research tool for un-mixing superposed directions back into readable “features”. The frontier of interpretability.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>Facts live mostly in the MLP blocks</b> — ~2/3 of GPT-3's 175B parameters, computed right on this page. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>The MLP is ask-then-add</b>: W↑ rows ask dot-product questions, W↓ columns add answer-directions. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>ReLU + bias −1 makes an AND gate</b>: “Michael” alone scores 1, “Michael Jordan” scores 2 — only the pair survives. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>Superposition</b>: nearly-perpendicular directions let n dimensions store exponentially many facts — why scale works. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+    <li><b>The honest caveat</b>: this clean one-neuron story is a toy. Real facts smear across many neurons and layers — that's an open research area, not settled fact.</li>
+  </ul>
+  <h3 style="margin-top:26px">What this page left out &amp; where to go next</h3>
+  <p class="caption">Left out: how attention actually herded both name-halves into one vector
+  (that's <a href="07-attention.html" style="color:var(--dim)">page 7</a>'s machinery run on this
+  example) · GELU's smooth corner and why training prefers it · the real research toolkit — sparse
+  autoencoders, activation patching, fact-editing (ROME) — that tests this story on live models.
+  Next: <a href="09-cross-entropy.html" style="color:var(--dim)">page 9, cross-entropy</a> — the
+  single number that trained every weight you met here.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">neural nets hub</a></span>
+    <span class="pill"><a href="07-attention.html" style="color:var(--dim)">← attention</a> · <a href="09-cross-entropy.html" style="color:var(--dim)">cross-entropy →</a></span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Neural nets path · page 8 · built 2026-08-18 · after 3Blue1Brown, “How might LLMs store facts”.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {act:'#5bc8f5', wt:'#ffc94d', grad:'#7ee0a3', cost:'#ff7fb2', emb:'#c39bff',
+  attn:'#ffa06e', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', faint:'#6b7896', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const figs = [];
+function fig(id, aspect, drawFn){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300;
+    const asp = (typeof o.aspect === 'function') ? o.aspect(w) : o.aspect;
+    const h = Math.max(120, Math.round(w * asp));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function arrow(ctx, x0, y0, x1, y1, color, width){
+  lineAt(ctx, x0, y0, x1, y1, color, width || 2);
+  const ang = Math.atan2(y1 - y0, x1 - x0), L = Math.min(9, 3 + (width || 2) * 2);
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - L * Math.cos(ang - 0.44), y1 - L * Math.sin(ang - 0.44));
+  ctx.lineTo(x1 - L * Math.cos(ang + 0.44), y1 - L * Math.sin(ang + 0.44));
+  ctx.closePath(); ctx.fill();
+}
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+const anims = [];
+let lastT = null;
+function loop(ts){
+  if(lastT !== null){
+    const dt = Math.min(0.05, (ts - lastT) / 1000);
+    for(const a of anims) if(a.playing){ a.t += dt; if(a.step) a.step(dt); a.o.draw(); }
+  }
+  lastT = ts; requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function mkAnim(o, btnId, stepFn){
+  const a = {o, playing: !reduced, t: 0, step: stepFn};
+  const b = $(btnId);
+  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
+  upd(); anims.push(a); return a;
+}
+
+/* ================= the toy meaning-space (8-D) ================= */
+const DIM = 8;
+const nrm = v => { const n = Math.hypot.apply(null, v); return v.map(x => x / n); };
+const dotv = (a, b) => { let s = 0; for(let i = 0; i < DIM; i++) s += a[i] * b[i]; return s; };
+const addv = (a, b, k) => a.map((x, i) => x + (k === undefined ? 1 : k) * b[i]);
+const relu = x => Math.max(0, x);
+// hand-designed nearly-orthogonal directions (normalized here, dotted live everywhere)
+const D = {
+  michael:    nrm([1, .05, -.05, 0, 0, 0, 0, .05]),
+  jordan:     nrm([-.05, 1, 0, .05, 0, 0, 0, .05]),
+  phelps:     nrm([.05, 0, 1, -.05, 0, 0, 0, .05]),
+  alexis:     nrm([0, -.05, .05, 1, 0, 0, 0, .05]),
+  basketball: nrm([0, 0, 0, 0, 1, 0, 0, -.05]),
+  swimming:   nrm([0, 0, 0, 0, 0, 1, 0, .05]),
+  pop:        nrm([0, 0, 0, 0, 0, 0, 1, -.05])
+};
+const CAND = {
+  mj: {label:'Michael Jordan', v: addv(D.michael, D.jordan)},
+  mp: {label:'Michael Phelps', v: addv(D.michael, D.phelps)},
+  aj: {label:'Alexis Jordan',  v: addv(D.alexis,  D.jordan)}
+};
+const ROW = addv(D.michael, D.jordan);   // W↑ row: "is this Michael Jordan?"
+const BIAS = -1;
+const gateOf = (v, b) => relu(dotv(ROW, v) + (b === undefined ? BIAS : b));
+
+// draw a vector as a strip of DIM cells; returns nothing
+function strip(ctx, x, y, cw, chh, vec, ringIdx, ringColor){
+  for(let i = 0; i < DIM; i++){
+    const val = vec[i];
+    const a = Math.min(1, Math.abs(val)) * 0.85 + (Math.abs(val) > 0.02 ? 0.10 : 0.03);
+    ctx.fillStyle = val >= 0 ? 'rgba(195,155,255,' + a + ')' : 'rgba(255,127,178,' + a + ')';
+    ctx.fillRect(x + i * cw, y, cw - 1.5, chh);
+    ctx.strokeStyle = COL.grid; ctx.lineWidth = 1;
+    ctx.strokeRect(x + i * cw + 0.5, y + 0.5, cw - 2.5, chh - 1);
+  }
+  if(ringIdx !== undefined && ringIdx >= 0){
+    ctx.strokeStyle = ringColor || COL.act; ctx.lineWidth = 2;
+    ctx.strokeRect(x + ringIdx * cw - 1, y - 2, cw + 1, chh + 4);
+  }
+}
+
+/* ================= HERO — one vector picks up the fact ================= */
+const HV0 = D.jordan.slice();
+const HV1 = addv(D.jordan, D.michael);
+const HGATE = gateOf(HV1);
+const HV2 = addv(HV1, D.basketball, HGATE);
+const ANSW = [['basketball', D.basketball], ['swimming', D.swimming], ['pop music', D.pop]];
+function probsOf(v){
+  const K = 5;
+  const logits = ANSW.map(a => K * dotv(v, a[1])); logits.push(0);   // "other"
+  const m = Math.max.apply(null, logits);
+  const ex = logits.map(L => Math.exp(L - m));
+  const s = ex.reduce((p, q) => p + q, 0);
+  return ex.map(e => e / s);
+}
+const HERO = {t: 0};
+const HSTAGES = [
+  {name:'embedding', sub:'“Jordan”, the token', short:'the token', v: HV0, col: COL.emb},
+  {name:'+ attention', sub:'“Michael” moved in (p.7)', short:'name pair in!', v: HV1, col: COL.attn},
+  {name:'+ MLP', sub:'fact added (this page)', short:'fact added!', v: HV2, col: COL.wt}
+];
+const ANSNAMES = ['basketball', 'swimming', 'pop music', 'other…'];
+function heroWide(o){
+  const {ctx} = o;
+  const colW = o.w / 3, boxH = 30, boxY = 24;
+  const stripW = Math.min(colW * 0.78, 168), cw = stripW / DIM, chh = 24;
+  const stripY = boxY + boxH + 26;
+  const barY0 = stripY + chh + 32, barH = 11;
+  const barGap = Math.max(17, Math.min(26, (o.h - barY0 - 34) / 4));
+  const maxBar = colW * 0.40;
+  for(let k = 0; k < 3; k++){
+    const cx = colW * k + colW / 2, st = HSTAGES[k];
+    const bw = Math.min(colW * 0.84, 190);
+    ctx.strokeStyle = st.col; ctx.lineWidth = 1.4;
+    ctx.strokeRect(cx - bw / 2, boxY, bw, boxH);
+    text(ctx, st.name, cx, boxY + boxH / 2, st.col, 12.5, 'center', true);
+    text(ctx, st.sub, cx, boxY + boxH + 11, COL.faint, 10.5, 'center');
+    if(k < 2) arrow(ctx, cx + bw / 2 + 4, boxY + boxH / 2, colW * (k + 1) + colW / 2 - bw / 2 - 6, boxY + boxH / 2, COL.axis, 1.6);
+    const sx = cx - stripW / 2;
+    strip(ctx, sx, stripY, cw, chh, st.v, k === 2 ? 4 : -1, COL.act);
+    if(k === 0) text(ctx, 'the vector', sx, stripY - 9, COL.faint, 10, 'left');
+    if(k === 2) text(ctx, '🏀 new!', sx + stripW + 6, stripY + chh / 2, COL.act, 10.5, 'left', true);
+    const pr = probsOf(st.v);
+    text(ctx, 'next word?', cx - maxBar / 2, barY0 - 12, COL.dim, 10.5, 'left');
+    for(let i = 0; i < 4; i++){
+      const y = barY0 + i * barGap;
+      text(ctx, ANSNAMES[i], cx - maxBar / 2 - 6, y + barH / 2, COL.dim, 10.5, 'right');
+      ctx.fillStyle = 'rgba(91,200,245,.16)';
+      ctx.fillRect(cx - maxBar / 2, y, maxBar, barH);
+      ctx.fillStyle = i === 0 ? COL.act : 'rgba(91,200,245,.55)';
+      ctx.fillRect(cx - maxBar / 2, y, maxBar * pr[i], barH);
+      text(ctx, Math.round(pr[i] * 100) + '%', cx - maxBar / 2 + maxBar + 5, y + barH / 2, COL.text, 10, 'left');
+    }
+  }
+  if(!reduced){
+    const ph = (HERO.t * 0.22) % 1;
+    dot(ctx, o.w * (0.08 + 0.84 * ph), boxY + boxH / 2, 4, 'rgba(91,200,245,.8)');
+  }
+}
+function heroNarrow(o){
+  const {ctx} = o;
+  const rh = (o.h - 30) / 3;
+  const bx0 = Math.min(178, o.w * 0.52);
+  const stripW = Math.min(150, bx0 - 26), cw = stripW / DIM, chh = 20;
+  const barX = bx0 + 54;
+  const barLen = Math.min(84, o.w - barX - 30);
+  for(let k = 0; k < 3; k++){
+    const ty = k * rh + 6, st = HSTAGES[k];
+    ctx.strokeStyle = st.col; ctx.lineWidth = 1.4;
+    ctx.strokeRect(12, ty, 128, 24);
+    text(ctx, st.name, 76, ty + 12, st.col, 11.5, 'center', true);
+    text(ctx, st.short, 148, ty + 12, COL.faint, 9.5, 'left');
+    text(ctx, 'next word?', barX, ty + 12, COL.dim, 9.5, 'left');
+    strip(ctx, 12, ty + 44, cw, chh, st.v, k === 2 ? 4 : -1, COL.act);
+    if(k === 0) text(ctx, 'the vector', 12, ty + 36, COL.faint, 9.5, 'left');
+    if(k === 2) text(ctx, '🏀 new!', 12 + 4.5 * cw, ty + 44 + chh + 11, COL.act, 10, 'center', true);
+    const pr = probsOf(st.v);
+    for(let i = 0; i < 4; i++){
+      const y = ty + 24 + i * 16;
+      text(ctx, ANSNAMES[i], bx0 + 50, y + 4, COL.dim, 9.5, 'right');
+      ctx.fillStyle = 'rgba(91,200,245,.16)';
+      ctx.fillRect(barX, y, barLen, 9);
+      ctx.fillStyle = i === 0 ? COL.act : 'rgba(91,200,245,.55)';
+      ctx.fillRect(barX, y, barLen * pr[i], 9);
+      text(ctx, Math.round(pr[i] * 100) + '%', barX + barLen + 4, y + 4, COL.text, 9.5, 'left');
+    }
+    if(k < 2) text(ctx, '↓', 76, ty + rh - 6, COL.axis, 13, 'center', true);
+  }
+}
+const heroFig = fig('heroCan', w => (w < 560 ? Math.min(1.5, 440 / w) : Math.max(0.26, Math.min(0.52, 300 / w))), function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  if(o.w < 560) heroNarrow(o); else heroWide(o);
+  text(ctx, '“Michael Jordan plays the sport of ___”', o.w / 2, o.h - 12, COL.ghost, 11.5, 'center');
+});
+mkAnim(heroFig, 'hPlay', dt => { HERO.t += dt; });
+
+/* ================= WARM-UP — attention loads the ingredients ================= */
+const warmFig = fig('warmCan', w => (w < 560 ? 0.58 : Math.max(0.30, 210 / w)), function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const on = $('wAttn').checked;
+  const vJ = on ? HV1 : HV0;
+  const narrow = o.w < 560;
+  const stripW = narrow ? Math.min(o.w * 0.34, 130) : Math.min(o.w * 0.30, 180);
+  const cw = stripW / DIM, chh = narrow ? 24 : 26;
+  const y = narrow ? 52 : o.h * 0.34;
+  const xM = (narrow ? o.w * 0.25 : o.w * 0.24) - stripW / 2;
+  const xJ = (narrow ? o.w * 0.75 : o.w * 0.72) - stripW / 2;
+  text(ctx, '“Michael”', xM + stripW / 2, y - (narrow ? 22 : 30), COL.text, narrow ? 12.5 : 13, 'center', true);
+  strip(ctx, xM, y, cw, chh, D.michael);
+  text(ctx, '“Jordan”', xJ + stripW / 2, y - (narrow ? 22 : 30), COL.text, narrow ? 12.5 : 13, 'center', true);
+  strip(ctx, xJ, y, cw, chh, vJ, on ? 0 : -1, COL.attn);
+  if(on){
+    // attention arrow copying michael into jordan
+    const ax0 = xM + stripW + 6, ax1 = xJ - 10, ay = y + chh / 2;
+    ctx.strokeStyle = COL.attn; ctx.lineWidth = 2; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(ax0, ay);
+    ctx.quadraticCurveTo((ax0 + ax1) / 2, ay - (narrow ? 26 : 34), ax1, ay); ctx.stroke();
+    ctx.fillStyle = COL.attn; ctx.beginPath(); ctx.moveTo(ax1 + 8, ay);
+    ctx.lineTo(ax1 - 2, ay - 5); ctx.lineTo(ax1 - 2, ay + 5); ctx.closePath(); ctx.fill();
+    if(narrow) text(ctx, 'attention copies “Michael” in', o.w / 2, y + chh + 20, COL.attn, 11.5, 'center', true);
+    else text(ctx, 'attention copies “Michael” in', (ax0 + ax1) / 2, ay - 42, COL.attn, 11.5, 'center', true);
+  } else {
+    if(narrow) text(ctx, '(attention off — nothing moved)', o.w / 2, y + chh + 20, COL.faint, 11, 'center');
+    else text(ctx, '(attention off — nothing moved)', o.w * 0.48, y - 14, COL.faint, 11, 'center');
+  }
+  const q = dotv(vJ, D.michael), q2 = dotv(vJ, D.jordan);
+  const qcx = narrow ? o.w / 2 : xJ + stripW / 2;
+  const qy = y + chh + (narrow ? 48 : 34);
+  text(ctx, 'ask the “Jordan” vector, by dot product:', qcx, qy - 16 + (narrow ? 16 : 0), COL.dim, 11, 'center');
+  text(ctx, 'contains “Michael”?  ' + fmt(q), qcx, qy + 2 + (narrow ? 16 : 0), q > 0.5 ? COL.grad : COL.cost, 12.5, 'center', true);
+  text(ctx, 'contains “Jordan”?   ' + fmt(q2), qcx, qy + 20 + (narrow ? 16 : 0), COL.grad, 12.5, 'center', true);
+  $('wRead').innerHTML = on
+    ? 'one vector, two meanings: v · michael = <b>' + fmt(q) + '</b>, v · jordan = <b>' + fmt(q2) + '</b> — the MLP can now detect the pair'
+    : 'v · michael = <b>' + fmt(q) + '</b> — without attention the pair never meets in one vector, and no MLP question can find it';
+});
+$('wAttn').addEventListener('change', () => warmFig.draw());
+
+/* ================= CH1 — block anatomy + parameter budget ================= */
+const G = {d: 12288, layers: 96, heads: 96, dh: 128, vocab: 50257};
+const P_ATTN = G.layers * 4 * G.d * G.d;                       // Q,K,V,out projections
+const P_MLP  = G.layers * (2 * G.d * 4 * G.d + 4 * G.d + G.d); // up+down + biases
+const P_EMB  = 2 * G.vocab * G.d;                              // embed + unembed
+const P_TOT  = P_ATTN + P_MLP + P_EMB;
+const asB = n => (n / 1e9).toFixed(1);
+function mlpWide(o){
+  const {ctx} = o;
+  const leftW = o.w * 0.60;
+  const midY = o.h * 0.42;
+  // residual stream
+  arrow(ctx, 14, midY, leftW - 18, midY, COL.emb, 2.4);
+  // ghost repeat boxes
+  const bw = leftW * 0.26, bh = o.h * 0.30, by = midY - bh / 2;
+  const ax = leftW * 0.12, mx = leftW * 0.52;
+  ctx.strokeStyle = 'rgba(154,167,196,.20)'; ctx.lineWidth = 1;
+  ctx.strokeRect(ax + 8, by - 8, bw, bh); ctx.strokeRect(mx + 8, by - 8, bw, bh);
+  // attention box
+  ctx.fillStyle = 'rgba(255,160,110,.10)'; ctx.fillRect(ax, by, bw, bh);
+  ctx.strokeStyle = COL.attn; ctx.lineWidth = 1.5; ctx.strokeRect(ax, by, bw, bh);
+  text(ctx, 'attention', ax + bw / 2, by + bh * 0.30, COL.attn, 12.5, 'center', true);
+  text(ctx, 'vectors talk', ax + bw / 2, by + bh * 0.58, COL.dim, 10.5, 'center');
+  text(ctx, '(page 7)', ax + bw / 2, by + bh * 0.80, COL.faint, 10, 'center');
+  // mlp box
+  ctx.fillStyle = 'rgba(255,201,77,.10)'; ctx.fillRect(mx, by, bw, bh);
+  ctx.strokeStyle = COL.wt; ctx.lineWidth = 1.5; ctx.strokeRect(mx, by, bw, bh);
+  text(ctx, 'MLP', mx + bw / 2, by + bh * 0.30, COL.wt, 12.5, 'center', true);
+  text(ctx, 'each vector alone:', mx + bw / 2, by + bh * 0.56, COL.dim, 10.5, 'center');
+  text(ctx, 'ask → gate → add', mx + bw / 2, by + bh * 0.78, COL.act, 10.5, 'center', true);
+  text(ctx, '× ' + G.layers + ' layers', leftW / 2, by - 18, COL.ghost, 12, 'center', true);
+  text(ctx, 'residual stream — the vector, flowing', leftW / 2, by + bh + 16, COL.emb, 10.5, 'center');
+  // right: stacked parameter bar
+  const bx = leftW + (o.w - leftW) * 0.18, bwid = (o.w - leftW) * 0.34;
+  const top = o.h * 0.10, bot = o.h * 0.88, H = bot - top;
+  const segs = [
+    {n: P_MLP, c: COL.wt, label: 'MLP', sub: asB(P_MLP) + 'B'},
+    {n: P_ATTN, c: COL.attn, label: 'attention', sub: asB(P_ATTN) + 'B'},
+    {n: P_EMB, c: COL.emb, label: '(un)embedding', sub: asB(P_EMB) + 'B'}
+  ];
+  let yy = top;
+  for(const s of segs){
+    const hh = H * s.n / P_TOT;
+    ctx.fillStyle = s.c; ctx.globalAlpha = 0.28; ctx.fillRect(bx, yy, bwid, hh);
+    ctx.globalAlpha = 1; ctx.strokeStyle = s.c; ctx.lineWidth = 1.4; ctx.strokeRect(bx, yy, bwid, hh);
+    const ty = Math.max(top + 8, Math.min(yy + hh / 2, bot - 8));
+    text(ctx, s.label, bx + bwid + 8, ty - 7, s.c, 11.5, 'left', true);
+    text(ctx, s.sub + ' · ' + Math.round(100 * s.n / P_TOT) + '%', bx + bwid + 8, ty + 8, COL.dim, 10.5, 'left');
+    yy += hh;
+  }
+  text(ctx, 'GPT-3: ' + asB(P_TOT) + 'B parameters', bx + bwid / 2 - 10, o.h * 0.965, COL.text, 11, 'center', true);
+}
+function mlpNarrow(o){
+  const {ctx} = o;
+  const midY = 66, bw = Math.min(130, o.w * 0.38), bh = 62, by = midY - bh / 2;
+  const ax = o.w * 0.08, mx = o.w * 0.56;
+  text(ctx, '× ' + G.layers + ' layers', o.w / 2, 14, COL.ghost, 11.5, 'center', true);
+  arrow(ctx, 8, midY, o.w - 8, midY, COL.emb, 2.2);
+  ctx.strokeStyle = 'rgba(154,167,196,.20)'; ctx.lineWidth = 1;
+  ctx.strokeRect(ax + 7, by - 7, bw, bh); ctx.strokeRect(mx + 7, by - 7, bw, bh);
+  ctx.fillStyle = 'rgba(255,160,110,.10)'; ctx.fillRect(ax, by, bw, bh);
+  ctx.strokeStyle = COL.attn; ctx.lineWidth = 1.5; ctx.strokeRect(ax, by, bw, bh);
+  text(ctx, 'attention', ax + bw / 2, by + 18, COL.attn, 11.5, 'center', true);
+  text(ctx, 'vectors talk (p.7)', ax + bw / 2, by + 42, COL.dim, 9.5, 'center');
+  ctx.fillStyle = 'rgba(255,201,77,.10)'; ctx.fillRect(mx, by, bw, bh);
+  ctx.strokeStyle = COL.wt; ctx.lineWidth = 1.5; ctx.strokeRect(mx, by, bw, bh);
+  text(ctx, 'MLP', mx + bw / 2, by + 18, COL.wt, 11.5, 'center', true);
+  text(ctx, 'ask → gate → add', mx + bw / 2, by + 42, COL.act, 9.5, 'center', true);
+  text(ctx, 'residual stream — the vector, flowing', o.w / 2, by + bh + 16, COL.emb, 10.5, 'center');
+  // horizontal stacked bar
+  const bx = 14, bwid = o.w - 28, y0 = by + bh + 40, hh = 44;
+  const shares = [
+    {n: P_MLP, c: COL.wt}, {n: P_ATTN, c: COL.attn}, {n: P_EMB, c: COL.emb}
+  ];
+  let xx = bx; const mids = [];
+  for(const s of shares){
+    const ww = bwid * s.n / P_TOT;
+    ctx.fillStyle = s.c; ctx.globalAlpha = 0.28; ctx.fillRect(xx, y0, ww, hh);
+    ctx.globalAlpha = 1; ctx.strokeStyle = s.c; ctx.lineWidth = 1.3; ctx.strokeRect(xx, y0, ww, hh);
+    mids.push(xx + ww / 2); xx += ww;
+  }
+  text(ctx, 'MLP ' + asB(P_MLP) + 'B · ' + Math.round(100 * P_MLP / P_TOT) + '%', mids[0], y0 + hh / 2, COL.wt, 11, 'center', true);
+  lineAt(ctx, mids[1], y0 + hh + 2, mids[1], y0 + hh + 7, COL.attn, 1);
+  text(ctx, 'attention ' + asB(P_ATTN) + 'B · ' + Math.round(100 * P_ATTN / P_TOT) + '%', Math.min(mids[1], o.w - 80), y0 + hh + 15, COL.attn, 10.5, 'center', true);
+  lineAt(ctx, bx + bwid - 2, y0 + hh + 2, bx + bwid - 2, y0 + hh + 26, COL.emb, 1);
+  text(ctx, '(un)embedding ' + asB(P_EMB) + 'B · 1%', o.w - 14, y0 + hh + 33, COL.emb, 10.5, 'right');
+  text(ctx, 'GPT-3: ' + asB(P_TOT) + 'B parameters', o.w / 2, y0 + hh + 52, COL.text, 11, 'center', true);
+}
+fig('mlpCan', w => (w < 560 ? 0.74 : 0.46), function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  if(o.w < 560) mlpNarrow(o); else mlpWide(o);
+});
+$('mRead').innerHTML = 'Computed live: MLP <b>' + asB(P_MLP) + 'B</b> (' + Math.round(100 * P_MLP / P_TOT) +
+  '%) vs attention <b>' + asB(P_ATTN) + 'B</b> (' + Math.round(100 * P_ATTN / P_TOT) +
+  '%) of <b>' + asB(P_TOT) + 'B</b> total — from d=12,288 · 96 layers · MLP width 4d · vocab 50,257.';
+
+/* ================= CH2 — ask-then-add pipeline + live table ================= */
+function curCand(){ return document.querySelector('input[name=person]:checked').value; }
+function askNarrow(o){
+  const {ctx} = o;
+  const key = curCand(), cand = CAND[key];
+  const v = cand.v, s = dotv(ROW, v), pre = s + BIAS, a = relu(pre);
+  const vOut = addv(v, D.basketball, a);
+  const lx = 14, stripW = o.w - 14 - 96, cw = stripW / DIM, chh = 22, annX = lx + stripW + 8;
+  let y = 14;
+  text(ctx, 'v — ' + cand.label + ' (after attention)', lx, y, COL.emb, 11, 'left', true); y += 10;
+  strip(ctx, lx, y, cw, chh, v); y += chh + 20;
+  text(ctx, 'W↑ row r — “Michael Jordan?”', lx, y, COL.wt, 11, 'left', true); y += 10;
+  strip(ctx, lx, y, cw, chh, ROW); y += chh + 24;
+  text(ctx, 'r · v  =  ' + fmt(s), o.w / 2, y, COL.text, 13.5, 'center', true); y += 16;
+  text(ctx, '(multiply cell-by-cell, add up)', o.w / 2, y, COL.faint, 10, 'center'); y += 24;
+  text(ctx, '+ bias (' + fmt(BIAS) + ')  →  ' + fmt(pre), o.w / 2, y, COL.wt, 12.5, 'center', true); y += 16;
+  const rbW = 148, rbH = 26, rbX = o.w / 2 - rbW / 2 - 26;
+  ctx.strokeStyle = COL.act; ctx.lineWidth = 1.5;
+  ctx.strokeRect(rbX, y, rbW, rbH);
+  text(ctx, 'ReLU → gate = ' + fmt(a), rbX + rbW / 2, y + rbH / 2, COL.act, 12, 'center', true);
+  text(ctx, a > 0.5 ? 'FIRES ✓' : 'silent ✗', rbX + rbW + 8, y + rbH / 2, a > 0.5 ? COL.grad : COL.cost, 11.5, 'left', true);
+  y += rbH + 26;
+  text(ctx, 'W↓ column — “add 🏀”', lx, y, COL.wt, 11, 'left', true); y += 10;
+  strip(ctx, lx, y, cw, chh, D.basketball);
+  text(ctx, '× gate ' + fmt(a), annX, y + chh / 2, COL.act, 10.5, 'left', true);
+  y += chh + 12;
+  arrow(ctx, o.w / 2, y, o.w / 2, y + 13, COL.axis, 1.6); y += 27;
+  text(ctx, 'v′ = v + gate × 🏀', lx, y, COL.emb, 11, 'left', true); y += 10;
+  strip(ctx, lx, y, cw, chh, vOut, 4, COL.act);
+  text(ctx, a > 0.5 ? '🏀 in!' : 'unchanged', annX, y + chh / 2, a > 0.5 ? COL.act : COL.faint, 10.5, 'left', true);
+}
+const askFig = fig('askCan', w => (w < 460 ? Math.min(1.35, 372 / w) : 1.02), function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  if(o.w < 460){ askNarrow(o); return; }
+  const key = curCand(), cand = CAND[key];
+  const v = cand.v;
+  const s = dotv(ROW, v), pre = s + BIAS, a = relu(pre);
+  const vOut = addv(v, D.basketball, a);
+  const stripW = Math.min(o.w * 0.52, 210), cw = stripW / DIM, chh = Math.min(24, o.h * 0.055);
+  const lx = o.w * 0.40;   // strips left edge
+  const label = (t, y, c, b) => text(ctx, t, lx - 10, y + chh / 2, c || COL.dim, 11, 'right', b);
+  const rx = lx + stripW + 10;   // numbers right of strips
+  let y = o.h * 0.045;
+  // v
+  label('v  (' + cand.label + ')', y, COL.emb, true);
+  strip(ctx, lx, y, cw, chh, v);
+  y += chh + Math.max(14, o.h * 0.035);
+  // r
+  label('W↑ row r — “Michael Jordan?”', y, COL.wt, true);
+  strip(ctx, lx, y, cw, chh, ROW);
+  // dot product bracket
+  const brY = y + chh + Math.max(13, o.h * 0.030);
+  text(ctx, 'r · v  =  ' + fmt(s), lx + stripW / 2, brY + 6, COL.text, 13, 'center', true);
+  text(ctx, '(multiply cell-by-cell, add up)', lx + stripW / 2, brY + 23, COL.faint, 10, 'center');
+  y = brY + Math.max(38, o.h * 0.085);
+  // bias + relu gate
+  const gx = lx + stripW * 0.5;
+  text(ctx, '+ bias (' + fmt(BIAS) + ')  →  ' + fmt(pre), gx, y, COL.wt, 12.5, 'center', true);
+  y += Math.max(20, o.h * 0.045);
+  // relu box
+  const rbW = Math.min(150, stripW * 0.8), rbH = Math.max(26, o.h * 0.055);
+  ctx.strokeStyle = COL.act; ctx.lineWidth = 1.5;
+  ctx.strokeRect(gx - rbW / 2, y, rbW, rbH);
+  text(ctx, 'ReLU → gate = ' + fmt(a), gx, y + rbH / 2, COL.act, 12.5, 'center', true);
+  text(ctx, a > 0.5 ? 'FIRES ✓' : 'silent ✗', gx + rbW / 2 + 8, y + rbH / 2, a > 0.5 ? COL.grad : COL.cost, 11.5, 'left', true);
+  y += rbH + Math.max(16, o.h * 0.04);
+  // down column
+  label('W↓ column — “add 🏀”', y, COL.wt, true);
+  strip(ctx, lx, y, cw, chh, D.basketball);
+  text(ctx, '× gate ' + fmt(a), rx, y + chh / 2, COL.act, 11, 'left', true);
+  y += chh + Math.max(15, o.h * 0.036);
+  arrow(ctx, lx + stripW / 2, y - 4, lx + stripW / 2, y + 10, COL.axis, 1.6);
+  y += Math.max(16, o.h * 0.038);
+  // output
+  label('v′ = v + gate × 🏀', y, COL.emb, true);
+  strip(ctx, lx, y, cw, chh, vOut, 4, COL.act);
+  text(ctx, a > 0.5 ? '🏀 in!' : 'unchanged', rx, y + chh / 2, a > 0.5 ? COL.act : COL.faint, 11, 'left', true);
+});
+function buildAskTable(){
+  const key = curCand();
+  let html = '';
+  for(const k of ['mj', 'mp', 'aj']){
+    const c = CAND[k], s = dotv(ROW, c.v), a = relu(s + BIAS);
+    html += '<tr' + (k === key ? ' class="sel"' : '') + '><td class="name">' + c.label + '</td>' +
+      '<td>' + fmt(s) + '</td><td>' + fmt(s + BIAS) + '</td>' +
+      '<td style="color:' + (a > 0.5 ? '#7ee0a3' : '#ff7fb2') + '">' + fmt(a) + '</td>' +
+      '<td>' + (a > 0.02 ? '+' + fmt(a) + ' × 🏀' : '—') + '</td></tr>';
+  }
+  $('askBody').innerHTML = html;
+}
+buildAskTable();
+for(const el of document.querySelectorAll('input[name=person]'))
+  el.addEventListener('change', () => { buildAskTable(); askFig.draw(); });
+
+/* ================= CH3 — ReLU as an AND gate ================= */
+const reluFig = fig('reluCan', w => (w < 560 ? 0.68 : 0.44), function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const b = +$('rB').value;
+  const zy = o.h * 0.56;
+  const keys = ['mj', 'mp', 'aj'];
+  // dynamic scale: bars always fit between the legend (top) and group labels (bottom)
+  let maxPos = 1.15, maxNeg = 0.2;
+  for(const k of keys){
+    const p = dotv(ROW, CAND[k].v) + b;
+    if(p > maxPos) maxPos = p; if(-p > maxNeg) maxNeg = -p;
+  }
+  const scale = Math.min((zy - 70) / maxPos, (o.h * 0.84 - zy - 20) / maxNeg);
+  lineAt(ctx, 12, zy, o.w - 12, zy, COL.axis, 1.2);
+  const grpW = o.w / 3;
+  for(let k = 0; k < 3; k++){
+    const c = CAND[keys[k]];
+    const s = dotv(ROW, c.v), pre = s + b, post = relu(pre);
+    const cx = grpW * k + grpW / 2, bw = Math.min(30, grpW * 0.12);
+    // pre bar
+    const px = cx - bw - 5;
+    const ph = pre * scale;
+    ctx.fillStyle = pre >= 0 ? 'rgba(255,201,77,.30)' : 'rgba(255,127,178,.30)';
+    ctx.strokeStyle = pre >= 0 ? COL.wt : COL.cost; ctx.lineWidth = 1.3;
+    ctx.fillRect(px, ph >= 0 ? zy - ph : zy, bw, Math.max(1, Math.abs(ph)));
+    ctx.strokeRect(px, ph >= 0 ? zy - ph : zy, bw, Math.max(1, Math.abs(ph)));
+    text(ctx, fmt(pre), px + bw / 2, (ph >= 0 ? zy - ph : zy + Math.abs(ph)) + (ph >= 0 ? -9 : 10), pre >= 0 ? COL.wt : COL.cost, 10.5, 'center', true);
+    // post bar
+    const qx = cx + 5, qh = post * scale;
+    ctx.fillStyle = 'rgba(91,200,245,.35)';
+    ctx.strokeStyle = COL.act;
+    ctx.fillRect(qx, zy - qh, bw, Math.max(1, qh));
+    ctx.strokeRect(qx, zy - qh, bw, Math.max(1, qh));
+    text(ctx, fmt(post), qx + bw / 2, zy - qh - 9, COL.act, 10.5, 'center', true);
+    text(ctx, c.label, cx, o.h * 0.87, COL.text, Math.min(12, grpW / 12), 'center', true);
+    text(ctx, keys[k] === 'mj' ? 'both halves ≈ 2' : 'one half ≈ 1', cx, o.h * 0.87 + 15, COL.faint, 10, 'center');
+  }
+  text(ctx, '■ r·v + b (before)', 14, 16, COL.wt, 11, 'left', true);
+  text(ctx, '■ ReLU (after) — what actually gets added', 14, 32, COL.act, 11, 'left', true);
+  text(ctx, '— the 0 line is the ReLU threshold', 14, 48, COL.faint, 10.5, 'left');
+});
+$('rB').addEventListener('input', () => { $('rBO').value = fmt(+$('rB').value); reluFig.draw(); });
+
+/* ================= CH4 — superposition, rotatable 3-D ================= */
+const SP = {yaw: -0.6, pitch: 0.35, spin: !reduced, drag: null, t: 0};
+let spVecs = [], spWorst = [0, 1], spWorstDot = 0, spNear = 0, spPairs = 0;
+const srand = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+function spOpt(iters){
+  // line-packing repulsion: minimize Σ 1/(1−(vi·vj)²) — the barrier at ±1 forbids
+  // two directions collapsing onto one axis (plain frame-potential would allow it).
+  // Annealed lr + per-vector step cap keep the crowded regime stable.
+  const N = spVecs.length, lr0 = 0.5 / (N + 10);
+  for(let it = 0; it < iters; it++){
+    const lr = lr0 * (1 - 0.85 * it / iters);
+    const F = spVecs.map(() => [0, 0, 0]);
+    for(let i = 0; i < N; i++) for(let j = i + 1; j < N; j++){
+      const a = spVecs[i], c = spVecs[j];
+      const d = a[0] * c[0] + a[1] * c[1] + a[2] * c[2];
+      const den = Math.max(0.02, 1 - d * d);
+      const f = lr * d / (den * den);
+      for(let k = 0; k < 3; k++){ F[i][k] -= f * c[k]; F[j][k] -= f * a[k]; }
+    }
+    for(let i = 0; i < N; i++){
+      let fx = F[i][0], fy = F[i][1], fz = F[i][2];
+      const fn = Math.hypot(fx, fy, fz);
+      if(fn > 0.08){ fx *= 0.08 / fn; fy *= 0.08 / fn; fz *= 0.08 / fn; }
+      const v = [spVecs[i][0] + fx, spVecs[i][1] + fy, spVecs[i][2] + fz];
+      const n = Math.hypot(v[0], v[1], v[2]) || 1;
+      spVecs[i] = [v[0] / n, v[1] / n, v[2] / n];
+    }
+  }
+}
+function spStats(){
+  const N = spVecs.length;
+  spWorstDot = 0; spNear = 0; spPairs = N * (N - 1) / 2;
+  const tol = Math.cos(89 * Math.PI / 180);   // |dot| ≤ cos89° ⇒ within 89–91°
+  for(let i = 0; i < N; i++) for(let j = i + 1; j < N; j++){
+    const a = spVecs[i], c = spVecs[j];
+    const d = Math.abs(a[0] * c[0] + a[1] * c[1] + a[2] * c[2]);
+    if(d > spWorstDot){ spWorstDot = d; spWorst = [i, j]; }
+    if(d <= tol) spNear++;
+  }
+}
+function spInit(N){
+  spVecs = [];
+  for(let i = 0; i < N; i++){
+    const z = 1 - 2 * (i + 0.5) / N, r = Math.sqrt(Math.max(0, 1 - z * z));
+    const th = i * 2.399963 + srand(i) * 0.6;
+    spVecs.push([r * Math.cos(th), r * Math.sin(th), z]);
+  }
+  spOpt(700); spStats();
+}
+spInit(12);
+function spProj(o, p){
+  const cy = Math.cos(SP.yaw), sy = Math.sin(SP.yaw);
+  const cp = Math.cos(SP.pitch), sp = Math.sin(SP.pitch);
+  const x1 = p[0] * cy + p[2] * sy, z1 = -p[0] * sy + p[2] * cy;
+  const y1 = -p[1] * cp - z1 * sp, z2 = -p[1] * sp + z1 * cp;
+  const f = 3.4 / (3.4 - z2), s = Math.min(o.w, o.h) * 0.40;
+  return {x: o.w / 2 + x1 * s * f, y: o.h / 2 + y1 * s * f, z: z2};
+}
+const spFig = fig('spCan', w => (w < 560 ? 0.85 : 0.58), function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  // sphere wireframe: three great circles
+  const circles = [t => [Math.cos(t), Math.sin(t), 0], t => [Math.cos(t), 0, Math.sin(t)], t => [0, Math.cos(t), Math.sin(t)]];
+  for(const gen of circles){
+    ctx.strokeStyle = 'rgba(154,167,196,.16)'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for(let k = 0; k <= 72; k++){
+      const q = spProj(o, gen(k / 72 * TAU));
+      if(k === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+    }
+    ctx.stroke();
+  }
+  const cx = o.w / 2, cyy = o.h / 2;
+  // vectors far → near
+  const P = spVecs.map(p => spProj(o, p));
+  const order = P.map((p, i) => ({i, z: p.z})).sort((u, v) => u.z - v.z);
+  for(const {i} of order){
+    const p = P[i], depth = (p.z + 1) / 2;
+    const worst = (i === spWorst[0] || i === spWorst[1]);
+    const col = worst ? COL.cost : 'rgba(195,155,255,' + (0.35 + 0.55 * depth) + ')';
+    arrow(ctx, cx, cyy, p.x, p.y, col, worst ? 2.4 : 1.4 + depth);
+  }
+  text(ctx, spVecs.length + ' directions, spread as evenly as 3-D allows', 14, 18, COL.emb, 11, 'left', true);
+  text(ctx, '━ worst pair (most tangled)', 14, o.h - 14, COL.cost, 10.5, 'left', true);
+  text(ctx, '↻ drag to rotate', o.w - 14, o.h - 14, COL.dim, 11, 'right');
+});
+function spRead(){
+  const ang = Math.acos(Math.min(1, spWorstDot)) * 180 / Math.PI;
+  const dev = 90 - ang;
+  $('spRead').innerHTML = '<b>' + spVecs.length + '</b> directions in 3-D · worst pair: <b>' +
+    fmt(ang, 1) + '°</b> apart — <b>' + fmt(dev, 1) + '°</b> from perpendicular · pairs within 89–91°: <b>' +
+    spNear + ' / ' + spPairs + '</b>' + (spVecs.length <= 3
+      ? ' — with ≤ 3 vectors, 3-D fits them all at 90°'
+      : ' — every extra vector makes ALL facts interfere a bit more (in 3-D!)');
+}
+spRead();
+anims.push({o: spFig, playing: !reduced, t: 0,
+  step: dt => { SP.t += dt; if(SP.spin && !SP.drag) SP.yaw += dt * 0.25; }});
+$('spSpin').addEventListener('click', function(){
+  SP.spin = !SP.spin; this.textContent = SP.spin ? '⏸ spin' : '▶ spin';
+});
+$('spN').addEventListener('input', () => {
+  const N = +$('spN').value; $('spNO').value = N;
+  spInit(N); spRead(); spFig.draw();
+});
+spFig.c.addEventListener('pointerdown', e => {
+  SP.drag = {x: e.clientX, y: e.clientY};
+  spFig.c.setPointerCapture(e.pointerId); spFig.c.style.cursor = 'grabbing';
+});
+spFig.c.addEventListener('pointermove', e => {
+  if(!SP.drag) return;
+  SP.yaw += (e.clientX - SP.drag.x) * 0.008;
+  SP.pitch = Math.max(-1.45, Math.min(1.45, SP.pitch + (e.clientY - SP.drag.y) * 0.008));
+  SP.drag = {x: e.clientX, y: e.clientY}; spFig.draw();
+});
+spFig.c.addEventListener('pointerup', () => { SP.drag = null; spFig.c.style.cursor = 'grab'; });
+
+sizeAll();
+})();
+</script>
+</body>
+</html>

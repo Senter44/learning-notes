@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1 · The Compression Game — Compression is Intelligence</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1420;--bg2:#111a29;--panel:#162132;--panel2:#1b2a42;
+  --line:#26375280;--text:#e8edf4;--muted:#9fb0c3;--faint:#6b7c92;
+  --c-prob:#58a6ff;--c-info:#f0b429;--c-p:#2dd4a7;--c-q:#b388ff;--c-bad:#ff6b6b;
+  --radius:14px;--maxw:960px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;
+}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55;font-size:16.5px}
+main{max-width:var(--maxw);margin:0 auto;padding:0 20px 80px}
+h1,h2,h3{line-height:1.15;letter-spacing:-.01em}
+p{color:var(--muted);max-width:64ch}
+strong{color:var(--text)}
+code{font-family:var(--mono);font-size:.92em;background:#ffffff12;padding:.1em .35em;border-radius:5px}
+a{color:var(--c-prob)}
+
+/* sticky series nav */
+.nav{position:sticky;top:0;z-index:50;background:#0d1420ee;backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line)}
+.nav-inner{max-width:var(--maxw);margin:0 auto;padding:10px 20px;display:flex;
+  gap:6px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-brand{font-weight:700;font-size:.86rem;color:var(--text);margin-right:8px;text-decoration:none}
+.nav a.pill{font-size:.8rem;color:var(--muted);text-decoration:none;padding:5px 11px;
+  border-radius:999px;border:1px solid transparent;flex:0 0 auto}
+.nav a.pill:hover{color:var(--text);border-color:var(--line)}
+.nav a.pill.here{color:var(--text);background:var(--panel2);border-color:var(--line)}
+
+/* hero */
+.hero{padding:56px 0 20px}
+.hero .kicker{font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--c-info)}
+.hero h1{font-size:clamp(1.9rem,5.5vw,3.1rem);margin:10px 0 12px}
+.hero .lede{font-size:1.06rem}
+
+/* chapters */
+.chapter{margin-top:64px}
+.ch-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.ch-num{font-family:var(--mono);font-weight:700;color:var(--c-info);font-size:.95rem;
+  border:1px solid var(--line);border-radius:8px;padding:2px 9px;background:var(--panel)}
+.chapter h2{font-size:clamp(1.35rem,3.4vw,1.8rem)}
+
+/* figure card — every diagram lives in one */
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;margin:18px 0}
+.fig .cap{font-size:.85rem;color:var(--faint);margin-top:10px}
+.fig svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--font)}
+
+/* EXAMPLE callout — the series' signature element. Use often. */
+.example{background:linear-gradient(180deg,#f0b42912,transparent 65%),var(--panel);
+  border:1px solid #f0b42940;border-left:4px solid var(--c-info);
+  border-radius:var(--radius);padding:16px 18px;margin:18px 0}
+.example .tag{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--c-info)}
+.example p{margin-top:6px}
+
+/* PLAY (interactive) card */
+.playground{background:linear-gradient(180deg,#b388ff10,transparent 60%),var(--panel);
+  border:1px solid #b388ff40;border-left:4px solid var(--c-q);
+  border-radius:var(--radius);padding:16px 18px;margin:18px 0}
+.playground .tag{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--c-q)}
+
+/* jargon decoder */
+.decoder{background:var(--panel);border:1px dashed var(--line);border-radius:var(--radius);
+  padding:16px 18px;margin:18px 0}
+.decoder .tag{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--c-p)}
+
+/* tables */
+table.data{border-collapse:collapse;width:100%;font-size:.92rem;margin:10px 0}
+table.data th{color:var(--faint);font-weight:600;text-align:left;font-size:.8rem;
+  letter-spacing:.06em;text-transform:uppercase}
+table.data th,table.data td{padding:8px 10px;border-bottom:1px solid var(--line)}
+table.data td{color:var(--muted)}
+table.data td:first-child{color:var(--text)}
+.num{font-family:var(--mono)}
+
+/* controls */
+.btn{font:inherit;font-size:.88rem;font-weight:600;color:var(--text);background:var(--panel2);
+  border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+.btn:hover{border-color:var(--c-prob)}
+.btn:focus-visible,input:focus-visible{outline:2px solid var(--c-prob);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--c-q)}
+.readout{font-family:var(--mono);font-size:.95rem;color:var(--text)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:disabled:hover{border-color:var(--line)}
+
+/* prev/next footer */
+.pager{display:flex;gap:12px;justify-content:space-between;margin-top:80px;flex-wrap:wrap}
+.pager a{flex:1 1 220px;text-decoration:none;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:14px 16px;color:var(--text)}
+.pager a:hover{border-color:var(--c-prob)}
+.pager .dir{font-size:.72rem;letter-spacing:.12em;color:var(--faint);text-transform:uppercase}
+.pager .to{display:block;margin-top:4px;font-weight:700}
+.pager a.next{text-align:right}
+
+@media(max-width:520px){
+  body{font-size:15.5px}
+  .fig,.example,.playground,.decoder{padding:14px}
+  .hero{padding:40px 0 12px}
+}
+
+/* ===================== page-specific styles ===================== */
+
+.hero-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.hero .readout{margin-top:10px}
+
+/* per-symbol encoding rows (worked examples) */
+.enc-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:12px 0 4px}
+.enc{display:flex;flex-direction:column;align-items:center;gap:4px}
+.enc .sym{font-size:19px;color:var(--text);line-height:1}
+.enc .bits{font-family:var(--mono);font-size:.9rem;letter-spacing:.12em;color:#0d1420;
+  background:var(--c-info);padding:3px 8px;border-radius:6px;font-weight:700}
+.enc:nth-child(even) .bits{background:#d19a1e}
+.enc-total{font-family:var(--mono);font-weight:700;color:var(--c-info);font-size:1rem;padding-bottom:4px}
+.enc-label{font-size:.8rem;color:var(--faint);margin-top:14px;letter-spacing:.04em}
+
+/* sample arrow string */
+.sample-arrows{font-size:22px;color:var(--text);letter-spacing:.35em;line-height:1.8;
+  word-break:break-all;margin:8px 0 2px}
+
+/* decode stepper */
+.bit-row{display:flex;flex-wrap:wrap;gap:3px;row-gap:8px;margin:14px 0 10px}
+.bcell{width:30px;height:38px;display:inline-flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:17px;border-radius:7px}
+.bcell.gstart{margin-left:9px}
+.bcell.done{color:#0d1420;font-weight:700;background:var(--c-info)}
+.bcell.done.g1{background:#d19a1e}
+.bcell.part{border:2px dashed var(--c-q);color:var(--text);background:#b388ff14}
+.bcell.todo{background:#ffffff08;color:var(--faint)}
+.step-status{min-height:1.6em;font-size:.95rem;color:var(--text);margin:8px 0}
+.out-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;min-height:60px;align-items:center}
+.obadge{display:inline-flex;flex-direction:column;align-items:center;gap:1px;
+  background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:5px 10px}
+.obadge .oarr{font-size:20px;line-height:1.2;color:var(--text)}
+.obadge .obits{font-family:var(--mono);font-size:11px;color:var(--c-info);letter-spacing:.1em}
+.obadge.pop{animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.ophold{color:var(--faint);font-size:.85rem}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+
+/* wide table safety */
+.tablewrap{overflow-x:auto}
+
+/* SVG figures keep a readable minimum width; narrow screens scroll them sideways */
+.figscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.figscroll svg{min-width:700px}
+.frac{font-size:1.2em}
+@media(max-width:520px){
+  table.data{font-size:.8rem}
+  table.data th,table.data td{padding:6px 6px}
+}
+
+/* recap students */
+.students{list-style:none;display:grid;gap:10px;margin:16px 0}
+.students li{display:flex;gap:12px;align-items:baseline;background:var(--panel);
+  border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.students .who{font-family:var(--mono);font-weight:700;color:var(--c-info);flex:0 0 auto;font-size:.85rem}
+.students .say{color:var(--muted);font-size:.95rem}
+.students .say strong{color:var(--text)}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Series navigation"><div class="nav-inner">
+  <a class="nav-brand" href="index.html">Compression&nbsp;is&nbsp;Intelligence</a>
+  <a class="pill here" href="01-the-compression-game.html">1 · Codes</a>
+  <a class="pill" href="02-information-and-entropy.html">2 · Entropy</a>
+  <a class="pill" href="03-cross-entropy.html">3 · Cross-Entropy</a>
+  <a class="pill" href="04-training-llms.html">4 · LLM Training</a>
+  <a class="pill" href="05-kl-divergence-big-picture.html">5 · KL &amp; Big Picture</a>
+</div></nav>
+
+<main>
+
+<!-- ============================ HERO ============================ -->
+<header class="hero">
+  <div class="kicker">Compression is Intelligence · Part 1 of 5</div>
+  <h1>How small can a message get?</h1>
+  <p class="lede">A robot on a faraway moon waits for our instructions.
+  Every bit we send is slow and costly.
+  Two students encode the <strong>same message</strong> — watch the bits shrink.</p>
+
+  <div class="fig">
+    <div class="figscroll">
+    <svg id="hero-svg" viewBox="0 0 960 240" xmlns="http://www.w3.org/2000/svg" role="img"
+      aria-label="The same message of robot moves encoded two ways: a flat 2-bit code and a clever variable-length code, shown as two bars of bit cells. The clever bar is shorter."></svg>
+    </div>
+    <div class="hero-controls">
+      <button class="btn" id="hero-send" aria-label="Send a new random message of 20 symbols and encode it both ways">Send a random message (20 symbols)</button>
+      <button class="btn" id="hero-example" aria-label="Show the original 12-symbol example message again">Show the example again</button>
+    </div>
+    <div class="readout" id="hero-readout" aria-live="polite"></div>
+    <div class="cap">Each amber cell is one bit. Same message, two costs — the clever code pays fewer bits.</div>
+  </div>
+</header>
+
+<!-- ============================ CH 1 ============================ -->
+<section class="chapter" id="ch1">
+  <div class="ch-head"><span class="ch-num">01</span><h2>The setup: a robot on a faraway moon</h2></div>
+  <p>We can send only four moves: <strong>↑ up, ↓ down, ← left, → right</strong>, as a stream of bits.
+  The twist: the moves are <strong>not equally likely</strong>.
+  Half of everything we send is ↑, and each move is independent of the ones before.</p>
+
+  <div class="fig">
+    <div class="figscroll">
+    <svg viewBox="0 0 960 130" xmlns="http://www.w3.org/2000/svg" role="img"
+      aria-label="A horizontal probability bar split into four blue segments: up one half, down one quarter, left one eighth, right one eighth.">
+      <rect x="20" y="28" width="458" height="44" rx="6" fill="#58a6ff"/>
+      <rect x="482" y="28" width="226" height="44" rx="6" fill="#58a6ff" fill-opacity="0.85"/>
+      <rect x="712" y="28" width="111" height="44" rx="6" fill="#58a6ff"/>
+      <rect x="827" y="28" width="113" height="44" rx="6" fill="#58a6ff" fill-opacity="0.85"/>
+      <text x="249" y="56" text-anchor="middle" fill="#0d1420" font-size="19" font-weight="700">↑ ½</text>
+      <text x="595" y="56" text-anchor="middle" fill="#0d1420" font-size="19" font-weight="700">↓ ¼</text>
+      <text x="767" y="56" text-anchor="middle" fill="#0d1420" font-size="17" font-weight="700">← ⅛</text>
+      <text x="883" y="56" text-anchor="middle" fill="#0d1420" font-size="17" font-weight="700">→ ⅛</text>
+      <text x="249" y="100" text-anchor="middle" fill="#9fb0c3" font-size="13">50%</text>
+      <text x="595" y="100" text-anchor="middle" fill="#9fb0c3" font-size="13">25%</text>
+      <text x="767" y="100" text-anchor="middle" fill="#9fb0c3" font-size="13">12.5%</text>
+      <text x="883" y="100" text-anchor="middle" fill="#9fb0c3" font-size="13">12.5%</text>
+    </svg>
+    </div>
+    <div class="cap">The full bar = 100% of all instructions we ever send. Width = probability (blue).</div>
+  </div>
+
+  <div class="example">
+    <span class="tag">EXAMPLE · WHAT A TYPICAL BATCH LOOKS LIKE</span>
+    <p>Out of <strong>8 instructions</strong> we send, on average:
+    <strong>4 are ↑</strong>, <strong>2 are ↓</strong>, <strong>1 is ←</strong>, <strong>1 is →</strong>.</p>
+    <p>Here is a real 16-move sample with exactly those proportions (8 ↑ · 4 ↓ · 2 ← · 2 →):</p>
+    <div class="sample-arrows" aria-label="sample of sixteen moves">↑↓↑↑←↑↓↑→↑↓↑←↑↓→</div>
+  </div>
+</section>
+
+<!-- ============================ CH 2 ============================ -->
+<section class="chapter" id="ch2">
+  <div class="ch-head"><span class="ch-num">02</span><h2>Student 1: the straightforward code</h2></div>
+  <p>Four moves → give each one its own <strong>2-bit label</strong>.
+  Decoding is easy: chop the stream into pairs.
+  Cost: always <strong>2.00 bits per move</strong>, no matter what we send.</p>
+
+  <div class="fig">
+    <div class="enc-label">THE FLAT CODE — EVERY MOVE COSTS THE SAME</div>
+    <div class="enc-row">
+      <span class="enc"><span class="sym">↑</span><span class="bits">00</span></span>
+      <span class="enc"><span class="sym">↓</span><span class="bits">01</span></span>
+      <span class="enc"><span class="sym">←</span><span class="bits">10</span></span>
+      <span class="enc"><span class="sym">→</span><span class="bits">11</span></span>
+    </div>
+    <div class="cap">Amber = bits. 4 possibilities need 2 bits each — like a tiny ASCII.</div>
+  </div>
+
+  <div class="example">
+    <span class="tag">EXAMPLE · ENCODE A 6-MOVE MESSAGE</span>
+    <p>Message: <strong>↑ ↑ ↓ ↑ ← ↑</strong></p>
+    <div class="enc-row">
+      <span class="enc"><span class="sym">↑</span><span class="bits">00</span></span>
+      <span class="enc"><span class="sym">↑</span><span class="bits">00</span></span>
+      <span class="enc"><span class="sym">↓</span><span class="bits">01</span></span>
+      <span class="enc"><span class="sym">↑</span><span class="bits">00</span></span>
+      <span class="enc"><span class="sym">←</span><span class="bits">10</span></span>
+      <span class="enc"><span class="sym">↑</span><span class="bits">00</span></span>
+      <span class="enc-total">= 12 bits</span>
+    </div>
+    <p>To decode, chop into pairs: <code>00|00|01|00|10|00</code>.</p>
+  </div>
+
+  <div class="decoder">
+    <span class="tag">THE BIGGER GAME · REAL TEXT</span>
+    <p>This is ASCII thinking: plain text spends <strong>8 bits on every character</strong>, common or rare.
+    Being clever with common characters gets that down to about <strong>4 bits</strong>.
+    Shannon's question: <strong>what is the true limit?</strong></p>
+  </div>
+</section>
+
+<!-- ============================ CH 3 ============================ -->
+<section class="chapter" id="ch3">
+  <div class="ch-head"><span class="ch-num">03</span><h2>Student 2: the clever code — common = short</h2></div>
+  <p>Give the common move a <strong>short</strong> word and the rare moves <strong>long</strong> ones.
+  ↑ costs just 1 bit; the rare ← and → cost 3.</p>
+
+  <div class="example">
+    <span class="tag">EXAMPLE · MORSE CODE PLAYS THE SAME TRICK</span>
+    <p><strong>E</strong>, the most common English letter, gets the shortest signal: a single dot <code>·</code>.
+    Rare <strong>Q</strong> gets a long one: <code>− − · −</code>.
+    Common = cheap, rare = expensive — same idea, 100 years before Shannon.</p>
+  </div>
+
+  <div class="fig">
+    <div class="tablewrap">
+    <table class="data">
+      <thead><tr><th>Move</th><th>Prob. p</th><th>Code word</th><th>Length</th><th>p × length</th></tr></thead>
+      <tbody>
+        <tr><td>↑</td><td class="num frac">½</td><td class="num">0</td><td class="num">1 bit</td><td class="num"><span class="frac">½</span> × 1 = 0.500</td></tr>
+        <tr><td>↓</td><td class="num frac">¼</td><td class="num">10</td><td class="num">2 bits</td><td class="num"><span class="frac">¼</span> × 2 = 0.500</td></tr>
+        <tr><td>←</td><td class="num frac">⅛</td><td class="num">110</td><td class="num">3 bits</td><td class="num"><span class="frac">⅛</span> × 3 = 0.375</td></tr>
+        <tr><td>→</td><td class="num frac">⅛</td><td class="num">111</td><td class="num">3 bits</td><td class="num"><span class="frac">⅛</span> × 3 = 0.375</td></tr>
+        <tr><td><strong>Average</strong></td><td></td><td></td><td></td><td class="num"><strong>= 1.75 bits/move</strong></td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="figscroll">
+    <svg viewBox="0 0 960 315" xmlns="http://www.w3.org/2000/svg" role="img"
+      aria-label="Bar picture of the weighted sum: the blue probability bar along the bottom, and above each segment an amber rectangle whose height equals the code length. The total shaded area equals 1.75 bits per move.">
+      <text x="480" y="34" text-anchor="middle" fill="#f0b429" font-size="15" font-weight="700">total shaded area = 0.500 + 0.500 + 0.375 + 0.375 = 1.75 bits per move</text>
+      <!-- amber rectangles: height = code length -->
+      <rect x="20"  y="190" width="458" height="60"  fill="#f0b429" fill-opacity="0.3" stroke="#f0b429"/>
+      <rect x="482" y="130" width="226" height="120" fill="#f0b429" fill-opacity="0.3" stroke="#f0b429"/>
+      <rect x="712" y="70"  width="111" height="180" fill="#f0b429" fill-opacity="0.3" stroke="#f0b429"/>
+      <rect x="827" y="70"  width="113" height="180" fill="#f0b429" fill-opacity="0.3" stroke="#f0b429"/>
+      <text x="249" y="212" text-anchor="middle" fill="#f0b429" font-size="14" font-weight="700">1 bit</text>
+      <text x="595" y="152" text-anchor="middle" fill="#f0b429" font-size="14" font-weight="700">2 bits</text>
+      <text x="767" y="92"  text-anchor="middle" fill="#f0b429" font-size="14" font-weight="700">3 bits</text>
+      <text x="883" y="92"  text-anchor="middle" fill="#f0b429" font-size="14" font-weight="700">3 bits</text>
+      <text x="249" y="234" text-anchor="middle" fill="#e8edf4" font-size="13">area ½ × 1 = 0.500</text>
+      <text x="595" y="196" text-anchor="middle" fill="#e8edf4" font-size="13">area ¼ × 2 = 0.500</text>
+      <text x="767" y="166" text-anchor="middle" fill="#e8edf4" font-size="13">0.375</text>
+      <text x="883" y="166" text-anchor="middle" fill="#e8edf4" font-size="13">0.375</text>
+      <!-- blue probability strip -->
+      <rect x="20"  y="252" width="458" height="10" fill="#58a6ff"/>
+      <rect x="482" y="252" width="226" height="10" fill="#58a6ff" fill-opacity="0.85"/>
+      <rect x="712" y="252" width="111" height="10" fill="#58a6ff"/>
+      <rect x="827" y="252" width="113" height="10" fill="#58a6ff" fill-opacity="0.85"/>
+      <text x="249" y="286" text-anchor="middle" fill="#58a6ff" font-size="15" font-weight="700">↑ ½</text>
+      <text x="595" y="286" text-anchor="middle" fill="#58a6ff" font-size="15" font-weight="700">↓ ¼</text>
+      <text x="767" y="286" text-anchor="middle" fill="#58a6ff" font-size="15" font-weight="700">← ⅛</text>
+      <text x="883" y="286" text-anchor="middle" fill="#58a6ff" font-size="15" font-weight="700">→ ⅛</text>
+      <text x="480" y="310" text-anchor="middle" fill="#9fb0c3" font-size="13">width = probability (blue) · height = code length (amber) · area = average cost</text>
+    </svg>
+    </div>
+    <div class="cap">The table and the picture say the same thing: <strong>1.75 beats 2.00</strong>.
+    The 3-bit words hurt a little, but ↑ at 1 bit pays for them many times over.</div>
+  </div>
+
+  <div class="example">
+    <span class="tag">EXAMPLE · THE SAME 6-MOVE MESSAGE, NOW CHEAPER</span>
+    <p>Message: <strong>↑ ↑ ↓ ↑ ← ↑</strong> — encoded with both codes:</p>
+    <div class="enc-label">STUDENT 1 · FLAT CODE — 12 BITS</div>
+    <div class="enc-row">
+      <span class="enc"><span class="sym">↑</span><span class="bits">00</span></span>
+      <span class="enc"><span class="sym">↑</span><span class="bits">00</span></span>
+      <span class="enc"><span class="sym">↓</span><span class="bits">01</span></span>
+      <span class="enc"><span class="sym">↑</span><span class="bits">00</span></span>
+      <span class="enc"><span class="sym">←</span><span class="bits">10</span></span>
+      <span class="enc"><span class="sym">↑</span><span class="bits">00</span></span>
+      <span class="enc-total">= 12 bits</span>
+    </div>
+    <div class="enc-label">STUDENT 2 · CLEVER CODE — 9 BITS</div>
+    <div class="enc-row">
+      <span class="enc"><span class="sym">↑</span><span class="bits">0</span></span>
+      <span class="enc"><span class="sym">↑</span><span class="bits">0</span></span>
+      <span class="enc"><span class="sym">↓</span><span class="bits">10</span></span>
+      <span class="enc"><span class="sym">↑</span><span class="bits">0</span></span>
+      <span class="enc"><span class="sym">←</span><span class="bits">110</span></span>
+      <span class="enc"><span class="sym">↑</span><span class="bits">0</span></span>
+      <span class="enc-total">= 9 bits</span>
+    </div>
+    <p>Same message, <strong>3 bits cheaper</strong> — 25% off.</p>
+  </div>
+</section>
+
+<!-- ============================ CH 4 ============================ -->
+<section class="chapter" id="ch4">
+  <div class="ch-head"><span class="ch-num">04</span><h2>But how does the robot know where a word ends?</h2></div>
+  <p>The words have different lengths, and a bit stream has no commas.
+  The robot's rule: <strong>keep reading bits until they form a complete code word</strong> —
+  then write the move down and start fresh.</p>
+
+  <div class="playground">
+    <span class="tag">PLAY · DECODE LIKE THE ROBOT</span>
+    <p>13 bits arrive from Earth. Press <strong>Next bit</strong> and watch the robot decide.</p>
+    <div id="step-bits" class="bit-row" aria-hidden="true"></div>
+    <div id="step-status" class="step-status" aria-live="polite"></div>
+    <div id="step-out" class="out-row" aria-live="polite" aria-label="Decoded moves so far"></div>
+    <div class="controls">
+      <button class="btn" id="step-next" aria-label="Reveal the next bit of the stream">Next bit ▸</button>
+      <button class="btn" id="step-reset" aria-label="Reset the decoder to the start of the stream">Reset</button>
+    </div>
+    <p class="cap" style="margin-top:12px">Violet dashed = word still growing · amber = finished words ·
+    the robot never needs separator marks.</p>
+  </div>
+</section>
+
+<!-- ============================ CH 5 ============================ -->
+<section class="chapter" id="ch5">
+  <div class="ch-head"><span class="ch-num">05</span><h2>The rule that makes it work: prefix-free</h2></div>
+  <p>Why is decoding never ambiguous? Because <strong>no code word is the START of another code word</strong>.
+  Codes with this property are called <strong>prefix-free codes</strong>
+  (confusingly, most people just say “prefix code”).</p>
+
+  <div class="example">
+    <span class="tag">COUNTER-EXAMPLE · BREAK THE RULE AND WATCH IT FAIL</span>
+    <p>Try adding a 5th instruction with code word <code>100</code>. Now the stream begins <code>100…</code></p>
+    <div class="figscroll">
+    <svg viewBox="0 0 960 210" xmlns="http://www.w3.org/2000/svg" role="img"
+      aria-label="The bits 1 0 0 can be read two ways: as the code word 10 meaning down followed by 0 meaning up, or as the new code word 100. The robot cannot tell which.">
+      <text x="20" y="30" fill="#9fb0c3" font-size="14">Student 2's words: 0, 10, 110, 111 — plus a new 5th word “100”</text>
+      <text x="80"  y="100" text-anchor="middle" fill="#e8edf4" font-size="36" font-family="Consolas,Menlo,monospace">1</text>
+      <text x="140" y="100" text-anchor="middle" fill="#e8edf4" font-size="36" font-family="Consolas,Menlo,monospace">0</text>
+      <text x="200" y="100" text-anchor="middle" fill="#e8edf4" font-size="36" font-family="Consolas,Menlo,monospace">0</text>
+      <text x="255" y="100" text-anchor="middle" fill="#6b7c92" font-size="30" font-family="Consolas,Menlo,monospace">…</text>
+      <!-- reading A bracket: bits 1-2 -->
+      <path d="M55 112 v8 h110 v-8" fill="none" stroke="#f0b429" stroke-width="2"/>
+      <text x="300" y="126" fill="#f0b429" font-size="14">reading A: “10” = ↓ done, then “0” = ↑ …</text>
+      <!-- reading B bracket: bits 1-3 -->
+      <path d="M55 152 v8 h170 v-8" fill="none" stroke="#ff6b6b" stroke-width="2"/>
+      <text x="300" y="166" fill="#ff6b6b" font-size="14">reading B: “100” = the new 5th move</text>
+      <text x="300" y="198" fill="#ff6b6b" font-size="16" font-weight="700">Two valid readings — the robot is stuck.</text>
+    </svg>
+    </div>
+    <p>After reading <code>10</code>, the robot can't tell: is ↓ finished, or is a 5th word half-read?
+    One broken prefix and the whole stream turns to mush.</p>
+  </div>
+
+  <p>There is a picture that makes prefix-free choices easy to see:
+  <strong>every binary word, arranged by length</strong>.
+  Everything sitting <strong>above</strong> a word starts with that word.</p>
+
+  <div class="fig">
+    <div class="figscroll">
+    <svg viewBox="0 0 960 300" xmlns="http://www.w3.org/2000/svg" role="img"
+      aria-label="Tree of all binary words up to 3 bits. Choosing 0 for up blocks the whole left half. Choosing 10 for down blocks 100 and 101. The words 110 and 111 are used for left and right. Nothing is left over.">
+      <!-- layer labels -->
+      <text x="140" y="84"  text-anchor="end" fill="#6b7c92" font-size="12">3-bit words</text>
+      <text x="140" y="164" text-anchor="end" fill="#6b7c92" font-size="12">2-bit words</text>
+      <text x="140" y="244" text-anchor="end" fill="#6b7c92" font-size="12">1-bit words</text>
+
+      <!-- layer 3 (top): eighths, w=95, x: 150 248 346 444 542 640 738 836 -->
+      <rect x="150" y="54" width="95" height="50" rx="6" fill="#f0b429" fill-opacity="0.12" stroke="#f0b42933"/>
+      <rect x="248" y="54" width="95" height="50" rx="6" fill="#f0b429" fill-opacity="0.12" stroke="#f0b42933"/>
+      <rect x="346" y="54" width="95" height="50" rx="6" fill="#f0b429" fill-opacity="0.12" stroke="#f0b42933"/>
+      <rect x="444" y="54" width="95" height="50" rx="6" fill="#f0b429" fill-opacity="0.12" stroke="#f0b42933"/>
+      <rect x="542" y="54" width="95" height="50" rx="6" fill="#f0b429" fill-opacity="0.12" stroke="#f0b42933"/>
+      <rect x="640" y="54" width="95" height="50" rx="6" fill="#f0b429" fill-opacity="0.12" stroke="#f0b42933"/>
+      <rect x="738" y="54" width="95" height="50" rx="6" fill="#f0b429" fill-opacity="0.9" stroke="#f0b429"/>
+      <rect x="836" y="54" width="95" height="50" rx="6" fill="#f0b429" fill-opacity="0.9" stroke="#f0b429"/>
+      <text x="197" y="84" text-anchor="middle" fill="#7c8ba1" font-size="13">000 ✕</text>
+      <text x="295" y="84" text-anchor="middle" fill="#7c8ba1" font-size="13">001 ✕</text>
+      <text x="393" y="84" text-anchor="middle" fill="#7c8ba1" font-size="13">010 ✕</text>
+      <text x="491" y="84" text-anchor="middle" fill="#7c8ba1" font-size="13">011 ✕</text>
+      <text x="589" y="84" text-anchor="middle" fill="#7c8ba1" font-size="13">100 ✕</text>
+      <text x="687" y="84" text-anchor="middle" fill="#7c8ba1" font-size="13">101 ✕</text>
+      <text x="785" y="84" text-anchor="middle" fill="#0d1420" font-size="14" font-weight="700">110 = ←</text>
+      <text x="883" y="84" text-anchor="middle" fill="#0d1420" font-size="14" font-weight="700">111 = →</text>
+
+      <!-- layer 2: quarters, w=193, x: 150 346 542 738 -->
+      <rect x="150" y="134" width="193" height="50" rx="6" fill="#f0b429" fill-opacity="0.12" stroke="#f0b42933"/>
+      <rect x="346" y="134" width="193" height="50" rx="6" fill="#f0b429" fill-opacity="0.12" stroke="#f0b42933"/>
+      <rect x="542" y="134" width="193" height="50" rx="6" fill="#f0b429" fill-opacity="0.9" stroke="#f0b429"/>
+      <rect x="738" y="134" width="193" height="50" rx="6" fill="#1b2a42" stroke="#26375280"/>
+      <text x="246" y="164" text-anchor="middle" fill="#7c8ba1" font-size="13">00 ✕</text>
+      <text x="442" y="164" text-anchor="middle" fill="#7c8ba1" font-size="13">01 ✕</text>
+      <text x="638" y="164" text-anchor="middle" fill="#0d1420" font-size="15" font-weight="700">10 = ↓</text>
+      <text x="834" y="164" text-anchor="middle" fill="#9fb0c3" font-size="13">11 (open)</text>
+
+      <!-- layer 1 (bottom): halves, w=389, x: 150 542 -->
+      <rect x="150" y="214" width="389" height="50" rx="6" fill="#f0b429" fill-opacity="0.9" stroke="#f0b429"/>
+      <rect x="542" y="214" width="389" height="50" rx="6" fill="#1b2a42" stroke="#26375280"/>
+      <text x="344" y="244" text-anchor="middle" fill="#0d1420" font-size="15" font-weight="700">0 = ↑ (blocks everything starting with 0)</text>
+      <text x="736" y="244" text-anchor="middle" fill="#9fb0c3" font-size="13">1 (open)</text>
+
+      <text x="540" y="290" text-anchor="middle" fill="#9fb0c3" font-size="14">↑ ate ½ of the space · ↓ ate ¼ · ← and → ate ⅛ each — nothing left over</text>
+    </svg>
+    </div>
+    <div class="cap">Everything above a word starts with that word.
+    Solid amber = chosen code word · faint amber ✕ = blocked (it starts with a chosen word) · dark = still open.</div>
+  </div>
+
+  <div class="decoder">
+    <span class="tag">JARGON DECODER</span>
+    <p><strong>Code word</strong> — the bit string that stands for one symbol (↑'s code word is <code>0</code>).<br>
+    <strong>Prefix-free code</strong> — no code word is the start of another. Also called a “prefix code”.<br>
+    <strong>Bits per move</strong> — the average cost: Σ probability × code length.</p>
+  </div>
+</section>
+
+<!-- ============================ CH 6 ============================ -->
+<section class="chapter" id="ch6">
+  <div class="ch-head"><span class="ch-num">06</span><h2>The suspicious coincidence</h2></div>
+  <p>Look at the tree again. Each move's slice of code space is
+  <strong>exactly equal to its probability</strong>.
+  Code lengths and probabilities want to match.</p>
+
+  <div class="fig">
+    <div class="figscroll">
+    <svg viewBox="0 0 960 215" xmlns="http://www.w3.org/2000/svg" role="img"
+      aria-label="Two bars with identical segment widths: a blue probability bar on top and an amber code-space bar below, connected by dashed lines showing the widths match exactly.">
+      <text x="20" y="46" fill="#9fb0c3" font-size="13">probability of each move — blue</text>
+      <rect x="20"  y="58" width="458" height="38" rx="6" fill="#58a6ff"/>
+      <rect x="482" y="58" width="226" height="38" rx="6" fill="#58a6ff" fill-opacity="0.85"/>
+      <rect x="712" y="58" width="111" height="38" rx="6" fill="#58a6ff"/>
+      <rect x="827" y="58" width="113" height="38" rx="6" fill="#58a6ff" fill-opacity="0.85"/>
+      <text x="249" y="83" text-anchor="middle" fill="#0d1420" font-size="16" font-weight="700">↑ ½</text>
+      <text x="595" y="83" text-anchor="middle" fill="#0d1420" font-size="16" font-weight="700">↓ ¼</text>
+      <text x="767" y="83" text-anchor="middle" fill="#0d1420" font-size="15" font-weight="700">← ⅛</text>
+      <text x="883" y="83" text-anchor="middle" fill="#0d1420" font-size="15" font-weight="700">→ ⅛</text>
+      <!-- dashed connectors at interior boundaries -->
+      <line x1="480" y1="96" x2="480" y2="144" stroke="#6b7c92" stroke-dasharray="3 4"/>
+      <line x1="710" y1="96" x2="710" y2="144" stroke="#6b7c92" stroke-dasharray="3 4"/>
+      <line x1="825" y1="96" x2="825" y2="144" stroke="#6b7c92" stroke-dasharray="3 4"/>
+      <text x="20" y="132" fill="#9fb0c3" font-size="13">slice of code space each word eats — amber</text>
+      <rect x="20"  y="144" width="458" height="38" rx="6" fill="#f0b429"/>
+      <rect x="482" y="144" width="226" height="38" rx="6" fill="#f0b429" fill-opacity="0.8"/>
+      <rect x="712" y="144" width="111" height="38" rx="6" fill="#f0b429"/>
+      <rect x="827" y="144" width="113" height="38" rx="6" fill="#f0b429" fill-opacity="0.8"/>
+      <text x="249" y="169" text-anchor="middle" fill="#0d1420" font-size="15" font-weight="700" font-family="Consolas,Menlo,monospace">0</text>
+      <text x="595" y="169" text-anchor="middle" fill="#0d1420" font-size="15" font-weight="700" font-family="Consolas,Menlo,monospace">10</text>
+      <text x="767" y="169" text-anchor="middle" fill="#0d1420" font-size="15" font-weight="700" font-family="Consolas,Menlo,monospace">110</text>
+      <text x="883" y="169" text-anchor="middle" fill="#0d1420" font-size="15" font-weight="700" font-family="Consolas,Menlo,monospace">111</text>
+      <text x="249" y="204" text-anchor="middle" fill="#9fb0c3" font-size="13">eats ½ of code space</text>
+      <text x="595" y="204" text-anchor="middle" fill="#9fb0c3" font-size="13">eats ¼</text>
+      <text x="767" y="204" text-anchor="middle" fill="#9fb0c3" font-size="13">⅛</text>
+      <text x="883" y="204" text-anchor="middle" fill="#9fb0c3" font-size="13">⅛</text>
+    </svg>
+    </div>
+    <div class="cap">Same widths, different meanings: chance above, code space below. That alignment is the founding insight of information theory.</div>
+  </div>
+
+  <div class="example">
+    <span class="tag">EXAMPLE · THE CODE'S OUTPUT LOOKS LIKE COIN FLIPS</span>
+    <p>What's the chance the <strong>first bit</strong> of a message is <code>0</code>?
+    Only ↑ starts with 0, so it's P(↑) = <strong>½</strong> — a fair coin flip.</p>
+    <p>Say the first bit was <code>1</code>. The chance the <strong>next bit</strong> is <code>0</code>
+    is P(↓) ÷ P(↓ or ← or →) = ¼ ÷ ½ = <strong>½</strong> — a fair coin flip again.</p>
+    <p>Every single bit of the clever code behaves like a fair, independent coin.</p>
+  </div>
+
+  <p><strong>Why would a <em>perfect</em> code look like pure random noise?</strong>
+  That question is exactly where page 2 begins.</p>
+</section>
+
+<!-- ============================ RECAP ============================ -->
+<section class="chapter" id="recap">
+  <div class="ch-head"><span class="ch-num">★</span><h2>Recap: lengths and probabilities want to match</h2></div>
+
+  <div class="fig">
+    <div class="figscroll">
+    <svg viewBox="0 0 960 190" xmlns="http://www.w3.org/2000/svg" role="img"
+      aria-label="Recap: the blue probability bar and the amber code-length bar have matching segment widths.">
+      <text x="20" y="24" fill="#9fb0c3" font-size="13">probability (blue)</text>
+      <rect x="20"  y="34" width="458" height="32" rx="6" fill="#58a6ff"/>
+      <rect x="482" y="34" width="226" height="32" rx="6" fill="#58a6ff" fill-opacity="0.85"/>
+      <rect x="712" y="34" width="111" height="32" rx="6" fill="#58a6ff"/>
+      <rect x="827" y="34" width="113" height="32" rx="6" fill="#58a6ff" fill-opacity="0.85"/>
+      <text x="249" y="56" text-anchor="middle" fill="#0d1420" font-size="15" font-weight="700">↑ ½</text>
+      <text x="595" y="56" text-anchor="middle" fill="#0d1420" font-size="15" font-weight="700">↓ ¼</text>
+      <text x="767" y="56" text-anchor="middle" fill="#0d1420" font-size="14" font-weight="700">← ⅛</text>
+      <text x="883" y="56" text-anchor="middle" fill="#0d1420" font-size="14" font-weight="700">→ ⅛</text>
+      <line x1="480" y1="66" x2="480" y2="108" stroke="#6b7c92" stroke-dasharray="3 4"/>
+      <line x1="710" y1="66" x2="710" y2="108" stroke="#6b7c92" stroke-dasharray="3 4"/>
+      <line x1="825" y1="66" x2="825" y2="108" stroke="#6b7c92" stroke-dasharray="3 4"/>
+      <text x="20" y="98" fill="#9fb0c3" font-size="13">code word + length (amber)</text>
+      <rect x="20"  y="108" width="458" height="32" rx="6" fill="#f0b429"/>
+      <rect x="482" y="108" width="226" height="32" rx="6" fill="#f0b429" fill-opacity="0.8"/>
+      <rect x="712" y="108" width="111" height="32" rx="6" fill="#f0b429"/>
+      <rect x="827" y="108" width="113" height="32" rx="6" fill="#f0b429" fill-opacity="0.8"/>
+      <text x="249" y="130" text-anchor="middle" fill="#0d1420" font-size="13" font-weight="700">0 · 1 bit</text>
+      <text x="595" y="130" text-anchor="middle" fill="#0d1420" font-size="13" font-weight="700">10 · 2 bits</text>
+      <text x="767" y="130" text-anchor="middle" fill="#0d1420" font-size="13" font-weight="700">110 · 3</text>
+      <text x="883" y="130" text-anchor="middle" fill="#0d1420" font-size="13" font-weight="700">111 · 3</text>
+      <text x="480" y="172" text-anchor="middle" fill="#9fb0c3" font-size="14">short words for common moves · long words for rare moves — the widths match</text>
+    </svg>
+    </div>
+  </div>
+
+  <ul class="students">
+    <li><span class="who">STUDENT 1</span><span class="say"><strong>Straightforward:</strong> a flat 2 bits for every move → <strong>2.00 bits/move</strong>, easy but wasteful.</span></li>
+    <li><span class="who">STUDENT 2</span><span class="say"><strong>Clever:</strong> short words for common moves, prefix-free so it decodes itself → <strong>1.75 bits/move</strong>.</span></li>
+    <li><span class="who">STUDENT 3</span><span class="say"><strong>Theoretical:</strong> “a <em>perfect</em> code should be impossible to compress further — its bits should look like pure noise.” Their argument opens <strong>page 2</strong>.</span></li>
+  </ul>
+
+  <div class="decoder">
+    <span class="tag">WHAT WE LEFT OUT — PAGE 2 ANSWERS</span>
+    <p>· What if the probabilities are <strong>not</strong> neat powers of 2 — what would half a bit even mean?<br>
+    · Is 1.75 truly <strong>unbeatable</strong>, or could a fancier trick on long messages do better?
+    (Shannon's theorem has the answer.)</p>
+  </div>
+</section>
+
+<!-- ============================ PAGER ============================ -->
+<nav class="pager" aria-label="Previous and next page">
+  <a href="index.html"><span class="dir">◂ Previous</span><span class="to">Series home</span></a>
+  <a class="next" href="02-information-and-entropy.html"><span class="dir">Next ▸</span><span class="to">2 · Information &amp; Entropy</span></a>
+</nav>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+var UP="↑",DOWN="↓",LEFT="←",RIGHT="→";
+var CODE={};CODE[UP]="0";CODE[DOWN]="10";CODE[LEFT]="110";CODE[RIGHT]="111";
+var NAIVE={};NAIVE[UP]="00";NAIVE[DOWN]="01";NAIVE[LEFT]="10";NAIVE[RIGHT]="11";
+var DEFAULT_MSG=[UP,UP,DOWN,UP,LEFT,UP,DOWN,UP,RIGHT,UP,DOWN,UP];
+
+function se(tag,attrs){
+  var e=document.createElementNS(NS,tag);
+  if(attrs){for(var k in attrs){if(Object.prototype.hasOwnProperty.call(attrs,k)){e.setAttribute(k,attrs[k]);}}}
+  return e;
+}
+function st(x,y,content,attrs){
+  var t=se("text",attrs);
+  t.setAttribute("x",x);t.setAttribute("y",y);
+  t.textContent=content;
+  return t;
+}
+
+/* ------------------------------ HERO ------------------------------ */
+var heroSvg=document.getElementById("hero-svg");
+var heroReadout=document.getElementById("hero-readout");
+
+function sampleMessage(n){
+  var out=[];
+  for(var i=0;i<n;i++){
+    var r=Math.random();
+    if(r<0.5){out.push(UP);}
+    else if(r<0.75){out.push(DOWN);}
+    else if(r<0.875){out.push(LEFT);}
+    else{out.push(RIGHT);}
+  }
+  return out;
+}
+
+function labelWithTotal(y,label,total){
+  var t=se("text",{x:20,y:y,"font-size":"14"});
+  var a=se("tspan",{fill:"#9fb0c3"});a.textContent=label+" — ";
+  var b=se("tspan",{fill:"#f0b429","font-weight":"700"});b.textContent=total;
+  t.appendChild(a);t.appendChild(b);
+  return t;
+}
+
+function drawCells(y,groups,u,x0){
+  var frag=document.createDocumentFragment();
+  var pos=0;
+  for(var i=0;i<groups.length;i++){
+    var g=groups[i];
+    for(var j=0;j<g.length;j++){
+      var x=x0+pos*u;
+      frag.appendChild(se("rect",{x:x,y:y,width:Math.max(u-1.5,1),height:30,rx:3,
+        fill:"#f0b429","fill-opacity":(i%2?0.55:0.92)}));
+      if(u>=13){
+        frag.appendChild(st(x+(u-1.5)/2,y+20,g[j],{fill:"#0d1420","font-size":"12",
+          "font-weight":"700","text-anchor":"middle","font-family":"Consolas,Menlo,monospace"}));
+      }
+      pos++;
+    }
+  }
+  return frag;
+}
+
+function renderHero(msg){
+  while(heroSvg.firstChild){heroSvg.removeChild(heroSvg.firstChild);}
+  var N=msg.length;
+  var naiveBits=2*N;
+  var words=[],cleverBits=0;
+  for(var i=0;i<N;i++){words.push(CODE[msg[i]]);cleverBits+=CODE[msg[i]].length;}
+  var u=900/Math.max(naiveBits,cleverBits);
+  var x0=20;
+
+  heroSvg.appendChild(st(x0,24,"Message · "+N+" symbols",{fill:"#9fb0c3","font-size":"13"}));
+  var dx=Math.min(34,900/N);
+  for(i=0;i<N;i++){
+    heroSvg.appendChild(st(x0+8+i*dx,58,msg[i],{fill:"#e8edf4","font-size":"21","text-anchor":"middle"}));
+  }
+
+  var naiveGroups=[];
+  for(i=0;i<N;i++){naiveGroups.push(NAIVE[msg[i]]);}
+  heroSvg.appendChild(labelWithTotal(92,"Student 1 · flat 2-bit code",naiveBits+" bits"));
+  heroSvg.appendChild(drawCells(100,naiveGroups,u,x0));
+
+  heroSvg.appendChild(labelWithTotal(168,"Student 2 · clever code",cleverBits+" bits"));
+  heroSvg.appendChild(drawCells(176,words,u,x0));
+
+  var saved=naiveBits-cleverBits;
+  if(saved>0){
+    var w=saved*u,sx=x0+cleverBits*u;
+    heroSvg.appendChild(se("rect",{x:sx,y:176,width:w,height:30,rx:3,
+      fill:"#ff6b6b","fill-opacity":0.08,stroke:"#ff6b6b","stroke-dasharray":"5 4"}));
+    var lbl="saved "+saved+" bits";
+    if(w>=110){
+      heroSvg.appendChild(st(sx+w/2,196,lbl,{fill:"#ff6b6b","font-size":"13","font-weight":"700","text-anchor":"middle"}));
+    }else{
+      heroSvg.appendChild(st(Math.min(sx+w/2,870),228,lbl,{fill:"#ff6b6b","font-size":"13","font-weight":"700","text-anchor":"middle"}));
+    }
+  }
+
+  var pct=Math.round(100*saved/naiveBits);
+  if(saved>=0){
+    heroReadout.textContent="Flat code: "+naiveBits+" bits · Clever code: "+cleverBits+
+      " bits — saved "+saved+" bits ("+pct+"%)";
+  }else{
+    heroReadout.textContent="Unlucky draw! This rare-heavy message cost "+(-saved)+
+      " extra bits. On average the clever code still wins (1.75 vs 2.00).";
+  }
+}
+
+document.getElementById("hero-send").addEventListener("click",function(){renderHero(sampleMessage(20));});
+document.getElementById("hero-example").addEventListener("click",function(){renderHero(DEFAULT_MSG);});
+renderHero(DEFAULT_MSG);
+
+/* --------------------------- DECODE STEPPER --------------------------- */
+var BITS="1001101110010";
+var REV={"0":UP,"10":DOWN,"110":LEFT,"111":RIGHT};
+var stepK=3;
+var bitRow=document.getElementById("step-bits");
+var statusEl=document.getElementById("step-status");
+var outRow=document.getElementById("step-out");
+var nextBtn=document.getElementById("step-next");
+var resetBtn=document.getElementById("step-reset");
+
+function stepState(k){
+  var groups=[],partial="";
+  for(var i=0;i<k;i++){
+    partial+=BITS[i];
+    if(Object.prototype.hasOwnProperty.call(REV,partial)){
+      groups.push({bits:partial,sym:REV[partial]});
+      partial="";
+    }
+  }
+  return {groups:groups,partial:partial};
+}
+
+function possible(partial){
+  var list=[];
+  for(var w in REV){
+    if(Object.prototype.hasOwnProperty.call(REV,w)&&w.length>partial.length&&w.indexOf(partial)===0){
+      list.push(REV[w]+" (“"+w+"”)");
+    }
+  }
+  return list;
+}
+
+function renderStep(justCompleted){
+  var s=stepState(stepK);
+
+  /* bits row */
+  bitRow.innerHTML="";
+  var first=true;
+  function cell(ch,cls,start){
+    var sp=document.createElement("span");
+    sp.className="bcell "+cls+(start?" gstart":"");
+    sp.textContent=ch;
+    bitRow.appendChild(sp);
+  }
+  for(var gi=0;gi<s.groups.length;gi++){
+    var b=s.groups[gi].bits;
+    for(var j=0;j<b.length;j++){cell(b[j],"done "+(gi%2?"g1":"g0"),j===0&&!first);}
+    first=false;
+  }
+  for(j=0;j<s.partial.length;j++){cell(s.partial[j],"part",j===0&&!first);}
+  if(s.partial.length){first=false;}
+  for(j=stepK;j<BITS.length;j++){cell("·","todo",j===stepK&&!first);}
+
+  /* output row */
+  outRow.innerHTML="";
+  if(s.groups.length===0){
+    var ph=document.createElement("span");
+    ph.className="ophold";
+    ph.textContent="decoded moves appear here…";
+    outRow.appendChild(ph);
+  }else{
+    for(gi=0;gi<s.groups.length;gi++){
+      var badge=document.createElement("span");
+      badge.className="obadge"+((justCompleted&&gi===s.groups.length-1)?" pop":"");
+      var arr=document.createElement("span");arr.className="oarr";arr.textContent=s.groups[gi].sym;
+      var bt=document.createElement("span");bt.className="obits";bt.textContent=s.groups[gi].bits;
+      badge.appendChild(arr);badge.appendChild(bt);
+      outRow.appendChild(badge);
+    }
+  }
+
+  /* status line */
+  var msg;
+  if(stepK===0){
+    msg="Press “Next bit” to read the stream like the robot does.";
+  }else if(s.partial){
+    msg="Reading “"+s.partial+"”… not a complete word yet — could still be "+
+        possible(s.partial).join(" or ")+".";
+  }else if(stepK===BITS.length){
+    msg="Done! 7 moves decoded from 13 bits — and we never sent a separator.";
+  }else{
+    var last=s.groups[s.groups.length-1];
+    msg="“"+last.bits+"” is a complete word → "+last.sym+". Start fresh on the next bit.";
+  }
+  statusEl.textContent=msg;
+  nextBtn.disabled=(stepK===BITS.length);
+}
+
+nextBtn.addEventListener("click",function(){
+  if(stepK<BITS.length){
+    stepK++;
+    var s=stepState(stepK);
+    renderStep(s.partial==="");
+  }
+});
+resetBtn.addEventListener("click",function(){
+  stepK=0;
+  renderStep(false);
+});
+renderStep(false);
+})();
+</script>
+</body>
+</html>

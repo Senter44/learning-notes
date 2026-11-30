@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural Nets — series home</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c1322;--panel:#131b2e;--panel2:#0f1626;--line:rgba(200,215,255,.10);
+  --text:#e9edf6;--muted:#9aa7c4;--faint:#6b7896;
+  --act:#5bc8f5;--wt:#ffc94d;--grad:#7ee0a3;--cost:#ff7fb2;--emb:#c39bff;--attn:#ffa06e;
+  --radius:14px;--maxw:1020px;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --serif:Georgia,Cambria,"Times New Roman",serif;
+  --mono:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;
+}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55;font-size:16px;overflow-x:hidden}
+main{max-width:var(--maxw);margin:0 auto;padding:0 20px 80px}
+p{color:var(--muted);max-width:66ch}
+strong{color:var(--text)}
+a{color:var(--act)}
+.nav{position:sticky;top:0;z-index:50;background:rgba(12,19,34,.86);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:var(--maxw);margin:0 auto;padding:9px 20px;display:flex;gap:6px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-brand{font-weight:700;font-size:.86rem;color:var(--text);margin-right:8px;text-decoration:none}
+.nav a.pill{font-size:.8rem;color:var(--muted);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid transparent;flex:0 0 auto}
+.nav a.pill:hover,.nav a.pill:focus-visible{color:var(--text);border-color:var(--line);background:var(--panel)}
+.nav a.pill.here{color:var(--text);background:var(--panel2);border-color:var(--line)}
+.hero{padding:56px 0 18px}
+.hero .kicker{font-size:.78rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--wt)}
+.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(2rem,5.5vw,3.4rem);line-height:1.08;margin:10px 0 12px}
+.hero .lede{font-size:1.05rem}
+.src{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}
+.src .card{flex:1 1 300px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.src .card .tag{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--wt)}
+.src .card p{font-size:.92rem;margin-top:4px}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:18px 0}
+.fig .cap{font-size:.85rem;color:var(--faint);margin-top:10px}
+.fig svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--font)}
+.legend{display:flex;gap:14px 18px;flex-wrap:wrap;margin-top:12px;font-size:.85rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+h2.sect{font-family:var(--serif);font-weight:400;font-size:clamp(1.4rem,3vw,1.9rem);margin:34px 0 6px}
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+@media(max-width:680px){.toc{grid-template-columns:1fr}}
+.toc a{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;color:var(--text);position:relative}
+.toc a:hover,.toc a:focus-visible{border-color:var(--act);background:var(--panel2)}
+.toc .num{font-family:var(--mono);font-weight:700;color:var(--wt);font-size:.85rem}
+.toc .t{display:block;font-weight:700;font-size:1.04rem;margin:4px 0 6px}
+.toc .d{display:block;font-size:.88rem;color:var(--muted)}
+.toc .d3{position:absolute;top:14px;right:14px;font-size:.68rem;font-weight:800;letter-spacing:.1em;color:var(--emb);border:1px solid var(--emb);border-radius:999px;padding:2px 8px}
+.footer{margin-top:60px;border-top:1px solid var(--line);padding-top:16px;font-size:.8rem;color:var(--faint)}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Pages"><div class="nav-inner">
+  <a class="nav-brand" href="index.html">Neural&nbsp;Nets</a>
+  <a class="pill here" href="index.html">Home</a>
+  <a class="pill" href="01-what-is-a-neural-network.html">1 · Neurons</a>
+  <a class="pill" href="02-gradient-descent.html">2 · Descent</a>
+  <a class="pill" href="03-backpropagation-intuition.html">3 · Backprop</a>
+  <a class="pill" href="04-backpropagation-calculus.html">4 · Calculus</a>
+  <a class="pill" href="05-llms-explained.html">5 · LLMs</a>
+  <a class="pill" href="06-transformers.html">6 · Transformers</a>
+  <a class="pill" href="07-attention.html">7 · Attention</a>
+  <a class="pill" href="08-how-llms-store-facts.html">8 · Facts</a>
+  <a class="pill" href="09-cross-entropy.html">9 · Cross-entropy</a>
+  <a class="pill" href="10-diffusion-image-generation.html">10 · Diffusion</a>
+</div></nav>
+
+<main>
+<header class="hero">
+  <div class="kicker">A visual learning series · 10 pages</div>
+  <h1>Neural networks, from one neuron to ChatGPT and AI images</h1>
+  <p class="lede">Ten interactive pages, one per 3Blue1Brown video: what a network is, how it
+  learns, how transformers and attention work, where facts live, what the training loss
+  means, and how diffusion turns noise into pictures. Diagrams do the teaching — drag,
+  slide, and rotate them.</p>
+</header>
+
+<section class="src" aria-label="Source">
+  <div class="card"><span class="tag">Source</span>
+    <p><strong>3Blue1Brown — Neural networks playlist</strong> (deep learning chapters 1–7,
+    "LLMs explained briefly", "But what is cross-entropy?", and the Welch Labs guest video on
+    diffusion). Local copies live in the yt-downloader folder.</p></div>
+  <div class="card"><span class="tag">How to read</span>
+    <p>Pages build on each other — start at page 1. Every page opens with a quick refresher,
+    so jumping straight to the topic you need also works. Pages marked <strong>3D</strong>
+    have a figure you can grab and rotate.</p></div>
+</section>
+
+<section class="fig" aria-label="Concept map">
+  <svg viewBox="0 0 960 210" role="img" aria-label="Concept map: neurons and layers lead to cost and gradient descent, then backpropagation; embeddings lead to attention and transformers, then stored facts; cross-entropy scores it all; diffusion applies the same learning to images">
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b7896"/></marker></defs>
+    <g font-size="14" text-anchor="middle">
+      <rect x="8" y="20" width="130" height="50" rx="10" fill="#0f1626" stroke="#5bc8f5"/>
+      <text x="73" y="41" fill="#5bc8f5" font-weight="700">neurons &amp; layers</text>
+      <text x="73" y="59" fill="#9aa7c4" font-size="11.5">page 1 · pixels → digit</text>
+
+      <rect x="178" y="20" width="130" height="50" rx="10" fill="#0f1626" stroke="#ff7fb2"/>
+      <text x="243" y="41" fill="#ff7fb2" font-weight="700">cost &amp; descent</text>
+      <text x="243" y="59" fill="#9aa7c4" font-size="11.5">page 2 · roll downhill</text>
+
+      <rect x="348" y="20" width="130" height="50" rx="10" fill="#0f1626" stroke="#7ee0a3"/>
+      <text x="413" y="41" fill="#7ee0a3" font-weight="700">backprop</text>
+      <text x="413" y="59" fill="#9aa7c4" font-size="10.5">pages 3–4 · who to blame</text>
+
+      <rect x="518" y="20" width="130" height="50" rx="10" fill="#0f1626" stroke="#c39bff"/>
+      <text x="583" y="41" fill="#c39bff" font-weight="700">embeddings</text>
+      <text x="583" y="59" fill="#9aa7c4" font-size="10.5">pages 5–6 · meaning = place</text>
+
+      <rect x="688" y="20" width="130" height="50" rx="10" fill="#0f1626" stroke="#ffa06e"/>
+      <text x="753" y="41" fill="#ffa06e" font-weight="700">attention</text>
+      <text x="753" y="59" fill="#9aa7c4" font-size="10.5">page 7 · who talks to whom</text>
+
+      <rect x="828" y="105" width="124" height="50" rx="10" fill="#0f1626" stroke="#c39bff"/>
+      <text x="890" y="126" fill="#c39bff" font-weight="700">stored facts</text>
+      <text x="890" y="144" fill="#9aa7c4" font-size="11.5">page 8 · directions</text>
+
+      <rect x="348" y="105" width="150" height="50" rx="10" fill="#0f1626" stroke="#ff7fb2"/>
+      <text x="423" y="126" fill="#ff7fb2" font-weight="700">cross-entropy loss</text>
+      <text x="423" y="144" fill="#9aa7c4" font-size="11.5">page 9 · bits per token</text>
+
+      <rect x="128" y="105" width="140" height="50" rx="10" fill="#0f1626" stroke="#5bc8f5"/>
+      <text x="198" y="126" fill="#5bc8f5" font-weight="700">diffusion images</text>
+      <text x="198" y="144" fill="#9aa7c4" font-size="11.5">page 10 · noise → picture</text>
+
+      <line x1="138" y1="45" x2="173" y2="45" stroke="#6b7896" stroke-width="1.6" marker-end="url(#arr)"/>
+      <line x1="308" y1="45" x2="343" y2="45" stroke="#6b7896" stroke-width="1.6" marker-end="url(#arr)"/>
+      <line x1="478" y1="45" x2="513" y2="45" stroke="#6b7896" stroke-width="1.6" marker-end="url(#arr)"/>
+      <line x1="648" y1="45" x2="683" y2="45" stroke="#6b7896" stroke-width="1.6" marker-end="url(#arr)"/>
+      <line x1="790" y1="70" x2="860" y2="100" stroke="#6b7896" stroke-width="1.6" marker-end="url(#arr)"/>
+      <line x1="823" y1="130" x2="503" y2="130" stroke="#6b7896" stroke-width="1.6" marker-end="url(#arr)"/>
+      <line x1="343" y1="130" x2="273" y2="130" stroke="#6b7896" stroke-width="1.6" marker-end="url(#arr)"/>
+
+      <text x="480" y="192" fill="#e9edf6" font-size="13.5" font-weight="600">one loop the whole series repeats: guess → measure surprise → nudge every knob → guess better</text>
+    </g>
+  </svg>
+  <div class="legend" aria-hidden="true">
+    <span><i style="background:#5bc8f5"></i> activations / data</span>
+    <span><i style="background:#ffc94d"></i> weights / knobs</span>
+    <span><i style="background:#7ee0a3"></i> gradients / nudges</span>
+    <span><i style="background:#ff7fb2"></i> cost / surprise</span>
+    <span><i style="background:#c39bff"></i> embeddings / directions</span>
+    <span><i style="background:#ffa06e"></i> attention / routing</span>
+  </div>
+  <div class="cap">One color = one meaning on every page of this series.</div>
+</section>
+
+<h2 class="sect">Part I — How any neural network learns</h2>
+<section class="toc" aria-label="Pages 1 to 4">
+  <a href="01-what-is-a-neural-network.html">
+    <span class="num">PAGE 1</span><span class="t">But what is a neural network?</span>
+    <span class="d">A neuron is just a number. Layers of them turn 784 pixels into "that's a 3"
+    — and the whole machine is one matrix equation with 13,002 knobs.</span>
+  </a>
+  <a href="02-gradient-descent.html">
+    <span class="num">PAGE 2</span><span class="t">Gradient descent</span><span class="d3">3D</span>
+    <span class="d">Score the network with one cost number, then roll downhill on the cost
+    surface. Rotate the surface, drop a ball, watch it find a valley.</span>
+  </a>
+  <a href="03-backpropagation-intuition.html">
+    <span class="num">PAGE 3</span><span class="t">Backpropagation, intuitively</span>
+    <span class="d">Each training example has wishes for every neuron. Propagate the wishes
+    backwards, average them over data — that's the gradient.</span>
+  </a>
+  <a href="04-backpropagation-calculus.html">
+    <span class="num">PAGE 4</span><span class="t">Backpropagation calculus</span>
+    <span class="d">The chain rule on a computational graph turns the wishes into four small
+    formulas. Slide a weight, watch every sensitivity update live.</span>
+  </a>
+</section>
+
+<h2 class="sect">Part II — Language models</h2>
+<section class="toc" aria-label="Pages 5 to 9">
+  <a href="05-llms-explained.html">
+    <span class="num">PAGE 5</span><span class="t">LLMs explained briefly</span>
+    <span class="d">A chatbot is a next-word probability machine sampled over and over —
+    hundreds of billions of knobs tuned by the same descent from page 2.</span>
+  </a>
+  <a href="06-transformers.html">
+    <span class="num">PAGE 6</span><span class="t">Transformers</span><span class="d3">3D</span>
+    <span class="d">Words become vectors in a meaning-space where directions carry meaning:
+    rotate the word cloud and see king − man + woman land on queen.</span>
+  </a>
+  <a href="07-attention.html">
+    <span class="num">PAGE 7</span><span class="t">Attention, step by step</span>
+    <span class="d">Queries ask, keys answer, values move the vectors. Play with the attention
+    grid, toggle the future-mask, watch "fluffy" move "creature".</span>
+  </a>
+  <a href="08-how-llms-store-facts.html">
+    <span class="num">PAGE 8</span><span class="t">How LLMs might store facts</span><span class="d3">3D</span>
+    <span class="d">Facts live in the MLP blocks as directions: ask thousands of yes/no
+    questions, add what's true. Superposition packs in far more than n directions.</span>
+  </a>
+  <a href="09-cross-entropy.html">
+    <span class="num">PAGE 9</span><span class="t">But what is cross-entropy?</span>
+    <span class="d">The training loss is literally bits per token: surprise, entropy,
+    cross-entropy, and the KL gap — better prediction is better compression.</span>
+  </a>
+</section>
+
+<h2 class="sect">Part III — Images</h2>
+<section class="toc" aria-label="Page 10">
+  <a href="10-diffusion-image-generation.html">
+    <span class="num">PAGE 10</span><span class="t">How AI images &amp; videos work</span>
+    <span class="d">Real images are a thin island in pixel space. Diffusion learns a vector
+    field pointing back to the island, then walks pure noise home — steered by your caption.</span>
+  </a>
+  <a href="01-what-is-a-neural-network.html" style="border-color:rgba(255,201,77,.4)">
+    <span class="num" style="color:#7ee0a3">START HERE</span><span class="t">Begin with page 1 →</span>
+    <span class="d">The pages build on each other, and each opens one step below its topic
+    with a quick refresher.</span>
+  </a>
+</section>
+
+<div class="footer">Companion series: <a href="../compression-is-intelligence/index.html">Compression is
+Intelligence</a> (deeper dive behind page 9). Built from the 3Blue1Brown neural networks
+playlist · 2026-08-18.</div>
+</main>
+</body>
+</html>

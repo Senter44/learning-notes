@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page 10 · Diffusion — pictures condense out of noise</title>
+<style>
+  :root{
+    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
+    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
+    --act:#5bc8f5; --wt:#ffc94d; --grad:#7ee0a3; --cost:#ff7fb2; --emb:#c39bff; --attn:#ffa06e;
+    --serif:Georgia, Cambria, "Times New Roman", serif;
+    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{background:var(--ink); color:var(--text); font-family:var(--sans);
+       font-size:16px; line-height:1.55; overflow-x:hidden}
+  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
+  ::selection{background:#2b3d68}
+  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
+      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
+      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
+      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
+  nav a b{color:var(--text); font-weight:600}
+  section{padding-top:26px; margin-top:34px}
+  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
+  .kicker .swatch{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px; vertical-align:baseline}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
+  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
+  h3{font-size:16px; font-weight:600; margin-bottom:6px}
+  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
+  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
+      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
+  .lead{color:var(--dim); max-width:64ch}
+  .lead b, p b{color:var(--text); font-weight:600}
+  em.m{font-family:var(--serif); font-style:italic}
+  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+      padding:14px 14px 12px; margin:20px 0}
+  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
+  .fighead h3{margin:0}
+  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
+  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media (max-width:740px){ .duo{grid-template-columns:1fr} }
+  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
+  .caption b{color:var(--text)}
+  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
+      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
+  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
+  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
+  input[type=range]{width:150px; accent-color:var(--cost); cursor:pointer}
+  input[type=range].t-a{accent-color:var(--act)} input[type=range].t-g{accent-color:var(--grad)}
+  input[type=range].t-o{accent-color:var(--attn)}
+  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line);
+      padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer}
+  button.play:hover{border-color:var(--dim)}
+  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
+  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
+  .formula{font-family:var(--serif); font-size:clamp(19px,3vw,25px); text-align:center;
+      padding:16px 8px 6px; letter-spacing:.01em}
+  .formula sup{font-size:.62em} .formula sub{font-size:.62em}
+  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
+      color:var(--dim); padding-bottom:12px; text-align:center}
+  .c-a{color:var(--act)} .c-w{color:var(--wt)} .c-g{color:var(--grad)}
+  .c-c{color:var(--cost)} .c-e{color:var(--emb)} .c-o{color:var(--attn)}
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
+  .card h3{font-size:14.5px}
+  .card p{font-size:13px; color:var(--dim); margin-top:5px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center; font-variant-numeric:tabular-nums}
+  th{color:var(--dim); font-weight:600; background:var(--panel2)}
+  .tablewrap{overflow-x:auto}
+  .decoder{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:22px}
+  .decoder h3{font-family:var(--serif); font-weight:400; font-size:22px}
+  .decoder .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 22px; margin-top:12px}
+  @media (max-width:740px){ .decoder .grid{grid-template-columns:1fr} }
+  .decoder .row{font-size:13.5px; color:var(--dim); border-left:2px solid var(--line); padding-left:12px}
+  .decoder .row b{color:var(--text); font-family:var(--serif)}
+  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
+      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
+  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:38ch; margin:0 auto}
+  ul.clean{list-style:none; margin-top:10px}
+  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
+  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--grad)}
+  ul.clean li b{color:var(--text)}
+  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
+  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
+      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
+  .hero-head{padding:56px 0 8px}
+  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
+  .legend span::before{content:"●"; margin-right:6px}
+  .lg-a::before{color:var(--act)} .lg-c::before{color:var(--cost)} .lg-g::before{color:var(--grad)}
+  .lg-o::before{color:var(--attn)} .lg-e::before{color:var(--emb)} .lg-w::before{color:var(--wt)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Chapters"><div class="wrap">
+  <a href="index.html"><b>Neural nets</b>&nbsp;hub</a>
+  <a href="09-cross-entropy.html">←&nbsp;Page&nbsp;9</a>
+  <a href="#why">Why care</a>
+  <a href="#warmup">Warm-up</a>
+  <a href="#ch1"><b>1</b>&nbsp;Points</a>
+  <a href="#ch2"><b>2</b>&nbsp;Noising</a>
+  <a href="#ch3"><b>3</b>&nbsp;Way back</a>
+  <a href="#ch4"><b>4</b>&nbsp;Steering</a>
+  <a href="#ch5"><b>5</b>&nbsp;Latents</a>
+  <a href="#recap">Recap</a>
+</div></nav>
+
+<main>
+
+<header class="hero-head" id="top">
+  <div class="kicker">Neural nets path · page 10 of 10 · video: "But how do AI images actually work?" (Welch Labs)</div>
+  <h1>Diffusion:<br>pictures condense out of noise</h1>
+  <p class="sub">Every AI image starts as <b>pure random static</b>. A trained network then walks it
+  backwards, step by tiny step, along a learned "which way is home" arrow — until a picture
+  condenses out. This page: why that works, and how a sentence steers the walk.</p>
+  <div class="legend" aria-hidden="true">
+    <span class="lg-a">clean images / real data</span><span class="lg-c">noise</span>
+    <span class="lg-g">the learned way back</span><span class="lg-o">text steering</span>
+    <span class="lg-e">latent space</span>
+  </div>
+</header>
+
+<div class="figure">
+  <div class="fighead"><h3>Play: generate a picture from static</h3>
+    <span class="credit">a real reverse-diffusion replay · seeded &amp; repeatable</span></div>
+  <canvas id="heroCan" aria-label="A 16 by 16 pixel image gradually condensing out of pure random noise as the noise level slides from 1 to 0, with a filmstrip of intermediate stages" role="img"></canvas>
+  <div class="controls">
+    <span class="ctl">noise level t <input type="range" id="hT" min="0" max="1" step="0.01" value="0.42"><output id="hTO">0.42</output></span>
+    <button class="play" id="hGen" type="button">▶ generate (t: 1 → 0)</button>
+    <button class="play" id="hSeed" type="button">🎲 new noise</button>
+  </div>
+  <div class="readout" id="hRead"></div>
+  <p class="caption">Slide t (or press <b>generate</b>): at t = 1 the image is 100% <b class="c-c">noise</b>;
+  as t falls, the <b class="c-a">picture</b> underneath takes over. Press <b>🎲 new noise</b> — a
+  different static lands on a <b>different picture</b>. That is the whole product: the image was
+  never stored anywhere; it condensed out of that exact noise.</p>
+</div>
+
+<section id="why">
+  <div class="kicker">Why this is everywhere</div>
+  <h2>Four things that are secretly this page</h2>
+  <div class="cards">
+    <div class="card"><div class="big">🎨</div><h3>Text-to-image apps</h3>
+      <p>Midjourney, DALL·E, Stable Diffusion: type a sentence, get a picture. All of them are chapter 3's walk plus chapter 4's steering.</p></div>
+    <div class="card"><div class="big">🌙</div><h3>Phone night mode</h3>
+      <p>Denoising a dark photo is literally one step of this page: look at noise, guess what the clean image was.</p></div>
+    <div class="card"><div class="big">🎬</div><h3>AI video (Sora &amp; co.)</h3>
+      <p>Same trick with time as one more axis — chapter 5. A video is denoised as one block, so frames agree with each other.</p></div>
+    <div class="card"><div class="big">🩻</div><h3>Cleaning up MRI scans</h3>
+      <p>Hospitals shorten scan times by capturing noisy data and letting a diffusion model walk it back to a clean image.</p></div>
+  </div>
+</section>
+
+<section id="warmup">
+  <div class="kicker"><span class="swatch" style="background:var(--wt)"></span>Warm-up · the one thing to know first</div>
+  <h2>A net can learn any mapping — give it examples and a loss</h2>
+  <p class="lead">The whole series in one line: show a network inputs and desired outputs, score it
+  with a <b class="c-c">loss</b>, nudge the <b class="c-w">knobs</b> downhill (page 02). Diffusion
+  just picks a clever mapping to learn: <b>"here's a noisy image — guess the noise in it."</b></p>
+  <div class="figure">
+    <div class="fighead"><h3>The one job the network trains on</h3><span class="credit">noisy in → noise-guess out · loss = how wrong the guess is</span></div>
+    <canvas id="wuCan" aria-label="A noisy image enters a network box with knobs; the network outputs a guess of the noise; the guess is compared to the true noise to make a loss that nudges the knobs" role="img"></canvas>
+    <p class="caption">Training data is free: take any photo, add known noise, ask the net to
+    recover the noise you just added. Loss = mean (guess − truth)². Billions of photos, no labels
+    needed. Once the net can point from "noisy" back toward "clean", generation falls out — chapters 2–3.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="chapnum" aria-hidden="true">1</div>
+  <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Chapter 1 · images are points</div>
+  <h2>Every image is a point; real photos are a thin island</h2>
+  <p class="lead">A 2-pixel image is just 2 numbers → a point in a 2D plane. A photo is a million
+  numbers → a point in million-D space. Same idea, more axes. <b>Almost every point in that space is
+  static</b>; real photos huddle on a tiny structured island.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The 2-pixel universe — drag the point</h3><span class="credit">left: the "image" · right: the same image as a point</span></div>
+    <div class="duo">
+      <div><canvas id="pxCan" aria-label="A two-pixel image shown as two gray squares whose brightness follows the sliders" role="img"></canvas></div>
+      <div><canvas id="spCan" aria-label="A 2D plane with pixel one on the x axis and pixel two on the y axis; a cyan island of realistic images along the diagonal, faint pink random-static points everywhere, and a draggable point" role="img" style="cursor:crosshair; touch-action:none"></canvas></div>
+    </div>
+    <div class="controls">
+      <span class="ctl">pixel 1 <input type="range" class="t-a" id="p1S" min="0" max="1" step="0.01" value="0.62"><output id="p1O">0.62</output></span>
+      <span class="ctl">pixel 2 <input type="range" class="t-a" id="p2S" min="0" max="1" step="0.01" value="0.66"><output id="p2O">0.66</output></span>
+    </div>
+    <div class="readout" id="ch1Read"></div>
+    <p class="caption">In real photos, neighboring pixels usually agree — that constraint is the
+    <b class="c-a">island</b>. The <b class="c-c">pink dust</b> is what almost all of the space
+    looks like: random static. For a megapixel photo the island is a vanishingly thin sheet inside a
+    million-dimensional haystack. <b>Generating an image = finding your way onto the island.</b></p>
+  </div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div>
+  <div class="kicker"><span class="swatch" style="background:var(--cost)"></span>Chapter 2 · the forward trip</div>
+  <h2>Drown it in noise, one step at a time</h2>
+  <p class="lead">Take a real image, mix in a pinch of noise, repeat. After enough steps <b>every</b>
+  image becomes the same featureless static — and the island of data melts into one round
+  <b class="c-c">noise blob</b>. One slider drives both views below.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Same slider, two views of the same drowning</h3><span class="credit">left: one image · right: the whole island (each dot = one image)</span></div>
+    <div class="duo">
+      <div><canvas id="fwImgCan" aria-label="A 16 by 16 heart pixel image getting noisier as t rises" role="img"></canvas></div>
+      <div><canvas id="fwCloudCan" aria-label="A cyan crescent of data points diffusing outward into a round pink noise blob as t rises" role="img"></canvas></div>
+    </div>
+    <div class="controls">
+      <span class="ctl">noise level t <input type="range" id="fT" min="0" max="1" step="0.01" value="0.45"><output id="fTO">0.45</output></span>
+    </div>
+    <div class="formula">x<sub>t</sub> = <span class="c-a">√ᾱ<sub>t</sub> · x₀</span> + <span class="c-c">√(1−ᾱ<sub>t</sub>) · ε</span></div>
+    <div class="fnote"><span><span class="c-a">keep-fraction of the picture</span></span>
+      <span><span class="c-c">fill the rest with fresh gaussian noise ε</span></span>
+      <span>ᾱ goes 1 → 0 on a fixed schedule as t goes 0 → 1</span></div>
+    <div class="tablewrap"><table aria-label="Live values of three pixels under the noising formula">
+      <thead><tr><th>pixel</th><th>x₀ (clean)</th><th>ε (its noise)</th><th class="c-a">√ᾱ·x₀</th><th class="c-c">√(1−ᾱ)·ε</th><th>x_t (shown)</th></tr></thead>
+      <tbody>
+        <tr><td>bright ■</td><td id="tb0a"></td><td id="tb0b"></td><td id="tb0c" class="c-a"></td><td id="tb0d" class="c-c"></td><td id="tb0e"></td></tr>
+        <tr><td>mid ▪</td><td id="tb1a"></td><td id="tb1b"></td><td id="tb1c" class="c-a"></td><td id="tb1d" class="c-c"></td><td id="tb1e"></td></tr>
+        <tr><td>dark ·</td><td id="tb2a"></td><td id="tb2b"></td><td id="tb2c" class="c-a"></td><td id="tb2d" class="c-c"></td><td id="tb2e"></td></tr>
+      </tbody>
+    </table></div>
+    <p class="caption">The picture and the numbers are the <b>same event</b>: every pixel is a
+    weighted blend of its clean value and its own random ε — recomputed live from the slider
+    (values pushed past the −1…1 display range simply clamp on screen).
+    Nothing is lost gradually and mysteriously; it's one clean formula, applied to a million pixels
+    at once. The right panel shows why this matters: at t = 1 <b>all images end up in the same
+    known blob</b> — and a known destination can be walked backwards from.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div>
+  <div class="kicker"><span class="swatch" style="background:var(--grad)"></span>Chapter 3 · the way back</div>
+  <h2>Learn one arrow at every point: "which way is home?"</h2>
+  <p class="lead">The trained net from the warm-up ("guess the noise") is secretly a <b>vector field</b>:
+  at any point in image-space it points back toward the island. Generation = drop a random point,
+  follow the <b class="c-g">arrows</b> in <b>many small steps</b> — never one big jump.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Tap anywhere: drop a walker, it finds the island</h3><span class="credit">the learned field over image-space · trails drawn live</span></div>
+    <canvas id="vfCan" aria-label="A field of small green arrows all pointing toward a cyan crescent of data; tapping drops a particle that follows the arrows into the crescent leaving a trail" role="img" style="cursor:crosshair; touch-action:none"></canvas>
+    <div class="controls">
+      <button class="play" id="vfDrop" type="button">🎲 drop 3 random walkers</button>
+      <button class="play" id="vfClear" type="button">✕ clear trails</button>
+    </div>
+    <div class="readout" id="vfRead"></div>
+    <p class="caption">Every <b class="c-g">arrow</b> is the net's answer to "if an image sat here,
+    which way is clean?" — near the island the arrows are confident and short; far away they point
+    at the island as a whole. A walker takes ~200 <b>small</b> steps: early steps fix the rough
+    layout, late steps fix fine detail. One giant jump would land on the island's <i>average</i> —
+    a gray mush — which is why real samplers loop 20–1000 times.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch4">
+  <div class="chapnum" aria-hidden="true">4</div>
+  <div class="kicker"><span class="swatch" style="background:var(--attn)"></span>Chapter 4 · text steers the walk</div>
+  <h2>Guidance: exaggerate the difference the caption makes</h2>
+  <p class="lead">Train the net both <b>with</b> and <b>without</b> the caption. At each step, take the
+  difference between the two arrows — that difference is <b>pure "caption-ness"</b> — and turn it up:
+  <em class="m">arrow = plain + g · (captioned − plain)</em>.</p>
+  <div class="figure">
+    <div class="fighead"><h3>Two islands, one prompt, a guidance dial</h3><span class="credit">classifier-free guidance on a toy field · 7 fixed walkers</span></div>
+    <canvas id="cfgCan" aria-label="Two islands labeled cat and dog; seven walkers start from fixed points and their trails bend toward the prompted island more strongly as the guidance scale rises" role="img"></canvas>
+    <div class="controls">
+      <span class="ctl">prompt:
+        <label style="cursor:pointer"><input type="radio" name="cfgP" value="cat" checked> "a cat"</label>
+        <label style="cursor:pointer"><input type="radio" name="cfgP" value="dog"> "a dog"</label></span>
+      <span class="ctl">guidance g <input type="range" class="t-o" id="gS" min="0" max="3" step="0.1" value="1"><output id="gO">1.0</output></span>
+    </div>
+    <div class="readout" id="cfgRead"></div>
+    <p class="caption">At <b>g = 0</b> the caption is ignored — walkers split between islands by
+    luck. At <b>g = 1</b> they follow the captioned arrow. Crank g higher and the
+    <b class="c-o">steering</b> is exaggerated: everyone converges on the most caption-typical spot —
+    obedient, but same-y and over-saturated. That trade-off is the "guidance scale" knob in every
+    image app.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch5">
+  <div class="chapnum" aria-hidden="true">5</div>
+  <div class="kicker"><span class="swatch" style="background:var(--emb)"></span>Chapter 5 · making it practical</div>
+  <h2>Do the walk in a small latent space; video = one more axis</h2>
+  <p class="lead">Walking a million-pixel point 1000 times is brutal. So an autoencoder first
+  squeezes images into a small <b class="c-e">latent space</b> (~48× fewer numbers); diffusion walks
+  <b>there</b>, and a decoder paints the final pixels once at the end.</p>
+  <div class="figure">
+    <div class="fighead"><h3>The full pipeline of a modern image generator</h3><span class="credit">latent diffusion, e.g. Stable Diffusion</span></div>
+    <canvas id="pipeCan" aria-label="Pipeline diagram: a text prompt is encoded into an embedding that steers a denoising loop running on a small noisy latent; the clean latent is decoded into the final image; below, video is the same with frames stacked as one more axis" role="img"></canvas>
+    <p class="caption">Everything on this page happens inside the <b class="c-e">purple box</b> —
+    just in a compressed space. <b>Video</b> adds nothing new: stack the frames into one block
+    (time = one more axis) and denoise the whole block together, so frame 12 knows what frame 11
+    is doing. That's the whole distance from this toy page to Sora.</p>
+  </div>
+
+  <div class="bridge">
+    <p class="big">A space where every image is a point · an island of real pictures ·
+    a learned arrow at every point saying "this way home".<br>
+    <b>Generating an image = dropping a random point and following the arrows.</b></p>
+    <p style="margin-top:14px; color:var(--dim); font-size:14px">That's the series: nets (01) trained by
+    gradient descent (02–04) on cross-entropy or noise-guessing losses (09, 10), with attention
+    routing information (06–08) — one toolbox, many products.</p>
+  </div>
+
+  <div class="decoder">
+    <h3>Jargon decoder — different costumes, one idea</h3>
+    <div class="grid">
+      <div class="row"><b>Diffusion model</b> — the whole scheme: noise images forward on a schedule, train a net to step backward. Named after ink diffusing in water.</div>
+      <div class="row"><b>Denoising / ε-prediction</b> — the network's one trained job: look at x_t, output its guess of the noise ε inside it. Subtracting the guess = pointing toward clean.</div>
+      <div class="row"><b>Score / vector field</b> — chapter 3's arrows. Papers call it the score, ∇ log p(x): the direction of "more like real data". Same arrows, fancier name.</div>
+      <div class="row"><b>Noise schedule, ᾱ_t</b> — the fixed recipe for how much picture survives at each t (our √ᾱ keep-fraction). Cosine and linear are the common flavors.</div>
+      <div class="row"><b>Sampler / steps</b> — the loop that follows the arrows (DDPM, DDIM, Euler…). "Steps: 30" in your image app = 30 arrow-follows.</div>
+      <div class="row"><b>Guidance scale (CFG)</b> — chapter 4's g: how hard to exaggerate the caption's difference-arrow. Low = varied, high = obedient but same-y.</div>
+      <div class="row"><b>Latent diffusion</b> — run the walk in an autoencoder's compressed space instead of raw pixels. Cheaper, sharper; how Stable Diffusion got its name on your laptop.</div>
+      <div class="row"><b>CLIP-style conditioning</b> — how text gets in: a text encoder turns the caption into vectors the denoiser attends to (page 07's attention, reused).</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="recap">
+  <div class="kicker">Recap</div>
+  <h2>What you can now say out loud</h2>
+  <ul class="clean">
+    <li><b>Images are points</b>; real photos are a thin island in an astronomically large static-filled space. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
+    <li><b>Forward = one formula</b>: x_t = √ᾱ·x₀ + √(1−ᾱ)·ε — every image drowns into the same known blob. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
+    <li><b>The net learns the way back</b>: guess-the-noise training gives an arrow at every point; generation = many small steps along it. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
+    <li><b>Text steers</b> via the difference between captioned and plain arrows, scaled by g — variety vs obedience. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
+    <li><b>Practical systems walk in latent space</b>; video is the same walk with time as one more axis. (<a href="#ch5" style="color:var(--dim)">ch. 5</a>)</li>
+  </ul>
+  <h3 style="margin-top:26px">What this page left out &amp; where to go next</h3>
+  <p class="caption">Left for the papers: the probability math that makes "guess the noise" exactly
+  the right training target (ELBO / score matching), flow matching &amp; consistency models (the
+  fast modern samplers), and the U-Net / DiT architectures doing the guessing. Next: watch the
+  Welch Labs video this page is built on, then revisit <a href="02-gradient-descent.html" style="color:var(--grad)">page 02</a> —
+  training the denoiser is exactly that page's downhill walk, just with this page's loss.</p>
+  <div class="footer">
+    <span class="pill"><a href="index.html" style="color:var(--dim)">neural nets hub</a></span>
+    <span class="pill"><a href="09-cross-entropy.html" style="color:var(--dim)">← page 9</a> · series end</span>
+    <span class="pill">self-contained · works offline</span>
+    <p style="margin-top:10px">Neural nets path · page 10 of 10 · built 2026-08-18.</p>
+  </div>
+</section>
+
+</main>
+<script>
+'use strict';
+(function(){
+const TAU = Math.PI * 2;
+const COL = {act:'#5bc8f5', wt:'#ffc94d', grad:'#7ee0a3', cost:'#ff7fb2', emb:'#c39bff',
+  attn:'#ffa06e', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
+  text:'#e9edf6', dim:'#9aa7c4', faint:'#6b7896', ghost:'rgba(233,237,246,.5)'};
+const $ = id => document.getElementById(id);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const figs = [];
+function fig(id, aspect, drawFn, aspNarrow){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, aspNarrow, w:0, h:0};
+  o.draw = () => drawFn(o); figs.push(o); return o;
+}
+function sizeAll(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for(const o of figs){
+    const w = o.c.clientWidth || 300;
+    const asp = (o.aspNarrow && w < 640) ? o.aspNarrow : o.aspect;
+    const h = Math.max(120, Math.round(w * asp));
+    o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
+    o.c.style.height = h + 'px';
+    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+  }
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
+function text(ctx, s, x, y, color, size, align, bold){
+  ctx.fillStyle = color || COL.dim;
+  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
+  ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function arrow(ctx, x0, y0, x1, y1, color, width){
+  lineAt(ctx, x0, y0, x1, y1, color, width || 2);
+  const ang = Math.atan2(y1 - y0, x1 - x0), L = Math.min(9, 3 + (width || 2) * 2);
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - L * Math.cos(ang - 0.44), y1 - L * Math.sin(ang - 0.44));
+  ctx.lineTo(x1 - L * Math.cos(ang + 0.44), y1 - L * Math.sin(ang + 0.44));
+  ctx.closePath(); ctx.fill();
+}
+function rrect(ctx, x, y, w, h, r, fill, stroke, lw){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  if(fill){ ctx.fillStyle = fill; ctx.fill(); }
+  if(stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.2; ctx.stroke(); }
+}
+const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
+const anims = [];
+let lastT = null;
+function loop(ts){
+  if(lastT !== null){
+    const dt = Math.min(0.05, (ts - lastT) / 1000);
+    for(const a of anims) if(a.playing){ a.t += dt; if(a.step) a.step(dt); a.o.draw(); }
+  }
+  lastT = ts; requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- seeded randomness: every demo is deterministic & repeatable ---------- */
+function mulberry32(seed){
+  let a = seed >>> 0;
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function mkGauss(rnd){
+  return function(){
+    let u = rnd(); if(u < 1e-9) u = 1e-9;
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * rnd());
+  };
+}
+
+/* ---------- 16×16 sprites, values in [-1, 1] ---------- */
+const SPRITES = {
+  heart: [
+    '................',
+    '................',
+    '..####....####..',
+    '.#++###..######.',
+    '.#+#############',
+    '.###############',
+    '.###############',
+    '..#############.',
+    '...###########..',
+    '....#########...',
+    '.....#######....',
+    '......#####.....',
+    '.......###......',
+    '........#.......',
+    '................',
+    '................'],
+  smiley: [
+    '................',
+    '.....######.....',
+    '...##########...',
+    '..############..',
+    '.####++####++##.',
+    '.####..####..##.',
+    '.####..####..##.',
+    '.###############',
+    '.###############',
+    '.##.#########.#.',
+    '.###.#######.##.',
+    '..###.......##..',
+    '...###########..',
+    '....#########...',
+    '......#####.....',
+    '................'],
+  mushroom: [
+    '................',
+    '....########....',
+    '..############..',
+    '.###++####++###.',
+    '.###++####++###.',
+    '.##############.',
+    '.####++####+###.',
+    '.##############.',
+    '..############..',
+    '.....++++++.....',
+    '.....++++++.....',
+    '.....++++++.....',
+    '....++++++++....',
+    '....++++++++....',
+    '................',
+    '................']
+};
+const CHARV = {'.': -0.85, '+': 0.15, '#': 0.9};
+function spriteVals(name){
+  const rows = SPRITES[name], out = new Float32Array(256);
+  for(let r = 0; r < 16; r++) for(let c = 0; c < 16; c++) out[r * 16 + c] = CHARV[rows[r][c]];
+  return out;
+}
+function mkNoise(seed){
+  const g = mkGauss(mulberry32(seed)), out = new Float32Array(256);
+  for(let i = 0; i < 256; i++) out[i] = g();
+  return out;
+}
+const alphaBar = t => { const u = Math.max(0, Math.min(1, t)); const c = Math.cos(Math.PI / 2 * u); return c * c; };
+function drawPix(ctx, x0, y0, size, vals){
+  const cell = size / 16;
+  for(let r = 0; r < 16; r++) for(let c = 0; c < 16; c++){
+    let g = (vals[r * 16 + c] + 1) / 2; g = Math.max(0, Math.min(1, g));
+    ctx.fillStyle = 'rgb(' + (18 + 197 * g | 0) + ',' + (26 + 205 * g | 0) + ',' + (40 + 212 * g | 0) + ')';
+    ctx.fillRect(x0 + c * cell, y0 + r * cell, cell + 0.5, cell + 0.5);
+  }
+}
+function mixVals(x0, eps, t){
+  const a = Math.sqrt(alphaBar(t)), b = Math.sqrt(1 - alphaBar(t));
+  const out = new Float32Array(256);
+  for(let i = 0; i < 256; i++) out[i] = a * x0[i] + b * eps[i];
+  return out;
+}
+
+/* ================= HERO — reverse diffusion replay ================= */
+const heroNames = ['heart', 'smiley', 'mushroom'];
+let heroSeed = 7;
+let heroT = 0.42;
+let heroX0 = spriteVals(heroNames[heroSeed % 3]);
+let heroEps = mkNoise(heroSeed * 977 + 13);
+const heroFig = fig('heroCan', 0.42, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const pad = 14, narrow = o.w < 560;
+  const S = Math.min(o.h - 2 * pad - 18, o.w * (narrow ? 0.34 : 0.38));
+  const mx = pad, my = (o.h - S) / 2 - 6;
+  drawPix(ctx, mx, my, S, mixVals(heroX0, heroEps, heroT));
+  ctx.strokeStyle = COL.act; ctx.lineWidth = 1.5; ctx.strokeRect(mx, my, S, S);
+  text(ctx, 'now · t = ' + fmt(heroT, 2), mx + S / 2, my + S + 13, COL.text, 12, 'center', true);
+  // filmstrip of 5 stages on the right, vertically centered as a block
+  const gap = narrow ? 6 : 10;
+  const fx0 = mx + S + (narrow ? 14 : 26), fw = o.w - fx0 - pad;
+  const th = Math.min((fw - 4 * gap) / 5, S * 0.56);
+  const blockH = 18 + th + 14 + 36 + 16;   // header + thumb + t-label + arrow row + word row
+  const fy = Math.max(10, (o.h - blockH) / 2) + 18;
+  text(ctx, narrow ? 'the walk, in 5 stops:' : 'the same walk, replayed in 5 stops:', fx0, fy - 12, COL.dim, 11.5);
+  for(let k = 0; k < 5; k++){
+    const tt = 1 - k / 4, x = fx0 + k * (th + gap);
+    drawPix(ctx, x, fy, th, mixVals(heroX0, heroEps, tt));
+    const cur = Math.abs(tt - heroT) <= 0.125;
+    ctx.strokeStyle = cur ? COL.wt : COL.grid; ctx.lineWidth = cur ? 2 : 1;
+    ctx.strokeRect(x, fy, th, th);
+    text(ctx, 't=' + fmt(tt, narrow ? 1 : 2), x + th / 2, fy + th + 11, cur ? COL.wt : COL.faint, narrow ? 9.5 : 10.5, 'center', cur);
+  }
+  const stripW = 4 * gap + 5 * th;
+  const ay = fy + th + 36;
+  text(ctx, narrow ? 'the walk home' : 'the walk home · ~200 small steps', fx0 + stripW / 2, ay - 10, COL.grad, narrow ? 10 : 11, 'center');
+  arrow(ctx, fx0, ay, fx0 + stripW, ay, COL.grad, 2);
+  text(ctx, 'pure noise', fx0, ay + 12, COL.cost, narrow ? 10 : 11, 'left', true);
+  text(ctx, 'picture', fx0 + stripW, ay + 12, COL.act, narrow ? 10 : 11, 'right', true);
+  const ab = alphaBar(heroT);
+  $('hRead').innerHTML = 'seed <b>#' + heroSeed + '</b> → this noise condenses to the <b>' +
+    heroNames[heroSeed % 3] + '</b> · signal share right now: <b class="c-a">' + fmt(100 * ab, 0) +
+    '% picture</b> · <b class="c-c">' + fmt(100 * (1 - ab), 0) + '% noise</b> (ᾱ = ' + fmt(ab, 3) +
+    '; the formula’s weights are √ᾱ = ' + fmt(Math.sqrt(ab), 2) + ', √(1−ᾱ) = ' + fmt(Math.sqrt(1 - ab), 2) + ')';
+});
+const heroAnim = {o: heroFig, playing: false, t: 0, step(dt){
+  heroT = Math.max(0, heroT - dt * 0.28);
+  $('hT').value = heroT; $('hTO').value = fmt(heroT, 2);
+  if(heroT <= 0){ heroAnim.playing = false; $('hGen').textContent = '▶ generate (t: 1 → 0)'; }
+}};
+anims.push(heroAnim);
+$('hT').addEventListener('input', () => {
+  heroT = +$('hT').value; $('hTO').value = fmt(heroT, 2);
+  heroAnim.playing = false; $('hGen').textContent = '▶ generate (t: 1 → 0)'; heroFig.draw();
+});
+$('hGen').addEventListener('click', () => {
+  heroT = 1; $('hT').value = 1;
+  if(reduced){ heroT = 0; $('hT').value = 0; $('hTO').value = '0.00'; heroFig.draw(); return; }
+  heroAnim.playing = true; $('hGen').textContent = '⏳ condensing…';
+});
+$('hSeed').addEventListener('click', () => {
+  heroSeed++; heroX0 = spriteVals(heroNames[heroSeed % 3]); heroEps = mkNoise(heroSeed * 977 + 13);
+  heroT = 1; $('hT').value = 1; $('hTO').value = '1.00';
+  if(reduced){ heroFig.draw(); return; }
+  heroAnim.playing = true; $('hGen').textContent = '⏳ condensing…';
+});
+
+/* ================= WARM-UP — the training job ================= */
+const wuX0 = spriteVals('smiley');
+const wuEps = mkNoise(41);
+const wuNoisy = mixVals(wuX0, wuEps, 0.5);
+const wuGuess = new Float32Array(256);
+{ const g = mkGauss(mulberry32(97)); for(let i = 0; i < 256; i++) wuGuess[i] = 0.88 * wuEps[i] + 0.3 * g(); }
+fig('wuCan', 0.46, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  // compute the loss for real
+  let mse = 0; for(let i = 0; i < 256; i++){ const d = wuGuess[i] - wuEps[i]; mse += d * d; }
+  mse /= 256;
+  const narrow = o.w < 640;
+  if(!narrow){
+    const S = Math.min(o.h * 0.42, o.w * 0.15);
+    const y = o.h * 0.30 - S / 2;
+    const x1 = o.w * 0.04, xNet = o.w * 0.27, wNet = o.w * 0.15, x3 = o.w * 0.52, x4 = o.w * 0.78;
+    drawPix(ctx, x1, y, S, wuNoisy);
+    ctx.strokeStyle = COL.cost; ctx.lineWidth = 1.4; ctx.strokeRect(x1, y, S, S);
+    text(ctx, 'noisy input x_t', x1 + S / 2, y + S + 13, COL.text, 11.5, 'center', true);
+    arrow(ctx, x1 + S + 6, y + S / 2, xNet - 8, y + S / 2, COL.act, 2);
+    rrect(ctx, xNet, y - 8, wNet, S + 16, 10, 'rgba(255,201,77,.08)', COL.wt, 1.4);
+    text(ctx, 'network', xNet + wNet / 2, y + S / 2 - 16, COL.wt, 12.5, 'center', true);
+    text(ctx, 'millions of', xNet + wNet / 2, y + S / 2 + 2, COL.dim, 10.5, 'center');
+    text(ctx, 'knobs w', xNet + wNet / 2, y + S / 2 + 15, COL.wt, 10.5, 'center');
+    arrow(ctx, xNet + wNet + 8, y + S / 2, x3 - 8, y + S / 2, COL.act, 2);
+    drawPix(ctx, x3, y, S, wuGuess);
+    ctx.strokeStyle = COL.grad; ctx.lineWidth = 1.4; ctx.strokeRect(x3, y, S, S);
+    text(ctx, 'its guess ε̂', x3 + S / 2, y + S + 13, COL.grad, 11.5, 'center', true);
+    drawPix(ctx, x4, y, S, wuEps);
+    ctx.strokeStyle = COL.cost; ctx.lineWidth = 1.4; ctx.strokeRect(x4, y, S, S);
+    text(ctx, 'true noise ε', x4 + S / 2, y + S + 13, COL.cost, 11.5, 'center', true);
+    text(ctx, '⇄ compare', (x3 + S + x4) / 2, y + S / 2 - 10, COL.dim, 11, 'center');
+    const yL = o.h * 0.76;
+    text(ctx, 'loss = mean (ε̂ − ε)² = ' + fmt(mse, 3), o.w * 0.62, yL, COL.cost, 12.5, 'center', true);
+    text(ctx, '(computed live from the two right panels)', o.w * 0.62, yL + 16, COL.dim, 10.5, 'center');
+    ctx.strokeStyle = COL.grad; ctx.lineWidth = 1.6; ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(o.w * 0.62 - o.w * 0.13, yL);
+    ctx.lineTo(xNet + wNet / 2, yL);
+    ctx.lineTo(xNet + wNet / 2, y + S + 30);
+    ctx.stroke(); ctx.setLineDash([]);
+    arrow(ctx, xNet + wNet / 2, y + S + 38, xNet + wNet / 2, y + S + 24, COL.grad, 1.6);
+    text(ctx, 'nudge every knob downhill — page 02', xNet + wNet / 2, yL + 16, COL.grad, 11, 'center');
+  } else {
+    // stacked 2×2 layout for phones
+    const S = Math.min(o.w * 0.30, o.h * 0.30);
+    const xL = o.w * 0.07, xR = o.w * 0.62, wNet = o.w * 0.30;
+    const y1 = o.h * 0.06, y2 = o.h * 0.52;
+    drawPix(ctx, xL, y1, S, wuNoisy);
+    ctx.strokeStyle = COL.cost; ctx.lineWidth = 1.4; ctx.strokeRect(xL, y1, S, S);
+    text(ctx, 'noisy input x_t', xL + S / 2, y1 + S + 12, COL.text, 11, 'center', true);
+    arrow(ctx, xL + S + 6, y1 + S / 2, xR - 8, y1 + S / 2, COL.act, 2);
+    rrect(ctx, xR, y1, wNet, S, 10, 'rgba(255,201,77,.08)', COL.wt, 1.4);
+    text(ctx, 'network', xR + wNet / 2, y1 + S / 2 - 14, COL.wt, 12, 'center', true);
+    text(ctx, 'millions of', xR + wNet / 2, y1 + S / 2 + 2, COL.dim, 10, 'center');
+    text(ctx, 'knobs w', xR + wNet / 2, y1 + S / 2 + 15, COL.wt, 10, 'center');
+    // network → guess (down)
+    arrow(ctx, xR + wNet / 2, y1 + S + 6, xR + wNet / 2, y2 - 10, COL.act, 2);
+    const xG = xR + wNet / 2 - S / 2;
+    drawPix(ctx, xG, y2, S, wuGuess);
+    ctx.strokeStyle = COL.grad; ctx.lineWidth = 1.4; ctx.strokeRect(xG, y2, S, S);
+    text(ctx, 'its guess ε̂', xG + S / 2, y2 + S + 12, COL.grad, 11, 'center', true);
+    drawPix(ctx, xL, y2, S, wuEps);
+    ctx.strokeStyle = COL.cost; ctx.lineWidth = 1.4; ctx.strokeRect(xL, y2, S, S);
+    text(ctx, 'true noise ε', xL + S / 2, y2 + S + 12, COL.cost, 11, 'center', true);
+    text(ctx, '⇄', (xL + S + xG) / 2, y2 + S / 2, COL.dim, 13, 'center', true);
+    text(ctx, 'compare', (xL + S + xG) / 2, y2 + S / 2 + 15, COL.dim, 9.5, 'center');
+    text(ctx, 'loss = mean (ε̂ − ε)² = ' + fmt(mse, 3), o.w / 2, o.h * 0.93, COL.cost, 11.5, 'center', true);
+    text(ctx, '→ nudge every knob downhill (page 02)', o.w / 2, o.h * 0.93 + 15, COL.grad, 10.5, 'center');
+  }
+}, 0.98);
+
+/* ================= CH1 — 2-pixel universe ================= */
+const ch1Cloud = [];
+{
+  const rnd = mulberry32(303), g = mkGauss(mulberry32(304));
+  for(let i = 0; i < 130; i++){
+    const u = 0.06 + 0.88 * rnd();
+    const v = u + 0.09 * Math.sin(u * 6.5) + 0.03 * g();
+    ch1Cloud.push([u, Math.max(0.03, Math.min(0.97, v))]);
+  }
+}
+const ch1Static = [];
+{ const rnd = mulberry32(305); for(let i = 0; i < 90; i++) ch1Static.push([rnd(), rnd()]); }
+const pxFig = fig('pxCan', 0.72, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const p1 = +$('p1S').value, p2 = +$('p2S').value;
+  const S = Math.min(o.w * 0.34, o.h * 0.5);
+  const gap = S * 0.14, x0 = (o.w - 2 * S - gap) / 2, y0 = o.h * 0.42 - S / 2;
+  const gcol = v => { const g = Math.max(0, Math.min(1, v)); return 'rgb(' + (18 + 197 * g | 0) + ',' + (26 + 205 * g | 0) + ',' + (40 + 212 * g | 0) + ')'; };
+  ctx.fillStyle = gcol(p1); ctx.fillRect(x0, y0, S, S);
+  ctx.fillStyle = gcol(p2); ctx.fillRect(x0 + S + gap, y0, S, S);
+  ctx.strokeStyle = COL.axis; ctx.lineWidth = 1.2;
+  ctx.strokeRect(x0, y0, S, S); ctx.strokeRect(x0 + S + gap, y0, S, S);
+  text(ctx, 'pixel 1 = ' + fmt(p1, 2), x0 + S / 2, y0 + S + 15, COL.act, 12, 'center', true);
+  text(ctx, 'pixel 2 = ' + fmt(p2, 2), x0 + S + gap + S / 2, y0 + S + 15, COL.act, 12, 'center', true);
+  text(ctx, 'the entire "image"', o.w / 2, o.h * 0.09, COL.text, 12.5, 'center', true);
+  text(ctx, '2 pixels = 2 numbers — that\'s all it is', o.w / 2, o.h - 16, COL.dim, 11, 'center');
+});
+const spFig = fig('spCan', 0.72, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const pad = 34, L = pad, R = o.w - 12, T = 14, B = o.h - pad;
+  const X = u => L + u * (R - L), Y = v => B - v * (B - T);
+  lineAt(ctx, L, B, R, B, COL.axis, 1.2); lineAt(ctx, L, B, L, T, COL.axis, 1.2);
+  text(ctx, 'pixel 1 →', (L + R) / 2, B + 16, COL.dim, 11, 'center');
+  ctx.save(); ctx.translate(L - 18, (T + B) / 2); ctx.rotate(-Math.PI / 2);
+  text(ctx, 'pixel 2 →', 0, 0, COL.dim, 11, 'center'); ctx.restore();
+  for(const [u, v] of ch1Static) dot(ctx, X(u), Y(v), 1.6, 'rgba(255,127,178,.30)');
+  for(const [u, v] of ch1Cloud) dot(ctx, X(u), Y(v), 2.4, 'rgba(91,200,245,.55)');
+  const p1 = +$('p1S').value, p2 = +$('p2S').value;
+  lineAt(ctx, X(p1), B, X(p1), Y(p2), COL.faint, 1, [3, 4]);
+  lineAt(ctx, L, Y(p2), X(p1), Y(p2), COL.faint, 1, [3, 4]);
+  dot(ctx, X(p1), Y(p2), 6, COL.text);
+  ctx.strokeStyle = COL.act; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(X(p1), Y(p2), 9, 0, TAU); ctx.stroke();
+  const flip = p1 > 0.55;
+  text(ctx, 'your image', X(p1) + (flip ? -13 : 13), Y(p2) - 11, COL.text, 11, flip ? 'right' : 'left', true);
+  text(ctx, 'island of real images ↖', X(0.72), Y(0.14), COL.act, 11.5, 'center', true);
+  text(ctx, 'random static (most of the space)', L + 8, T + 10, COL.cost, 11, 'left');
+  // live: distance to island
+  let dmin = 1e9;
+  for(const [u, v] of ch1Cloud){ const d = Math.hypot(u - p1, v - p2); if(d < dmin) dmin = d; }
+  $('ch1Read').innerHTML = 'point = (<b>' + fmt(p1, 2) + '</b>, <b>' + fmt(p2, 2) + '</b>) · distance to the island ≈ <b>' +
+    fmt(dmin, 2) + '</b> → ' + (dmin < 0.07 ? 'on the island — <b class="c-a">looks like a real image</b>'
+    : dmin < 0.2 ? 'near the shore — plausible but a bit off' : 'deep in static country — <b class="c-c">no real photo lives here</b>');
+});
+function ch1FromEvent(e){
+  const r = spFig.c.getBoundingClientRect();
+  const pad = 34, L = pad, R = spFig.w - 12, T = 14, B = spFig.h - pad;
+  const u = Math.max(0, Math.min(1, (e.clientX - r.left - L) / (R - L)));
+  const v = Math.max(0, Math.min(1, (B - (e.clientY - r.top)) / (B - T)));
+  $('p1S').value = u; $('p2S').value = v;
+  $('p1O').value = fmt(u, 2); $('p2O').value = fmt(v, 2);
+  pxFig.draw(); spFig.draw();
+}
+let ch1Drag = false;
+spFig.c.addEventListener('pointerdown', e => { ch1Drag = true; spFig.c.setPointerCapture(e.pointerId); ch1FromEvent(e); });
+spFig.c.addEventListener('pointermove', e => { if(ch1Drag) ch1FromEvent(e); });
+spFig.c.addEventListener('pointerup', () => { ch1Drag = false; });
+for(const id of ['p1S', 'p2S']) $(id).addEventListener('input', () => {
+  $('p1O').value = fmt(+$('p1S').value, 2); $('p2O').value = fmt(+$('p2S').value, 2);
+  pxFig.draw(); spFig.draw();
+});
+
+/* ================= shared toy data-cloud (ch2 + ch3): a crescent ================= */
+const CRESCENT = [];
+for(let k = 0; k < 12; k++){
+  const th = (-160 + k * (140 / 11)) * Math.PI / 180;   // -160° … -20°
+  CRESCENT.push([0.75 * Math.cos(th), 0.12 + 0.62 * Math.sin(th)]);
+}
+const SIG = 0.13;
+function denoiseDir(x, y, centers){
+  let dm = 1e9;
+  for(const c of centers){ const d2 = (x - c[0]) * (x - c[0]) + (y - c[1]) * (y - c[1]); if(d2 < dm) dm = d2; }
+  let sw = 0, sx = 0, sy = 0;
+  const s2 = 2 * SIG * SIG;
+  for(const c of centers){
+    const d2 = (x - c[0]) * (x - c[0]) + (y - c[1]) * (y - c[1]);
+    const w = Math.exp(-(d2 - dm) / s2);
+    sw += w; sx += w * c[0]; sy += w * c[1];
+  }
+  return [sx / sw - x, sy / sw - y];
+}
+// sample points on the crescent (seeded) — used by ch2 cloud and ch3 backdrop
+function sampleCloud(centers, n, seed, sigma){
+  const rnd = mulberry32(seed), g = mkGauss(mulberry32(seed + 1)), out = [];
+  for(let i = 0; i < n; i++){
+    const c = centers[Math.floor(rnd() * centers.length)];
+    out.push([c[0] + sigma * g(), c[1] + sigma * g()]);
+  }
+  return out;
+}
+
+/* ================= CH2 — forward noising, two views ================= */
+const fwX0 = spriteVals('heart');
+const fwEps = mkNoise(11);
+const fwPix = [ // three tracked pixels: bright, mid, dark
+  fwX0.findIndex(v => v > 0.5),
+  fwX0.findIndex(v => v > 0 && v < 0.5),
+  0];
+const fwCloud0 = sampleCloud(CRESCENT, 90, 500, 0.09);
+const fwCloudEps = [];
+{ const g = mkGauss(mulberry32(502)); for(let i = 0; i < 90; i++) fwCloudEps.push([g(), g()]); }
+const fwImgFig = fig('fwImgCan', 0.72, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const t = +$('fT').value;
+  const S = Math.min(o.w * 0.62, o.h - 66);
+  const x0 = (o.w - S) / 2, y0 = 8;
+  drawPix(ctx, x0, y0, S, mixVals(fwX0, fwEps, t));
+  ctx.strokeStyle = COL.axis; ctx.lineWidth = 1.2; ctx.strokeRect(x0, y0, S, S);
+  const ab = alphaBar(t);
+  text(ctx, 'one image drowning · t = ' + fmt(t, 2), o.w / 2, y0 + S + 14, COL.text, 12, 'center', true);
+  // signal-share bar (splits at ᾱ, so the two halves sum to 100%)
+  const bw = S, bx = x0, by = y0 + S + 24, bh = 8;
+  ctx.fillStyle = 'rgba(91,200,245,.6)'; ctx.fillRect(bx, by, bw * ab, bh);
+  ctx.fillStyle = 'rgba(255,127,178,.55)'; ctx.fillRect(bx + bw * ab, by, bw * (1 - ab), bh);
+  text(ctx, 'picture ' + fmt(100 * ab, 0) + '%', bx, by + 18, COL.act, 10.5, 'left');
+  text(ctx, 'noise ' + fmt(100 * (1 - ab), 0) + '%', bx + bw, by + 18, COL.cost, 10.5, 'right');
+});
+const fwCloudFig = fig('fwCloudCan', 0.72, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const t = +$('fT').value, ab = alphaBar(t);
+  const sc = Math.min(o.w, o.h) / 5.2, cx = o.w / 2, cy = o.h / 2;
+  const X = x => cx + x * sc, Y = y => cy - y * sc;
+  // target blob outline: N(0,1), 2σ circle
+  ctx.strokeStyle = 'rgba(255,127,178,.4)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 5]);
+  ctx.beginPath(); ctx.arc(cx, cy, 2 * sc, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  text(ctx, 'the pure-noise blob (t = 1)', cx, cy - 2 * sc + 13, COL.cost, 10.5, 'center');
+  // ghost of the clean island
+  for(const [x, y] of fwCloud0) dot(ctx, X(x), Y(y), 1.6, 'rgba(91,200,245,.16)');
+  // live noised points
+  const a = Math.sqrt(ab), b = Math.sqrt(1 - ab);
+  const mixc = Math.round(255 * t);
+  for(let i = 0; i < fwCloud0.length; i++){
+    const x = a * fwCloud0[i][0] + b * fwCloudEps[i][0];
+    const y = a * fwCloud0[i][1] + b * fwCloudEps[i][1];
+    dot(ctx, X(x), Y(y), 2.4, t < 0.5 ? 'rgba(91,200,245,.7)' : 'rgba(255,127,178,.65)');
+  }
+  void mixc;
+  text(ctx, 'every dot = one whole image', 10, 14, COL.dim, 11);
+  text(ctx, 'island → blob as t → 1', o.w / 2, o.h - 12, COL.text, 11.5, 'center', true);
+});
+function fwTable(){
+  const t = +$('fT').value, a = Math.sqrt(alphaBar(t)), b = Math.sqrt(1 - alphaBar(t));
+  fwPix.forEach((idx, r) => {
+    const x0 = fwX0[idx], e = fwEps[idx];
+    $('tb' + r + 'a').textContent = fmt(x0, 2);
+    $('tb' + r + 'b').textContent = fmt(e, 2);
+    $('tb' + r + 'c').textContent = fmt(a * x0, 2);
+    $('tb' + r + 'd').textContent = fmt(b * e, 2);
+    $('tb' + r + 'e').textContent = fmt(a * x0 + b * e, 2);
+  });
+}
+$('fT').addEventListener('input', () => {
+  $('fTO').value = fmt(+$('fT').value, 2);
+  fwImgFig.draw(); fwCloudFig.draw(); fwTable();
+});
+fwTable();
+
+/* ================= CH3 — the vector field & walkers ================= */
+const vfTrails = [];   // each: {pts:[[x,y],...], done}
+let vfSeedCounter = 900;
+const vfBackdrop = sampleCloud(CRESCENT, 80, 700, 0.09);
+const VF = {xr: 1.55, yr: 0}; // world half-extents (yr set from aspect at draw)
+function vfWorld(o){
+  const sc = o.w / (2 * VF.xr);
+  return {sc, X: x => o.w / 2 + x * sc, Y: y => o.h / 2 - y * sc,
+    ux: px => (px - o.w / 2) / sc, uy: py => -(py - o.h / 2) / sc};
+}
+function simulateTrail(x, y, seed){
+  const g = mkGauss(mulberry32(seed));
+  const pts = [[x, y]];
+  for(let s = 0; s < 200; s++){
+    const d = denoiseDir(x, y, CRESCENT);
+    x += 0.055 * d[0] + 0.004 * g();
+    y += 0.055 * d[1] + 0.004 * g();
+    pts.push([x, y]);
+    if(Math.hypot(d[0], d[1]) < 0.012) break;   // condensed — stop
+  }
+  return {pts, live: 0, done: true};
+}
+// static default: three finished walkers so the figure teaches before any touch
+vfTrails.push(simulateTrail(-1.3, 0.75, 901));
+vfTrails.push(simulateTrail(0.1, 0.9, 902));
+vfTrails.push(simulateTrail(1.35, -0.5, 903));
+const vfFig = fig('vfCan', 0.6, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const {X, Y, sc} = vfWorld(o);
+  const yr = o.h / (2 * sc);
+  // data cloud
+  for(const [x, y] of vfBackdrop) dot(ctx, X(x), Y(y), 2.2, 'rgba(91,200,245,.5)');
+  text(ctx, 'the island (real images)', X(-0.42), Y(-0.85), COL.act, 11.5, 'center', true);
+  // vector field arrows on a grid
+  const nx = 15, ny = 10;
+  for(let i = 0; i < nx; i++) for(let j = 0; j < ny; j++){
+    const x = -VF.xr + (i + 0.5) * (2 * VF.xr / nx);
+    const y = -yr + (j + 0.5) * (2 * yr / ny);
+    const d = denoiseDir(x, y, CRESCENT);
+    const m = Math.hypot(d[0], d[1]);
+    if(m < 0.02) continue;
+    const L = Math.min(0.13, 0.35 * m);
+    arrow(ctx, X(x), Y(y), X(x + d[0] / m * L), Y(y + d[1] / m * L), 'rgba(126,224,163,.5)', 1.2);
+  }
+  // trails
+  for(const tr of vfTrails){
+    const n = tr.done ? tr.pts.length : Math.max(2, tr.live);
+    ctx.strokeStyle = 'rgba(126,224,163,.9)'; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(X(tr.pts[0][0]), Y(tr.pts[0][1]));
+    for(let k = 1; k < n; k++) ctx.lineTo(X(tr.pts[k][0]), Y(tr.pts[k][1]));
+    ctx.stroke();
+    dot(ctx, X(tr.pts[0][0]), Y(tr.pts[0][1]), 4, COL.cost);
+    const last = tr.pts[n - 1];
+    dot(ctx, X(last[0]), Y(last[1]), 4.5, tr.done || n === tr.pts.length ? COL.act : COL.text);
+  }
+  text(ctx, 'tap anywhere to drop a walker', o.w - 10, 14, COL.dim, 11, 'right');
+});
+const vfAnim = {o: vfFig, playing: false, t: 0, step(){
+  let busy = false;
+  for(const tr of vfTrails) if(!tr.done){
+    tr.live += 4;
+    if(tr.live >= tr.pts.length){ tr.done = true; } else busy = true;
+  }
+  if(!busy) vfAnim.playing = false;
+}};
+anims.push(vfAnim);
+function vfAdd(x, y){
+  const tr = simulateTrail(x, y, ++vfSeedCounter);
+  if(!reduced){ tr.done = false; tr.live = 2; }
+  vfTrails.push(tr);
+  if(vfTrails.length > 9) vfTrails.shift();
+  if(!reduced) vfAnim.playing = true;
+  vfFig.draw(); vfRead();
+}
+function vfRead(){
+  $('vfRead').innerHTML = '<b class="c-c">●</b> start (random static) → <b class="c-a">●</b> arrival (a new image) · walkers so far: <b>' + vfTrails.length +
+    '</b> · each step: x ← x + 0.055 · (arrow) + a whisper of noise, ~200 times · all seeded — reload and you get the same trails';
+}
+vfRead();
+vfFig.c.addEventListener('pointerdown', e => {
+  const r = vfFig.c.getBoundingClientRect();
+  const {ux, uy} = vfWorld(vfFig);
+  vfAdd(ux(e.clientX - r.left), uy(e.clientY - r.top));
+});
+$('vfDrop').addEventListener('click', () => {
+  const rnd = mulberry32(++vfSeedCounter * 7 + 1);
+  for(let k = 0; k < 3; k++){
+    const yr = vfFig.h / (2 * (vfFig.w / (2 * VF.xr)));
+    vfAdd(-VF.xr + 2 * VF.xr * rnd(), -yr + 2 * yr * rnd());
+  }
+});
+$('vfClear').addEventListener('click', () => { vfTrails.length = 0; vfFig.draw(); vfRead(); });
+
+/* ================= CH4 — classifier-free guidance ================= */
+const CAT_C = [], DOG_C = [];
+{
+  const g = mkGauss(mulberry32(801));
+  for(let k = 0; k < 8; k++){
+    CAT_C.push([-0.72 + 0.2 * g(), -0.02 + 0.17 * g()]);
+    DOG_C.push([0.74 + 0.2 * g(), 0.06 + 0.17 * g()]);
+  }
+}
+const ALL_C = CAT_C.concat(DOG_C);
+const catPts = sampleCloud(CAT_C, 34, 810, 0.08);
+const dogPts = sampleCloud(DOG_C, 34, 812, 0.08);
+const cfgStarts = [[-1.55, 0.55], [-0.5, 0.9], [-0.05, 0.95], [1.55, 0.5],
+                   [-1.5, -0.8], [0.05, -0.95], [1.5, -0.85]];
+function guidedDir(x, y, cond, g){
+  const du = denoiseDir(x, y, ALL_C);
+  const dc = denoiseDir(x, y, cond);
+  return [du[0] + g * (dc[0] - du[0]), du[1] + g * (dc[1] - du[1])];
+}
+function cfgTrails(){
+  const g = +$('gS').value;
+  const cond = document.querySelector('input[name=cfgP]:checked').value === 'cat' ? CAT_C : DOG_C;
+  return cfgStarts.map((s, i) => {
+    const gg = mkGauss(mulberry32(820 + i));
+    let x = s[0], y = s[1];
+    const pts = [[x, y]];
+    for(let k = 0; k < 170; k++){
+      const d = guidedDir(x, y, cond, g);
+      x += 0.05 * d[0] + 0.005 * gg();
+      y += 0.05 * d[1] + 0.005 * gg();
+      pts.push([x, y]);
+    }
+    return pts;
+  });
+}
+const cfgFig = fig('cfgCan', 0.62, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const xr = 1.85, sc = o.w / (2 * xr);
+  const X = x => o.w / 2 + x * sc, Y = y => o.h / 2 - y * sc;
+  const yr = o.h / (2 * sc);
+  const g = +$('gS').value;
+  const prompt = document.querySelector('input[name=cfgP]:checked').value;
+  const cond = prompt === 'cat' ? CAT_C : DOG_C;
+  // guided field (faint)
+  const nx = 14, ny = 9;
+  for(let i = 0; i < nx; i++) for(let j = 0; j < ny; j++){
+    const x = -xr + (i + 0.5) * (2 * xr / nx), y = -yr + (j + 0.5) * (2 * yr / ny);
+    const d = guidedDir(x, y, cond, g);
+    const m = Math.hypot(d[0], d[1]);
+    if(m < 0.02) continue;
+    const L = Math.min(0.13, 0.3 * m);
+    arrow(ctx, X(x), Y(y), X(x + d[0] / m * L), Y(y + d[1] / m * L), 'rgba(255,160,110,.35)', 1.1);
+  }
+  // clouds
+  for(const [x, y] of catPts) dot(ctx, X(x), Y(y), 2.4, 'rgba(91,200,245,.65)');
+  for(const [x, y] of dogPts){
+    ctx.strokeStyle = 'rgba(91,200,245,.55)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(X(x), Y(y), 2.6, 0, TAU); ctx.stroke();
+  }
+  text(ctx, '“cat” island ●', X(-0.72), Y(-0.42), COL.act, 12, 'center', true);
+  text(ctx, '“dog” island ○', X(0.74), Y(-0.38), COL.act, 12, 'center', true);
+  // trails
+  const trails = cfgTrails();
+  const ends = [];
+  for(const pts of trails){
+    ctx.strokeStyle = 'rgba(126,224,163,.85)'; ctx.lineWidth = 1.7;
+    ctx.beginPath(); ctx.moveTo(X(pts[0][0]), Y(pts[0][1]));
+    for(let k = 1; k < pts.length; k++) ctx.lineTo(X(pts[k][0]), Y(pts[k][1]));
+    ctx.stroke();
+    dot(ctx, X(pts[0][0]), Y(pts[0][1]), 3.6, COL.cost);
+    const e = pts[pts.length - 1]; ends.push(e);
+    dot(ctx, X(e[0]), Y(e[1]), 4.5, COL.attn);
+  }
+  text(ctx, 'prompt: “a ' + prompt + '” · g = ' + fmt(g, 1), o.w - 10, 14, COL.attn, 11.5, 'right', true);
+  // live stats: obedience + variety
+  const cm = [prompt === 'cat' ? -0.72 : 0.74, prompt === 'cat' ? -0.02 : 0.06];
+  const om = [prompt === 'cat' ? 0.74 : -0.72, prompt === 'cat' ? 0.06 : -0.02];
+  let onPrompt = 0;
+  for(const e of ends){
+    if(Math.hypot(e[0] - cm[0], e[1] - cm[1]) < Math.hypot(e[0] - om[0], e[1] - om[1])) onPrompt++;
+  }
+  let spread = 0, np = 0;
+  for(let i = 0; i < ends.length; i++) for(let j = i + 1; j < ends.length; j++){
+    spread += Math.hypot(ends[i][0] - ends[j][0], ends[i][1] - ends[j][1]); np++;
+  }
+  spread /= np;
+  $('cfgRead').innerHTML = '<b class="c-c">●</b> start → <b class="c-o">●</b> arrival · walkers landing on the prompted island: <b>' + onPrompt + ' / 7</b> · variety (avg distance between arrivals): <b>' +
+    fmt(spread, 2) + '</b> — watch it shrink as g grows: obedient, but same-y';
+});
+$('gS').addEventListener('input', () => { $('gO').value = fmt(+$('gS').value, 1); cfgFig.draw(); });
+for(const el of document.querySelectorAll('input[name=cfgP]')) el.addEventListener('change', () => cfgFig.draw());
+
+/* ================= CH5 — pipeline ================= */
+const pipeNoise = mkNoise(55);
+const pipeClean = spriteVals('mushroom');
+fig('pipeCan', 0.52, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  if(o.w < 640){ pipeNarrow(o); return; }
+  const yMid = o.h * 0.34;
+  const bh = o.h * 0.3;
+  const S = Math.min(bh * 0.86, o.w * 0.1);
+  // --- text branch (top-left) ---
+  const tx = o.w * 0.03, ty = o.h * 0.05, tw = o.w * 0.2, th = o.h * 0.14;
+  rrect(ctx, tx, ty, tw, th, 8, 'rgba(255,160,110,.08)', COL.attn, 1.2);
+  text(ctx, '“a mushroom”', tx + tw / 2, ty + th / 2 - 6, COL.attn, 11.5, 'center', true);
+  text(ctx, 'the prompt', tx + tw / 2, ty + th / 2 + 9, COL.dim, 9.5, 'center');
+  const ex = tx + tw + o.w * 0.035, ew = o.w * 0.14;
+  arrow(ctx, tx + tw + 4, ty + th / 2, ex - 4, ty + th / 2, COL.attn, 1.6);
+  rrect(ctx, ex, ty, ew, th, 8, 'rgba(195,155,255,.08)', COL.emb, 1.2);
+  text(ctx, 'text encoder', ex + ew / 2, ty + th / 2 - 6, COL.emb, 10.5, 'center', true);
+  text(ctx, '→ meaning vectors', ex + ew / 2, ty + th / 2 + 9, COL.dim, 9.5, 'center');
+  // --- main latent branch ---
+  const nx = o.w * 0.03, ny = yMid;
+  drawPix(ctx, nx, ny, S, pipeNoise);
+  ctx.strokeStyle = COL.cost; ctx.lineWidth = 1.3; ctx.strokeRect(nx, ny, S, S);
+  text(ctx, 'random latent', nx + S / 2, ny + S + 12, COL.cost, 10.5, 'center', true);
+  text(ctx, '(small! e.g. 64×64)', nx + S / 2, ny + S + 25, COL.dim, 9.5, 'center');
+  // denoise loop box
+  const dx = nx + S + o.w * 0.05, dw = o.w * 0.26, dh = bh + 14, dy = ny - 7;
+  arrow(ctx, nx + S + 4, ny + S / 2, dx - 4, ny + S / 2, COL.cost, 1.8);
+  rrect(ctx, dx, dy, dw, dh, 10, 'rgba(126,224,163,.07)', COL.grad, 1.4);
+  text(ctx, 'denoising walk', dx + dw / 2, dy + 16, COL.grad, 12, 'center', true);
+  text(ctx, 'chapter 3, ×30 steps', dx + dw / 2, dy + 31, COL.dim, 10, 'center');
+  // loop arrow
+  ctx.strokeStyle = COL.grad; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(dx + dw / 2, dy + dh * 0.62, dh * 0.2, -0.4 * Math.PI, 1.1 * Math.PI); ctx.stroke();
+  const la = 1.1 * Math.PI, lr = dh * 0.2;
+  arrow(ctx, dx + dw / 2 + lr * Math.cos(la + 0.18), dy + dh * 0.62 + lr * Math.sin(la + 0.18),
+        dx + dw / 2 + lr * Math.cos(la), dy + dh * 0.62 + lr * Math.sin(la), COL.grad, 1.5);
+  // conditioning arrow from text encoder down into loop
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = COL.attn; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(ex + ew / 2, ty + th); ctx.lineTo(dx + dw / 2, dy - 6); ctx.stroke();
+  ctx.setLineDash([]);
+  arrow(ctx, dx + dw / 2, dy - 14, dx + dw / 2, dy - 2, COL.attn, 1.5);
+  text(ctx, 'steers every step (ch. 4)', (ex + ew / 2 + dx + dw / 2) / 2 + 10, (ty + th + dy) / 2 - 2, COL.attn, 10, 'left');
+  // clean latent
+  const cx2 = dx + dw + o.w * 0.05;
+  arrow(ctx, dx + dw + 4, ny + S / 2, cx2 - 4, ny + S / 2, COL.grad, 1.8);
+  drawPix(ctx, cx2, ny, S, mixVals(pipeClean, pipeNoise, 0.22));
+  ctx.strokeStyle = COL.emb; ctx.lineWidth = 1.3; ctx.strokeRect(cx2, ny, S, S);
+  text(ctx, 'clean latent', cx2 + S / 2, ny + S + 12, COL.emb, 10.5, 'center', true);
+  // decoder + final image
+  const dex = cx2 + S + o.w * 0.045, dew = o.w * 0.12;
+  arrow(ctx, cx2 + S + 4, ny + S / 2, dex - 4, ny + S / 2, COL.emb, 1.8);
+  rrect(ctx, dex, ny + S / 2 - bh * 0.3, dew, bh * 0.6, 8, 'rgba(195,155,255,.08)', COL.emb, 1.2);
+  text(ctx, 'decoder', dex + dew / 2, ny + S / 2, COL.emb, 10.5, 'center', true);
+  const ix = dex + dew + o.w * 0.035;
+  const IS = S * 1.25;
+  arrow(ctx, dex + dew + 4, ny + S / 2, ix - 4, ny + S / 2, COL.act, 1.8);
+  drawPix(ctx, ix, ny + S / 2 - IS / 2, IS, pipeClean);
+  ctx.strokeStyle = COL.act; ctx.lineWidth = 1.5; ctx.strokeRect(ix, ny + S / 2 - IS / 2, IS, IS);
+  text(ctx, 'final image', ix + IS / 2, ny + S / 2 + IS / 2 + 12, COL.act, 10.5, 'center', true);
+  text(ctx, '(big, e.g. 1024×1024)', ix + IS / 2, ny + S / 2 + IS / 2 + 25, COL.dim, 9.5, 'center');
+  // --- video strip (bottom) ---
+  const vy = o.h * 0.8, vs = o.h * 0.13;
+  text(ctx, 'video = same trick, one more axis:', o.w * 0.03, vy + vs / 2, COL.text, 11.5, 'left', true);
+  const v0 = o.w * 0.36;
+  for(let k = 0; k < 6; k++){
+    const x = v0 + k * (vs * 0.62);
+    ctx.fillStyle = 'rgba(91,200,245,' + (0.10 + 0.05 * k) + ')';
+    ctx.strokeStyle = COL.act; ctx.lineWidth = 1;
+    ctx.fillRect(x, vy - k * 2.5, vs, vs); ctx.strokeRect(x, vy - k * 2.5, vs, vs);
+  }
+  text(ctx, 'frames stacked = one block', v0 + 3 * vs, vy + vs + 12, COL.dim, 10, 'left');
+  arrow(ctx, v0 + 6 * vs * 0.62 + vs + 10, vy + vs / 2, v0 + 6 * vs * 0.62 + vs + 60, vy + vs / 2, COL.grad, 1.6);
+  text(ctx, 'denoise the whole block together → frames agree', v0 + 6 * vs * 0.62 + vs + 68, vy + vs / 2, COL.grad, 10.5, 'left');
+}, 1.42);
+function pipeNarrow(o){
+  const {ctx} = o;
+  // row 1: prompt → text encoder
+  const bh1 = o.h * 0.10, y1 = o.h * 0.02;
+  rrect(ctx, o.w * 0.05, y1, o.w * 0.40, bh1, 8, 'rgba(255,160,110,.08)', COL.attn, 1.2);
+  text(ctx, '“a mushroom”', o.w * 0.25, y1 + bh1 / 2 - 6, COL.attn, 11, 'center', true);
+  text(ctx, 'the prompt', o.w * 0.25, y1 + bh1 / 2 + 8, COL.dim, 9, 'center');
+  arrow(ctx, o.w * 0.46, y1 + bh1 / 2, o.w * 0.54, y1 + bh1 / 2, COL.attn, 1.5);
+  rrect(ctx, o.w * 0.55, y1, o.w * 0.40, bh1, 8, 'rgba(195,155,255,.08)', COL.emb, 1.2);
+  text(ctx, 'text encoder', o.w * 0.75, y1 + bh1 / 2 - 6, COL.emb, 10.5, 'center', true);
+  text(ctx, '→ meaning vectors', o.w * 0.75, y1 + bh1 / 2 + 8, COL.dim, 9, 'center');
+  // row 2: random latent → denoising walk → clean latent
+  const y2t = o.h * 0.22, y2b = o.h * 0.42;
+  const S2 = Math.min(o.w * 0.20, y2b - y2t);
+  const yc2 = (y2t + y2b) / 2;
+  drawPix(ctx, o.w * 0.04, yc2 - S2 / 2, S2, pipeNoise);
+  ctx.strokeStyle = COL.cost; ctx.lineWidth = 1.2; ctx.strokeRect(o.w * 0.04, yc2 - S2 / 2, S2, S2);
+  text(ctx, 'random latent', o.w * 0.04 + S2 / 2, yc2 + S2 / 2 + 11, COL.cost, 9.5, 'center', true);
+  arrow(ctx, o.w * 0.04 + S2 + 4, yc2, o.w * 0.33, yc2, COL.cost, 1.6);
+  rrect(ctx, o.w * 0.34, y2t, o.w * 0.30, y2b - y2t, 10, 'rgba(126,224,163,.07)', COL.grad, 1.4);
+  text(ctx, 'denoising', o.w * 0.49, yc2 - 14, COL.grad, 11, 'center', true);
+  text(ctx, 'walk', o.w * 0.49, yc2, COL.grad, 11, 'center', true);
+  text(ctx, 'ch. 3 · ×30', o.w * 0.49, yc2 + 15, COL.dim, 9, 'center');
+  arrow(ctx, o.w * 0.65, yc2, o.w * 0.73, yc2, COL.grad, 1.6);
+  drawPix(ctx, o.w * 0.74, yc2 - S2 / 2, S2, mixVals(pipeClean, pipeNoise, 0.22));
+  ctx.strokeStyle = COL.emb; ctx.lineWidth = 1.2; ctx.strokeRect(o.w * 0.74, yc2 - S2 / 2, S2, S2);
+  text(ctx, 'clean latent', o.w * 0.74 + S2 / 2, yc2 + S2 / 2 + 11, COL.emb, 9.5, 'center', true);
+  // conditioning: encoder down into the walk box
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = COL.attn; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(o.w * 0.75, y1 + bh1); ctx.lineTo(o.w * 0.49, y2t - 6); ctx.stroke();
+  ctx.setLineDash([]);
+  arrow(ctx, o.w * 0.49, y2t - 14, o.w * 0.49, y2t - 2, COL.attn, 1.4);
+  text(ctx, 'steers every step (ch. 4)', o.w * 0.36, (y1 + bh1 + y2t) / 2 - 2, COL.attn, 9.5, 'center');
+  // row 3: clean latent ↓ decoder → final image
+  const y3t = o.h * 0.55, bh3 = o.h * 0.09;
+  arrow(ctx, o.w * 0.74 + S2 / 2, yc2 + S2 / 2 + 18, o.w * 0.74 + S2 / 2, y3t - 4, COL.emb, 1.6);
+  rrect(ctx, o.w * 0.66, y3t, o.w * 0.30, bh3, 8, 'rgba(195,155,255,.08)', COL.emb, 1.2);
+  text(ctx, 'decoder', o.w * 0.81, y3t + bh3 / 2, COL.emb, 10.5, 'center', true);
+  const S3 = o.w * 0.28, yc3 = y3t + bh3 / 2;
+  arrow(ctx, o.w * 0.65, yc3, o.w * 0.20 + S3 + 6, yc3, COL.act, 1.6);
+  drawPix(ctx, o.w * 0.18, yc3 - S3 / 2, S3, pipeClean);
+  ctx.strokeStyle = COL.act; ctx.lineWidth = 1.4; ctx.strokeRect(o.w * 0.18, yc3 - S3 / 2, S3, S3);
+  text(ctx, 'final image (big)', o.w * 0.18 + S3 / 2, yc3 + S3 / 2 + 12, COL.act, 10, 'center', true);
+  // row 4: video strip
+  const vy = o.h * 0.86, vs = o.h * 0.07;
+  text(ctx, 'video = same trick, one more axis:', o.w * 0.05, o.h * 0.80, COL.text, 10.5, 'left', true);
+  const v0 = o.w * 0.16;
+  for(let k = 0; k < 6; k++){
+    const x = v0 + k * (vs * 0.62);
+    ctx.fillStyle = 'rgba(91,200,245,' + (0.10 + 0.05 * k) + ')';
+    ctx.strokeStyle = COL.act; ctx.lineWidth = 1;
+    ctx.fillRect(x, vy - k * 2, vs, vs); ctx.strokeRect(x, vy - k * 2, vs, vs);
+  }
+  text(ctx, '= one block', v0 + vs * 0.62 * 5 + vs + 8, vy + vs / 2 - 5, COL.dim, 9.5, 'left');
+  text(ctx, 'denoise the whole block together → frames agree', o.w / 2, o.h * 0.975, COL.grad, 10, 'center');
+}
+
+sizeAll();
+})();
+</script>
+</body>
+</html>
