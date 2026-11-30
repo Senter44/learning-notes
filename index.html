@@ -4,103 +4,248 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What I'm interested in — Thanasorn Techasen</title>
-<meta name="description" content="Visual, interactive learning notes by Thanasorn Techasen: software engineering, neural nets, quantum computing, electronics, EM waves and more.">
+<meta name="description" content="A map of what Thanasorn Techasen is interested in: software engineering, neural nets, information theory, quantum computing, electronics, EM waves and math — as visual, interactive learning notes.">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#0c1322;--panel:#131b2e;--panel2:#0f1626;--line:rgba(200,215,255,.10);
-  --text:#e9edf6;--muted:#9aa7c4;--faint:#6b7896;
-  --c1:#5bc8f5;--c2:#ffc94d;--c3:#7ee0a3;--c4:#ff7fb2;--c5:#c39bff;--c6:#ffa06e;--c7:#8fb2ff;
-  --radius:14px;--maxw:1080px;
-  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --ink:#070b16;--ink2:#0d1424;--line:rgba(205,218,255,.12);
+  --text:#eef1f8;--muted:#9aa6c2;--faint:#5f6b88;
+  --se:#5bc8f5;--nn:#c39bff;--ci:#7ee0a3;--qc:#ff7fb2;--ec:#ffc94d;--em:#ffa06e;--mx:#8fb2ff;
+  --maxw:1180px;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --serif:Georgia,Cambria,"Times New Roman",serif;
+  --mono:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55;font-size:16px}
-main{max-width:var(--maxw);margin:0 auto;padding:64px 20px 72px}
-.kicker{font-size:.78rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--c2)}
-h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.05;margin:12px 0 14px}
-.lede{color:var(--muted);max-width:60ch;font-size:1.08rem}
-.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:44px}
-.card{grid-column:span 2;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;
-  background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);
-  border-radius:var(--radius);padding:20px 20px 18px;transition:transform .18s ease,background .18s ease}
-.card.wide{grid-column:span 3}
-.card:hover,.card:focus-visible{transform:translateY(-3px);background:var(--panel2)}
-.card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.card .meta{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
-.card h2{font-family:var(--serif);font-weight:400;font-size:1.45rem;line-height:1.15}
-.card p{color:var(--muted);font-size:.93rem}
-.card .go{margin-top:auto;padding-top:6px;font-size:.85rem;color:var(--text)}
-.sub{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.sub a{font-size:.8rem;color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
-.sub a:hover,.sub a:focus-visible{color:var(--text);background:var(--panel2)}
-footer{max-width:var(--maxw);margin:0 auto;padding:0 20px 48px;color:var(--faint);font-size:.85rem;display:flex;gap:18px;flex-wrap:wrap}
+html{background:var(--ink)}
+body{color:var(--text);font-family:var(--sans);line-height:1.55;min-height:100vh;
+  background:radial-gradient(1200px 700px at 70% -10%,#1a2340 0%,transparent 60%),
+             radial-gradient(900px 600px at -10% 40%,#151a33 0%,transparent 55%),var(--ink)}
+a{color:inherit}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+/* ---------- hero ---------- */
+header.hero{padding:72px 0 8px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:end}
+.kicker{font-family:var(--mono);font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.kicker b{color:var(--ec);font-weight:600}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.8rem,7.5vw,6rem);line-height:.95;letter-spacing:-.02em;margin-top:18px}
+h1 em{font-style:italic;color:transparent;background:linear-gradient(100deg,var(--se),var(--nn) 45%,var(--qc) 75%,var(--ec));-webkit-background-clip:text;background-clip:text}
+.lede{color:var(--muted);font-size:1.06rem;max-width:44ch}
+.stats{display:flex;gap:28px;margin-top:22px}
+.stats div{font-family:var(--serif);font-size:2rem;line-height:1}
+.stats small{display:block;font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-top:6px}
+
+/* ---------- constellation ---------- */
+.map{position:relative;margin:28px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.map svg{display:block;width:100%;height:auto}
+.star{fill:#fff}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:.75}}
+.star.t{animation:tw var(--d,5s) ease-in-out infinite;animation-delay:var(--o,0s)}
+.edge{stroke:rgba(205,218,255,.16);stroke-width:1.2;transition:stroke .35s var(--ease),stroke-width .35s var(--ease),opacity .35s var(--ease)}
+.edge-label{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;fill:var(--text);opacity:0;transition:opacity .35s var(--ease);pointer-events:none;paint-order:stroke;stroke:var(--ink);stroke-width:5px;stroke-linejoin:round}
+.node{cursor:pointer;outline:none}
+.node .halo{fill:var(--c);opacity:.12;transform-box:fill-box;transform-origin:center;transition:opacity .35s var(--ease),transform .5s var(--ease)}
+.node .core{fill:var(--c);filter:url(#glow)}
+.node .ring{fill:none;stroke:var(--c);stroke-width:1;opacity:.35;stroke-dasharray:2 5}
+.node .name{font-family:var(--serif);font-size:22px;fill:var(--text);transition:fill .3s}
+.node .meta{font-family:var(--mono);font-size:11px;letter-spacing:.14em;fill:var(--c);text-transform:uppercase}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.node .halo{animation:breathe 6s ease-in-out infinite}
+.map.focus .edge{opacity:.25}
+.map.focus .node{opacity:.28;transition:opacity .35s var(--ease)}
+.map.focus .node.on{opacity:1}
+.map.focus .node.on .halo{opacity:.3}
+.map.focus .edge.on{opacity:1;stroke:var(--ec);stroke-width:1.8}
+.map.focus .edge-label.on{opacity:1}
+
+/* detail strip under the map: fixed height, never covers a star */
+.detail{display:grid;grid-template-columns:260px 1fr 1fr;gap:28px;align-items:start;min-height:112px;padding:20px 0 22px;border-top:1px solid var(--line)}
+.detail .meta{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--c,var(--faint))}
+.detail h3{font-family:var(--serif);font-weight:400;font-size:1.6rem;line-height:1.1;margin-top:6px}
+.detail p{color:var(--muted);font-size:.92rem}
+.detail .go{font-size:.85rem;color:var(--text)}
+.detail .go b{display:block;font-family:var(--mono);font-weight:500;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+.detail.idle{grid-template-columns:1fr;align-items:center;font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+
+/* ---------- index ---------- */
+section.index{padding:64px 0 40px}
+.index h2{font-family:var(--mono);font-weight:500;font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin-bottom:14px}
+.row{display:grid;grid-template-columns:56px 1fr 1.3fr 120px;gap:20px;align-items:baseline;padding:22px 0;border-top:1px solid var(--line);
+  text-decoration:none;position:relative;isolation:isolate}
+.row:last-child{border-bottom:1px solid var(--line)}
+.row::before{content:"";position:absolute;inset:0 -24px;z-index:-1;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 16%,transparent),transparent 70%);
+  transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.row:hover::before,.row:focus-visible::before{transform:scaleX(1)}
+.row:focus-visible{outline:2px solid var(--c);outline-offset:4px}
+.row .n{font-family:var(--mono);font-size:.8rem;color:var(--c)}
+.row .t{font-family:var(--serif);font-size:clamp(1.5rem,3vw,2.2rem);line-height:1.05;transition:transform .4s var(--ease)}
+.row:hover .t,.row:focus-visible .t{transform:translateX(8px)}
+.row .d{color:var(--muted);font-size:.93rem}
+.row .c{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:right}
+.row .c b{display:block;font-family:var(--serif);font-weight:400;font-size:1.6rem;letter-spacing:0;color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips a{font-size:.78rem;color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;transition:color .2s,border-color .2s}
+.chips a:hover,.chips a:focus-visible{color:var(--text);border-color:var(--c)}
+
+footer{padding:28px 0 56px;color:var(--faint);font-size:.85rem;display:flex;gap:22px;flex-wrap:wrap}
 footer a{color:var(--muted)}
-@media(max-width:860px){.card,.card.wide{grid-column:span 3}}
-@media(max-width:560px){.card,.card.wide{grid-column:span 6}}
+
+@media(max-width:900px){
+  header.hero{grid-template-columns:1fr;gap:18px;padding-top:48px}
+  .row{grid-template-columns:40px 1fr;gap:6px 14px}
+  .row .d{grid-column:2}
+  .row .c{grid-column:2;text-align:left}
+  .row .c b{display:inline;font-size:1rem;margin-right:6px}
+}
+@media(max-width:640px){.map{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main>
-  <p class="kicker">Learning notes · Thanasorn Techasen</p>
-  <h1>What I'm interested in</h1>
-  <p class="lede">Visual, interactive pages I build while learning something new — staged paths from first principles up, with diagrams, worked examples and small hands-on labs.</p>
-
-  <section class="grid" aria-label="Topics">
-    <a class="card wide" style="--accent:var(--c1)" href="software-engineering/">
-      <span class="meta">18 stages · labs</span>
-      <h2>Software Engineering</h2>
-      <p>From computer fundamentals to system design, plus an API battle arena (REST, GraphQL, gRPC, SOAP, tRPC) and an auth explorer.</p>
-      <span class="go">Open the path →</span>
-    </a>
-    <a class="card wide" style="--accent:var(--c5)" href="neural%20net/">
-      <span class="meta">10-part series</span>
-      <h2>Neural Nets</h2>
-      <p>Gradient descent, backpropagation, transformers, attention, how LLMs store facts, and diffusion image generation.</p>
-      <span class="go">Open the series →</span>
-    </a>
-    <a class="card" style="--accent:var(--c3)" href="compression-is-intelligence/">
-      <span class="meta">5-part series</span>
-      <h2>Compression is Intelligence</h2>
-      <p>Entropy, cross-entropy and KL divergence — and why predicting well means compressing well.</p>
-      <span class="go">Open the series →</span>
-    </a>
-    <a class="card" style="--accent:var(--c4)" href="quantum-computing/">
-      <span class="meta">13 stages</span>
-      <h2>Quantum Computing</h2>
-      <p>Classical CS and physics, qubits, gates, algorithms, error correction, hardware and quantum vs encryption.</p>
-      <span class="go">Open the path →</span>
-    </a>
-    <a class="card" style="--accent:var(--c2)" href="electronic-circuits/">
-      <span class="meta">15 stages</span>
-      <h2>Electronic Circuits</h2>
-      <p>Circuit theory, diodes, BJTs, MOSFETs, CMOS, op-amps, feedback, oscillators and analog IC design.</p>
-      <span class="go">Open the path →</span>
-    </a>
-    <a class="card wide" style="--accent:var(--c6)" href="EM%20wave/">
-      <span class="meta">Staged path</span>
-      <h2>Electromagnetic Waves</h2>
-      <p>Electrostatics to Maxwell's equations, transmission lines, waveguides, antennas, optics and a glimpse of QED.</p>
-      <span class="go">Open the path →</span>
-    </a>
-    <div class="card wide" style="--accent:var(--c7)">
-      <span class="meta">Infographics</span>
-      <h2>Visual field guides</h2>
-      <p>One-page guides to transforms and randomness.</p>
-      <nav class="sub" aria-label="Infographics">
-        <a href="infographics/fourier-and-laplace.html">Fourier &amp; Laplace</a>
-        <a href="infographics/fourier.html">Fourier transform</a>
-        <a href="infographics/laplace.html">Laplace transform</a>
-        <a href="infographics/stochastic.html">Stochastic calculus</a>
-      </nav>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <p class="kicker"><b>Thanasorn Techasen</b> · learning notes</p>
+      <h1>What I'm<br><em>interested in</em></h1>
     </div>
+    <div>
+      <p class="lede">I learn by building the page I wish I'd had: staged paths from first principles up, drawn as diagrams, with worked examples and small labs. These are the threads I keep pulling, and how they connect.</p>
+      <div class="stats" aria-label="At a glance">
+        <div>7<small>Topics</small></div>
+        <div>81<small>Pages</small></div>
+        <div>2<small>Hands-on labs</small></div>
+      </div>
+    </div>
+  </header>
+
+  <figure class="map" id="map" aria-label="Constellation map of topics and how they connect">
+    <svg viewBox="0 0 1180 600" role="presentation">
+      <defs>
+        <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+          <feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <g id="stars"></g>
+      <g id="edges"></g>
+      <g id="nodes"></g>
+    </svg>
+    <figcaption class="detail idle" id="detail" aria-live="polite">Hover or tab to a star to see how it connects · click to open it</figcaption>
+  </figure>
+
+  <section class="index" aria-labelledby="idx">
+    <h2 id="idx">The paths</h2>
+    <div id="rows"></div>
   </section>
-</main>
-<footer>
-  <span>© 2026 Thanasorn Techasen</span>
-  <a href="https://senter44.github.io/thanasorn-techasen/">Portfolio ↗</a>
-  <a href="https://github.com/Senter44">GitHub ↗</a>
-</footer>
+
+  <footer>
+    <span>© 2026 Thanasorn Techasen</span>
+    <a href="https://senter44.github.io/thanasorn-techasen/">Portfolio ↗</a>
+    <a href="https://github.com/Senter44">GitHub ↗</a>
+  </footer>
+</div>
+
+<script>
+const TOPICS = [
+  {id:'se', name:'Software Engineering', href:'software-engineering/', meta:'18 stages · 2 labs', pages:22, x:250, y:190,
+   desc:'Computer fundamentals to system design, with an API battle arena (REST, GraphQL, gRPC, SOAP, tRPC) and an auth explorer.'},
+  {id:'nn', name:'Neural Nets', href:'neural%20net/', meta:'10-part series', pages:10, x:560, y:120,
+   desc:'Gradient descent, backpropagation, transformers, attention, how LLMs store facts, and diffusion image generation.'},
+  {id:'ci', name:'Compression is Intelligence', href:'compression-is-intelligence/', meta:'5-part series', pages:5, x:880, y:150,
+   desc:'Entropy, cross-entropy and KL divergence, and why predicting well means compressing well.'},
+  {id:'qc', name:'Quantum Computing', href:'quantum-computing/', meta:'13 stages', pages:14, x:760, y:370,
+   desc:'Classical CS and physics, qubits, gates, algorithms, error correction, hardware, and quantum vs encryption.'},
+  {id:'em', name:'EM Waves', href:'EM%20wave/', meta:'Staged path', pages:11, x:470, y:440,
+   desc:"Electrostatics to Maxwell's equations, transmission lines, waveguides, antennas, optics and a glimpse of QED."},
+  {id:'ec', name:'Electronic Circuits', href:'electronic-circuits/', meta:'15 stages', pages:15, x:170, y:450,
+   desc:'Circuit theory, diodes, BJTs, MOSFETs, CMOS, op-amps, feedback, oscillators and analog IC design.'},
+  {id:'mx', name:'Math field guides', href:'infographics/fourier-and-laplace.html', meta:'4 infographics', pages:4, x:1030, y:460,
+   desc:'One-page visual guides to the Fourier and Laplace transforms and stochastic calculus.',
+   chips:[['Fourier & Laplace','infographics/fourier-and-laplace.html'],['Fourier','infographics/fourier.html'],['Laplace','infographics/laplace.html'],['Stochastic calculus','infographics/stochastic.html']]},
+];
+const LINKS = [
+  ['ci','nn','cross-entropy is the loss'],
+  ['nn','se','models need systems'],
+  ['ci','qc','information theory'],
+  ['se','qc','algorithms & encryption'],
+  ['qc','em','modern physics → QED'],
+  ['em','ec',"Maxwell → circuits"],
+  ['ec','qc','semiconductors are quantum'],
+  ['mx','em','Fourier for waves'],
+  ['mx','qc','linear algebra & transforms'],
+  ['mx','nn','noise → diffusion'],
+  ['ec','se','hardware under software'],
+];
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs={},parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e;};
+const byId=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
+const radius=t=>8+Math.sqrt(t.pages)*3.2;
+
+/* background stars: deterministic so the sky is the same every visit */
+(function(){let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;const g=document.getElementById('stars');
+  for(let i=0;i<170;i++){const c=el('circle',{cx:(rnd()*1180).toFixed(1),cy:(rnd()*600).toFixed(1),r:(rnd()*1.1+.2).toFixed(2),class:'star'+(i%3?'':' t')},g);
+    c.style.opacity=(rnd()*.5+.1).toFixed(2);c.style.setProperty('--d',(3+rnd()*5).toFixed(1)+'s');c.style.setProperty('--o',(-rnd()*6).toFixed(1)+'s');}})();
+
+/* edges + labels */
+const edgesG=document.getElementById('edges');
+const edges=LINKS.map(([a,b,label])=>{const A=byId[a],B=byId[b];
+  const mx=(A.x+B.x)/2,my=(A.y+B.y)/2,dx=B.x-A.x,dy=B.y-A.y,len=Math.hypot(dx,dy);
+  const cx=mx-dy/len*40,cy=my+dx/len*40; /* gentle arc */
+  const path=el('path',{d:`M${A.x},${A.y} Q${cx},${cy} ${B.x},${B.y}`,class:'edge',fill:'none'},edgesG);
+  const text=el('text',{x:(mx+cx)/2,y:(my+cy)/2,'text-anchor':'middle',class:'edge-label'},edgesG);text.textContent=label;
+  return {a,b,path,text};});
+
+/* nodes */
+const nodesG=document.getElementById('nodes');
+const map=document.getElementById('map'),detail=document.getElementById('detail');
+const nodes={};
+const IDLE=detail.textContent;
+TOPICS.forEach(t=>{
+  const r=radius(t);
+  const a=el('a',{href:t.href,class:'node','aria-label':`${t.name}: ${t.meta}`},nodesG);
+  a.style.setProperty('--c',`var(--${t.id})`);
+  el('circle',{cx:t.x,cy:t.y,r:r*2.4,class:'halo'},a);
+  el('circle',{cx:t.x,cy:t.y,r:r+9,class:'ring'},a);
+  el('circle',{cx:t.x,cy:t.y,r:r*.62,class:'core'},a);
+  const below=t.y<300, ty=below? t.y+r+34 : t.y-r-36;
+  const anchor=t.x>1000?'end':t.x<200?'start':'middle', tx=t.x>1000?t.x+r:t.x<200?t.x-r:t.x;
+  el('text',{x:tx,y:ty,'text-anchor':anchor,class:'name'},a).textContent=t.name;
+  el('text',{x:tx,y:ty+18,'text-anchor':anchor,class:'meta'},a).textContent=t.meta;
+  nodes[t.id]=a;
+  const on=()=>focus(t.id), off=()=>focus(null);
+  a.addEventListener('mouseenter',on);a.addEventListener('focus',on);
+  a.addEventListener('mouseleave',off);a.addEventListener('blur',off);
+});
+function focus(id){
+  map.classList.toggle('focus',!!id);
+  const near=new Set(id?[id]:[]);
+  edges.forEach(e=>{const hit=id&&(e.a===id||e.b===id);e.path.classList.toggle('on',!!hit);e.text.classList.toggle('on',!!hit);if(hit){near.add(e.a);near.add(e.b);}});
+  Object.entries(nodes).forEach(([k,n])=>n.classList.toggle('on',near.has(k)));
+  if(!id){detail.className='detail idle';detail.textContent=IDLE;return;}
+  const t=byId[id];detail.className='detail';detail.style.setProperty('--c',`var(--${id})`);
+  detail.textContent='';
+  const head=document.createElement('div');
+  const m=document.createElement('div');m.className='meta';m.textContent=t.meta;
+  const h=document.createElement('h3');h.textContent=t.name;head.append(m,h);
+  const p=document.createElement('p');p.textContent=t.desc;
+  const g=document.createElement('div');g.className='go';
+  const gl=document.createElement('b');gl.textContent='Connects to';
+  g.append(gl,[...near].filter(k=>k!==id).map(k=>byId[k].name).join(' · '));
+  detail.append(head,p,g);
+}
+
+/* index rows (also the full experience on phones) */
+const rows=document.getElementById('rows');
+TOPICS.forEach((t,i)=>{
+  const wrap=document.createElement(t.chips?'div':'a');wrap.className='row';
+  if(!t.chips)wrap.href=t.href;
+  wrap.style.setProperty('--c',`var(--${t.id})`);
+  wrap.innerHTML=`<span class="n">${String(i+1).padStart(2,'0')}</span><span class="t"></span><span class="d"></span><span class="c"><b>${t.pages}</b>pages</span>`;
+  wrap.querySelector('.t').textContent=t.name;wrap.querySelector('.d').textContent=t.desc;
+  if(t.chips){const c=document.createElement('span');c.className='chips';
+    t.chips.forEach(([label,href])=>{const a=document.createElement('a');a.href=href;a.textContent=label;c.appendChild(a);});
+    wrap.querySelector('.d').appendChild(c);}
+  rows.appendChild(wrap);
+});
+</script>
 </body>
 </html>
