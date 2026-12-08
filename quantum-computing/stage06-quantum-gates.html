@@ -1,256 +1,82 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stage 6 · Quantum gates — rotations you can buy</title>
-<style>
-  :root{
-    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
-    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
-    --a0:#5bc8f5; --a1:#ff7fb2; --prob:#ffc94d; --ph:#c39bff;
-    --cls:#ffa06e; --ent:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
-    --serif:Georgia, Cambria, "Times New Roman", serif;
-    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  *{box-sizing:border-box; margin:0; padding:0}
-  html{scroll-behavior:smooth}
-  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
-  body{background:var(--ink); color:var(--text); font-family:var(--sans);
-       font-size:16px; line-height:1.55; overflow-x:hidden}
-  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
-  ::selection{background:#2b3d68}
-  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
-      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
-  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
-      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
-  nav .wrap::-webkit-scrollbar{display:none}
-  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
-      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
-  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
-  nav a b{color:var(--text); font-weight:600}
-  section{padding-top:26px; margin-top:34px}
-  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
-  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
-  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
-  h3{font-size:16px; font-weight:600; margin-bottom:6px}
-  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
-  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
-      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
-  .lead{color:var(--dim); max-width:64ch}
-  .lead b, p b{color:var(--text); font-weight:600}
-  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
-      padding:14px 14px 12px; margin:20px 0}
-  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
-  .fighead h3{margin:0}
-  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
-  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
-  canvas.grab{cursor:grab; touch-action:none}
-  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
-  .caption b{color:var(--text)}
-  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
-      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
-  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
-  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
-      padding:6px 14px; font-size:13px; cursor:pointer}
-  button.play:hover{border-color:var(--dim)}
-  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
-  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
-  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
-  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center}
-  th{color:var(--dim); font-weight:600; background:var(--panel2)}
-  .tablewrap{overflow-x:auto}
-  td .mx{font-family:Consolas, Menlo, monospace; font-size:12.5px; color:var(--ph); white-space:nowrap}
-  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:18px}
-  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
-  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
-  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
-  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
-  .card h3{font-size:14.5px}
-  .card p{font-size:13px; color:var(--dim); margin-top:5px}
-  .gatebtns{display:flex; gap:8px; flex-wrap:wrap}
-  .gatebtns button{background:var(--panel2); color:var(--dim); border:1px solid var(--line);
-      border-radius:8px; padding:6px 14px; font-size:13px; cursor:pointer}
-  .gatebtns button.on{color:var(--ink); background:var(--prob); border-color:var(--prob); font-weight:600}
-  .gatebtns button.act{color:var(--ink); background:var(--ph); border-color:var(--ph); font-weight:600}
-  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
-      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
-  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:38ch; margin:0 auto}
-  ul.clean{list-style:none; margin-top:10px}
-  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
-  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ent)}
-  ul.clean li b{color:var(--text)}
-  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
-  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
-      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
-  .hero-head{padding:56px 0 8px}
-  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
-</style>
-</head>
-<body>
+<html lang="en" class="no-js"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Stage 6 · Quantum gates — rotations you can buy</title><script>document.documentElement.classList.replace('no-js','js');</script><style>
+:root{--ink:#0c1322;--panel:#131b2e;--panel2:#0f1626;--line:rgba(200,215,255,.10);--text:#e9edf6;--dim:#9aa7c4;--faint:#6b7896;--a0:#5bc8f5;--a1:#ff7fb2;--prob:#ffc94d;--ph:#c39bff;--cls:#ffa06e;--ent:#7ee0a3;--err:#ff6b6b;--slate:#8fa3c8;--serif:Georgia,Cambria,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+sup{font-size:.75rem}*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:74px}body{background:var(--ink);color:var(--text);font:16px/1.55 var(--sans)}main{max-width:1120px;margin:auto;padding:0 24px 60px}a{color:var(--a0);text-underline-offset:3px}button,input,summary,a,canvas{outline-offset:5px}:focus-visible{outline:3px solid var(--prob)}::selection{background:#2b3d68}
+.site-nav{position:sticky;top:0;z-index:50;background:rgba(12,19,34,.96);border-bottom:1px solid var(--line)}.site-nav .wrap{max-width:1120px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 22px;padding:10px 24px}.site-nav a{font-size:.8125rem;color:var(--dim);text-decoration:none}.site-nav a:first-child{margin-right:auto;color:var(--text)}.skip{position:fixed;top:5px;left:5px;transform:translateY(-200%);z-index:100;background:var(--panel);padding:10px}.skip:focus{transform:translateY(0)}
+.hero-head{padding-top:44px}.kicker{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}h1{font:400 clamp(34px,5.6vw,58px)/1.08 var(--serif);letter-spacing:-.01em}h2{font:400 clamp(26px,3.7vw,38px)/1.15 var(--serif);margin-bottom:18px}h1,h2{overflow-wrap:anywhere}h3{font-size:1rem;font-weight:600}.sub{color:var(--dim);margin:16px 0}.rating{font-size:.8125rem;color:var(--dim);margin:14px 0}.rating b{color:var(--prob)}.chapter{border-top:1px solid var(--line);margin-top:56px;padding-top:28px}.figure{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:18px 0}.fighead{display:flex;flex-wrap:wrap;gap:5px 18px;align-items:baseline;margin-bottom:12px}.fighead span{color:var(--dim);font-size:.75rem}.figure-stage{display:grid;grid-template-columns:minmax(0,1fr) 252px;gap:20px;align-items:center}.drawing{position:relative;min-width:0}canvas{display:block;width:100%;background:var(--panel2);border-radius:10px}canvas.grab{cursor:grab;touch-action:pan-y}.marker{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--prob);border-radius:50%;color:var(--prob);background:var(--ink);font-size:.75rem;font-weight:700;pointer-events:none}.figure-labels{counter-reset:part;list-style:none;display:grid;gap:16px;font-size:.875rem;color:var(--dim)}.figure-labels li{position:relative;padding-left:32px;counter-increment:part}.figure-labels li::before{content:counter(part);position:absolute;left:0;top:0;width:23px;height:23px;text-align:center;line-height:21px;border:1px solid var(--prob);border-radius:50%;color:var(--prob);font-size:.75rem;font-weight:700}.figure-labels b{color:var(--text)}.value{display:block;color:var(--text);font-variant-numeric:tabular-nums;margin-top:5px;font-size:.8125rem}.equations{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.eq{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:.875rem;overflow-wrap:anywhere}.eq small{font:inherit;color:var(--dim)}.try{font-size:.8125rem;color:var(--dim);margin:14px 0 7px}.try b{color:var(--prob)}.controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;padding:12px;background:var(--panel2);border-radius:9px;border:1px solid var(--line)}.ctl{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;flex:1 1 170px;max-width:300px;font-size:.8125rem;color:var(--dim);min-width:0}.ctl label{grid-column:1/-1}.ctl output{font-size:.8125rem;color:var(--text);min-width:5ch;font-variant-numeric:tabular-nums}input[type=range]{width:100%;min-width:0;accent-color:var(--prob);cursor:pointer}input.t-ph{accent-color:var(--ph)}button{font:inherit}button.play,.gatebtns button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:.8125rem;cursor:pointer;min-height:36px;overflow-wrap:anywhere}.gatebtns{display:flex;flex-wrap:wrap;gap:6px}.gatebtns button.on{background:var(--prob);color:var(--ink)}button:hover{border-color:var(--dim)}.readout{font-size:.8125rem;color:var(--dim);margin-top:10px}.readout b{color:var(--text)}.keyline{margin-top:12px;font-size:.875rem}.keyline b{color:var(--prob)}
+.tile-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;list-style:none}.tile-strip a{display:flex;gap:10px;align-items:center;min-height:84px;height:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;text-decoration:none;color:var(--text)}.tile-strip a:hover{border-color:var(--ph)}.tile-strip b{font-size:.875rem}.tile-eq{display:block;font-size:.75rem;color:var(--dim);margin-top:4px;overflow-wrap:anywhere}.glyph{width:36px;height:36px;flex:0 0 36px;color:var(--ph)}.tile-strip li:nth-child(2) .glyph{color:var(--prob)}.tile-strip li:nth-child(5) .glyph{color:var(--ent)}.tile-strip li:nth-child(6) .glyph{color:var(--err)}
+.notation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}.notation>div,.operator-key>div{padding:12px;border-left:2px solid var(--ph);background:var(--panel2);font-size:.8125rem}.notation dt{color:var(--text);font-weight:600;margin-bottom:4px}.notation dd{color:var(--dim);overflow-wrap:anywhere}.operator-key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.operator-key b{display:block}.operator-key p{color:var(--dim);font-size:.8125rem}details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;font-size:.875rem;color:var(--dim)}summary{cursor:pointer;color:var(--text);width:fit-content}details p{margin-top:10px;max-width:80ch}details .eq{display:block;margin-top:8px}
+.coverage{margin-top:28px}.coverage h3{margin-bottom:12px}.coverage ul{display:flex;flex-wrap:wrap;gap:7px;list-style:none}.coverage a{display:block;border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:.75rem;text-decoration:none;color:var(--text)}.coverage small{font:inherit;color:var(--ent);display:block}.coverage .introduced small{color:var(--ph)}.deferred{border-left:2px solid var(--cls);padding:10px 12px;margin-top:14px;font-size:.8125rem;color:var(--dim)}.deferred b{color:var(--cls)}.next-stage{display:block;margin-top:24px;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:.9375rem}.footer{border-top:1px solid var(--line);margin-top:32px;padding-top:16px;font-size:.75rem;color:var(--dim)}.footer p{margin-top:8px}.legend{display:flex;flex-wrap:wrap;gap:5px 16px;list-style:none;font-size:.75rem;color:var(--dim);margin:16px 0}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--key);margin-right:5px}.a0{color:var(--a0);fill:var(--a0)}.a1{color:var(--a1);fill:var(--a1)}.ph{color:var(--ph);fill:var(--ph)}
+.static-view{background:var(--panel2);border-radius:9px;padding:16px}.static-view svg{display:block;width:100%;height:auto;max-width:500px;margin:auto}.static-view text{font:14px var(--sans);fill:var(--text)}.static-view .a0{fill:var(--a0)}.static-view .a1{fill:var(--a1)}.static-view .ph{fill:var(--ph)}.reference{font-size:.8125rem;color:var(--prob);margin-bottom:10px}.static-view p:not(.reference){font-size:.8125rem;margin-top:8px}.outline{fill:none;stroke:var(--slate);stroke-width:1.5}.axis{fill:none;stroke:var(--dim);stroke-width:1;stroke-dasharray:3 4}.state-line{fill:none;stroke:var(--prob);stroke-width:3}.state-dot{fill:var(--prob)}.projection{fill:none;stroke:var(--ph);stroke-width:2;stroke-dasharray:4 3}.fill-a0{fill:var(--a0);background:var(--a0)}.fill-a1{fill:var(--a1);background:var(--a1)}.reference-flow{display:flex;justify-content:space-between;gap:10px;font-size:.875rem;margin-bottom:20px}.prob-row{display:grid;grid-template-columns:30px 1fr 36px;gap:8px;align-items:center;margin:14px 0;font-size:.875rem}.track{display:block;height:22px;background:var(--line)}.track>span{display:block;height:100%}table{border-collapse:collapse;width:100%;font-size:.875rem}.static-view table{table-layout:fixed}.static-view th:first-child{width:36%}th,td{overflow-wrap:anywhere}caption{color:var(--dim);text-align:left;margin-bottom:8px}th,td{border:1px solid var(--line);padding:7px 4px;text-align:center}th{font-weight:600}
+.js .static-view{display:none}.no-js canvas,.no-js .controls,.no-js .js-only,.no-js .marker{display:none}.no-js .figure-stage{grid-template-columns:1fr}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:800px){.figure-stage{grid-template-columns:1fr}.figure-labels{margin-top:8px;gap:12px}.marker{display:none}.operator-key{grid-template-columns:1fr}.figure{padding:14px}.tile-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){main{padding:0 14px 40px}.site-nav .wrap{padding:10px 14px;gap:7px 14px}.hero-head{padding-top:30px}.tile-strip{grid-template-columns:1fr}.tile-strip a{min-height:68px}.notation{grid-template-columns:1fr}.figure{padding:12px}.chapter{margin-top:38px}.static-view{padding:8px}.static-view svg{overflow:visible}.static-view text{font-size:22px}.static-view svg text{paint-order:stroke;stroke:var(--panel2);stroke-width:2px;stroke-linejoin:round}th,td{font-size:.75rem;padding:7px 3px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
-<nav aria-label="Chapters"><div class="wrap">
-  <a href="index.html"><b>Quantum</b>&nbsp;hub</a>
-  <a href="stage05-quantum-info.html">←&nbsp;Stage&nbsp;5</a>
-  <a href="#ch1"><b>1</b>&nbsp;Gate zoo</a>
-  <a href="#ch2"><b>2</b>&nbsp;H twice</a>
-  <a href="#ch3"><b>3</b>&nbsp;CNOT</a>
-  <a href="#ch4"><b>4</b>&nbsp;Universality</a>
-  <a href="#recap">Recap</a>
-  <a href="stage07-quantum-circuits.html">Stage&nbsp;7&nbsp;→</a>
-</div></nav>
+.tile-strip,.recall{grid-template-columns:repeat(4,minmax(0,1fr))}.part-key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:10px;font-size:.75rem;color:var(--dim)}.part-key span{display:flex;align-items:center;gap:6px}.part-key b{display:inline-grid;place-items:center;border:1px solid var(--prob);color:var(--prob);border-radius:50%;width:22px;height:22px;font-size:.75rem}.tablewrap{max-width:100%;overflow-x:auto}.gate-table{min-width:540px}.gate-table td{padding:10px 9px}.mx{font-family:Consolas,Menlo,monospace;color:var(--ph);white-space:nowrap;font-size:.8125rem}.table-hint{font-size:.75rem;color:var(--dim);margin:8px 0}.figure-labels{gap:12px}.figure-stage{align-items:start}.readout{overflow-wrap:anywhere}.route-sum{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin-top:12px}.route-sum .eq{margin:0}.recall a{display:block;min-height:0}.recall .tile-eq{margin-top:7px}.reference-steps{display:grid;gap:8px;list-style:none;font-size:.8125rem}.reference-steps li{border:1px solid var(--line);padding:10px;border-radius:8px}.static-view svg{max-width:400px}.static-view text{font-size:16px}.static-view .prob-row{grid-template-columns:42px 1fr 46px}.static-view .track{height:18px}.operator-key{grid-template-columns:repeat(3,minmax(0,1fr))}.footer .links{display:flex;flex-wrap:wrap;gap:8px 18px}.next-stage{margin-bottom:20px}canvas.grab{touch-action:none}.figure-labels a{color:inherit}.drawing{min-width:0}.deferred ul{display:flex;flex-wrap:wrap;gap:5px 16px;list-style:none}.sr-only{pointer-events:none}.static-view .reference{margin-bottom:12px}.no-js .table-hint{display:block}
+@media(max-width:800px){.tile-strip,.recall{grid-template-columns:repeat(2,minmax(0,1fr))}.operator-key{grid-template-columns:1fr}}
+@media(max-width:480px){.tile-strip,.recall,.route-sum{grid-template-columns:1fr}.static-view text{font-size:18px}.figure-labels{font-size:.875rem}.gate-table td,.gate-table th{font-size:.8125rem}.static-view svg{overflow:hidden}}
+</style></head><body>
+<a class="skip" href="#ch1">Skip to chapters</a>
+<nav class="site-nav" aria-label="Quantum path"><div class="wrap"><a href="index.html"><b>Quantum hub</b></a><a href="stage05-quantum-info.html">← Stage 5</a><a href="#recap">Recall</a><a href="stage07-quantum-circuits.html">Stage 7 →</a></div></nav>
+<main><header class="hero-head" id="top"><div class="kicker">Quantum computing path · stage 6 of 13</div>
+<h1>Quantum gates:<br>every gate is a rotation</h1><p class="sub">Unitary gates rotate the Bloch arrow; information is never erased.</p>
+<figure class="figure"><figcaption class="fighead"><h3>The gate console</h3><span>Axis + angle</span></figcaption>
+<div class="figure-stage"><div class="drawing"><div class="part-key" aria-hidden="true"><span><b>1</b>State arrow</span><span><b>2</b>Dashed axis</span></div>
+<canvas id="heroCan" class="grab" tabindex="0" role="img" aria-label="Rotatable Bloch sphere. Solid arrow is the state; dashed line is the gate axis. Drag or use arrow keys to rotate the view." aria-describedby="cameraHelp"></canvas>
+<div class="static-view"><p class="reference">Fixed reference · H applied to |0⟩</p><svg viewBox="0 0 300 240" role="img" aria-label="A vertical zero-state arrow rotates around the diagonal H axis to the horizontal plus-state arrow"><circle cx="145" cy="122" r="78" class="outline"/><ellipse cx="145" cy="122" rx="78" ry="23" class="outline"/><path d="M145 122V44" fill="none" stroke="var(--a0)" stroke-width="3"/><path d="M85 182L205 62" class="projection"/><path d="M145 122H223" class="state-line"/><circle cx="223" cy="122" r="4" class="state-dot"/><text x="145" y="29" text-anchor="middle">|0⟩</text><text x="244" y="127">|+⟩</text><text x="204" y="53">H axis</text><text x="145" y="225" text-anchor="middle">P(0) = P(1) = 0.50</text></svg></div></div>
+<ol class="figure-labels"><li><b>State arrow:</b> X swaps poles; Z flips phase; H swaps poles ↔ equator.</li><li><b>Gate axis:</b> S/T turn phase by ¼/⅛ revolution. From |0⟩, on z, neither visibly moves it.</li></ol></div>
+<p class="try js-only" id="cameraHelp"><b>Try:</b> reset |+⟩, then S/T. Drag the sphere, or focus it and use arrow keys.</p>
+<div class="controls"><div class="gatebtns" id="gBtns" role="group" aria-label="Apply a gate"></div><div class="gatebtns" id="gResets" role="group" aria-label="Reset state"></div></div><div class="readout js-only" id="gRead"></div>
+<div class="equations"><span class="eq">AND: 4 inputs → 2 outputs</span></div><details><summary>Why unitarity matters</summary><p>Classical gates destroy information; quantum gates cannot. On the Bloch sphere, unitarity means rotations.</p></details></figure>
+<nav aria-label="Chapters"><ol class="tile-strip"><li><a href="#ch1"><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="20" cy="20" r="15"/><path d="M20 20L30 10M24 10h6v6"/></svg><span><b>1. Gate dictionary</b><span class="tile-eq">Matrix = axis + angle</span></span></a></li><li><a href="#ch2"><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 20h30M10 20V7h7v13M24 20v13h7V20"/></svg><span><b>2. H twice</b><span class="tile-eq">Signed routes cancel</span></span></a></li><li><a href="#ch3"><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 11h32M4 29h32M20 11v18"/><circle cx="20" cy="11" r="3"/><circle cx="20" cy="29" r="6"/></svg><span><b>3. CNOT</b><span class="tile-eq">Control ⊕ target</span></span></a></li><li><a href="#ch4"><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 10h32M4 30h32M11 10v20M20 10v20M29 10v20"/><circle cx="11" cy="10" r="3"/><circle cx="20" cy="30" r="3"/><circle cx="29" cy="10" r="3"/></svg><span><b>4. Universal kit</b><span class="tile-eq">H, T, CNOT</span></span></a></li></ol></nav>
+<ul class="legend" aria-label="Colour key"><li><i style="--key:var(--a0)"></i>|0⟩</li><li><i style="--key:var(--a1)"></i>|1⟩</li><li><i style="--key:var(--prob)"></i>probability</li><li><i style="--key:var(--ph)"></i>phase</li><li><i style="--key:var(--cls)"></i>classical</li><li><i style="--key:var(--ent)"></i>entanglement</li><li><i style="--key:var(--err)"></i>noise</li></ul></header>
 
-<main>
+<section class="chapter" id="ch1" aria-labelledby="ch1-title"><div class="kicker">Chapter 1 · single-qubit gates</div><h2 id="ch1-title">Six names, one dictionary</h2>
+<figure class="figure"><figcaption class="fighead"><h3>2×2 unitary = rotation</h3><span>i = √−1; unobservable global phase ignored</span></figcaption>
+<div class="part-key"><span><b>1</b>Matrix action</span><span><b>2</b>Sphere rotation</span></div><p class="table-hint">Scroll the table horizontally on small screens.</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Gate dictionary; scroll horizontally"><table class="gate-table"><thead><tr><th scope="col">Gate</th><th scope="col">Matrix</th><th scope="col">Rotation</th><th scope="col">Action</th></tr></thead><tbody>
+<tr><th scope="row">X</th><td class="mx">[0 1 / 1 0]</td><td>180° about x</td><td>NOT: |0⟩↔|1⟩</td></tr>
+<tr><th scope="row">Y</th><td class="mx">[0 −i / i 0]</td><td>180° about y</td><td>Flip + phase twist</td></tr>
+<tr><th scope="row">Z</th><td class="mx">[1 0 / 0 −1]</td><td>180° about z</td><td>− sign on |1⟩</td></tr>
+<tr><th scope="row">H</th><td class="mx">[1 1 / 1 −1]/√2</td><td>180° about x+z</td><td>Make/unmake superposition</td></tr>
+<tr><th scope="row">S</th><td class="mx">[1 0 / 0 i]</td><td>90° about z</td><td>Quarter phase turn</td></tr>
+<tr><th scope="row">T</th><td class="mx">[1 0 / 0 e^{iπ/4}]</td><td>45° about z</td><td>“Magic” eighth turn</td></tr></tbody></table></div>
+<div class="equations" aria-label="In-your-head checks"><span class="eq">X·X = I</span><span class="eq">S·S = Z</span><span class="eq">T·T = S</span><span class="eq">H·H = I</span></div>
+<p class="try"><b>Try:</b> picture these pairs: two half-turns do nothing. <a href="#top">Check on the console.</a></p></figure></section>
 
-<header class="hero-head" id="top">
-  <div class="kicker">Quantum computing path · stage 6 of 13</div>
-  <h1>Quantum gates:<br>every gate is a rotation</h1>
-  <p class="sub">Classical gates destroy information (AND maps 4 inputs to 2 outputs).
-  Quantum gates can't — they are <b>unitary</b>, which on the Bloch sphere means exactly one
-  thing: <b>rotations</b>. Press a gate and watch the arrow swing. <b>Drag to look around.</b></p>
+<section class="chapter" id="ch2" aria-labelledby="ch2-title"><div class="kicker">Chapter 2 · interference</div><h2 id="ch2-title">H erases its own coin flip</h2>
+<figure class="figure"><figcaption class="fighead"><h3>Signed amplitudes</h3><span>Signs make interference possible</span></figcaption><div class="figure-stage"><div class="drawing"><div class="part-key" aria-hidden="true"><span><b>1</b>Signed bars</span><span><b>2</b>Squared probabilities</span></div>
+<canvas id="hCan" role="img" aria-label="Signed amplitudes of zero and one and their squared probabilities. H twice restores the starting state."></canvas>
+<div class="static-view"><p class="reference">Fixed reference · start |0⟩</p><ol class="reference-steps"><li><b>Before H:</b> amplitudes (1, 0)</li><li><b>One H:</b> (+1/√2, +1/√2)<br>P(0) = P(1) = ½</li><li><b>Two H:</b> (1, 0)<br>P(0) = 1; P(1) = 0</li></ol></div></div>
+<ol class="figure-labels"><li><b>One H:</b> measuring gives a fair 50/50 coin.</li><li><b>H again, before measuring:</b> deterministically |0⟩. The routes to |1⟩ cancel.</li></ol></div>
+<div class="route-sum"><span class="eq">Route A: (+1/√2)·(+1/√2) = +½</span><span class="eq">Route B: (+1/√2)·(−1/√2) = −½</span></div><div class="equations"><span class="eq">|1⟩ amplitude: +½ − ½ = 0</span></div>
+<p class="try js-only"><b>Try:</b> apply H twice; repeat from |1⟩.</p><div class="controls"><button class="play" id="hApply">apply H</button><button class="play" id="hReset0">reset to |0⟩</button><button class="play" id="hReset1">reset to |1⟩</button></div><div class="readout js-only" id="hRead"></div>
+<details><summary>From waves to algorithms</summary><p>This is stage 2’s destructive interference in gate form. A classical random walk can never un-random itself; signed amplitudes can. Stage 8’s algorithms spend this resource.</p></details></figure></section>
 
-  <div class="figure">
-    <div class="fighead"><h3>The gate console — press a gate, watch the rotation</h3><span class="credit">every unitary = an axis + an angle</span></div>
-    <canvas id="heroCan" class="grab" aria-label="Rotatable Bloch sphere where pressing gate buttons rotates the state arrow: X flips over the x axis, H swings around a diagonal axis, S and T give quarter and eighth turns about z" role="img"></canvas>
-    <div class="controls">
-      <div class="gatebtns" id="gBtns" role="group" aria-label="gates"></div>
-      <div class="gatebtns" id="gResets" role="group" aria-label="reset state"></div>
-    </div>
-    <div class="readout" id="gRead"></div>
-    <p class="caption"><b>X = half-turn about x</b> (the NOT gate: swaps poles). <b>Z = half-turn
-    about z</b> (flips the phase). <b>H = half-turn about the x+z diagonal</b> (swaps poles ↔
-    equator: the superposition-maker). <b>S, T = quarter and eighth turns about z</b> — pure
-    phase moves. Try S or T from |0⟩: nothing visible happens (|0⟩ is ON the z-axis) — start
-    from |+⟩ to see them work.</p>
-  </div>
-</header>
+<section class="chapter" id="ch3" aria-labelledby="ch3-title"><div class="kicker">Chapter 3 · multi-qubit gates</div><h2 id="ch3-title">CNOT entangles two qubits</h2>
+<figure class="figure"><figcaption class="fighead"><h3>The 4-amplitude machine</h3><span>2 qubits</span></figcaption><div class="figure-stage"><div class="drawing"><div class="part-key" aria-hidden="true"><span><b>1</b>Control q0</span><span><b>2</b>Target q1</span></div>
+<canvas id="c2Can" role="img" aria-label="Amplitudes over 00, 01, 10 and 11. H on q0 then CNOT leaves equal nonzero amplitudes on 00 and 11."></canvas>
+<div class="static-view"><p class="reference">Fixed reference · |00⟩ → H on q0 → CNOT</p><div class="prob-row"><span>|00⟩</span><span class="track"><span style="width:50%;background:var(--ent)"></span></span><b>50%</b></div><div class="prob-row"><span>|01⟩</span><span class="track"></span><b>0%</b></div><div class="prob-row"><span>|10⟩</span><span class="track"></span><b>0%</b></div><div class="prob-row"><span>|11⟩</span><span class="track"><span style="width:50%;background:var(--ent)"></span></span><b>50%</b></div><p>Nonzero amplitudes: +1/√2 each.</p></div></div>
+<ol class="figure-labels"><li><b>Control |1⟩:</b> flip target. Control |0⟩: leave it. Stage 1’s XOR, reversible.</li><li><b>Superposed control:</b> CNOT does nothing AND flips, at once. Single-qubit gates alone cannot produce this entanglement.</li></ol></div>
+<div class="equations"><span class="eq">target = control ⊕ target</span><span class="eq">H control: (|0⟩+|1⟩)/√2</span><span class="eq">CNOT → (|00⟩+|11⟩)/√2</span></div>
+<table><caption>CNOT truth table</caption><thead><tr><th scope="col">Control 0</th><th scope="col">Control 1</th></tr></thead><tbody><tr><td>|00⟩ → |00⟩</td><td>|10⟩ → |11⟩</td></tr><tr><td>|01⟩ → |01⟩</td><td>|11⟩ → |10⟩</td></tr></tbody></table>
+<p class="try js-only"><b>Try:</b> reset → H on q0 → CNOT.</p><div class="controls"><button class="play" id="c2Reset">reset to |00⟩</button><button class="play" id="c2H0">H on q0</button><button class="play" id="c2X0">X on q0</button><button class="play" id="c2X1">X on q1</button><button class="play" id="c2CN">CNOT (q0→q1)</button></div><div class="readout js-only" id="c2Read"></div>
+<p class="keyline"><b>Cousins:</b> CZ flips phase; SWAP exchanges qubits; Toffoli/Fredkin use 3 qubits.</p>
+<details><summary>The Bell factory</summary><p>H then CNOT: the most-run circuit on Earth. Stage 4, chapter 5 measured exactly this Bell state.</p></details></figure></section>
 
-<section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker">Chapter 1 · the single-qubit gate zoo</div>
-  <h2>Six names, one dictionary</h2>
-  <p class="lead">Each gate is a 2×2 unitary matrix AND a rotation — two costumes, one move.
-  (i = √−1; global phase ignored, it's unobservable.)</p>
-  <div class="tablewrap"><table>
-    <tr><th>gate</th><th>matrix</th><th>rotation</th><th>plain words</th></tr>
-    <tr><td><b>X</b></td><td><span class="mx">[0 1 / 1 0]</span></td><td>180° about x</td><td>NOT: |0⟩↔|1⟩</td></tr>
-    <tr><td><b>Y</b></td><td><span class="mx">[0 −i / i 0]</span></td><td>180° about y</td><td>flip + phase twist</td></tr>
-    <tr><td><b>Z</b></td><td><span class="mx">[1 0 / 0 −1]</span></td><td>180° about z</td><td>put a − sign on |1⟩</td></tr>
-    <tr><td><b>H</b></td><td><span class="mx">[1 1 / 1 −1]/√2</span></td><td>180° about x+z diagonal</td><td>make/unmake superposition</td></tr>
-    <tr><td><b>S</b></td><td><span class="mx">[1 0 / 0 i]</span></td><td>90° about z</td><td>quarter phase turn (S·S = Z)</td></tr>
-    <tr><td><b>T</b></td><td><span class="mx">[1 0 / 0 e^{iπ/4}]</span></td><td>45° about z</td><td>eighth turn — the "magic" gate for universality</td></tr>
-  </table></div>
-  <p class="caption" style="margin-top:12px">Sanity checks you can do in your head: X·X = I
-  (two half-turns = nothing), S·S = Z, T·T = S, H·H = I. Every one of these gates is its own
-  story on the hero sphere above — go press them in pairs.</p>
-</section>
+<section class="chapter" id="ch4" aria-labelledby="ch4-title"><div class="kicker">Chapter 4 · universality &amp; decomposition</div><h2 id="ch4-title">A small kit builds every program</h2>
+<div class="operator-key"><div><b>{H, T, CNOT}</b><p>Standard set: approximate any unitary, any number of qubits, any precision. H opens superpositions; T’s odd 45° fills the sphere densely; CNOT entangles. Solovay–Kitaev: efficiently.</p></div><div><b>Toffoli &amp; Fredkin</b><p>3-qubit reversible gates. Toffoli (CCNOT) alone emulates every classical circuit reversibly.</p></div><div><b>Decomposition</b><p>Stage 11 compilers split big unitaries into primitives. Any 1-qubit gate = 3 rotations (Euler angles).</p></div></div>
+<figure class="figure"><figcaption class="fighead"><h3>SWAP = 3 CNOTs</h3><span>Alternating control direction</span></figcaption><div class="part-key"><span><b>1</b>Left: SWAP</span><span><b>2</b>Right: three CNOTs</span></div><canvas id="swCan" role="img" aria-label="SWAP equals CNOT q0 to q1, CNOT q1 to q0, then CNOT q0 to q1."></canvas>
+<div class="static-view"><p class="reference">Fixed reference · bits a, b</p><ol class="reference-steps"><li>(a, b)</li><li>CNOT q0→q1: (a, a⊕b)</li><li>CNOT q1→q0: (b, a⊕b)</li><li>CNOT q0→q1: (b, a)</li></ol></div>
+<div class="equations"><span class="eq">SWAP = CNOT·CNOT(reversed)·CNOT</span></div><p class="try"><b>Try:</b> trace three XORs: two variables exchange places.</p>
+<details><summary>The classical connection</summary><p>Stage 1’s NAND story, quantum edition: a small kit approximates any unitary. Toffoli’s classical universality shows quantum machines can run all your old code; CNOT is XOR, so the three-XOR swap still works.</p></details></figure></section>
 
-<section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker">Chapter 2 · H twice — interference, caught in the act</div>
-  <h2>The gate that erases its own coin flip</h2>
-  <p class="lead">H|0⟩ is a 50/50 superposition — measure it and you get a fair coin. But
-  apply H <b>again</b> before measuring: the coin un-flips, deterministically back to |0⟩.
-  Watch the amplitude signs do it.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Amplitude bars with signs — press H repeatedly</h3><span class="credit">interference needs the signs you'd throw away</span></div>
-    <div class="controls" style="margin-top:0; margin-bottom:10px">
-      <button class="play" id="hApply">apply H</button>
-      <button class="play" id="hReset0">reset to |0⟩</button>
-      <button class="play" id="hReset1">reset to |1⟩</button>
-    </div>
-    <canvas id="hCan" aria-label="Bar chart of the two amplitudes including their signs; applying H twice returns to the starting state because a plus and minus route cancel" role="img"></canvas>
-    <div class="readout" id="hRead"></div>
-    <p class="caption">The route-accounting after the 2nd H: |1⟩ receives amplitude
-    (+1/√2)·(+1/√2) from one route and (+1/√2)·(−1/√2) from the other — <b>they cancel
-    exactly</b>, stage 2's destructive interference in gate form. A classical random walk can
-    never un-random itself; amplitudes with signs can. <b>This is the resource algorithms
-    spend (stage 8).</b></p>
-  </div>
-</section>
-
-<section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker">Chapter 3 · multi-qubit gates — CNOT &amp; the Bell factory</div>
-  <h2>CNOT: the entangler</h2>
-  <p class="lead">CNOT flips the target qubit <b>only if</b> the control is |1⟩ — stage 1's
-  XOR, made reversible. Feed it a superposed control and it makes <b>entanglement</b>.
-  Build the Bell state yourself: press <b>H on q0</b>, then <b>CNOT</b>.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The 4-amplitude machine (2 qubits)</h3><span class="credit">H then CNOT = Bell state — the most-run circuit on Earth</span></div>
-    <div class="controls" style="margin-top:0; margin-bottom:10px">
-      <button class="play" id="c2Reset">reset to |00⟩</button>
-      <button class="play" id="c2H0">H on q0</button>
-      <button class="play" id="c2X0">X on q0</button>
-      <button class="play" id="c2X1">X on q1</button>
-      <button class="play" id="c2CN">CNOT (q0→q1)</button>
-    </div>
-    <canvas id="c2Can" aria-label="Four amplitude bars for the states 00, 01, 10 and 11, updated as gates are applied; H then CNOT leaves equal bars on 00 and 11 only" role="img"></canvas>
-    <div class="readout" id="c2Read"></div>
-    <div class="tablewrap"><table>
-      <tr><th colspan="2">CNOT truth table</th><th colspan="2">in words</th></tr>
-      <tr><td>|00⟩ → |00⟩</td><td>|01⟩ → |01⟩</td><td rowspan="2" colspan="2" style="color:var(--dim)">control 0: do nothing<br>control 1: flip the target<br>(target = control ⊕ target — XOR, kept reversible)</td></tr>
-      <tr><td>|10⟩ → |1<b style="color:var(--a1)">1</b>⟩</td><td>|11⟩ → |1<b style="color:var(--a1)">0</b>⟩</td></tr>
-    </table></div>
-    <p class="caption">After H, the control is (|0⟩+|1⟩)/√2 — so CNOT does nothing AND flips,
-    at once: (|00⟩+|11⟩)/√2. <b>No sequence of single-qubit gates can ever produce this</b> —
-    two-qubit gates are where entanglement enters. Cousins: <b>CZ</b> (flips phase instead of
-    bit), <b>SWAP</b> (exchanges qubits), <b>Toffoli/Fredkin</b> (3-qubit, chapter 4).</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch4">
-  <div class="chapnum" aria-hidden="true">4</div>
-  <div class="kicker">Chapter 4 · universal gate sets &amp; decomposition</div>
-  <h2>A small kit builds every program</h2>
-  <p class="lead">Stage 1's NAND story, quantum edition: a few gates suffice to approximate
-  <b>any</b> unitary on any number of qubits, to any precision.</p>
-  <div class="cards">
-    <div class="card"><div class="big">🧰</div><h3>{H, T, CNOT}</h3>
-      <p>The standard universal set. H opens superpositions, T's odd 45° angle fills the sphere densely (Solovay–Kitaev: efficiently!), CNOT entangles.</p></div>
-    <div class="card"><div class="big">♻️</div><h3>Toffoli &amp; Fredkin</h3>
-      <p>3-qubit reversible gates. Toffoli (CCNOT) alone can emulate every CLASSICAL circuit reversibly — proof that quantum machines can run all your old code.</p></div>
-    <div class="card"><div class="big">🪄</div><h3>Decomposition</h3>
-      <p>Compilers (stage 11) chop any big unitary into these primitives — e.g. SWAP = 3 CNOTs back-to-back, and any 1-qubit gate = 3 rotations (Euler angles).</p></div>
-  </div>
-  <div class="figure">
-    <div class="fighead"><h3>Decomposition in one picture: SWAP = CNOT·CNOT·CNOT</h3><span class="credit">the classic identity, drawn</span></div>
-    <canvas id="swCan" aria-label="Circuit identity showing a SWAP gate on the left equaling three alternating CNOT gates on the right" role="img"></canvas>
-    <p class="caption">Same trick as swapping two variables with three XORs — because CNOT
-    <b>is</b> XOR. Everything classical you know keeps paying rent here.</p>
-  </div>
-
-  <div class="bridge">
-    <p class="big">Rotations for one qubit, CNOT to entangle two, a universal kit for
-    everything. Time to write with them: <b>circuits are the sheet music.</b></p>
-    <p style="margin-top:14px"><a href="stage07-quantum-circuits.html" style="color:var(--ent)">Stage 7: quantum circuits — build one yourself →</a></p>
-  </div>
-</section>
-
-<section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>Quantum gates are unitary = rotations</b>; nothing is ever erased. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
-    <li><b>X, Y, Z, H, S, T</b> — six rotations, memorized as axis + angle. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>H·H = I by interference</b>: the − sign cancels a route. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>CNOT = reversible XOR</b>, and with H it mints Bell states. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-    <li><b>{H, T, CNOT} is universal</b> — the quantum NAND. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 6 topics)</span></h3>
-  <p class="caption">Covered: <b>X, Y, Z, H, S, T</b> · <b>CNOT, CZ, SWAP, Toffoli,
-  Fredkin</b> (CZ/SWAP/3-qubit gates in ch. 3–4 words &amp; pictures) · <b>universal gate
-  sets</b> · <b>circuit decomposition</b>. Left for the books: the Solovay–Kitaev proof and
-  exact synthesis algorithms — stage 11's compilers do it for you.</p>
-  <div class="footer">
-    <span class="pill"><a href="index.html" style="color:var(--dim)">quantum hub</a></span>
-    <span class="pill"><a href="stage05-quantum-info.html" style="color:var(--dim)">← stage 5</a> · <a href="stage07-quantum-circuits.html" style="color:var(--dim)">stage 7 →</a></span>
-    <span class="pill">self-contained · works offline</span>
-    <p style="margin-top:10px">Quantum computing path · stage 6 · built 2026-07-12.</p>
-  </div>
-</section>
-
-</main>
+<section class="chapter" id="recap"><div class="kicker">Recall</div><h2>Rotations become circuits</h2><ol class="tile-strip recall"><li><a href="#ch1"><b>One qubit</b><span class="tile-eq">Six axes + angles</span></a></li><li><a href="#ch2"><b>Interference</b><span class="tile-eq">H·H = I</span></a></li><li><a href="#ch3"><b>Entanglement</b><span class="tile-eq">H + CNOT → Bell</span></a></li><li><a href="#ch4"><b>Universality</b><span class="tile-eq">{H, T, CNOT}</span></a></li></ol>
+<a class="next-stage" href="stage07-quantum-circuits.html">Stage 7: circuits are the sheet music — build one →</a>
+<div class="coverage"><h3>Roadmap check · ChatGPT stage 6</h3><ul><li><a href="#ch1">X, Y, Z, H, S, T<small>Demonstrated · 1</small></a></li><li><a href="#ch3">CNOT<small>Demonstrated · 3</small></a></li><li class="introduced"><a href="#ch3">CZ<small>Introduced · 3</small></a></li><li><a href="#ch4">SWAP decomposition<small>Demonstrated · 4</small></a></li><li class="introduced"><a href="#ch4">Toffoli, Fredkin; universal sets<small>Introduced · 4</small></a></li></ul><div class="deferred"><b>Deferred to books / stage 11 compilers:</b><ul><li>Solovay–Kitaev proof</li><li>Exact synthesis algorithms</li></ul></div></div>
+<footer class="footer"><div class="links"><a href="index.html">Quantum hub</a><a href="stage05-quantum-info.html">← Stage 5</a><a href="stage07-quantum-circuits.html">Stage 7 →</a><span>Self-contained · works offline</span></div><p>Quantum computing path · stage 6 · built 2026-07-12.</p></footer></section>
+<div class="sr-only" id="interactionStatus" role="status" aria-live="polite" aria-atomic="true"></div></main>
 <script>
 'use strict';
 (function(){
@@ -260,16 +86,18 @@ const COL = {a0:'#5bc8f5', a1:'#ff7fb2', prob:'#ffc94d', ph:'#c39bff', cls:'#ffa
   grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
   text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
 const $ = id => document.getElementById(id);
+function announce(message){ $('interactionStatus').textContent = message; }
+function cameraResult(o,cam){ announce('View: yaw ' + Math.round(cam.yaw*180/Math.PI) + '°, pitch ' + Math.round(cam.pitch*180/Math.PI) + '°. State unchanged.'); }
 const figs = [];
 const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function fig(id, aspect, drawFn){
   const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
-  o.draw = () => drawFn(o); figs.push(o); return o;
+  o.draw = () => { drawFn(o); if(o.w < 550) drawCompact(id,o); }; figs.push(o); return o;
 }
 function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
-    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    const w = o.c.clientWidth || 300, h = w < 550 ? ({heroCan:300,hCan:270,c2Can:270,swCan:240}[o.c.id]) : Math.max(180, Math.round(w * o.aspect));
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
     o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
@@ -278,7 +106,7 @@ function sizeAll(){
 let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
 function text(ctx, s, x, y, color, size, align, bold){
   ctx.fillStyle = color || COL.dim;
-  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.font = (bold ? '600 ' : '') + Math.max(12, size || 12) + 'px system-ui, sans-serif';
   ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
 }
 function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
@@ -301,7 +129,7 @@ function proj3(cam, x, y, z, cx, cy, R){
 function attachDrag(o, cam){
   let drag = null;
   o.c.addEventListener('pointerdown', ev => {
-    drag = {x:ev.clientX, y:ev.clientY}; o.c.setPointerCapture(ev.pointerId);
+    drag = {x:ev.clientX, y:ev.clientY}; o.c.focus({preventScroll:true}); o.c.setPointerCapture(ev.pointerId);
     o.c.style.cursor = 'grabbing';
   });
   o.c.addEventListener('pointermove', ev => {
@@ -311,8 +139,24 @@ function attachDrag(o, cam){
     drag = {x:ev.clientX, y:ev.clientY};
     o.draw();
   });
-  const up = () => { drag = null; o.c.style.cursor = 'grab'; };
+  const up = () => {
+    const wasDragging = !!drag;
+    drag = null; o.c.style.cursor = 'grab';
+    if(wasDragging) cameraResult(o, cam);
+  };
   o.c.addEventListener('pointerup', up); o.c.addEventListener('pointercancel', up);
+  o.c.addEventListener('lostpointercapture', () => { drag = null; o.c.style.cursor = 'grab'; });
+  o.c.addEventListener('keydown', event => {
+    const move = {ArrowLeft:[-0.1,0], ArrowRight:[0.1,0], ArrowUp:[0,-0.1], ArrowDown:[0,0.1]}[event.key];
+    if(!move) return;
+    event.preventDefault();
+    cam.yaw += move[0];
+    cam.pitch = Math.max(-1.35, Math.min(1.35, cam.pitch + move[1]));
+    o.draw();
+  });
+  o.c.addEventListener('keyup', event => {
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) cameraResult(o, cam);
+  });
 }
 function pathCircle(ctx, cam, cx, cy, R, fn, colFront, colBack, lw){
   for(const back of [true, false]){
@@ -388,7 +232,7 @@ const GATES = [
 /* ============ HERO ============ */
 const heroCam = mkCam(-0.7, 0.36);
 let gv = [0,0,1];               // Bloch vector, start |0⟩
-let anim = null;                 // {axis, ang, from, t}
+let anim = null;                 // Active rotation: frame handle and exact target.
 let lastAxis = null;
 const heroFig = fig('heroCan', 0.6, function(o){
   const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
@@ -399,10 +243,10 @@ const heroFig = fig('heroCan', 0.6, function(o){
     const p0 = proj3(heroCam, -lastAxis[0]*1.15, -lastAxis[1]*1.15, -lastAxis[2]*1.15, cx, cy, R);
     const p1 = proj3(heroCam, lastAxis[0]*1.15, lastAxis[1]*1.15, lastAxis[2]*1.15, cx, cy, R);
     lineAt(ctx, p0.x, p0.y, p1.x, p1.y, COL.ph, 1.6, [6,4]);
-    text(ctx, 'rotation axis', p1.x, p1.y - 12, COL.ph, 10.5, 'center');
+    text(ctx, 'rotation axis', o.w/2, 16, COL.ph, 12, 'center');
   }
-  arrow3(ctx, heroCam, cx, cy, R, gv[0], gv[1], gv[2], COL.prob, 3.4, '|ψ⟩');
-  text(ctx, 'drag to rotate view', o.w - 16, o.h - 14, COL.ghost, 11, 'right');
+  arrow3(ctx, heroCam, cx, cy, R, gv[0], gv[1], gv[2], COL.prob, 3.4, '');
+  
   // readout
   const th = Math.acos(Math.max(-1, Math.min(1, gv[2])));
   const phi = Math.atan2(gv[1], gv[0]);
@@ -412,19 +256,29 @@ const heroFig = fig('heroCan', 0.6, function(o){
     '</b>|0⟩ + <b style="color:var(--a1)">' + fmt(b,3) + '</b>·e<sup>iφ</sup>|1⟩ · P(0) = <b>' + fmt(a*a,3) + '</b>';
 });
 attachDrag(heroFig, heroCam);
+function finishRotation(){
+  if(!anim) return;
+  cancelAnimationFrame(anim.frame);
+  gv = anim.target.slice();
+  anim = null;
+}
 function applyGate(g){
+  finishRotation();
   lastAxis = g.axis;
-  if(RM){ gv = rotAxis(gv, g.axis, g.ang); heroFig.draw(); return; }
-  const from = gv.slice();
+  const from = gv.slice(), target = rotAxis(from,g.axis,g.ang);
+  const done = () => announce(g.n + ' applied. ' + $('gRead').innerText.replace(/\s+/g,' '));
+  if(RM){ gv = target; heroFig.draw(); done(); return; }
   const t0 = performance.now(), dur = 650;
+  anim = {target,frame:0};
   function step(ts){
     const u = Math.min(1, (ts-t0)/dur);
-    const e = u<0.5 ? 2*u*u : 1-Math.pow(-2*u+2,2)/2; // easeInOut
-    gv = rotAxis(from, g.axis, g.ang*e);
+    const e = u<0.5 ? 2*u*u : 1-Math.pow(-2*u+2,2)/2;
+    gv = u === 1 ? target : rotAxis(from,g.axis,g.ang*e);
     heroFig.draw();
-    if(u<1) requestAnimationFrame(step);
+    if(u<1) anim.frame=requestAnimationFrame(step);
+    else { anim=null; done(); }
   }
-  requestAnimationFrame(step);
+  anim.frame=requestAnimationFrame(step);
 }
 const gb = $('gBtns');
 GATES.forEach(g => {
@@ -437,7 +291,7 @@ const gr = $('gResets');
 [['reset |0⟩',[0,0,1]], ['reset |+⟩',[1,0,0]]].forEach(r => {
   const b = document.createElement('button');
   b.textContent = r[0];
-  b.addEventListener('click', () => { gv = r[1].slice(); lastAxis = null; heroFig.draw(); });
+  b.addEventListener('click', () => { if(anim){ cancelAnimationFrame(anim.frame); anim=null; } gv = r[1].slice(); lastAxis = null; heroFig.draw(); announce(r[0] + '. ' + $('gRead').innerText.replace(/\s+/g,' ')); });
   gr.appendChild(b);
 });
 
@@ -469,11 +323,10 @@ const hFig = fig('hCan', 0.42, function(o){
     text(ctx, 'P = ' + fmt(v*v,2), xs[i], o.h*0.06, COL.prob, 11.5, 'center', true);
   });
   text(ctx, 'H applied: ' + hSteps + '×', o.w*0.88, o.h*0.06, COL.dim, 11.5, 'right');
-  $('hRead').innerHTML = hSteps===0 ? 'state: <b>|0⟩</b> — certain. now apply H.' :
-    (Math.abs(Math.abs(hAmp[0])-1) < 1e-9 || Math.abs(Math.abs(hAmp[1])-1) < 1e-9) ?
-    'back to a <b>definite state</b> — the 50/50 coin was erased by interference. (H·H = I.)' :
-    'a <b>50/50 superposition</b> — note the SIGNS: ' + fmt(hAmp[0],3) + ' and ' + fmt(hAmp[1],3) +
-    '. Measuring now = fair coin. Applying H again = the signs conspire.';
+  $('hRead').innerHTML = 'H applied: ' + hSteps + '×. Amplitudes (' + fmt(hAmp[0],3) + ', ' + fmt(hAmp[1],3) + '). ' +
+    (hSteps===0 ? 'State: <b>|' + (Math.abs(hAmp[0])>0.5?'0':'1') + '⟩</b> — certain.' :
+    (Math.abs(Math.abs(hAmp[0])-1)<1e-9 || Math.abs(Math.abs(hAmp[1])-1)<1e-9) ?
+    '<b>Definite state</b>: interference erased the coin flip.' : '<b>50/50 superposition</b>; measure for a fair coin.');
 });
 $('hApply').addEventListener('click', () => { applyH(); hFig.draw(); });
 $('hReset0').addEventListener('click', () => { hAmp=[1,0]; hSteps=0; hFig.draw(); });
@@ -505,8 +358,8 @@ const c2Fig = fig('c2Can', 0.4, function(o){
   });
   const isBell = Math.abs(amp4[0]-SQ2)<1e-6 && Math.abs(amp4[3]-SQ2)<1e-6 && Math.abs(amp4[1])<1e-6 && Math.abs(amp4[2])<1e-6;
   $('c2Read').innerHTML = isBell ?
-    '<b style="color:var(--ent)">🎉 Bell state achieved: (|00⟩+|11⟩)/√2 — the qubits are entangled.</b> Stage 4 ch. 5 measured exactly this.' :
-    'amplitudes over the 4 basis states. Try: <b>reset → H on q0 → CNOT</b>.';
+    '<b style="color:var(--ent)">Bell state: (|00⟩+|11⟩)/√2. Entangled.</b>' :
+    'Amplitudes: ' + amp4.map(v=>fmt(v,3)).join(' / ') + ' (00 / 01 / 10 / 11).';
 });
 $('c2Reset').addEventListener('click', () => ap4(() => [1,0,0,0]));
 $('c2H0').addEventListener('click', () => ap4(h_q0));
@@ -545,8 +398,51 @@ fig('swCan', 0.3, function(o){
   text(ctx, 'q0', lx0-2, y0, COL.dim, 11, 'right'); text(ctx, 'q1', lx0-2, y1, COL.dim, 11, 'right');
 });
 
+function drawCompact(id,o){
+  if(id==='heroCan') return;
+  const {ctx,w,h}=o;
+  ctx.clearRect(0,0,w,h);
+  if(id==='hCan' || id==='c2Can'){
+    const vals=id==='hCan'?hAmp:amp4;
+    const names=id==='hCan'?['|0⟩','|1⟩']:['|00⟩','|01⟩','|10⟩','|11⟩'];
+    const base=142,scale=70;
+    lineAt(ctx,15,base,w-15,base,COL.axis,1);
+    lineAt(ctx,15,base-scale,w-15,base-scale,COL.grid,1,[4,4]);
+    lineAt(ctx,15,base+scale,w-15,base+scale,COL.grid,1,[4,4]);
+    text(ctx,'Signed amplitude',12,18,COL.dim,12,'left');
+    vals.forEach((v,i)=>{
+      const x=(i+0.5)*w/vals.length,bw=Math.min(42,w/vals.length*0.48);
+      const col=id==='hCan'?(i===0?COL.a0:COL.a1):COL.prob;
+      ctx.fillStyle=col;ctx.globalAlpha=.65;
+      ctx.fillRect(x-bw/2,v>=0?base-scale*v:base,bw,Math.max(1,scale*Math.abs(v)));
+      ctx.globalAlpha=1;
+      text(ctx,fmt(v,3),x,v>=0?base-scale*v-12:base+scale*(-v)+12,col,12,'center',true);
+      text(ctx,names[i],x,243,COL.text,13,'center',true);
+      text(ctx,'P='+fmt(v*v,2),x,43,COL.dim,12,'center');
+    });
+    return;
+  }
+  if(id==='swCan'){
+    const line=(x1,y1,x2,y2,c=COL.text)=>lineAt(ctx,x1,y1,x2,y2,c,2);
+    text(ctx,'SWAP',w/2,18,COL.ent,13,'center',true);
+    line(30,48,w-20,48);line(30,82,w-20,82);
+    const sx=w/2;
+    line(sx,48,sx,82,COL.ent);
+    for(const y of [48,82]){line(sx-7,y-7,sx+7,y+7,COL.ent);line(sx+7,y-7,sx-7,y+7,COL.ent);}
+    text(ctx,'q0',24,48,COL.dim,12,'right');text(ctx,'q1',24,82,COL.dim,12,'right');
+    text(ctx,'=',w/2,110,COL.text,20,'center',true);
+    line(30,148,w-20,148);line(30,192,w-20,192);
+    [.28,.54,.80].forEach((f,i)=>{
+      const x=w*f,cy=i===1?192:148,ty=i===1?148:192;
+      line(x,cy,x,ty,COL.cls);dot(ctx,x,cy,4,COL.cls);
+      ctx.strokeStyle=COL.cls;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,ty,8,0,TAU);ctx.stroke();line(x-8,ty,x+8,ty,COL.cls);line(x,ty-8,x,ty+8,COL.cls);
+    });
+    text(ctx,'q0',24,148,COL.dim,12,'right');text(ctx,'q1',24,192,COL.dim,12,'right');
+    text(ctx,'CNOT · reversed · CNOT',w/2,224,COL.cls,12,'center',true);
+  }
+}
+for(const id of ['hApply','hReset0','hReset1']) $(id).addEventListener('click',()=>announce($('hRead').innerText));
+for(const id of ['c2Reset','c2H0','c2X0','c2X1','c2CN']) $(id).addEventListener('click',()=>announce($(id).innerText + '. ' + $('c2Read').innerText));
 sizeAll();
 })();
-</script>
-</body>
-</html>
+</script></body></html>

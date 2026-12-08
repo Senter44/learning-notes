@@ -99,9 +99,27 @@
   .legend span::before{content:"●"; margin-right:6px}
   .lg-e::before{color:var(--efield)} .lg-b::before{color:var(--bfield)} .lg-flow::before{color:var(--flow)}
   .lg-med::before{color:var(--med)}
+  /* Shared figure-led page pattern. */
+  :root{--faint:#9aa7c4}body{overflow-x:visible}a{color:var(--flow);text-underline-offset:3px}
+  nav{position:static}nav .wrap{flex-wrap:wrap;white-space:normal;overflow:visible}nav a{font-size:.8rem}
+  :focus-visible{outline:3px solid var(--flow);outline-offset:4px}.skip{position:absolute;left:12px;top:-100px;padding:10px;background:var(--panel);z-index:100}.skip:focus{top:10px}
+  main *{min-width:0}p,span,dd,dt,b,a,h1,h2,h3{overflow-wrap:anywhere}section,[id]{scroll-margin-top:18px}
+  .plot{position:relative;min-width:0}.plot canvas{display:none}.plot.live canvas{display:block}.plot.live>.static{display:none}.marker{position:absolute;border:1px solid var(--dim);border-radius:50%;background:var(--panel2);color:var(--text);font-size:.8rem;width:1.6em;height:1.6em;text-align:center;line-height:1.5;pointer-events:none}
+  .static{display:block;width:100%;height:auto;min-height:120px;background:var(--panel2);border-radius:9px}
+  .controls{gap:12px 20px}.ctl{flex-wrap:wrap;max-width:100%;font-size:.84rem}.ctl input{max-width:100%;height:28px}.ctl output{font-size:.84rem}button.play{font-size:.84rem;min-height:36px}button:disabled,input:disabled{opacity:1}
+  .notes{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.notes li{border-top:2px solid var(--line);padding-top:10px;font-size:.86rem;color:var(--dim)}.notes b{display:block;color:var(--text);margin-bottom:3px}
+  .caption,.readout{font-size:.86rem}.equation-step{display:block;padding:8px 12px 0;color:var(--dim);font-size:.8rem}.equation{background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin:12px 0}.equation .formula{padding:12px 8px 4px;overflow-wrap:anywhere;font-size:1.12rem}.key{font-size:.8rem;color:var(--dim);text-align:center;padding:8px 12px 14px}
+  .card .big{font-size:1.65rem;line-height:1.2}.card p{font-size:.84rem}.mechanism{display:block;width:100%;height:52px;margin-bottom:10px}
+  .methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}.method{background:var(--panel);border:1px solid var(--line);padding:18px;border-radius:14px}.method svg{width:100%;height:120px;background:var(--panel2);border-radius:9px;margin:8px 0}.method dl{font-size:.86rem}.method dt{color:var(--dim);font-weight:600;margin-top:8px}.method dd{margin:0}
+  .reference{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}.reference a{display:flex;flex-direction:column;gap:8px;padding:18px;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text)}.reference b{font-size:.86rem;color:var(--dim)}.reference span{font-family:var(--serif);font-size:1.2rem}.reference small{color:var(--dim);font-size:.82rem}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}.chips a{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:7px 12px;font-size:.85rem;text-decoration:none}h4{font-size:.85rem;color:var(--dim);margin:16px 0 7px}.footer{font-size:.8rem;line-height:1.8}
+  @media(max-width:740px){.notes,.reference,.methods{grid-template-columns:1fr}.chapter{margin-top:40px}.hero-head{padding-top:32px}.chapnum{display:none}}
+  @media(max-width:400px){main{padding-left:12px;padding-right:12px}.controls{padding:10px}.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%}.ctl input{grid-column:1;width:100%}.ctl output{grid-column:2}.figure{padding:12px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
 <nav aria-label="Chapters"><div class="wrap">
   <a href="index.html"><b>EM</b>&nbsp;hub</a>
@@ -111,166 +129,120 @@
   <a href="#ch1"><b>1</b>&nbsp;FDTD live</a>
   <a href="#ch2"><b>2</b>&nbsp;Method zoo</a>
   <a href="#ch3"><b>3</b>&nbsp;Green's idea</a>
-  <a href="#recap">Recap</a>
+  <a href="#recap">Reference</a>
   <a href="stage13-qed.html">Stage&nbsp;13&nbsp;→</a>
 </div></nav>
 
-<main>
-
+<main id="main">
 <header class="hero-head" id="top">
-  <div class="kicker">EM wave path · stage 12 of 13</div>
+  <div class="kicker">EM wave path · stage 12 of 13 · whenever</div>
   <h1>Computational EM:<br>Maxwell on a grid</h1>
-  <p class="sub">Textbooks solve spheres and infinite planes. Your phone's antenna is neither. Real EM
-  engineering = <b>chop the world into cells, apply Maxwell locally, let the computer iterate</b>.
-  This page runs a genuine Maxwell solver — in your browser, right now.</p>
-  <div class="legend" aria-hidden="true">
-    <span class="lg-e">E field (computed)</span><span class="lg-b">H field (computed)</span>
-    <span class="lg-med">material cells</span><span class="lg-flow">measurement</span>
-  </div>
+  <p class="sub">Textbooks: spheres and infinite planes. Phone antennas: neither. Engineering chops the world into cells, applies Maxwell locally, then iterates. A genuine browser solver:</p>
+  <div class="legend"><span class="lg-e">E field (computed) · solid</span><span class="lg-b">H field (computed) · dashed</span><span class="lg-med">material cells</span><span class="lg-flow">measurement</span></div>
 </header>
-
-<div class="figure">
-  <div class="fighead"><h3>Play: a real FDTD solver, 400 cells of Maxwell</h3>
-    <span class="credit">Yee (1966) — the algorithm inside every "EM simulation" screenshot</span></div>
-  <canvas id="fdCan" aria-label="A live finite difference time domain simulation: a pulse propagates, hits a dielectric slab, and visibly splits into reflected and transmitted parts" role="img"></canvas>
-  <div class="controls">
-    <button class="play" id="fdFire" type="button">🔫 fire pulse</button>
-    <span class="ctl">slab ε_r <input type="range" class="t-med" id="fdEr" min="1" max="9" step="0.5" value="4"><output id="fdErO">4.0</output></span>
-    <button class="play" id="fdPlay" type="button">⏸ pause</button>
+<div class="figure" id="fd">
+  <div class="fighead"><h3>Play: 400 cells of Maxwell</h3><span class="credit">Yee (1966) — inside every “EM simulation” screenshot</span></div>
+  <div class="plot">
+    <span class="marker" style="left:10%;top:30%" aria-hidden="true">1</span><span class="marker" style="left:63%;top:30%" aria-hidden="true">2</span>
+    <canvas id="fdCan" aria-label="Computed E and H: a vacuum pulse splits at a dielectric slab into reflected and slower transmitted pulses" aria-describedby="fdNotes" role="img"></canvas>
+    <svg class="static" viewBox="0 0 600 160" role="img" aria-label="Pulse reflecting from a slab and slowing inside it">
+      <rect x="350" y="10" width="140" height="140" fill="#c39bff" opacity=".18"/><path d="M15 90H585" stroke="#9aa7c4"/>
+      <path d="M20 90H70Q90 90 105 55Q125 5 145 55Q160 90 180 90H230Q250 90 265 110Q280 135 300 110Q315 90 340 90H370Q380 90 390 65Q400 35 410 65Q420 90 430 90H580" fill="none" stroke="#ffc94d" stroke-width="3"/>
+      <path d="M210 45H165m0 0 12-8m-12 8 12 8M435 45H470m0 0-12-8m12 8-12 8" stroke="#7ee0a3" fill="none" stroke-width="2"/>
+    </svg>
   </div>
-  <div class="readout" id="fdRead"></div>
-  <div class="formula small" style="font-size:clamp(15px,2.2vw,19px)">H[i] += (E[i+1]−E[i])·Δt/μΔx &nbsp;&nbsp;·&nbsp;&nbsp; E[i] += (H[i]−H[i−1])·Δt/εΔx</div>
-  <div class="fnote"><span>literally stage 5's two curl equations, one cell at a time</span>
-    <span>nothing here "knows" about reflection — it <b>emerges</b></span></div>
-  <p class="caption">Fire a pulse. It crosses vacuum, hits the <b class="c-med">purple slab</b>, and
-  <b>splits</b> — part reflects, part slows down inside (watch it bunch up: shorter λ!) — and nobody
-  programmed that. The update rules above are just Faraday and Ampère–Maxwell per cell; stages 6–7
-  <b>emerge</b> from stage 5. Check the readout: the measured reflection matches stage 7's formula.</p>
+  <div class="controls">
+    <button class="play" id="fdFire" aria-describedby="fdRead" type="button" disabled>🔫 fire pulse</button>
+    <label class="ctl">slab ε_r <input type="range" class="t-med" id="fdEr" aria-describedby="fdRead" min="1" max="9" step="0.5" value="4" disabled><output id="fdErO" for="fdEr">4.0</output></label>
+    <button class="play" id="fdPlay" aria-describedby="fdRead" type="button" disabled>⏸ pause</button>
+  </div>
+  <ol class="notes" id="fdNotes">
+    <li><b>① Change</b>Fire through vacuum into the slab; vary ε_r.</li>
+    <li><b>② Observe</b>Reflection splits off; transmission slows and bunches up (shorter λ). Absorbing boundaries at both ends.</li>
+    <li><b>③ Reason</b>Faraday + Ampère–Maxwell per cell: stages 6–7 emerge from stage 5's curls; reflection/refraction aren't programmed. Measured reflection matches stage 7's formula.</li>
+  </ol>
+  <div class="readout" id="fdRead" aria-live="off">r = (1−√ε_r)/(1+√ε_r) = −0.33 · reflected height ≈33%, upside-down · slab: 2.0× slower</div>
+  <div class="equation"><span class="equation-step" aria-hidden="true">3</span>
+    <div class="formula">H[i] += (E[i+1]−E[i])·Δt/μΔx</div>
+    <div class="formula">E[i] += (H[i]−H[i−1])·Δt/εΔx</div>
+    <p class="key">E electric field · H magnetic field · i cell · Δt time step · Δx spacing · ε permittivity · μ permeability · ε_r relative permittivity</p>
+  </div>
 </div>
-
 <section id="why">
   <div class="kicker">Why this is everywhere</div>
   <h2>Four things that are secretly this page</h2>
   <div class="cards">
-    <div class="card"><div class="big">📱</div><h3>Phone antenna design</h3>
-      <p>Five antennas in a metal-glass sandwich next to your hand? Simulated thousands of times (FDTD/FEM) before one prototype exists.</p></div>
-    <div class="card"><div class="big">🥷</div><h3>Stealth aircraft</h3>
-      <p>Radar cross-section is a giant scattering computation (MoM). Shape + coating optimized until the echo is a marble's.</p></div>
-    <div class="card"><div class="big">🔬</div><h3>Photonic chips</h3>
-      <p>Light routed through silicon waveguides — designed cell by cell with FDTD, sometimes by literal gradient descent on ε(x,y).</p></div>
-    <div class="card"><div class="big">🚗</div><h3>EMC compliance</h3>
-      <p>Will the wiring harness jam the radio? Simulated before the car is built — recalls are pricier than meshes.</p></div>
+    <div class="card"><div class="big">Five antennas</div><h3>Phone design</h3><p>Metal-glass sandwich beside your hand: thousands of FDTD/FEM simulations before one prototype.</p></div>
+    <div class="card"><svg class="mechanism" viewBox="0 0 180 52" aria-hidden="true"><path d="M5 17H65m-10-6 10 6-10 6M115 33H175m-10-6 10 6-10 6" stroke="#7ee0a3" fill="none"/><path d="M70 40 90 7 110 40 90 31Z" fill="#8fa3c8"/><circle cx="155" cy="14" r="3" fill="#ffc94d"/></svg><h3>Stealth aircraft</h3><p>Radar cross-section: giant MoM scattering computation. Optimize shape + coating until the echo is a marble's.</p></div>
+    <div class="card"><svg class="mechanism" viewBox="0 0 180 52" aria-hidden="true"><path d="M12 26H65Q90 26 90 11H160M90 26Q90 42 115 42H160" fill="none" stroke="#c39bff" stroke-width="7"/><path d="M12 26H65Q90 26 90 11H160" fill="none" stroke="#ffc94d" stroke-width="2"/></svg><h3>Photonic chips</h3><p>Silicon waveguides route light: cell-by-cell FDTD design, sometimes gradient descent on ε(x,y).</p></div>
+    <div class="card"><svg class="mechanism" viewBox="0 0 180 52" aria-hidden="true"><path d="M8 18H72V36H115M8 26H62V44H115" fill="none" stroke="#ffa06e" stroke-width="2"/><rect x="125" y="12" width="42" height="32" rx="4" fill="none" stroke="#9aa7c4"/><path d="M144 12 154 2" stroke="#9aa7c4"/></svg><h3>EMC compliance</h3><p>Will wiring jam the radio? Simulate before building the car: recalls cost more than meshes.</p></div>
   </div>
 </section>
-
 <section id="warmup">
-  <div class="kicker"><span class="swatch" style="background:var(--med)"></span>Warm-up · the one thing to know first</div>
+  <div class="kicker">Warm-up · discretization</div>
   <h2>Discretize: trade calculus for arithmetic, ∞ times</h2>
-  <p class="lead">A derivative is a difference of neighbors divided by the spacing — exact as Δx→0,
-  <b>good enough</b> at λ/20. Every method on this page is one choice of <i>what</i> to chop up.</p>
+  <p class="lead">Derivative = neighbor difference / spacing: exact as Δx→0, good enough at λ/20. Methods differ in what they chop.</p>
   <div class="figure">
-    <div class="fighead"><h3>The world, meshed</h3><span class="credit">∂E/∂x ≈ (E[i+1] − E[i]) / Δx</span></div>
-    <canvas id="msCan" aria-label="A smooth field curve overlaid with its staircase approximation on a grid, plus a meshed object" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">cells per wavelength <input type="range" class="t-med" id="msN" min="4" max="40" step="1" value="10"><output id="msNO">10</output></span>
+    <div class="fighead"><h3>The world, meshed</h3></div>
+    <div class="plot"><span class="marker" style="left:12%;top:50%" aria-hidden="true">1</span><span class="marker" style="left:45%;top:20%" aria-hidden="true">2</span><canvas id="msCan" aria-label="Smooth field and its sampled staircase approximation" aria-describedby="msNotes" role="img"></canvas>
+      <svg class="static" viewBox="0 0 600 160" role="img" aria-label="Smooth wave compared with a staircase of grid samples"><path d="M10 80Q80-40 150 80T290 80T430 80T570 80" stroke="#9aa7c4" fill="none" stroke-width="2"/><path d="M10 80H45V35H80V20H115V45H150V80H185V125H220V140H255V115H290V80H325V35H360V20H395V45H430V80H465V125H500V140H535V115H570V80H590" stroke="#ffc94d" fill="none" stroke-width="3"/></svg>
     </div>
-    <p class="caption">Slide the resolution: at 4 cells/λ the staircase butchers the wave (and a simulation
-    would lie to you); at 20+ it hugs it. Rule of thumb across the industry: <b>10–20 cells per
-    wavelength</b>, then double it and check nothing changes — the "convergence test".</p>
+    <div class="controls"><label class="ctl">cells per wavelength <input type="range" class="t-med" id="msN" aria-describedby="msRead" min="4" max="40" step="1" value="10" disabled><output id="msNO" for="msN">10</output></label></div>
+    <ol class="notes" id="msNotes"><li><b>① Change</b>Resolution: 4 cells/λ → 20+.</li><li><b>② Observe</b>Staircase butchers the wave (simulation lies) → hugs it.</li><li><b>③ Reason</b>Industry rule: 10–20 cells per wavelength; double resolution, check nothing changes — convergence test.</li></ol>
+    <div class="readout" id="msRead">10 cells/λ · acceptable</div>
+    <div class="equation"><span class="equation-step" aria-hidden="true">3</span><div class="formula">∂E/∂x ≈ (E[i+1] − E[i]) / Δx</div><p class="key">λ wavelength · x position</p></div>
   </div>
 </section>
-
 <section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--efield)"></span>Chapter 1 · FDTD, the workhorse</div>
+  <div class="chapnum" aria-hidden="true">1</div><div class="kicker">Chapter 1 · FDTD, the workhorse</div>
   <h2>The leapfrog: E and H take turns, half a step apart</h2>
-  <p class="lead">Yee's trick: store E and H on <b>staggered</b> grids and update them alternately —
-  E looks at its H neighbors, H looks at its E neighbors, tick-tock. The hero figure above IS this
-  algorithm; here's its skeleton:</p>
   <div class="figure">
-    <div class="fighead"><h3>The Yee cell rhythm</h3><span class="credit">why "time domain" — you watch causality happen</span></div>
-    <canvas id="yeCan" aria-label="Staggered grid showing E field points and H field points alternating, with arrows showing each updates from its neighbors" role="img"></canvas>
-    <div class="fnote"><span>E lives on integer cells, H on half-cells</span>
-      <span>stability demands cΔt ≤ Δx — information can't outrun the grid ("Courant condition")</span></div>
-    <p class="caption">One tick: every <b class="c-b">H</b> updates from the two <b class="c-e">E</b>'s
-    hugging it (Faraday). One tock: every E updates from its two H's (Ampère–Maxwell). Broadband answers
-    from one pulse, arbitrary materials per cell — the trade: fine meshes and small time steps get
-    expensive fast (memory ∝ resolution³ in 3D).</p>
+    <div class="fighead"><h3>The Yee cell rhythm</h3><span class="credit">Time domain: watch causality happen</span></div>
+    <div class="plot"><span class="marker" style="left:25%;top:15%" aria-hidden="true">1</span><span class="marker" style="left:50%;top:62%" aria-hidden="true">2</span><span class="marker" style="right:5%;top:15%" aria-hidden="true">3</span><canvas id="yeCan" aria-label="E on integer cells and H on half-cells; each field updates from its two neighbors of the other field" aria-describedby="yeNotes" role="img"></canvas>
+      <svg class="static" viewBox="0 0 600 160" role="img" aria-label="Alternating E arrows and H dots, with neighboring E values feeding each H update"><path d="M30 80H570" stroke="#9aa7c4"/><g stroke="#ffc94d" stroke-width="3" fill="none"><path d="M60 103V57l-7 10m7-10 7 10M180 103V57l-7 10m7-10 7 10M300 103V57l-7 10m7-10 7 10M420 103V57l-7 10m7-10 7 10M540 103V57l-7 10m7-10 7 10"/></g><g fill="#5bc8f5"><circle cx="120" cy="80" r="7"/><circle cx="240" cy="80" r="7"/><circle cx="360" cy="80" r="7"/><circle cx="480" cy="80" r="7"/></g><path d="M67 60 112 77m-10-10 10 10-13-1M173 60 128 77m10-10-10 10 13-1" fill="none" stroke="#9aa7c4"/></svg>
+    </div>
+    <ol class="notes" id="yeNotes"><li><b>① Tick · Faraday</b>Every H reads its two E neighbors.</li><li><b>② Tock · Ampère–Maxwell</b>Every E reads its two H neighbors.</li><li><b>③ Stagger</b>E: integer cells; H: half-cells. Alternating updates drive the hero.</li></ol>
+    <div class="equation"><div class="formula">cΔt ≤ Δx</div><p class="key">c wave speed · Courant stability condition: information can't outrun the grid</p></div>
+    <p class="caption">One pulse → broadband answers; arbitrary materials per cell. Fine meshes + small time steps cost: memory ∝ resolution³ in 3D.</p>
   </div>
 </section>
-
 <section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--flow)"></span>Chapter 2 · the method zoo</div>
+  <div class="chapnum" aria-hidden="true">2</div><div class="kicker">Chapter 2 · the method zoo</div>
   <h2>Four ways to chop the world</h2>
-  <p class="lead">Different problems reward chopping different things. The four names you'll meet, and
-  the one-line soul of each:</p>
-  <div class="tablewrap"><table aria-label="Comparison of the main computational electromagnetics methods">
-    <tr><th>method</th><th>what gets chopped</th><th>domain</th><th class="l">shines at</th></tr>
-    <tr><th>FDTD</th><td>all of space, into cubes</td><td>time</td><td class="l">broadband, weird materials, "just watch it happen" (the hero)</td></tr>
-    <tr><th>FEM</th><td>space, into <b>flexible triangles/tets</b></td><td>frequency</td><td class="l">curved geometry, resonant structures, waveguide ports (HFSS, COMSOL)</td></tr>
-    <tr><th>MoM</th><td><b>only the metal surfaces</b>, into current patches</td><td>frequency</td><td class="l">antennas &amp; scattering in open space — no need to mesh the air! (NEC, FEKO)</td></tr>
-    <tr><th>BEM / integral eq.</th><td>boundaries, fed by Green's functions</td><td>frequency</td><td class="l">MoM's mathematical family — trade volume meshing for denser algebra</td></tr>
-  </table></div>
-  <p class="caption">The deep split: FDTD/FEM mesh <b>space itself</b> (differential equations); MoM/BEM
-  mesh only <b>sources</b> and let Green's functions carry the field to infinity (integral equations).
-  Which brings us to the idea underneath…</p>
+  <div class="methods">
+    <article class="method"><h3>FDTD</h3><svg viewBox="0 0 280 120" role="img" aria-label="FDTD: regular grid covers all space"><path d="M20 15H260V105H20ZM20 45H260M20 75H260M50 15V105M80 15V105M110 15V105M140 15V105M170 15V105M200 15V105M230 15V105" fill="none" stroke="#5bc8f5"/><rect x="110" y="45" width="60" height="30" fill="#c39bff" opacity=".4"/></svg><dl><dt>Chop</dt><dd>All space into cubes.</dd><dt>Domain</dt><dd>Time</dd><dt>Strengths</dt><dd>Broadband, weird materials; “just watch it happen” (<a href="#fd">hero</a>).</dd></dl></article>
+    <article class="method"><h3>FEM</h3><svg viewBox="0 0 280 120" role="img" aria-label="FEM: flexible triangular mesh follows a curved shape"><path d="M25 90Q10 15 105 15Q200 5 255 90ZM25 90 63 39 93 90 105 15 145 65 185 17 210 90 255 90M63 39 105 15M93 90 145 65 210 90M145 65 185 17M185 17 231 58 145 65M210 90 231 58" fill="none" stroke="#c39bff"/></svg><dl><dt>Chop</dt><dd>Space into flexible triangles/tets.</dd><dt>Domain</dt><dd>Frequency</dd><dt>Strengths</dt><dd>Curved geometry, resonant structures, waveguide ports.</dd><dt>Software</dt><dd>HFSS, COMSOL</dd></dl></article>
+    <article class="method"><h3>MoM</h3><svg viewBox="0 0 280 120" role="img" aria-label="MoM: current patches on a metal surface, surrounding air unmeshed"><path d="M40 45 215 25 245 80 70 100ZM75 41 105 96M110 37 140 92M145 33 175 88M180 29 210 84" fill="#ffa06e" fill-opacity=".15" stroke="#ffa06e"/><path d="M68 65 88 62m-6-4 6 4-5 6M138 57 158 54m-6-4 6 4-5 6M208 49 228 46m-6-4 6 4-5 6" fill="none" stroke="#ffc94d"/></svg><dl><dt>Chop</dt><dd>Only metal surfaces into current patches.</dd><dt>Domain</dt><dd>Frequency</dd><dt>Strengths</dt><dd>Antennas &amp; open-space scattering; no air mesh.</dd><dt>Software</dt><dd>NEC, FEKO</dd></dl></article>
+    <article class="method"><h3>BEM / integral eq.</h3><svg viewBox="0 0 280 120" role="img" aria-label="BEM: elements only on a boundary, sending fields outward"><path d="M80 25 170 20 205 65 165 100 75 90 50 55Z" stroke="#c39bff" fill="none" stroke-width="4"/><g fill="#ffc94d"><circle cx="80" cy="25" r="4"/><circle cx="170" cy="20" r="4"/><circle cx="205" cy="65" r="4"/><circle cx="165" cy="100" r="4"/><circle cx="75" cy="90" r="4"/><circle cx="50" cy="55" r="4"/></g><path d="M205 65H260m-8-5 8 5-8 5M50 55H15m8-5-8 5 8 5" stroke="#7ee0a3" fill="none"/></svg><dl><dt>Chop</dt><dd>Boundaries, fed by <a href="#ch3">Green's functions</a>.</dd><dt>Domain</dt><dd>Frequency</dd><dt>Family / trade-off</dt><dd>MoM's mathematical family: volume meshing → denser algebra.</dd></dl></article>
+  </div>
+  <p class="caption"><b>FDTD/FEM:</b> mesh space (differential equations). <b>MoM/BEM:</b> mesh sources; Green's functions carry fields to infinity (integral equations).</p>
 </section>
-
 <section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--force)"></span>Chapter 3 · Green's functions</div>
+  <div class="chapnum" aria-hidden="true">3</div><div class="kicker">Chapter 3 · Green's functions</div>
   <h2>Know one point's answer — assemble everything from it</h2>
-  <p class="lead">A Green's function is the field of a <b>single point source</b> — stage 6's 1/r
-  spherical ripple. Any real source is a crowd of points, so any real field is a <b>sum of ripples</b>.
-  Superposition, industrialized.</p>
+  <p class="lead">Green's function: one point source's field — stage 6's 1/r spherical ripple. Real source = crowd of points; field = sum of ripples (superposition).</p>
   <div class="figure">
-    <div class="fighead"><h3>Build an antenna pattern from point answers</h3><span class="credit">the phasor chain — MoM's soul (and your Fourier page's arrows!)</span></div>
+    <div class="fighead"><h3>Build an antenna pattern from point answers</h3><span class="credit">MoM's phasor chain</span></div>
     <div class="duo">
-      <div><canvas id="grA" aria-label="An antenna rod divided into segments, each radiating toward a chosen far-field direction" role="img"></canvas></div>
-      <div><canvas id="grB" aria-label="The phasor chain: each segment's contribution added tip to tail; the chain's end-to-end length is the radiated strength in that direction" role="img"></canvas></div>
+      <div class="plot"><span class="marker" style="left:12%;top:40%" aria-hidden="true">1</span><canvas id="grA" aria-describedby="grNotes" aria-label="Nine rod segments radiate toward the chosen far-field direction" role="img"></canvas><svg class="static" viewBox="0 0 300 190" role="img" aria-label="Nine point sources along a rod radiate broadside"><path d="M100 25V165" stroke="#ffa06e"/><g fill="#ffa06e"><circle cx="100" cy="31" r="5"/><circle cx="100" cy="47" r="5"/><circle cx="100" cy="63" r="5"/><circle cx="100" cy="79" r="5"/><circle cx="100" cy="95" r="5"/><circle cx="100" cy="111" r="5"/><circle cx="100" cy="127" r="5"/><circle cx="100" cy="143" r="5"/><circle cx="100" cy="159" r="5"/></g><path d="M125 95H265m-12-9 12 9-12 9" fill="none" stroke="#7ee0a3" stroke-width="3"/></svg></div>
+      <div class="plot"><span class="marker" style="left:20%;top:50%" aria-hidden="true">2</span><span class="marker" style="right:20%;top:50%" aria-hidden="true">3</span><canvas id="grB" aria-describedby="grNotes" aria-label="Nine phasors add tip-to-tail; end-to-end resultant is radiated strength" role="img"></canvas><svg class="static" viewBox="0 0 300 190" role="img" aria-label="Nine contributions aligned tip-to-tail; resultant spans the full chain"><path d="M70 175V13M65 157 70 151 75 157M65 139 70 133 75 139M65 121 70 115 75 121M65 103 70 97 75 103M65 85 70 79 75 85M65 67 70 61 75 67M65 49 70 43 75 49M65 31 70 25 75 31M65 19 70 13 75 19" fill="none" stroke="#ffc94d" stroke-width="2"/><path d="M130 175V13m-8 12 8-12 8 12" fill="none" stroke="#7ee0a3" stroke-width="3"/></svg></div>
     </div>
-    <div class="controls">
-      <span class="ctl">look direction θ <input type="range" class="t-flow" id="grT" min="0" max="90" step="1" value="90"><output id="grTO">90°</output></span>
-    </div>
-    <div class="readout" id="grRead"></div>
-    <p class="caption">Left: a rod chopped into 9 point sources (this <b>is</b> the MoM mindset). Right:
-    each point's ripple arrives at your direction with a phase — drawn as arrows <b>tip-to-tail</b>.
-    Broadside (90°): all in phase, the chain runs straight — loud. Toward the tips: phases wrap, the
-    chain <b>curls into a knot</b> — silence. Stage 10's donut, rebuilt from Green's functions… and the
-    same tip-to-tail arrows as your Fourier winding machine. Old friends everywhere.</p>
+    <div class="controls"><label class="ctl">look direction θ <input type="range" class="t-flow" id="grT" aria-describedby="grRead" min="0" max="90" step="1" value="90" disabled><output id="grTO" for="grT">90°</output></label></div>
+    <ol class="notes" id="grNotes"><li><b>① Change</b>θ from rod axis; 9 point sources.</li><li><b>② Observe</b>Ripple phases add tip-to-tail: broadside (90°), straight/in-phase/loud; toward tips, wrapped/knot/silence.</li><li><b>③ Reason</b>End-to-end resultant = radiated strength. Stage 10's donut from Green's functions; Fourier winding-machine arrows again.</li></ol>
+    <div class="readout" id="grRead">θ = 90° → 9 phasors align · |sum| = 100% of maximum</div>
   </div>
-
-  <div class="bridge">
-    <p class="big">Analytic where you can, numerical where you must — same four equations either way.
-    One stage left: what happens when you dim the wave down to <b>single photons</b>.</p>
-    <p style="margin-top:14px"><a href="stage13-qed.html" style="color:var(--flow)">Stage 13: QED (optional) →</a></p>
-  </div>
+  <div class="bridge"><p class="big">Analytic where possible, numerical where necessary: same four equations. Dim the wave to single photons:</p><p><a href="stage13-qed.html">Stage 13: QED (optional) →</a></p></div>
 </section>
-
 <section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>Discretize:</b> derivatives become neighbor differences; 10–20 cells per λ or your simulation lies. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
-    <li><b>FDTD = Maxwell per cell, leapfrogged in time</b> — reflection and refraction <b>emerge</b>, as the live solver shows. (<a href="#top" style="color:var(--dim)">hero</a>, <a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>The zoo:</b> FDTD (cubes/time), FEM (triangles/frequency), MoM (surfaces only), BEM (boundaries + Green). (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>Green's functions: one point's answer + superposition = any answer</b> — the phasor chain builds stage 10's pattern by hand. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 12 topics)</span></h3>
-  <p class="caption">Covered at concept level: <b>FDTD</b> (live!) · <b>FEM</b> · <b>MoM</b> · <b>BEM</b> ·
-  <b>Green's functions</b> · <b>integral equations</b> (as MoM/BEM's foundation) · <b>scattering</b>
-  (stealth card; the hero's slab IS a 1D scattering problem). Left for the books: dyadic Green's
-  functions, PML absorbing boundaries, matrix conditioning, and actually running a real solver
-  (openEMS and NEC2 are free — a fine weekend project).</p>
-  <div class="footer">
-    <span class="pill"><a href="index.html" style="color:var(--dim)">EM wave hub</a></span>
-    <span class="pill"><a href="stage11-optics.html" style="color:var(--dim)">← stage 11</a> · <a href="stage13-qed.html" style="color:var(--dim)">stage 13 →</a></span>
-    <span class="pill">self-contained · works offline</span>
-    <p style="margin-top:10px">EM wave path · stage 12 · built 2026-07-11 · the hero is a genuine Yee FDTD solver running in your browser.</p>
+  <div class="kicker">Reference</div><h2>Maxwell, computed</h2>
+  <div class="reference">
+    <a href="#ch1"><b>1 · Leapfrog</b><span>cΔt ≤ Δx</span><small>Maxwell per cell; alternating fields.</small></a>
+    <a href="#ch2"><b>2 · Methods</b><span>Space / sources</span><small>Differential / integral equations.</small></a>
+    <a href="#ch3"><b>3 · Green</b><span>1/r</span><small>Point answer + superposition.</small></a>
   </div>
+  <div id="roadmap"><h3>Roadmap check · ChatGPT stage 12 topics</h3><h4>Covered · concept level</h4><div class="chips"><a href="#ch1">FDTD (live)</a><a href="#ch2">FEM</a><a href="#ch2">MoM</a><a href="#ch2">BEM</a><a href="#ch3">Green's functions</a><a href="#ch2">Integral equations: MoM/BEM foundation</a><a href="#fd">Scattering: 1D slab</a><a href="#why">Stealth</a></div><h4>Further study</h4><div class="chips"><a href="#ch3">Dyadic Green's functions</a><a href="#ch1">PML absorbing boundaries</a><a href="#ch2">Matrix conditioning</a><a href="#ch2">Run a solver: openEMS / NEC2 (free weekend project)</a></div></div>
+  <div class="footer"><span class="pill"><a href="index.html">EM wave hub</a></span><span class="pill"><a href="stage11-optics.html">← stage 11</a> · <a href="stage13-qed.html">stage 13 →</a></span><span class="pill">self-contained · works offline</span><p>EM wave path · stage 12 · built 2026-07-11 · genuine browser Yee FDTD solver.</p></div>
 </section>
-
 </main>
 <script>
 'use strict';
@@ -284,6 +256,8 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const figs = [];
 function fig(id, aspect, drawFn){
   const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  if(!o.ctx) throw new Error('Canvas unavailable');
+  c.closest('.plot').classList.add('live');
   o.draw = () => drawFn(o); figs.push(o); return o;
 }
 function sizeAll(){
@@ -299,7 +273,11 @@ let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setT
 function text(ctx, s, x, y, color, size, align, bold){
   ctx.fillStyle = color || COL.dim;
   ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
-  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
+  const w = ctx.canvas.clientWidth;
+  x = Math.max(8, Math.min(w - 8, x));
+  const available = ctx.textAlign === 'center' ? 2 * Math.min(x - 4, w - x - 4) : ctx.textAlign === 'right' ? x - 4 : w - x - 4;
+  ctx.fillText(s, x, y, Math.max(1, available));
 }
 function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
   ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
@@ -382,12 +360,12 @@ const fdFig = fig('fdCan', 0.4, function(o){
   }
   ctx.stroke();
   // H field (scaled, offset look)
-  ctx.strokeStyle = 'rgba(91,200,245,.55)'; ctx.lineWidth = 1.4; ctx.beginPath();
+  ctx.strokeStyle = 'rgba(91,200,245,.75)'; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]); ctx.beginPath();
   for(let i = 0; i < N; i++){
     const y = mid - Hy[i] * amp * 2.4;
     if(i === 0) ctx.moveTo(Xp(i), y); else ctx.lineTo(Xp(i), y);
   }
-  ctx.stroke();
+  ctx.stroke(); ctx.setLineDash([]);
   dot(ctx, Xp(SRC), mid, 4, COL.plus);
   text(ctx, 'source', Xp(SRC), mid + 16, COL.plus, 10.5, 'center');
   text(ctx, 'E', o.w - 16, 18, COL.e, 12, 'right', true);
@@ -438,6 +416,7 @@ const msFig = fig('msCan', 0.36, function(o){
   text(ctx, 'the grid’s version · ' + n + ' cells/λ', 14, 32, COL.e, 11.5, 'left', true);
   text(ctx, n < 8 ? 'this simulation would LIE' : n < 16 ? 'acceptable' : 'faithful', o.w - 14, 16,
     n < 8 ? COL.force : n < 16 ? COL.e : COL.flow, 11.5, 'right', true);
+  $('msRead').textContent = n + ' cells/λ · ' + (n < 8 ? 'this simulation would LIE' : n < 16 ? 'acceptable' : 'faithful');
 });
 $('msN').addEventListener('input', () => { $('msNO').value = $('msN').value; msFig.draw(); });
 
@@ -487,7 +466,7 @@ const grAFig = fig('grA', 0.7, function(o){
   // direction arrow
   const dx = Math.sin(th), dy = -Math.cos(th);
   arrow(ctx, cx + 30 * dx, cy + 30 * dy, cx + 110 * dx, cy + 110 * dy, COL.flow, 2.4);
-  text(ctx, 'to the far field, θ = ' + $('grT').value + '°', cx + 118 * dx + 4, cy + 118 * dy, COL.flow, 11.5, 'left', true);
+  text(ctx, 'to the far field, θ = ' + $('grT').value + '°', o.w / 2, 16, COL.flow, 11.5, 'center', true);
   text(ctx, '9 point sources', cx, cy + rodH / 2 + 18, COL.plus, 11.5, 'center');
   text(ctx, '(θ from the rod axis)', cx, cy + rodH / 2 + 34, COL.dim, 10.5, 'center');
 });
@@ -496,7 +475,7 @@ const grBFig = fig('grB', 0.7, function(o){
   const th = +$('grT').value * Math.PI / 180;
   // phase between adjacent segments: k·d·cosθ with d = 0.15λ → phase = 2π·0.15·cosθ... choose rod = 1.2λ → d=0.1333λ
   const dphi = TAU * 0.1333 * Math.cos(th);
-  const step = Math.min(o.w, o.h) * 0.09;
+  const step = Math.min(o.w, o.h) * 0.07;
   // chain
   let x = o.w * 0.5, y = o.h * 0.72;
   // center the chain: compute end point first
@@ -525,6 +504,7 @@ const grBFig = fig('grB', 0.7, function(o){
 $('grT').addEventListener('input', () => { $('grTO').value = $('grT').value + '°'; grAFig.draw(); grBFig.draw(); });
 
 sizeAll();
+document.querySelectorAll('button:disabled,input:disabled').forEach(control => { control.disabled = false; });
 })();
 </script>
 </body>

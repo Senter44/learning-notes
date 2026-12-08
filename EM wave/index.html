@@ -5,145 +5,130 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The EM wave path — hub</title>
 <style>
-  :root{
-    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
-    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
-    --efield:#ffc94d; --bfield:#5bc8f5; --plus:#ffa06e; --minus:#8fa3c8;
-    --flow:#7ee0a3; --med:#c39bff; --force:#ff7fb2;
-    --serif:Georgia, Cambria, "Times New Roman", serif;
-    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  *{box-sizing:border-box; margin:0; padding:0}
-  html{scroll-behavior:smooth}
-  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
-  body{background:var(--ink); color:var(--text); font-family:var(--sans);
-       font-size:16px; line-height:1.55; overflow-x:hidden}
-  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
-  ::selection{background:#2b3d68}
-  .hero-head{padding:52px 0 8px}
-  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
-  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
-  h2{font-family:var(--serif); font-weight:400; font-size:clamp(24px,3.6vw,34px); line-height:1.15; margin:44px 0 8px}
-  .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:66ch}
-  .sub b{color:var(--text)}
-  canvas{display:block; width:100%; background:var(--panel2); border-radius:12px; border:1px solid var(--line)}
-  .banner{margin-top:22px}
-  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:12px}
-  .legend span::before{content:"●"; margin-right:6px}
-  .lg-e::before{color:var(--efield)} .lg-b::before{color:var(--bfield)} .lg-flow::before{color:var(--flow)}
-  .stages{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px}
-  @media (max-width:800px){ .stages{grid-template-columns:1fr} }
-  a.stage{display:block; background:var(--panel); border:1px solid var(--line); border-radius:14px;
-      padding:16px 18px; text-decoration:none; color:var(--text); position:relative; overflow:hidden;
-      transition:border-color .15s}
-  a.stage:hover, a.stage:focus-visible{border-color:rgba(140,180,255,.45)}
-  a.stage .num{position:absolute; top:2px; right:10px; font-family:var(--serif);
-      font-size:54px; color:rgba(160,180,230,.10); line-height:1}
-  a.stage h3{font-size:16px; font-weight:600; margin-bottom:4px}
-  a.stage h3 .tag{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); display:block; margin-bottom:3px}
-  a.stage p{font-size:13px; color:var(--dim); max-width:52ch}
-  a.stage .stars{color:var(--efield); font-size:12px; margin-left:6px}
-  .routebox{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-top:18px}
-  .routebox p{font-size:14px; color:var(--dim); max-width:76ch}
-  .routebox p b{color:var(--text)}
-  .routebox ol{margin:10px 0 0 22px; font-size:14px; color:var(--dim)}
-  .routebox ol li{margin-bottom:6px}
-  .routebox ol b{color:var(--text)}
-  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
-      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
-  .footer{margin-top:60px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
-  .footer a{color:var(--dim)}
-  .conv{display:flex; gap:8px 22px; flex-wrap:wrap; font-size:13px; color:var(--dim); margin-top:14px}
-  .conv span b{color:var(--text)}
+:root{--ink:#0c1322;--panel:#131b2e;--panel2:#0f1626;--line:rgba(200,215,255,.16);--text:#e9edf6;--dim:#9aa7c4;--faint:#9aa7c4;--efield:#ffc94d;--bfield:#5bc8f5;--plus:#ffa06e;--minus:#8fa3c8;--flow:#7ee0a3;--med:#c39bff;--force:#ff7fb2;--serif:Georgia,Cambria,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}html{scroll-behavior:smooth}body{background:var(--ink);color:var(--text);font:1rem/1.55 var(--sans)}main{max-width:1060px;margin:auto;padding:0 24px 50px}a{color:var(--flow);text-underline-offset:3px}button,a{touch-action:manipulation}:focus-visible{outline:3px solid var(--flow);outline-offset:4px}.skip{position:absolute;left:12px;top:-100px;padding:10px;background:var(--panel);z-index:10}.skip:focus{top:10px}h1,h2{font-family:var(--serif);font-weight:400;line-height:1.1}h1{font-size:clamp(2.125rem,6vw,3.625rem)}h2{font-size:clamp(1.5rem,3.6vw,2.125rem);margin:32px 0 12px}h3{font-size:1.05rem;line-height:1.35}.hero-head{padding:48px 0 8px}.kicker,.tag{color:var(--dim);text-transform:uppercase;letter-spacing:.15em;font-size:.78rem}.kicker{margin-bottom:12px}.sub{color:var(--dim);margin-top:14px;max-width:68ch}.sub b{color:var(--text)}p,a,span{overflow-wrap:anywhere}.banner{margin:20px 0}.plot canvas{display:none}.plot.live canvas{display:block}.plot.live .static{display:none}.static,canvas{display:block;width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px}.static{height:auto}.caption{font-size:.875rem;color:var(--dim);margin-top:8px}.hero-controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px}button.play{color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:99px;font:inherit;font-size:.875rem;padding:7px 15px;cursor:pointer}button:disabled{opacity:1}.legend{display:flex;gap:10px 22px;flex-wrap:wrap;color:var(--dim);font-size:.875rem;margin:16px 0}.legend b{font-weight:500}.c-e{color:var(--efield)}.c-b{color:var(--bfield)}.c-plus{color:var(--plus)}.c-flow{color:var(--flow)}.c-med{color:var(--med)}.c-force{color:var(--force)}.line-key{display:inline-block;width:30px;border-top:3px solid var(--flow);vertical-align:middle;margin-right:8px}.line-key.dashed{border-top:2px dashed var(--med)}.route{display:grid;grid-template-columns:1fr 1.12fr;gap:20px 44px;align-items:start}.lane{min-width:0}.lane-intro{font-size:.875rem;color:var(--dim);margin-bottom:16px}.stations{list-style:none;position:relative;padding-left:21px}.stations:before{content:"";position:absolute;left:3px;top:0;bottom:24px;border-left:3px solid var(--flow)}.station{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px;margin:0 0 14px;scroll-margin-top:16px}.stations>.station:before{content:"";position:absolute;left:-21px;top:26px;width:20px;border-top:3px solid var(--flow)}.station-head{display:grid;grid-template-columns:36px 1fr auto;gap:9px;align-items:start}#prerequisites .num{font-size:1.2rem;white-space:nowrap}.num{font-family:var(--serif);font-size:1.8rem;line-height:1.1;color:var(--flow)}.glyph{font-size:1.5rem;color:var(--dim)}.station h3 a{color:var(--text);text-decoration:none}.station h3 a:hover{text-decoration:underline}.tag{display:block;font-size:.72rem;letter-spacing:.1em;margin-bottom:4px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.chips span,.chips a{font-size:.85rem;color:var(--dim);background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:4px 9px}.equation{font-family:var(--serif);font-size:1.125rem;padding:10px 0 0;overflow-wrap:anywhere}.leans{border-top:2px dashed var(--med);padding-top:9px;margin-top:12px;font-size:.82rem;color:var(--dim)}.leans a{color:var(--med)}.emphasis{border-color:rgba(255,201,77,.55)}.emphasis .tag{color:var(--efield)}.branch-origin{border:1px solid var(--line);border-left:3px solid var(--flow);padding:8px 12px;border-radius:7px;font-size:.875rem;margin-bottom:0}.perspective{grid-column:1/-1}.perspective-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.perspective .station{margin:0}.siblings{padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-top:28px}.siblings h2{font-size:1.5rem;margin:0 0 10px}.siblings nav{display:flex;gap:10px 24px;flex-wrap:wrap;font-size:.875rem}.siblings p,.footer{font-size:.8rem;color:var(--dim);margin-top:12px}.footer{border-top:1px solid var(--line);padding-top:18px;margin-top:28px}.metadata{display:flex;gap:8px 22px;flex-wrap:wrap}::selection{background:#2b3d68}
+@media(max-width:740px){.route,.perspective-grid{grid-template-columns:1fr}.hero-head{padding-top:32px}.route{gap:10px}.perspective{grid-column:auto}}@media(max-width:400px){main{padding-left:12px;padding-right:12px}.station{padding:13px}.station-head{grid-template-columns:30px 1fr auto;gap:6px}.glyph{font-size:1.25rem}.siblings{padding:14px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<a class="skip" href="#route">Skip to route</a>
 <main>
-
 <header class="hero-head">
-  <div class="kicker">A visual field guide · 11 interactive pages</div>
-  <h1>The EM wave path:<br>from pith balls to photons</h1>
-  <p class="sub">Following the ChatGPT roadmap, stages 3–13: static fields → Maxwell's four rules →
-  <b>the wave equation</b> → what waves do when they meet matter, wires, pipes, antennas, lenses,
-  computers — and finally single photons. Every page is self-contained, offline, and playable.</p>
+<div class="kicker">A visual field guide · 11 interactive pages</div>
+<h1>The EM wave path:<br>from pith balls to photons</h1>
+<p class="sub">ChatGPT roadmap, stages 3–13: static fields → Maxwell's four rules → <b>the wave equation</b> → matter, wires, pipes, antennas, lenses, computers, single photons. Self-contained, offline, playable.</p>
 </header>
-
-<div class="banner">
-  <canvas id="bnCan" aria-label="An animated electromagnetic wave: perpendicular E and B fields travelling together" role="img"></canvas>
-  <div class="legend" aria-hidden="true">
-    <span class="lg-e">E field</span><span class="lg-b">B field</span><span class="lg-flow">propagation</span>
-  </div>
+<figure class="banner">
+<div class="plot" id="heroPlot">
+<canvas id="bnCan" role="img" aria-label="An animated electromagnetic wave" aria-describedby="waveDesc"></canvas>
+<svg class="static" viewBox="0 0 600 150" role="img" aria-label="Perpendicular E and B waves travelling together">
+<path d="M25 80H575 M565 74L575 80L565 86" fill="none" stroke="#7ee0a3" stroke-width="2"/>
+<path d="M30 80Q65 -25 100 80T170 80T240 80T310 80T380 80T450 80T520 80" fill="none" stroke="#ffc94d" stroke-width="3"/>
+<path d="M30 80Q88 135 100 80T170 80T240 80T310 80T380 80T450 80T520 80" fill="none" stroke="#5bc8f5" stroke-width="3" stroke-dasharray="7 4"/>
+</svg>
 </div>
-
-<h2>The stages</h2>
-<div class="stages">
-  <a class="stage" href="stage03-electrostatics.html"><span class="num">3</span>
-    <h3><span class="tag">statics · part 1</span>Electrostatics</h3>
-    <p>Fields as arrows in space · Coulomb's 1/r² · superposition · potential landscapes · Gauss's flux-counting · capacitors &amp; dielectrics.</p></a>
-  <a class="stage" href="stage04-magnetostatics.html"><span class="num">4</span>
-    <h3><span class="tag">statics · part 2</span>Magnetostatics</h3>
-    <p>The Lorentz sideways force · fields that circle currents (Biot–Savart) · Ampère's loop-counting · why parallel currents attract · solenoids &amp; inductance.</p></a>
-  <a class="stage" href="stage05-maxwell.html"><span class="num">5</span>
-    <h3><span class="tag">the heart</span>Maxwell's equations <span class="stars">⭐⭐⭐⭐⭐</span></h3>
-    <p>All four laws as pictures — pour vs swirl · Faraday's live flux movie · the displacement-current fix · integral ⟷ differential dictionary.</p></a>
-  <a class="stage" href="stage06-em-waves.html"><span class="num">6</span>
-    <h3><span class="tag">the payoff</span>Electromagnetic waves</h3>
-    <p>Derive ∇²E = μ₀ε₀∂²E/∂t² in three moves · c falls out of two constants · v = fλ · plane/spherical waves · phase vs group velocity · polarization · 377 Ω.</p></a>
-  <a class="stage" href="stage07-propagation.html"><span class="num">7</span>
-    <h3><span class="tag">waves meet matter</span>Wave propagation</h3>
-    <p>Snell's law &amp; total internal reflection, live · the marching-band picture · Brewster's angle · skin depth in conductors · the plasma cutoff (ionosphere radio).</p></a>
-  <a class="stage" href="stage08-transmission-lines.html"><span class="num">8</span>
-    <h3><span class="tag">waves on wires</span>Transmission lines</h3>
-    <p>The telegraph LC ladder · Z₀ = √(L/C) · reflection coefficient Γ · standing waves &amp; VSWR · the Smith chart, playable.</p></a>
-  <a class="stage" href="stage09-waveguides.html"><span class="num">9</span>
-    <h3><span class="tag">waves in pipes</span>Waveguides</h3>
-    <p>Modes as bouncing waves · TE₁₀ and the mode zoo · cutoff frequency (why the microwave door works) · the ω–β dispersion diagram.</p></a>
-  <a class="stage" href="stage10-antennas.html"><span class="num">10</span>
-    <h3><span class="tag">waves set free</span>Antenna theory</h3>
-    <p>Kinked field lines from shaken charge · the dipole donut with live directivity · λ/2 resonance &amp; 73 Ω · loops · the Friis link budget.</p></a>
-  <a class="stage" href="stage11-optics.html"><span class="num">11</span>
-    <h3><span class="tag">waves at 500 THz</span>Optics</h3>
-    <p>Double-slit fringes in real color · thin lenses (real &amp; virtual images) · diffraction's resolution tax · Gaussian laser beams · fiber's acceptance cone.</p></a>
-  <a class="stage" href="stage12-computational.html"><span class="num">12</span>
-    <h3><span class="tag">waves in silicon</span>Computational EM</h3>
-    <p>A <b>live FDTD Maxwell solver</b> in your browser · mesh resolution honesty · the method zoo (FDTD/FEM/MoM/BEM) · Green's functions as phasor chains.</p></a>
-  <a class="stage" href="stage13-qed.html"><span class="num">13</span>
-    <h3><span class="tag">optional outlook</span>Quantum electrodynamics</h3>
-    <p>The double slit one photon at a time · photoelectric threshold · E = hf across the dial · the mode ladder &amp; vacuum hum · 12-digit QED.</p></a>
-  <a class="stage" href="../infographics/fourier.html"><span class="num">✦</span>
-    <h3><span class="tag">siblings · earlier journeys</span>Fourier · Laplace · Stochastic</h3>
-    <p>The earlier field guides live in docs/infographics/ — Fourier's winding machine, Laplace's pole mountains, and the stochastic calculus primer. Same house style.</p></a>
+<div class="hero-controls"><button type="button" class="play" id="bnPlay" disabled>Pause wave</button><figcaption class="caption" id="waveDesc">E (solid) ⊥ B (dashed); travelling together.</figcaption></div>
+</figure>
+<div class="legend" aria-label="Suite color conventions">
+<span><b class="c-e">Yellow · E</b></span><span><b class="c-b">Cyan · B</b></span><span><b class="c-plus">Orange · charge/current</b></span><span><b class="c-flow">Green · propagation/energy</b></span><span><b class="c-med">Purple · materials/impedance</b></span><span><b class="c-force">Pink · force</b></span>
 </div>
-
-<h2>How to walk it</h2>
-<div class="routebox">
-  <p><b>Prerequisites</b> (the roadmap's stages 1–2, not built as pages): comfortable calculus, vectors,
-  and ideally the <a href="../infographics/fourier.html" style="color:var(--bfield)">Fourier</a> /
-  <a href="../infographics/laplace.html" style="color:var(--med)">Laplace</a> pages — waves and transforms
-  keep resurfacing here.</p>
-  <ol>
-    <li><b>The spine (do in order):</b> 3 → 4 → 5 → 6. Statics builds the vocabulary, Maxwell welds it, stage 6 is the payoff. Don't skip 5.</li>
-    <li><b>Applications (any order after 6):</b> 7 (matter), 8 (cables), 9 (pipes), 10 (antennas), 11 (light). Each leans on 6 + one earlier idea, and says which.</li>
-    <li><b>Perspective (whenever):</b> 12 shows how real problems actually get solved; 13 is the optional "what is light, really" dessert.</li>
-  </ol>
-  <p style="margin-top:10px">Suite conventions: <b>same colors mean the same things on every page</b> —
-  yellow E, cyan B, orange charge/current, green propagation/energy, purple materials/impedance, pink force.
-  All numbers on all charts are computed live; 🎲/▶ buttons re-roll and replay.</p>
-  <div class="conv">
-    <span>built: <b>2026-07-11</b></span>
-    <span>source roadmap: <b>ChatGPT EM curriculum, stages 3–13</b></span>
-    <span><b>works offline</b> — every page self-contained</span>
-  </div>
+<p class="caption">Same colors throughout. All chart numbers computed live; 🎲/▶ re-roll/replay.</p>
+<section id="route" aria-labelledby="routeTitle">
+<h2 id="routeTitle">The route</h2>
+<div class="legend"><span><i class="line-key" aria-hidden="true"></i>Suggested order</span><span><i class="line-key dashed" aria-hidden="true"></i>Leans on · named page connection</span></div>
+<div class="route">
+<section class="lane" aria-labelledby="spineTitle">
+<h2 id="spineTitle">Spine · do in order</h2>
+<p class="lane-intro">Statics builds vocabulary → Maxwell welds it → waves: the payoff.</p>
+<ol class="stations">
+<li class="station" id="prerequisites">
+<div class="station-head"><span class="num">1–2</span><h3>Prerequisites</h3><span class="glyph" aria-hidden="true">∫</span></div>
+<p class="caption">Roadmap stages; pages not built. Comfortable calculus, vectors; ideally Fourier/Laplace. Waves and transforms resurface.</p>
+<div class="chips"><span>calculus</span><span>vectors</span><a href="../infographics/fourier.html">Fourier</a><a href="../infographics/laplace.html">Laplace</a></div>
+</li>
+<li class="station" id="stage3">
+<div class="station-head"><span class="num">3</span><h3><span class="tag">Statics · part 1</span><a href="stage03-electrostatics.html">Electrostatics</a></h3><span class="glyph" aria-hidden="true">⊕</span></div>
+<div class="chips"><span>fields: arrows in space</span><span>Coulomb</span><span>superposition</span><span>potential landscapes</span><span>Gauss: flux-counting</span><span>capacitors &amp; dielectrics</span></div>
+<p class="equation">F ∝ 1/r²</p>
+</li>
+<li class="station" id="stage4">
+<div class="station-head"><span class="num">4</span><h3><span class="tag">Statics · part 2</span><a href="stage04-magnetostatics.html">Magnetostatics</a></h3><span class="glyph" aria-hidden="true">⟳</span></div>
+<div class="chips"><span>Lorentz: sideways force</span><span>Biot–Savart: circling currents</span><span>Ampère: loop-counting</span><span>parallel currents attract</span><span>solenoids &amp; inductance</span></div>
+<p class="equation">F = q v × B</p>
+</li>
+<li class="station emphasis" id="stage5">
+<div class="station-head"><span class="num">5</span><h3><span class="tag">The heart · Don't skip 5 · ⭐⭐⭐⭐⭐</span><a href="stage05-maxwell.html">Maxwell's equations</a></h3><span class="glyph" aria-hidden="true">∇</span></div>
+<div class="chips"><span>four laws: pour vs swirl</span><span>Faraday: live flux movie</span><span>displacement-current fix</span><span>integral ⟷ differential dictionary</span></div>
+<p class="equation">∇ × E = −∂B/∂t</p>
+</li>
+<li class="station" id="stage6">
+<div class="station-head"><span class="num">6</span><h3><span class="tag">The payoff</span><a href="stage06-em-waves.html">Electromagnetic waves</a></h3><span class="glyph" aria-hidden="true">∿</span></div>
+<div class="chips"><span>three-move derivation</span><span>c from two constants</span><span>v = fλ</span><span>plane/spherical waves</span><span>phase vs group velocity</span><span>polarization</span><span>377 Ω</span></div>
+<p class="equation">∇²E = μ₀ε₀∂²E/∂t²</p>
+</li>
+</ol>
+</section>
+<section class="lane" aria-labelledby="appsTitle">
+<h2 id="appsTitle">Applications</h2>
+<p class="lane-intro">Any order after 6. Each leans on 6 + an earlier idea.</p>
+<p class="branch-origin"><a href="#stage6">From stage 6</a> · choose a branch</p>
+<ul class="stations">
+<li class="station" id="stage7">
+<div class="station-head"><span class="num">7</span><h3><span class="tag">Waves meet matter</span><a href="stage07-propagation.html">Wave propagation</a></h3><span class="glyph" aria-hidden="true">↘</span></div>
+<div class="chips"><span>Snell &amp; total internal reflection, live</span><span>marching-band picture</span><span>Brewster's angle</span><span>conductor skin depth</span><span>plasma cutoff: ionosphere radio</span></div>
+<p class="equation">n₁ sin θ₁ = n₂ sin θ₂</p>
+</li>
+<li class="station" id="stage8">
+<div class="station-head"><span class="num">8</span><h3><span class="tag">Waves on wires · cables</span><a href="stage08-transmission-lines.html">Transmission lines</a></h3><span class="glyph" aria-hidden="true">═</span></div>
+<div class="chips"><span>telegraph LC ladder</span><span>reflection coefficient Γ</span><span>standing waves &amp; VSWR</span><span>Smith chart, playable</span></div>
+<p class="equation">Z₀ = √(L/C)</p>
+<p class="leans">Leans on <a href="#stage7">7 · Γ boundary formula</a></p>
+</li>
+<li class="station" id="stage9">
+<div class="station-head"><span class="num">9</span><h3><span class="tag">Waves in pipes</span><a href="stage09-waveguides.html">Waveguides</a></h3><span class="glyph" aria-hidden="true">▤</span></div>
+<div class="chips"><span>modes: bouncing waves</span><span>TE₁₀ &amp; mode zoo</span><span>cutoff frequency: microwave door</span><span>ω–β dispersion diagram</span></div>
+<p class="equation">f_c(m,n) = (c/2)·√((m/a)² + (n/b)²)</p>
+<p class="leans">Leans on <a href="#stage3">3 · conductor boundary rule</a>; <a href="#stage8">8 · TEM cables</a></p>
+</li>
+<li class="station" id="stage10">
+<div class="station-head"><span class="num">10</span><h3><span class="tag">Waves set free</span><a href="stage10-antennas.html">Antenna theory</a></h3><span class="glyph" aria-hidden="true">⊤</span></div>
+<div class="chips"><span>shaken charge: kinked field lines</span><span>dipole donut: live directivity</span><span>loops</span><span>Friis link budget</span></div>
+<p class="equation">λ/2 resonance · 73 Ω</p>
+<p class="leans">Leans on <a href="#stage8">8 · cable match</a>; <a href="#stage6">6 · 1/r² spreading</a></p>
+</li>
+<li class="station" id="stage11">
+<div class="station-head"><span class="num">11</span><h3><span class="tag">Waves at 500 THz · light</span><a href="stage11-optics.html">Optics</a></h3><span class="glyph" aria-hidden="true">◉</span></div>
+<div class="chips"><span>double-slit fringes: real color</span><span>thin lenses: real &amp; virtual images</span><span>diffraction's resolution tax</span><span>Gaussian laser beams</span><span>fiber acceptance cone</span></div>
+<p class="equation">Δy = λL/d</p>
+<p class="leans">Leans on <a href="#stage7">7 · TIR</a> + <a href="#stage9">9 · waveguide</a></p>
+</li>
+</ul>
+</section>
+<section class="perspective" aria-labelledby="perspectiveTitle">
+<h2 id="perspectiveTitle">Perspective · whenever</h2>
+<div class="perspective-grid">
+<article class="station" id="stage12">
+<div class="station-head"><span class="num">12</span><h3><span class="tag">Waves in silicon · solving real problems</span><a href="stage12-computational.html">Computational EM</a></h3><span class="glyph" aria-hidden="true">▦</span></div>
+<div class="chips"><span>live browser FDTD Maxwell solver</span><span>mesh resolution honesty</span><span>methods: FDTD/FEM/MoM/BEM</span><span>Green's functions: phasor chains</span></div>
+<p class="equation">H[i] += (E[i+1]−E[i])·Δt/μΔx<br>E[i] += (H[i]−H[i−1])·Δt/εΔx</p>
+<p class="leans">Leans on <a href="#stage5">5 · curl equations</a>; <a href="#stage7">7 · reflection</a>; <a href="#stage6">6 · 1/r</a>; <a href="#stage10">10 · pattern</a></p>
+</article>
+<article class="station" id="stage13">
+<div class="station-head"><span class="num">13</span><h3><span class="tag">Optional outlook · what is light, really?</span><a href="stage13-qed.html">Quantum electrodynamics</a></h3><span class="glyph" aria-hidden="true">✦</span></div>
+<div class="chips"><span>double slit: one photon at a time</span><span>photoelectric threshold</span><span>mode ladder &amp; vacuum hum</span><span>12-digit QED</span></div>
+<p class="equation">E = hf across the dial</p>
+<p class="leans">Leans on <a href="#stage11">11 · fringes</a>; <a href="#stage6">6 · field modes</a>; <a href="#stage3">3 · Coulomb</a>; <a href="#stage4">4 · vector potential A</a></p>
+</article>
 </div>
-
-<div class="footer">
-  <span class="pill"><a href="../infographics/fourier.html">Fourier</a></span>
-  <span class="pill"><a href="../infographics/laplace.html">Laplace</a></span>
-  <span class="pill"><a href="../infographics/stochastic.html">Stochastic calculus</a></span>
-  <p style="margin-top:10px">Built for the learning-workspace wiki · the EM wave path · start at
-  <a href="stage03-electrostatics.html">stage 3</a> or jump anywhere above.</p>
+</section>
 </div>
-
+</section>
+<aside class="siblings" aria-labelledby="siblingsTitle">
+<h2 id="siblingsTitle">Siblings · earlier journeys</h2>
+<nav aria-label="Sibling guides"><a href="../infographics/fourier.html">Fourier · winding machine</a><a href="../infographics/laplace.html">Laplace · pole mountains</a><a href="../infographics/stochastic.html">Stochastic calculus · primer</a></nav>
+<p>docs/infographics/ · same house style</p>
+</aside>
+<footer class="footer"><div class="metadata"><span>Built: 2026-07-11</span><span>Source: ChatGPT EM curriculum, stages 3–13</span></div><p>Learning-workspace wiki · EM wave path · <a href="stage03-electrostatics.html">start at stage 3</a> or jump anywhere.</p></footer>
 </main>
 <script>
 'use strict';
@@ -151,7 +136,16 @@
 const TAU = Math.PI * 2;
 const c = document.getElementById('bnCan');
 const ctx = c.getContext('2d');
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = motion.matches;
+let playing = !reduced;
+const play = document.getElementById('bnPlay');
+play.disabled = false;
+function playLabel(){ play.textContent = playing ? 'Pause wave' : 'Play wave'; play.setAttribute('aria-pressed', String(playing)); }
+play.addEventListener('click', () => { playing = !playing; playLabel(); });
+motion.addEventListener('change', event => { reduced = event.matches; if(reduced) playing = false; playLabel(); });
+playLabel();
+document.getElementById('heroPlot').classList.add('live');
 let W = 0, H = 0;
 function size(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -182,13 +176,14 @@ function draw(t){
   }
   ctx.stroke();
   // B curve
-  ctx.strokeStyle = '#5bc8f5'; ctx.lineWidth = 2; ctx.beginPath();
+  ctx.strokeStyle = '#5bc8f5'; ctx.lineWidth = 2; ctx.setLineDash([7,4]); ctx.beginPath();
   for(let i = 0; i <= 160; i++){
     const z = 10 * i / 160, A = Math.cos(k * z - om * t);
     const [sx, sy] = P(0, A, z);
     if(i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
   }
   ctx.stroke();
+  ctx.setLineDash([]);
   // arrows
   for(let i = 0; i <= 24; i++){
     const z = 10 * i / 24, A = Math.cos(k * z - om * t);
@@ -200,12 +195,14 @@ function draw(t){
     ctx.beginPath(); ctx.moveTo(o1[0], o1[1]); ctx.lineTo(b1[0], b1[1]); ctx.stroke();
   }
 }
+let previous;
 function loop(ts){
-  if(!reduced){ tGlob = ts / 1000; draw(tGlob); }
+  if(previous !== undefined && playing){ tGlob += Math.min((ts-previous)/1000,.1); draw(tGlob); }
+  previous = ts;
   requestAnimationFrame(loop);
 }
 size();
-if(!reduced) requestAnimationFrame(loop); else draw(tGlob);
+requestAnimationFrame(loop);
 })();
 </script>
 </body>

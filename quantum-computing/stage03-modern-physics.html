@@ -1,255 +1,106 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en" class="no-js">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stage 3 · Modern physics — where the classical story cracks</title>
+<script>document.documentElement.classList.replace('no-js','js');</script>
 <style>
-  :root{
-    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
-    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
-    --a0:#5bc8f5; --a1:#ff7fb2; --prob:#ffc94d; --ph:#c39bff;
-    --cls:#ffa06e; --ent:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
-    --serif:Georgia, Cambria, "Times New Roman", serif;
-    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  *{box-sizing:border-box; margin:0; padding:0}
-  html{scroll-behavior:smooth}
-  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
-  body{background:var(--ink); color:var(--text); font-family:var(--sans);
-       font-size:16px; line-height:1.55; overflow-x:hidden}
-  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
-  ::selection{background:#2b3d68}
-  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
-      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
-  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
-      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
-  nav .wrap::-webkit-scrollbar{display:none}
-  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
-      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
-  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
-  nav a b{color:var(--text); font-weight:600}
-  section{padding-top:26px; margin-top:34px}
-  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
-  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
-  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
-  h3{font-size:16px; font-weight:600; margin-bottom:6px}
-  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
-  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
-      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
-  .lead{color:var(--dim); max-width:64ch}
-  .lead b, p b{color:var(--text); font-weight:600}
-  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
-      padding:14px 14px 12px; margin:20px 0}
-  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
-  .fighead h3{margin:0}
-  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
-  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
-  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
-  .caption b{color:var(--text)}
-  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
-      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
-  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
-  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
-  input[type=range]{width:150px; accent-color:var(--prob); cursor:pointer}
-  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
-      padding:6px 14px; font-size:13px; cursor:pointer}
-  button.play:hover{border-color:var(--dim)}
-  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
-  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
-  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
-  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
-  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
-  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
-  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
-  .card h3{font-size:14.5px}
-  .card p{font-size:13px; color:var(--dim); margin-top:5px}
-  .gatebtns{display:flex; gap:8px; flex-wrap:wrap}
-  .gatebtns button{background:var(--panel2); color:var(--dim); border:1px solid var(--line);
-      border-radius:8px; padding:6px 14px; font-size:13px; cursor:pointer}
-  .gatebtns button.on{color:var(--ink); background:var(--prob); border-color:var(--prob); font-weight:600}
-  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
-      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
-  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:38ch; margin:0 auto}
-  ul.clean{list-style:none; margin-top:10px}
-  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
-  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ent)}
-  ul.clean li b{color:var(--text)}
-  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
-  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
-      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
-  .hero-head{padding:56px 0 8px}
-  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
-</style>
-</head>
-<body>
+:root{--ink:#0c1322;--panel:#131b2e;--panel2:#0f1626;--line:rgba(200,215,255,.10);--text:#e9edf6;--dim:#9aa7c4;--faint:#6b7896;--a0:#5bc8f5;--a1:#ff7fb2;--prob:#ffc94d;--ph:#c39bff;--cls:#ffa06e;--ent:#7ee0a3;--err:#ff6b6b;--slate:#8fa3c8;--serif:Georgia,Cambria,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+sup{font-size:.75rem}*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:74px}body{background:var(--ink);color:var(--text);font:16px/1.55 var(--sans)}main{max-width:1120px;margin:auto;padding:0 24px 60px}a{color:var(--a0);text-underline-offset:3px}button,input,summary,a,canvas{outline-offset:5px}:focus-visible{outline:3px solid var(--prob)}::selection{background:#2b3d68}
+.site-nav{position:sticky;top:0;z-index:50;background:rgba(12,19,34,.96);border-bottom:1px solid var(--line)}.site-nav .wrap{max-width:1120px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 22px;padding:10px 24px}.site-nav a{font-size:.8125rem;color:var(--dim);text-decoration:none}.site-nav a:first-child{margin-right:auto;color:var(--text)}.skip{position:fixed;top:5px;left:5px;transform:translateY(-200%);z-index:100;background:var(--panel);padding:10px}.skip:focus{transform:translateY(0)}
+.hero-head{padding-top:44px}.kicker{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}h1{font:400 clamp(34px,5.6vw,58px)/1.08 var(--serif);letter-spacing:-.01em}h2{font:400 clamp(26px,3.7vw,38px)/1.15 var(--serif);margin-bottom:18px}h1,h2{overflow-wrap:anywhere}h3{font-size:1rem;font-weight:600}.sub{color:var(--dim);margin:16px 0}.rating{font-size:.8125rem;color:var(--dim);margin:14px 0}.rating b{color:var(--prob)}.chapter{border-top:1px solid var(--line);margin-top:56px;padding-top:28px}.figure{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:18px 0}.fighead{display:flex;flex-wrap:wrap;gap:5px 18px;align-items:baseline;margin-bottom:12px}.fighead span{color:var(--dim);font-size:.75rem}.figure-stage{display:grid;grid-template-columns:minmax(0,1fr) 252px;gap:20px;align-items:center}.drawing{position:relative;min-width:0}canvas{display:block;width:100%;background:var(--panel2);border-radius:10px}canvas.grab{cursor:grab;touch-action:pan-y}.marker{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--prob);border-radius:50%;color:var(--prob);background:var(--ink);font-size:.75rem;font-weight:700;pointer-events:none}.figure-labels{counter-reset:part;list-style:none;display:grid;gap:16px;font-size:.875rem;color:var(--dim)}.figure-labels li{position:relative;padding-left:32px;counter-increment:part}.figure-labels li::before{content:counter(part);position:absolute;left:0;top:0;width:23px;height:23px;text-align:center;line-height:21px;border:1px solid var(--prob);border-radius:50%;color:var(--prob);font-size:.75rem;font-weight:700}.figure-labels b{color:var(--text)}.value{display:block;color:var(--text);font-variant-numeric:tabular-nums;margin-top:5px;font-size:.8125rem}.equations{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.eq{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:.875rem;overflow-wrap:anywhere}.eq small{font:inherit;color:var(--dim)}.try{font-size:.8125rem;color:var(--dim);margin:14px 0 7px}.try b{color:var(--prob)}.controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;padding:12px;background:var(--panel2);border-radius:9px;border:1px solid var(--line)}.ctl{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;flex:1 1 170px;max-width:300px;font-size:.8125rem;color:var(--dim);min-width:0}.ctl label{grid-column:1/-1}.ctl output{font-size:.8125rem;color:var(--text);min-width:5ch;font-variant-numeric:tabular-nums}input[type=range]{width:100%;min-width:0;accent-color:var(--prob);cursor:pointer}input.t-ph{accent-color:var(--ph)}button{font:inherit}button.play,.gatebtns button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:.8125rem;cursor:pointer;min-height:36px;overflow-wrap:anywhere}.gatebtns{display:flex;flex-wrap:wrap;gap:6px}.gatebtns button.on{background:var(--prob);color:var(--ink)}button:hover{border-color:var(--dim)}.readout{font-size:.8125rem;color:var(--dim);margin-top:10px}.readout b{color:var(--text)}.keyline{margin-top:12px;font-size:.875rem}.keyline b{color:var(--prob)}
+.tile-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;list-style:none}.tile-strip a{display:flex;gap:10px;align-items:center;min-height:84px;height:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;text-decoration:none;color:var(--text)}.tile-strip a:hover{border-color:var(--ph)}.tile-strip b{font-size:.875rem}.tile-eq{display:block;font-size:.75rem;color:var(--dim);margin-top:4px;overflow-wrap:anywhere}.glyph{width:36px;height:36px;flex:0 0 36px;color:var(--ph)}.tile-strip li:nth-child(2) .glyph{color:var(--prob)}.tile-strip li:nth-child(5) .glyph{color:var(--ent)}.tile-strip li:nth-child(6) .glyph{color:var(--err)}
+.notation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}.notation>div,.operator-key>div{padding:12px;border-left:2px solid var(--ph);background:var(--panel2);font-size:.8125rem}.notation dt{color:var(--text);font-weight:600;margin-bottom:4px}.notation dd{color:var(--dim);overflow-wrap:anywhere}.operator-key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.operator-key b{display:block}.operator-key p{color:var(--dim);font-size:.8125rem}details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;font-size:.875rem;color:var(--dim)}summary{cursor:pointer;color:var(--text);width:fit-content}details p{margin-top:10px;max-width:80ch}details .eq{display:block;margin-top:8px}
+.coverage{margin-top:28px}.coverage h3{margin-bottom:12px}.coverage ul{display:flex;flex-wrap:wrap;gap:7px;list-style:none}.coverage a{display:block;border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:.75rem;text-decoration:none;color:var(--text)}.coverage small{font:inherit;color:var(--ent);display:block}.coverage .introduced small{color:var(--ph)}.deferred{border-left:2px solid var(--cls);padding:10px 12px;margin-top:14px;font-size:.8125rem;color:var(--dim)}.deferred b{color:var(--cls)}.next-stage{display:block;margin-top:24px;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:.9375rem}.footer{border-top:1px solid var(--line);margin-top:32px;padding-top:16px;font-size:.75rem;color:var(--dim)}.footer p{margin-top:8px}.legend{display:flex;flex-wrap:wrap;gap:5px 16px;list-style:none;font-size:.75rem;color:var(--dim);margin:16px 0}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--key);margin-right:5px}.a0{color:var(--a0);fill:var(--a0)}.a1{color:var(--a1);fill:var(--a1)}.ph{color:var(--ph);fill:var(--ph)}
+.static-view{background:var(--panel2);border-radius:9px;padding:16px}.static-view svg{display:block;width:100%;height:auto;max-width:500px;margin:auto}.static-view text{font:14px var(--sans);fill:var(--text)}.static-view .a0{fill:var(--a0)}.static-view .a1{fill:var(--a1)}.static-view .ph{fill:var(--ph)}.reference{font-size:.8125rem;color:var(--prob);margin-bottom:10px}.static-view p:not(.reference){font-size:.8125rem;margin-top:8px}.outline{fill:none;stroke:var(--slate);stroke-width:1.5}.axis{fill:none;stroke:var(--dim);stroke-width:1;stroke-dasharray:3 4}.state-line{fill:none;stroke:var(--prob);stroke-width:3}.state-dot{fill:var(--prob)}.projection{fill:none;stroke:var(--ph);stroke-width:2;stroke-dasharray:4 3}.fill-a0{fill:var(--a0);background:var(--a0)}.fill-a1{fill:var(--a1);background:var(--a1)}.reference-flow{display:flex;justify-content:space-between;gap:10px;font-size:.875rem;margin-bottom:20px}.prob-row{display:grid;grid-template-columns:30px 1fr 36px;gap:8px;align-items:center;margin:14px 0;font-size:.875rem}.track{display:block;height:22px;background:var(--line)}.track>span{display:block;height:100%}table{border-collapse:collapse;width:100%;font-size:.875rem}.static-view table{table-layout:fixed}.static-view th:first-child{width:36%}th,td{overflow-wrap:anywhere}caption{color:var(--dim);text-align:left;margin-bottom:8px}th,td{border:1px solid var(--line);padding:7px 4px;text-align:center}th{font-weight:600}
+.js .static-view{display:none}.no-js canvas,.no-js .controls,.no-js .js-only,.no-js .marker{display:none}.no-js .figure-stage{grid-template-columns:1fr}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:800px){.figure-stage{grid-template-columns:1fr}.figure-labels{margin-top:8px;gap:12px}.marker{display:none}.operator-key{grid-template-columns:1fr}.figure{padding:14px}.tile-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){main{padding:0 14px 40px}.site-nav .wrap{padding:10px 14px;gap:7px 14px}.hero-head{padding-top:30px}.tile-strip{grid-template-columns:1fr}.tile-strip a{min-height:68px}.notation{grid-template-columns:1fr}.figure{padding:12px}.chapter{margin-top:38px}.static-view{padding:8px}.static-view svg{overflow:visible}.static-view text{font-size:22px}.static-view svg text{paint-order:stroke;stroke:var(--panel2);stroke-width:2px;stroke-linejoin:round}th,td{font-size:.75rem;padding:7px 3px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
-<nav aria-label="Chapters"><div class="wrap">
-  <a href="index.html"><b>Quantum</b>&nbsp;hub</a>
-  <a href="stage02-classical-physics.html">←&nbsp;Stage&nbsp;2</a>
-  <a href="#ch1"><b>1</b>&nbsp;Blackbody</a>
-  <a href="#ch2"><b>2</b>&nbsp;Photoelectric</a>
-  <a href="#ch3"><b>3</b>&nbsp;Bohr</a>
-  <a href="#ch4"><b>4</b>&nbsp;de Broglie</a>
-  <a href="#ch5"><b>5</b>&nbsp;Uncertainty</a>
-  <a href="#recap">Recap</a>
-  <a href="stage04-quantum-mechanics.html">Stage&nbsp;4&nbsp;→</a>
-</div></nav>
-
-<main>
-
-<header class="hero-head" id="top">
-  <div class="kicker">Quantum computing path · stage 3 of 13</div>
-  <h1>1900–1927:<br>five cracks in a perfect wall</h1>
-  <p class="sub">By 1900, physics looked finished. Then five stubborn experiments refused to
-  obey — and each fix pushed the same strange idea deeper: <b>energy comes in lumps, and
-  matter is a wave</b>. This page is those five cracks, playable.</p>
-
-  <div class="cards">
-    <div class="card"><div class="big">🔥</div><h3>1900 · Blackbody</h3>
-      <p>Hot things glow "wrong." Planck fixes it by rationing energy: E = hf. He thinks it's a trick.</p></div>
-    <div class="card"><div class="big">💡</div><h3>1905 · Photoelectric</h3>
-      <p>Light kicks electrons like a particle, not a wave. Einstein takes E = hf seriously. Nobel prize.</p></div>
-    <div class="card"><div class="big">⚛️</div><h3>1913 · Bohr atom</h3>
-      <p>Atoms emit only certain colors — electron orbits come from a menu, like stage 2's string modes.</p></div>
-    <div class="card"><div class="big">🌊</div><h3>1924–27 · Matter waves</h3>
-      <p>de Broglie: everything has a wavelength. Heisenberg: waves can't have both a sharp place and a sharp speed.</p></div>
-  </div>
+.timeline{grid-template-columns:repeat(4,minmax(0,1fr));position:relative;margin-top:24px;gap:12px}.timeline>li{border-top:2px solid var(--ph);padding-top:12px}.timeline a{align-items:flex-start}.timeline .date{display:block;font-size:1.05rem;color:var(--prob);margin-bottom:5px}.timeline .tile-eq{font-size:.8125rem}.timeline .two-links{display:grid;gap:8px}.timeline .two-links a{min-height:0}.figure-stage{align-items:start}.part-key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 8px;font-size:.75rem;color:var(--dim)}.part-key span{display:flex;align-items:center;gap:6px}.part-key b{display:inline-grid;place-items:center;border:1px solid var(--prob);color:var(--prob);border-radius:50%;width:22px;height:22px;font-size:.75rem}.part-key i{display:inline-block;width:20px;border-top:2px solid var(--key)}.part-key .dashed{border-top-style:dashed}.static-view svg{max-width:650px}.static-view .label{fill:var(--text);font-size:14px}.reference-table{display:grid;gap:8px}.reference-table>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;font-size:.8125rem}.reference-table span{overflow-wrap:anywhere}.reference-table .bar{height:8px;background:var(--prob);grid-column:1/-1}.example-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.example-pair>div{padding:12px;border:1px solid var(--line);border-radius:8px;font-size:.8125rem}.example-pair b{display:block;margin-bottom:8px}.static-view .equations{margin-bottom:0}.figure-labels li{font-size:.875rem}.figure-labels{gap:14px}.footer .links{display:flex;flex-wrap:wrap;gap:8px 18px}.readout{overflow-wrap:anywhere}.reference{font-size:.8125rem}.static-view .svg-caption{display:flex;justify-content:space-between;gap:8px}.timeline .glyph{width:28px;height:28px;flex-basis:28px}.recall{grid-template-columns:repeat(5,minmax(0,1fr))}.recall a{display:block;min-height:84px}.recall .glyph{display:block;margin-bottom:5px}.static-view text{font-size:14px}
+@media(max-width:1000px){.timeline{grid-template-columns:repeat(2,minmax(0,1fr))}.recall{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.figure-stage{grid-template-columns:1fr}.figure-labels{margin-top:10px}.figure{padding:14px}.recall{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.timeline,.recall{grid-template-columns:1fr}.timeline>li{border-top:0;border-left:2px solid var(--ph);padding:0 0 0 12px}.timeline a{min-height:0}.example-pair{grid-template-columns:1fr}.figure{padding:12px}.static-view text{font-size:17px}.static-view svg{overflow:hidden}.static-view{padding:8px}.part-key{gap:6px 12px}}
+sub{font-size:.75rem}
+</style></head><body>
+<a class="skip" href="#ch1">Skip to chapters</a>
+<nav class="site-nav" aria-label="Quantum path"><div class="wrap"><a href="index.html"><b>Quantum hub</b></a><a href="stage02-classical-physics.html">← Stage 2</a><a href="#recap">Recall</a><a href="stage04-quantum-mechanics.html">Stage 4 →</a></div></nav>
+<main><header class="hero-head" id="top"><div class="kicker">Quantum computing path · stage 3 of 13</div>
+<h1>1900–1927:<br>five cracks in a perfect wall</h1>
+<p class="sub">Five experiments broke “finished” physics: energy comes in lumps; matter is a wave.</p>
+<nav aria-label="Timeline and chapters"><ol class="tile-strip timeline">
+<li><a href="#ch1"><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 33H36M5 31Q12-18 20 20T36 30"/></svg><span><b class="date">1900</b><b>1. Blackbody</b><span class="tile-eq">Planck rations glow: E = hf.</span></span></a></li>
+<li><a href="#ch2"><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 18h15m-5-5 5 5-5 5M23 6v28m4-14 9-7"/><circle cx="34" cy="14" r="3"/></svg><span><b class="date">1905</b><b>2. Photoelectric</b><span class="tile-eq">Einstein: light ejects electrons as particles.</span></span></a></li>
+<li><a href="#ch3"><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 7h28M5 13h28M5 23h28M5 35h28M19 13v10m-4-5 4 5 4-5"/></svg><span><b class="date">1913</b><b>3. Bohr atom</b><span class="tile-eq">Allowed orbits → specific colors.</span></span></a></li>
+<li class="two-links"><a href="#ch4"><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 20Q8 2 13 20T23 20T33 20T43 20"/></svg><span><b class="date">1924–27</b><b>4. Matter waves</b><span class="tile-eq">de Broglie: λ = h/p.</span></span></a><a href="#ch5"><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 28h5q5 0 7-11t5 3 6-4 6 12h7M12 35h16"/></svg><span><b>5. Uncertainty</b><span class="tile-eq">Heisenberg: sharp place or speed.</span></span></a></li>
+</ol></nav>
+<details><summary>The historical break</summary><p>By 1900, physics looked finished. Planck thought rationing energy was a trick; Einstein took E = hf seriously and won the Nobel prize. These five stubborn experiments demanded a new rulebook.</p></details>
 </header>
 
-<section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker">Chapter 1 · blackbody radiation</div>
-  <h2>The ultraviolet catastrophe</h2>
-  <p class="lead">Classical theory (Rayleigh–Jeans) predicted a hot object radiates
-  <b>infinite</b> energy at short wavelengths. Planck's fix: light energy comes in packets
-  E = hf, so short wavelengths (huge f) are too "expensive" to excite. Slide the temperature.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Glow spectrum: classical prediction vs Planck's law</h3><span class="credit">Planck 1900 — quantum mechanics' birthday</span></div>
-    <canvas id="bbCan" aria-label="Blackbody spectrum versus wavelength: the classical curve rockets to infinity at short wavelengths while Planck's curve rises to a peak and falls" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">temperature T <input type="range" id="bbT" min="3000" max="7000" step="100" value="5800"><output id="bbTO">5800 K</output></span>
-    </div>
-    <div class="readout" id="bbRead"></div>
-    <p class="caption">The peak obeys Wien's law λ_peak = 2898/T µm·K — at the Sun's 5800 K
-    that's <b>500 nm, green light</b>, exactly where your eyes evolved to be most sensitive.
-    The classical curve (red) never comes down: that's the catastrophe. <b>Rationing energy
-    into lumps of hf saved physics.</b></p>
-  </div>
+<section class="chapter" id="ch1" aria-labelledby="ch1-title"><div class="kicker">Chapter 1 · blackbody radiation</div><h2 id="ch1-title">Energy packets stop the ultraviolet catastrophe</h2>
+<figure class="figure"><figcaption class="fighead"><h3>Classical prediction vs Planck’s law</h3><span>Planck 1900 · quantum mechanics’ birthday</span></figcaption>
+<div class="figure-stage"><div class="drawing"><div class="part-key" aria-hidden="true"><span><b>1</b><i class="dashed" style="--key:var(--err)"></i>Classical</span><span><b>2</b><i style="--key:var(--prob)"></i>Planck</span></div>
+<canvas id="bbCan" role="img" aria-label="Blackbody spectrum: dashed classical curve diverges at short wavelengths; solid Planck curve has a finite peak"></canvas>
+<div class="static-view"><p class="reference">Fixed reference · T = 5800 K</p><svg viewBox="0 0 300 170" role="img" aria-label="Fixed 5800 kelvin spectrum: Planck peaks at 500 nanometers; classical radiance rises toward shorter wavelengths"><path d="M24 15V140H278" class="axis"/><path d="M29.04,140.00L29.71,140.00L30.38,140.00L31.06,140.00L31.73,140.00L32.40,140.00L33.07,140.00L33.74,140.00L34.42,139.99L35.09,139.97L35.76,139.93L36.43,139.86L37.10,139.75L37.78,139.58L38.45,139.33L39.12,138.98L39.79,138.53L40.46,137.96L41.14,137.25L41.81,136.41L42.48,135.44L43.15,134.33L43.82,133.10L44.50,131.76L45.17,130.32L45.84,128.79L46.51,127.19L47.18,125.54L47.86,123.85L48.53,122.15L49.20,120.44L49.87,118.74L50.54,117.06L51.22,115.43L51.89,113.84L52.56,112.31L53.23,110.84L53.90,109.45L54.58,108.13L55.25,106.90L55.92,105.75L56.59,104.68L57.26,103.70L57.94,102.81L58.61,102.00L59.28,101.28L59.95,100.64L60.62,100.08L61.30,99.60L61.97,99.20L62.64,98.86L63.31,98.60L63.98,98.40L64.66,98.26L65.33,98.18L66.00,98.16L66.67,98.19L67.34,98.26L68.02,98.38L68.69,98.55L69.36,98.75L70.03,98.98L70.70,99.25L71.38,99.55L72.05,99.88L72.72,100.23L73.39,100.61L74.06,101.00L74.74,101.41L75.41,101.84L76.08,102.29L76.75,102.74L77.42,103.21L78.10,103.68L78.77,104.17L79.44,104.66L80.11,105.15L80.78,105.65L81.46,106.16L82.13,106.66L82.80,107.17L83.47,107.68L84.14,108.18L84.82,108.69L85.49,109.19L86.16,109.69L86.83,110.19L87.50,110.69L88.18,111.18L88.85,111.67L89.52,112.15L90.19,112.63L90.86,113.10L91.54,113.57L92.21,114.03L92.88,114.48L93.55,114.93L94.22,115.38L94.90,115.82L95.57,116.25L96.24,116.67L96.91,117.09L97.58,117.50L98.26,117.91L98.93,118.31L99.60,118.70L100.27,119.09L100.94,119.47L101.62,119.84L102.29,120.21L102.96,120.57L103.63,120.92L104.30,121.27L104.98,121.61L105.65,121.94L106.32,122.27L106.99,122.60L107.66,122.91L108.34,123.22L109.01,123.53L109.68,123.83L110.35,124.12L111.02,124.41L111.70,124.69L112.37,124.97L113.04,125.24L113.71,125.50L114.38,125.76L115.06,126.02L115.73,126.27L116.40,126.52L117.07,126.76L117.74,126.99L118.42,127.22L119.09,127.45L119.76,127.67L120.43,127.89L121.10,128.11L121.78,128.31L122.45,128.52L123.12,128.72L123.79,128.92L124.46,129.11L125.14,129.30L125.81,129.49L126.48,129.67L127.15,129.85L127.82,130.02L128.50,130.19L129.17,130.36L129.84,130.53L130.51,130.69L131.18,130.85L131.86,131.00L132.53,131.15L133.20,131.30L133.87,131.45L134.54,131.59L135.22,131.73L135.89,131.87L136.56,132.01L137.23,132.14L137.90,132.27L138.58,132.40L139.25,132.52L139.92,132.64L140.59,132.76L141.26,132.88L141.94,133.00L142.61,133.11L143.28,133.22L143.95,133.33L144.62,133.44L145.30,133.54L145.97,133.65L146.64,133.75L147.31,133.85L147.98,133.94L148.66,134.04L149.33,134.13L150.00,134.22L150.67,134.31L151.34,134.40L152.02,134.49L152.69,134.57L153.36,134.66L154.03,134.74L154.70,134.82L155.38,134.90L156.05,134.98L156.72,135.05L157.39,135.13L158.06,135.20L158.74,135.27L159.41,135.35L160.08,135.42L160.75,135.48L161.42,135.55L162.10,135.62L162.77,135.68L163.44,135.75L164.11,135.81L164.78,135.87L165.46,135.93L166.13,135.99L166.80,136.05L167.47,136.10L168.14,136.16L168.82,136.21L169.49,136.27L170.16,136.32L170.83,136.37L171.50,136.43L172.18,136.48L172.85,136.53L173.52,136.58L174.19,136.62L174.86,136.67L175.54,136.72L176.21,136.76L176.88,136.81L177.55,136.85L178.22,136.89L178.90,136.94L179.57,136.98L180.24,137.02L180.91,137.06L181.58,137.10L182.26,137.14L182.93,137.18L183.60,137.22L184.27,137.25L184.94,137.29L185.62,137.33L186.29,137.36L186.96,137.40L187.63,137.43L188.30,137.47L188.98,137.50L189.65,137.53L190.32,137.56L190.99,137.60L191.66,137.63L192.34,137.66L193.01,137.69L193.68,137.72L194.35,137.75L195.02,137.78L195.70,137.80L196.37,137.83L197.04,137.86L197.71,137.89L198.38,137.91L199.06,137.94L199.73,137.96L200.40,137.99L201.07,138.02L201.74,138.04L202.42,138.06L203.09,138.09L203.76,138.11L204.43,138.13L205.10,138.16L205.78,138.18L206.45,138.20L207.12,138.22L207.79,138.25L208.46,138.27L209.14,138.29L209.81,138.31L210.48,138.33L211.15,138.35L211.82,138.37L212.50,138.39L213.17,138.41L213.84,138.43L214.51,138.44L215.18,138.46L215.86,138.48L216.53,138.50L217.20,138.52L217.87,138.53L218.54,138.55L219.22,138.57L219.89,138.58L220.56,138.60L221.23,138.62L221.90,138.63L222.58,138.65L223.25,138.66L223.92,138.68L224.59,138.69L225.26,138.71L225.94,138.72L226.61,138.74L227.28,138.75L227.95,138.76L228.62,138.78L229.30,138.79L229.97,138.80L230.64,138.82L231.31,138.83L231.98,138.84L232.66,138.86L233.33,138.87L234.00,138.88L234.67,138.89L235.34,138.91L236.02,138.92L236.69,138.93L237.36,138.94L238.03,138.95L238.70,138.96L239.38,138.97L240.05,138.99L240.72,139.00L241.39,139.01L242.06,139.02L242.74,139.03L243.41,139.04L244.08,139.05L244.75,139.06L245.42,139.07L246.10,139.08L246.77,139.09L247.44,139.10L248.11,139.11L248.78,139.12L249.46,139.12L250.13,139.13L250.80,139.14L251.47,139.15L252.14,139.16L252.82,139.17L253.49,139.18L254.16,139.18L254.83,139.19L255.50,139.20L256.18,139.21L256.85,139.22L257.52,139.23L258.19,139.23L258.86,139.24L259.54,139.25L260.21,139.26L260.88,139.26L261.55,139.27L262.22,139.28L262.90,139.28L263.57,139.29L264.24,139.30L264.91,139.31L265.58,139.31L266.26,139.32L266.93,139.33L267.60,139.33L268.27,139.34L268.94,139.34L269.62,139.35L270.29,139.36L270.96,139.36L271.63,139.37L272.30,139.38L272.98,139.38L273.65,139.39L274.32,139.39L274.99,139.40L275.66,139.40" fill="none" stroke="var(--prob)" stroke-width="3"/><path d="M98.93,21.95L99.60,26.09L100.27,30.06L100.94,33.85L101.62,37.48L102.29,40.95L102.96,44.28L103.63,47.47L104.30,50.53L104.98,53.46L105.65,56.28L106.32,58.98L106.99,61.57L107.66,64.06L108.34,66.45L109.01,68.75L109.68,70.96L110.35,73.08L111.02,75.13L111.70,77.09L112.37,78.98L113.04,80.80L113.71,82.56L114.38,84.25L115.06,85.88L115.73,87.44L116.40,88.96L117.07,90.41L117.74,91.82L118.42,93.18L119.09,94.49L119.76,95.75L120.43,96.97L121.10,98.15L121.78,99.29L122.45,100.39L123.12,101.45L123.79,102.48L124.46,103.48L125.14,104.44L125.81,105.37L126.48,106.27L127.15,107.14L127.82,107.98L128.50,108.79L129.17,109.58L129.84,110.35L130.51,111.09L131.18,111.81L131.86,112.51L132.53,113.18L133.20,113.83L133.87,114.47L134.54,115.08L135.22,115.68L135.89,116.26L136.56,116.82L137.23,117.37L137.90,117.90L138.58,118.41L139.25,118.91L139.92,119.39L140.59,119.86L141.26,120.32L141.94,120.77L142.61,121.20L143.28,121.62L143.95,122.03L144.62,122.42L145.30,122.81L145.97,123.19L146.64,123.55L147.31,123.91L147.98,124.25L148.66,124.59L149.33,124.92L150.00,125.24L150.67,125.55L151.34,125.85L152.02,126.15L152.69,126.43L153.36,126.71L154.03,126.99L154.70,127.25L155.38,127.51L156.05,127.76L156.72,128.01L157.39,128.25L158.06,128.48L158.74,128.71L159.41,128.93L160.08,129.15L160.75,129.36L161.42,129.57L162.10,129.77L162.77,129.97L163.44,130.16L164.11,130.35L164.78,130.53L165.46,130.71L166.13,130.88L166.80,131.05L167.47,131.22L168.14,131.38L168.82,131.54L169.49,131.70L170.16,131.85L170.83,132.00L171.50,132.14L172.18,132.28L172.85,132.42L173.52,132.56L174.19,132.69L174.86,132.82L175.54,132.94L176.21,133.07L176.88,133.19L177.55,133.31L178.22,133.42L178.90,133.54L179.57,133.65L180.24,133.76L180.91,133.86L181.58,133.97L182.26,134.07L182.93,134.17L183.60,134.27L184.27,134.36L184.94,134.45L185.62,134.55L186.29,134.64L186.96,134.72L187.63,134.81L188.30,134.89L188.98,134.98L189.65,135.06L190.32,135.14L190.99,135.22L191.66,135.29L192.34,135.37L193.01,135.44L193.68,135.51L194.35,135.58L195.02,135.65L195.70,135.72L196.37,135.78L197.04,135.85L197.71,135.91L198.38,135.98L199.06,136.04L199.73,136.10L200.40,136.16L201.07,136.22L201.74,136.27L202.42,136.33L203.09,136.38L203.76,136.44L204.43,136.49L205.10,136.54L205.78,136.59L206.45,136.64L207.12,136.69L207.79,136.74L208.46,136.79L209.14,136.83L209.81,136.88L210.48,136.92L211.15,136.97L211.82,137.01L212.50,137.05L213.17,137.09L213.84,137.14L214.51,137.18L215.18,137.22L215.86,137.25L216.53,137.29L217.20,137.33L217.87,137.37L218.54,137.40L219.22,137.44L219.89,137.47L220.56,137.51L221.23,137.54L221.90,137.57L222.58,137.61L223.25,137.64L223.92,137.67L224.59,137.70L225.26,137.73L225.94,137.76L226.61,137.79L227.28,137.82L227.95,137.85L228.62,137.88L229.30,137.91L229.97,137.93L230.64,137.96L231.31,137.99L231.98,138.01L232.66,138.04L233.33,138.06L234.00,138.09L234.67,138.11L235.34,138.14L236.02,138.16L236.69,138.18L237.36,138.20L238.03,138.23L238.70,138.25L239.38,138.27L240.05,138.29L240.72,138.31L241.39,138.33L242.06,138.35L242.74,138.37L243.41,138.39L244.08,138.41L244.75,138.43L245.42,138.45L246.10,138.47L246.77,138.49L247.44,138.51L248.11,138.53L248.78,138.54L249.46,138.56L250.13,138.58L250.80,138.59L251.47,138.61L252.14,138.63L252.82,138.64L253.49,138.66L254.16,138.67L254.83,138.69L255.50,138.70L256.18,138.72L256.85,138.73L257.52,138.75L258.19,138.76L258.86,138.78L259.54,138.79L260.21,138.80L260.88,138.82L261.55,138.83L262.22,138.84L262.90,138.86L263.57,138.87L264.24,138.88L264.91,138.90L265.58,138.91L266.26,138.92L266.93,138.93L267.60,138.94L268.27,138.95L268.94,138.97L269.62,138.98L270.29,138.99L270.96,139.00L271.63,139.01L272.30,139.02L272.98,139.03L273.65,139.04L274.32,139.05L274.99,139.06L275.66,139.07" fill="none" stroke="var(--err)" stroke-width="2" stroke-dasharray="6 4"/><text x="8" y="162">0</text><text x="205" y="162">3000 nm</text></svg><p>Wien peak: 500 nm.</p></div></div>
+<ol class="figure-labels"><li><b>Rayleigh–Jeans:</b> infinite energy at short wavelengths; the red curve never comes down.</li><li><b>Planck:</b> short wavelengths have huge f; packets hf become too expensive to excite.</li></ol></div>
+<div class="equations"><span class="eq">E = hf</span><span class="eq">Wien: λ<sub>peak</sub> = (2898 µm·K)/T</span></div>
+<p class="keyline">Sun: 5800 K → <b>500 nm, green</b>; where eyes evolved their greatest sensitivity.</p>
+<p class="try js-only"><b>Try:</b> heat the glow; watch its peak move.</p><div class="controls"><div class="ctl"><label for="bbT">Temperature T</label><input type="range" id="bbT" min="3000" max="7000" step="100" value="5800"><output id="bbTO" for="bbT" aria-live="off">5800 K</output></div></div><p class="readout js-only" id="bbRead"></p></figure>
 </section>
 
-<section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker">Chapter 2 · photoelectric effect</div>
-  <h2>Light punches in lumps</h2>
-  <p class="lead">Shine light on sodium metal. A wave theory says: any color works if bright
-  enough. Reality: below a threshold frequency, <b>nothing</b> — no matter how bright. Each
-  electron is ejected by <b>one photon</b>: KE = hf − W.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The photon vending machine (sodium, W = 2.28 eV)</h3><span class="credit">Einstein 1905</span></div>
-    <canvas id="peCan" aria-label="Photons of adjustable color hitting a metal plate; above the threshold frequency electrons fly off with kinetic energy shown by an energy bar" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">photon energy hf <input type="range" id="peE" min="120" max="400" step="5" value="180"><output id="peEO">1.80 eV</output></span>
-    </div>
-    <div class="readout" id="peRead"></div>
-    <p class="caption">The machine costs W = 2.28 eV per electron (the "work function").
-    A 1.8 eV photon (red light) buys nothing — a billion of them still buy nothing. A 3 eV
-    photon (violet) buys one electron with 0.72 eV of change. <b>Light is a wave that spends
-    like a particle.</b></p>
-  </div>
-</section>
+<section class="chapter" id="ch2" aria-labelledby="ch2-title"><div class="kicker">Chapter 2 · photoelectric effect</div><h2 id="ch2-title">Light punches in lumps</h2>
+<figure class="figure"><figcaption class="fighead"><h3>The photon vending machine</h3><span>Sodium · Einstein 1905</span></figcaption>
+<div class="figure-stage"><div class="drawing"><div class="part-key" aria-hidden="true"><span><b>1</b>Photon in</span><span><b>2</b>Electron out?</span></div>
+<canvas id="peCan" role="img" aria-label="Photons hit sodium; electrons escape only above the work-function threshold, with kinetic energy hf minus W"></canvas>
+<div class="static-view"><p class="reference">Fixed references · sodium</p><div class="example-pair"><div><b>1.8 eV red photon</b>→ W = 2.28 eV<br>→ no electron</div><div><b>3 eV violet photon</b>→ W = 2.28 eV<br>→ electron + 0.72 eV</div></div></div></div>
+<ol class="figure-labels"><li><b>One photon, one electron.</b> W is the work function: the energy cost per electron.</li><li><b>Below threshold: nothing, however bright.</b> A billion 1.8 eV red photons still eject nothing; 3 eV violet gives 0.72 eV.</li></ol></div>
+<div class="equations"><span class="eq">KE = hf − W</span><span class="eq">W = 2.28 eV</span><span class="eq">f₀ = W/h ≈ 551 THz; λ ≈ 544 nm</span></div>
+<p class="try js-only"><b>Try:</b> raise photon energy past 2.28 eV.</p><div class="controls"><div class="ctl"><label for="peE">Photon energy hf</label><input type="range" id="peE" min="120" max="400" step="5" value="180"><output id="peEO" for="peE" aria-live="off">1.80 eV</output></div></div><p class="readout js-only" id="peRead"></p>
+<details><summary>The failed wave prediction</summary><p>Wave theory says any color works if bright enough. Instead, light is a wave that spends like a particle.</p></details></figure></section>
 
-<section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker">Chapter 3 · atomic models &amp; the Bohr atom</div>
-  <h2>Atoms have a menu of energies</h2>
-  <p class="lead">Hydrogen only glows at specific colors. Bohr (1913): the electron may only
-  occupy orbits with Eₙ = −13.6/n² eV. Jumps between rungs emit photons of exactly the
-  difference. Pick a jump.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The hydrogen energy ladder</h3><span class="credit">Eₙ = −13.6/n² eV · Bohr 1913</span></div>
-    <canvas id="bohrCan" aria-label="Energy level ladder of hydrogen with rungs crowding toward zero; a chosen jump emits a photon whose color and wavelength are computed" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">from n = <input type="range" id="bohrNi" min="2" max="6" step="1" value="3"><output id="bohrNiO">3</output></span>
-      <span class="ctl">to n = <input type="range" id="bohrNf" min="1" max="3" step="1" value="2"><output id="bohrNfO">2</output></span>
-    </div>
-    <div class="readout" id="bohrRead"></div>
-    <p class="caption">Why a menu? <b>Stage 2's standing waves</b>: de Broglie showed Bohr's
-    allowed orbits are exactly the ones where the electron wave <b>fits around the circle a
-    whole number of times</b>. The n=3→2 jump gives 656 nm — the famous red line you can see
-    in a hydrogen lamp.</p>
-  </div>
-</section>
+<section class="chapter" id="ch3" aria-labelledby="ch3-title"><div class="kicker">Chapter 3 · atomic models</div><h2 id="ch3-title">Hydrogen has a menu of energies</h2>
+<figure class="figure"><figcaption class="fighead"><h3>The hydrogen energy ladder</h3><span>Bohr 1913</span></figcaption>
+<div class="figure-stage"><div class="drawing"><div class="part-key" aria-hidden="true"><span><b>1</b>Rungs</span><span><b>2</b>Jump → photon</span></div>
+<canvas id="bohrCan" role="img" aria-label="Hydrogen levels crowd toward zero; an electron jumps down and emits the energy difference as a photon"></canvas>
+<div class="static-view"><p class="reference">Fixed reference · n = 3 → 2</p><svg viewBox="0 0 300 170" role="img" aria-label="Three hydrogen energy levels; the 3 to 2 transition emits 1.89 electron volts"><path d="M35 30H265M35 70H265M35 145H265" class="outline"/><text x="40" y="22">n = 3: −1.51 eV</text><text x="40" y="62">n = 2: −3.40 eV</text><text x="40" y="137">n = 1: −13.60 eV</text><path d="M230 31V68m-5-7 5 7 5-7" class="state-line"/></svg><p>ΔE = 1.89 eV → λ = 656 nm, red.</p></div></div>
+<ol class="figure-labels"><li><b>Allowed orbits only:</b> the electron wave fits a whole number of times around the circle — stage 2’s standing waves.</li><li><b>Jumps emit exact differences.</b> n = 3 → 2 gives 656 nm: the famous red hydrogen-lamp line.</li></ol></div>
+<div class="equations"><span class="eq">Eₙ = −13.6/n² eV</span><span class="eq">ΔE = Eᵢ − E𝒇</span><span class="eq">λ [nm] = 1240/ΔE [eV]</span></div>
+<p class="try js-only"><b>Try:</b> choose a jump; compare its photon color.</p><div class="controls"><div class="ctl"><label for="bohrNi">From n</label><input type="range" id="bohrNi" min="2" max="6" step="1" value="3"><output id="bohrNiO" for="bohrNi" aria-live="off">3</output></div><div class="ctl"><label for="bohrNf">To n</label><input type="range" id="bohrNf" min="1" max="3" step="1" value="2"><output id="bohrNfO" for="bohrNf" aria-live="off">2</output></div></div><p class="readout js-only" id="bohrRead"></p></figure></section>
 
-<section class="chapter" id="ch4">
-  <div class="chapnum" aria-hidden="true">4</div>
-  <div class="kicker">Chapter 4 · wave–particle duality &amp; de Broglie</div>
-  <h2>Everything has a wavelength</h2>
-  <p class="lead">de Broglie (1924), symmetric and audacious: if light waves act like
-  particles, particles act like waves — with <b>λ = h/p = h/(mv)</b>. Check the sizes.</p>
-  <div class="figure">
-    <div class="fighead"><h3>λ = h/(m·v) — why you don't diffract through doorways</h3><span class="credit">de Broglie 1924 · h = 6.63×10⁻³⁴ J·s</span></div>
-    <div class="controls" style="margin-top:0; margin-bottom:10px">
-      <div class="gatebtns" id="dbBtns" role="group" aria-label="choose an object"></div>
-    </div>
-    <canvas id="dbCan" aria-label="Bar chart on a logarithmic scale comparing de Broglie wavelengths of an electron, an atom, a dust grain, and a baseball against the size of an atom" role="img"></canvas>
-    <div class="readout" id="dbRead"></div>
-    <p class="caption">The electron's wavelength is <b>atom-sized</b> — so electrons diffract,
-    interfere, and need wave mechanics. A baseball's wavelength is 10²⁴ times smaller than an
-    atom: its wave nature is real but utterly invisible. <b>Quantum computers work because
-    electrons and photons live on the left side of this chart.</b></p>
-  </div>
-</section>
+<section class="chapter" id="ch4" aria-labelledby="ch4-title"><div class="kicker">Chapter 4 · wave–particle duality</div><h2 id="ch4-title">Everything has a wavelength</h2>
+<figure class="figure"><figcaption class="fighead"><h3>Why you don’t diffract through doorways</h3><span>de Broglie 1924</span></figcaption>
+<div class="figure-stage"><div class="drawing"><div class="part-key" aria-hidden="true"><span><b>1</b>Wavelengths</span><span><b>2</b>Atom size</span></div>
+<canvas id="dbCan" role="img" aria-label="Log-scale wavelengths for an electron, helium atom, dust grain and baseball, compared with atom size"></canvas>
+<div class="static-view"><p class="reference">Fixed references · λ = h/(mv)</p><div class="reference-table">
+<div><span>Electron · 10⁶ m/s</span><span>7.27e-10 m</span><span class="bar" style="width:89.539%"></span></div><div><span>He atom · 1000 m/s</span><span>9.98e-11 m</span><span class="bar" style="width:86.664%"></span></div><div><span>Dust · 1 mm/s</span><span>6.63e-19 m</span><span class="bar" style="width:59.404%"></span></div><div><span>Baseball · 40 m/s</span><span>1.14e-34 m</span><span class="bar" style="width:6.859%"></span></div></div><p>Log scale: 10⁻³⁶–10⁻⁶ m; atom ≈ 10⁻¹⁰ m.</p></div></div>
+<ol class="figure-labels"><li><b>Electron: atom-sized wavelength.</b> Electrons diffract, interfere and need wave mechanics.</li><li><b>Baseball: 10²⁴ times smaller than an atom.</b> Its wave nature is real but invisible. Quantum computers work because electrons and photons live on this chart’s left side.</li></ol></div>
+<div class="equations"><span class="eq">λ = h/p = h/(mv)</span><span class="eq">h = 6.63×10⁻³⁴ J·s</span></div>
+<p class="try js-only"><b>Try:</b> compare the four objects on the logarithmic scale.</p><div class="controls"><div class="gatebtns" id="dbBtns" role="group" aria-label="Choose an object"></div></div><p class="readout js-only" id="dbRead"></p>
+<details><summary>Particles and waves</summary><p>de Broglie’s symmetry: if light waves act like particles, particles act like waves. A baseball’s tiny wavelength hides its wave behavior.</p></details></figure></section>
 
-<section class="chapter" id="ch5">
-  <div class="chapnum" aria-hidden="true">5</div>
-  <div class="kicker">Chapter 5 · the uncertainty principle</div>
-  <h2>Sharp position and sharp momentum can't coexist</h2>
-  <p class="lead">A wave with ONE wavelength stretches forever (sharp p, unknown x). To
-  localize it you must <b>mix wavelengths</b> — and then p is uncertain. Slide the mix.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Build a wave packet</h3><span class="credit">Δx · Δp ≥ ħ/2 · Heisenberg 1927</span></div>
-    <canvas id="unCan" aria-label="Top: a spread of component wavelengths; bottom: their sum forming a wave packet that narrows as more wavelengths are mixed" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">wavelength mix Δk <input type="range" id="unDk" min="2" max="40" step="1" value="8"><output id="unDkO">8</output></span>
-    </div>
-    <div class="readout" id="unRead"></div>
-    <p class="caption">Few wavelengths → wide packet (know p, lose x). Many wavelengths →
-    tight packet (know x, lose p). The product Δx·Δk stays ≈ constant — <b>not a technology
-    limit, a property of waves themselves</b>. (You met this exact tradeoff in the Fourier
-    page: a short pulse needs many frequencies.)</p>
-  </div>
+<section class="chapter" id="ch5" aria-labelledby="ch5-title"><div class="kicker">Chapter 5 · uncertainty principle</div><h2 id="ch5-title">Sharp position and momentum can’t coexist</h2>
+<figure class="figure"><figcaption class="fighead"><h3>Build a wave packet</h3><span>Heisenberg 1927</span></figcaption>
+<div class="figure-stage"><div class="drawing"><div class="part-key" aria-hidden="true"><span><b>1</b>Mix Δk</span><span><b>2</b>Packet Δx</span></div>
+<canvas id="unCan" role="img" aria-label="Momentum components above their summed wave packet; a wider wavelength mix makes a narrower position packet"></canvas>
+<div class="static-view"><p class="reference">Fixed references · same component-sum formula</p><svg viewBox="0 0 300 170" role="img" aria-label="Two computed wave packets: mix width 2 has broad position spread; mix width 40 is localized"><text x="12" y="19">Δk = 2: wide packet</text><path d="M12.00,44.11L12.92,44.16L13.84,44.41L14.76,44.87L15.68,45.52L16.60,46.36L17.52,47.37L18.44,48.55L19.36,49.87L20.28,51.31L21.20,52.86L22.12,54.48L23.04,56.15L23.96,57.85L24.88,59.55L25.80,61.22L26.72,62.84L27.64,64.38L28.56,65.81L29.48,67.11L30.40,68.26L31.32,69.24L32.24,70.03L33.16,70.62L34.08,71.00L35.00,71.16L35.92,71.10L36.84,70.81L37.76,70.30L38.68,69.58L39.60,68.65L40.52,67.53L41.44,66.24L42.36,64.79L43.28,63.21L44.20,61.52L45.12,59.75L46.04,57.92L46.96,56.07L47.88,54.22L48.80,52.41L49.72,50.65L50.64,48.99L51.56,47.44L52.48,46.04L53.40,44.80L54.32,43.74L55.24,42.89L56.16,42.26L57.08,41.86L58.00,41.70L58.92,41.78L59.84,42.10L60.76,42.66L61.68,43.45L62.60,44.46L63.52,45.67L64.44,47.07L65.36,48.63L66.28,50.33L67.20,52.15L68.12,54.05L69.04,56.01L69.96,57.99L70.88,59.97L71.80,61.91L72.72,63.78L73.64,65.55L74.56,67.20L75.48,68.69L76.40,70.00L77.32,71.12L78.24,72.01L79.16,72.67L80.08,73.08L81.00,73.24L81.92,73.15L82.84,72.80L83.76,72.20L84.68,71.35L85.60,70.27L86.52,68.98L87.44,67.50L88.36,65.84L89.28,64.04L90.20,62.12L91.12,60.11L92.04,58.04L92.96,55.95L93.88,53.88L94.80,51.84L95.72,49.88L96.64,48.02L97.56,46.30L98.48,44.75L99.40,43.38L100.32,42.23L101.24,41.30L102.16,40.62L103.08,40.20L104.00,40.04L104.92,40.16L105.84,40.53L106.76,41.17L107.68,42.06L108.60,43.19L109.52,44.54L110.44,46.10L111.36,47.82L112.28,49.70L113.20,51.70L114.12,53.78L115.04,55.92L115.96,58.08L116.88,60.23L117.80,62.33L118.72,64.35L119.64,66.26L120.56,68.03L121.48,69.62L122.40,71.02L123.32,72.20L124.24,73.14L125.16,73.83L126.08,74.25L127.00,74.40L127.92,74.27L128.84,73.87L129.76,73.21L130.68,72.28L131.60,71.12L132.52,69.73L133.44,68.13L134.36,66.36L135.28,64.44L136.20,62.41L137.12,60.28L138.04,58.10L138.96,55.90L139.88,53.72L140.80,51.59L141.72,49.54L142.64,47.61L143.56,45.82L144.48,44.22L145.40,42.81L146.32,41.63L147.24,40.69L148.16,40.01L149.08,39.59L150.00,39.45L150.92,39.59L151.84,40.01L152.76,40.69L153.68,41.63L154.60,42.81L155.52,44.22L156.44,45.82L157.36,47.61L158.28,49.54L159.20,51.59L160.12,53.72L161.04,55.90L161.96,58.10L162.88,60.28L163.80,62.41L164.72,64.44L165.64,66.36L166.56,68.13L167.48,69.73L168.40,71.12L169.32,72.28L170.24,73.21L171.16,73.87L172.08,74.27L173.00,74.40L173.92,74.25L174.84,73.83L175.76,73.14L176.68,72.20L177.60,71.02L178.52,69.62L179.44,68.03L180.36,66.26L181.28,64.35L182.20,62.33L183.12,60.23L184.04,58.08L184.96,55.92L185.88,53.78L186.80,51.70L187.72,49.70L188.64,47.82L189.56,46.10L190.48,44.54L191.40,43.19L192.32,42.06L193.24,41.17L194.16,40.53L195.08,40.16L196.00,40.04L196.92,40.20L197.84,40.62L198.76,41.30L199.68,42.23L200.60,43.38L201.52,44.75L202.44,46.30L203.36,48.02L204.28,49.88L205.20,51.84L206.12,53.88L207.04,55.95L207.96,58.04L208.88,60.11L209.80,62.12L210.72,64.04L211.64,65.84L212.56,67.50L213.48,68.98L214.40,70.27L215.32,71.35L216.24,72.20L217.16,72.80L218.08,73.15L219.00,73.24L219.92,73.08L220.84,72.67L221.76,72.01L222.68,71.12L223.60,70.00L224.52,68.69L225.44,67.20L226.36,65.55L227.28,63.78L228.20,61.91L229.12,59.97L230.04,57.99L230.96,56.01L231.88,54.05L232.80,52.15L233.72,50.33L234.64,48.63L235.56,47.07L236.48,45.67L237.40,44.46L238.32,43.45L239.24,42.66L240.16,42.10L241.08,41.78L242.00,41.70L242.92,41.86L243.84,42.26L244.76,42.89L245.68,43.74L246.60,44.80L247.52,46.04L248.44,47.44L249.36,48.99L250.28,50.65L251.20,52.41L252.12,54.22L253.04,56.07L253.96,57.92L254.88,59.75L255.80,61.52L256.72,63.21L257.64,64.79L258.56,66.24L259.48,67.53L260.40,68.65L261.32,69.58L262.24,70.30L263.16,70.81L264.08,71.10L265.00,71.16L265.92,71.00L266.84,70.62L267.76,70.03L268.68,69.24L269.60,68.26L270.52,67.11L271.44,65.81L272.36,64.38L273.28,62.84L274.20,61.22L275.12,59.55L276.04,57.85L276.96,56.15L277.88,54.48L278.80,52.86L279.72,51.31L280.64,49.87L281.56,48.55L282.48,47.37L283.40,46.36L284.32,45.52L285.24,44.87L286.16,44.41L287.08,44.16L288.00,44.11" fill="none" stroke="var(--a0)" stroke-width="2"/><text x="12" y="100">Δk = 40: tight packet</text><path d="M12.00,134.72L12.92,134.69L13.84,134.75L14.76,134.88L15.68,135.10L16.60,135.39L17.52,135.75L18.44,136.16L19.36,136.63L20.28,137.13L21.20,137.66L22.12,138.20L23.04,138.74L23.96,139.26L24.88,139.74L25.80,140.19L26.72,140.58L27.64,140.91L28.56,141.17L29.48,141.36L30.40,141.47L31.32,141.50L32.24,141.46L33.16,141.35L34.08,141.18L35.00,140.96L35.92,140.70L36.84,140.41L37.76,140.10L38.68,139.80L39.60,139.51L40.52,139.25L41.44,139.03L42.36,138.86L43.28,138.76L44.20,138.73L45.12,138.78L46.04,138.91L46.96,139.11L47.88,139.40L48.80,139.75L49.72,140.17L50.64,140.64L51.56,141.15L52.48,141.68L53.40,142.21L54.32,142.74L55.24,143.23L56.16,143.68L57.08,144.06L58.00,144.36L58.92,144.57L59.84,144.67L60.76,144.65L61.68,144.51L62.60,144.25L63.52,143.86L64.44,143.36L65.36,142.74L66.28,142.03L67.20,141.24L68.12,140.37L69.04,139.47L69.96,138.53L70.88,137.59L71.80,136.68L72.72,135.80L73.64,134.99L74.56,134.27L75.48,133.64L76.40,133.14L77.32,132.76L78.24,132.52L79.16,132.42L80.08,132.46L81.00,132.63L81.92,132.93L82.84,133.35L83.76,133.86L84.68,134.44L85.60,135.08L86.52,135.75L87.44,136.41L88.36,137.06L89.28,137.65L90.20,138.17L91.12,138.59L92.04,138.90L92.96,139.07L93.88,139.10L94.80,138.97L95.72,138.70L96.64,138.28L97.56,137.72L98.48,137.04L99.40,136.26L100.32,135.40L101.24,134.50L102.16,133.58L103.08,132.69L104.00,131.86L104.92,131.13L105.84,130.53L106.76,130.11L107.68,129.90L108.60,129.92L109.52,130.20L110.44,130.77L111.36,131.62L112.28,132.77L113.20,134.21L114.12,135.94L115.04,137.92L115.96,140.13L116.88,142.55L117.80,145.11L118.72,147.78L119.64,150.50L120.56,153.21L121.48,155.85L122.40,158.36L123.32,160.67L124.24,162.73L125.16,164.46L126.08,165.83L127.00,166.79L127.92,167.28L128.84,167.29L129.76,166.79L130.68,165.77L131.60,164.23L132.52,162.18L133.44,159.64L134.36,156.65L135.28,153.25L136.20,149.50L137.12,145.46L138.04,141.19L138.96,136.78L139.88,132.31L140.80,127.85L141.72,123.50L142.64,119.34L143.56,115.45L144.48,111.90L145.40,108.77L146.32,106.12L147.24,104.00L148.16,102.46L149.08,101.52L150.00,101.20L150.92,101.52L151.84,102.46L152.76,104.00L153.68,106.12L154.60,108.77L155.52,111.90L156.44,115.45L157.36,119.34L158.28,123.50L159.20,127.85L160.12,132.31L161.04,136.78L161.96,141.19L162.88,145.46L163.80,149.50L164.72,153.25L165.64,156.65L166.56,159.64L167.48,162.18L168.40,164.23L169.32,165.77L170.24,166.79L171.16,167.29L172.08,167.28L173.00,166.79L173.92,165.83L174.84,164.46L175.76,162.73L176.68,160.67L177.60,158.36L178.52,155.85L179.44,153.21L180.36,150.50L181.28,147.78L182.20,145.11L183.12,142.55L184.04,140.13L184.96,137.92L185.88,135.94L186.80,134.21L187.72,132.77L188.64,131.62L189.56,130.77L190.48,130.20L191.40,129.92L192.32,129.90L193.24,130.11L194.16,130.53L195.08,131.13L196.00,131.86L196.92,132.69L197.84,133.58L198.76,134.50L199.68,135.40L200.60,136.26L201.52,137.04L202.44,137.72L203.36,138.28L204.28,138.70L205.20,138.97L206.12,139.10L207.04,139.07L207.96,138.90L208.88,138.59L209.80,138.17L210.72,137.65L211.64,137.06L212.56,136.41L213.48,135.75L214.40,135.08L215.32,134.44L216.24,133.86L217.16,133.35L218.08,132.93L219.00,132.63L219.92,132.46L220.84,132.42L221.76,132.52L222.68,132.76L223.60,133.14L224.52,133.64L225.44,134.27L226.36,134.99L227.28,135.80L228.20,136.68L229.12,137.59L230.04,138.53L230.96,139.47L231.88,140.37L232.80,141.24L233.72,142.03L234.64,142.74L235.56,143.36L236.48,143.86L237.40,144.25L238.32,144.51L239.24,144.65L240.16,144.67L241.08,144.57L242.00,144.36L242.92,144.06L243.84,143.68L244.76,143.23L245.68,142.74L246.60,142.21L247.52,141.68L248.44,141.15L249.36,140.64L250.28,140.17L251.20,139.75L252.12,139.40L253.04,139.11L253.96,138.91L254.88,138.78L255.80,138.73L256.72,138.76L257.64,138.86L258.56,139.03L259.48,139.25L260.40,139.51L261.32,139.80L262.24,140.10L263.16,140.41L264.08,140.70L265.00,140.96L265.92,141.18L266.84,141.35L267.76,141.46L268.68,141.50L269.60,141.47L270.52,141.36L271.44,141.17L272.36,140.91L273.28,140.58L274.20,140.19L275.12,139.74L276.04,139.26L276.96,138.74L277.88,138.20L278.80,137.66L279.72,137.13L280.64,136.63L281.56,136.16L282.48,135.75L283.40,135.39L284.32,135.10L285.24,134.88L286.16,134.75L287.08,134.69L288.00,134.72" fill="none" stroke="var(--a0)" stroke-width="2"/></svg></div></div>
+<ol class="figure-labels"><li><b>One wavelength stretches forever:</b> sharp p, unknown x. Localizing it requires mixing wavelengths.</li><li><b>Few → wide; many → tight.</b> Sharpen x, lose p. This is wave arithmetic, not clumsy instruments or a technology limit.</li></ol></div>
+<div class="equations"><span class="eq">Δx·Δp ≥ ħ/2</span><span class="eq">Δx·Δk ≈ constant</span><span class="eq">Δx ∝ 1/Δk</span></div>
+<p class="try js-only"><b>Try:</b> widen the mix; watch the packet narrow.</p><div class="controls"><div class="ctl"><label for="unDk">Wavelength mix Δk</label><input type="range" id="unDk" min="2" max="40" step="1" value="8"><output id="unDkO" for="unDk" aria-live="off">8</output></div></div><p class="readout js-only" id="unRead"></p>
+<details><summary>The Fourier connection</summary><p>The Fourier page has this same tradeoff: a short pulse needs many frequencies.</p></details></figure></section>
 
-  <div class="bridge">
-    <p class="big">Energy is rationed. Matter is a wave. Confined waves make level-menus.
-    Physics needed a new rulebook — and the rulebook is where <b>qubits</b> live.</p>
-    <p style="margin-top:14px"><a href="stage04-quantum-mechanics.html" style="color:var(--ent)">Stage 4: quantum mechanics — the heart of the whole path ⭐ →</a></p>
-  </div>
-</section>
-
-<section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>Planck stopped the UV catastrophe by rationing</b>: E = hf. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Light spends like a particle</b>: one photon, one electron, KE = hf − W. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>Atoms have energy menus</b>: Eₙ = −13.6/n² eV; jumps emit exact colors. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-    <li><b>Everything waves</b>: λ = h/mv — big things just wave invisibly. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
-    <li><b>Δx·Δp ≥ ħ/2 is wave arithmetic</b>, not clumsy instruments. (<a href="#ch5" style="color:var(--dim)">ch. 5</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 3 topics)</span></h3>
-  <p class="caption">Covered: <b>blackbody radiation</b> · <b>photoelectric effect</b> ·
-  <b>atomic models / Bohr atom</b> · <b>wave-particle duality</b> · <b>de Broglie
-  wavelength</b> · <b>uncertainty principle</b>. Left for the books: the Compton effect and
-  the detailed history (Rutherford's gold foil) — same moral, more apparatus.</p>
-  <div class="footer">
-    <span class="pill"><a href="index.html" style="color:var(--dim)">quantum hub</a></span>
-    <span class="pill"><a href="stage02-classical-physics.html" style="color:var(--dim)">← stage 2</a> · <a href="stage04-quantum-mechanics.html" style="color:var(--dim)">stage 4 →</a></span>
-    <span class="pill">self-contained · works offline</span>
-    <p style="margin-top:10px">Quantum computing path · stage 3 · built 2026-07-12.</p>
-  </div>
-</section>
-
+<section class="chapter" id="recap"><div class="kicker">Recall</div><h2>The new rulebook leads to qubits</h2><ol class="tile-strip recall">
+<li><a href="#ch1"><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 33H36M5 31Q12-18 20 20T36 30"/></svg><b>Energy packets</b><span class="tile-eq">E = hf stops catastrophe</span></a></li><li><a href="#ch2"><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 18h15m-5-5 5 5-5 5M23 6v28m4-14 9-7"/><circle cx="34" cy="14" r="3"/></svg><b>Light particles</b><span class="tile-eq">One photon → one electron</span></a></li><li><a href="#ch3"><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 7h28M5 13h28M5 23h28M5 35h28M19 13v10m-4-5 4 5 4-5"/></svg><b>Confined waves</b><span class="tile-eq">Energy menus → exact colors</span></a></li><li><a href="#ch4"><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 20Q8 2 13 20T23 20T33 20T43 20"/></svg><b>Matter waves</b><span class="tile-eq">λ = h/(mv)</span></a></li><li><a href="#ch5"><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 28h5q5 0 7-11t5 3 6-4 6 12h7M12 35h16"/></svg><b>Wave arithmetic</b><span class="tile-eq">Δx·Δp ≥ ħ/2</span></a></li></ol><a class="next-stage" href="stage04-quantum-mechanics.html">Stage 4: quantum mechanics — the heart of the whole path ⭐ →</a>
+<div class="coverage"><h3>Roadmap check · ChatGPT stage 3</h3><ul>
+<li><a href="#ch1">Blackbody radiation<small>Demonstrated · 1</small></a></li>
+<li><a href="#ch2">Photoelectric effect<small>Demonstrated · 2</small></a></li>
+<li><a href="#ch3">Bohr atom<small>Demonstrated · 3</small></a></li>
+<li class="introduced"><a href="#ch3">Atomic models<small>Introduced · 3</small></a></li>
+<li class="introduced"><a href="#ch4">Wave–particle duality<small>Introduced · 4</small></a></li>
+<li><a href="#ch4">de Broglie wavelength<small>Demonstrated · 4</small></a></li>
+<li><a href="#ch5">Uncertainty principle<small>Demonstrated · 5</small></a></li></ul>
+<p class="deferred"><b>Deferred to books:</b> Compton effect; detailed history, including Rutherford’s gold foil — same moral, more apparatus.</p></div>
+<footer class="footer"><div class="links"><a href="index.html">Quantum hub</a><a href="stage02-classical-physics.html">← Stage 2</a><a href="stage04-quantum-mechanics.html">Stage 4 →</a><span>Self-contained · works offline</span></div><p>Quantum computing path · stage 3 · built 2026-07-12.</p></footer></section>
+<div class="sr-only" id="interactionStatus" role="status" aria-live="polite" aria-atomic="true"></div>
 </main>
 <script>
 'use strict';
@@ -263,12 +114,12 @@ const $ = id => document.getElementById(id);
 const figs = [];
 function fig(id, aspect, drawFn){
   const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
-  o.draw = () => drawFn(o); figs.push(o); return o;
+  o.draw = () => { drawFn(o); if(o.w < 760) drawCompact(id, o); }; figs.push(o); return o;
 }
 function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
-    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    const w = o.c.clientWidth || 300, h = (w < 760 ? ({bbCan:230,peCan:230,bohrCan:260,dbCan:300,unCan:250}[o.c.id]) : Math.max(180, Math.round(w * o.aspect)));
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
     o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
@@ -277,7 +128,7 @@ function sizeAll(){
 let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
 function text(ctx, s, x, y, color, size, align, bold){
   ctx.fillStyle = color || COL.dim;
-  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.font = (bold ? '600 ' : '') + Math.max(12, size || 12) + 'px system-ui, sans-serif';
   ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
 }
 function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
@@ -323,7 +174,7 @@ const bbFig = fig('bbCan', 0.5, function(o){
   ctx.globalAlpha = 0.16; ctx.fillStyle = grad;
   ctx.fillRect(vx0, pt, vx1-vx0, o.h-pt-pb); ctx.globalAlpha = 1;
   text(ctx, 'visible', (vx0+vx1)/2, o.h-pb+13, COL.dim, 10.5, 'center');
-  for(const nm of [1000,2000,3000]) text(ctx, nm+' nm', X(nm), o.h-pb+13, COL.dim, 10.5, 'center');
+  for(const nm of [1000,2000,3000]) text(ctx, nm+' nm', X(nm), o.h-pb+13, COL.dim, 10.5, nm===3000?'right':'center');
   text(ctx, 'radiated power', pl+8, pt+8, COL.dim, 10.5);
   // Rayleigh-Jeans (classical)
   ctx.strokeStyle = COL.err; ctx.lineWidth = 2.2; ctx.setLineDash([6,4]); ctx.beginPath();
@@ -425,14 +276,22 @@ const bohrFig = fig('bohrCan', 0.52, function(o){
   if(nf >= ni){ nf = ni - 1; $('bohrNf').value = nf; $('bohrNfO').value = nf; }
   const pl = o.w*0.12, pw = o.w*0.5;
   const Y = E => o.h*0.08 + (E/(-13.6))*(o.h*0.8); // E=0 top, E=-13.6 bottom
+  const rungLabels = [];
   for(let n=1; n<=7; n++){
     const y = Y(En(n));
     const isEnd = (n===ni || n===nf);
     lineAt(ctx, pl, y, pl+pw, y, isEnd ? COL.a0 : 'rgba(143,163,200,.4)', isEnd?2.4:1.2);
-    // rungs 4-6 crowd together near 0 eV — label only the readable ones
-    if(n<=3 || n===7 || isEnd) text(ctx, 'n=' + (n===7?'∞':n), pl-8, y, isEnd?COL.a0:COL.dim, 11, 'right', isEnd);
+    // Collect labels separately so crowded upper rungs keep readable spacing.
+    if(n<=3 || n===7 || isEnd) rungLabels.push({n, y, isEnd});
     if(n<=3 || n===7) text(ctx, (n===7?'0':fmt(En(n),2)) + ' eV', pl+pw+8, y, COL.dim, 10.5, 'left');
   }
+  let previousLabelY = -Infinity;
+  rungLabels.sort((a,b)=>a.y-b.y).forEach(({n,y,isEnd})=>{
+    const labelY = Math.max(y, previousLabelY + 16);
+    if(labelY !== y) lineAt(ctx, pl-15, labelY, pl-3, y, isEnd?COL.a0:COL.dim, 1);
+    text(ctx, 'n=' + (n===7?'∞':n), pl-18, labelY, isEnd?COL.a0:COL.dim, 12, 'right', isEnd);
+    previousLabelY = labelY;
+  });
   // electron jump
   const yi = Y(En(ni)), yf = Y(En(nf));
   const jx = pl + pw*0.35;
@@ -476,11 +335,11 @@ let dbSel = 0;
 const dbb = $('dbBtns');
 OBJS.forEach((ob,i) => {
   const b = document.createElement('button');
-  b.textContent = ob.name; b.dataset.i = i;
+  b.textContent = ob.name; b.dataset.i = i; b.setAttribute('aria-pressed', String(i===dbSel));
   if(i===dbSel) b.classList.add('on');
   b.addEventListener('click', () => {
     dbSel = i;
-    dbb.querySelectorAll('button').forEach(x=>x.classList.toggle('on', +x.dataset.i===i));
+    dbb.querySelectorAll('button').forEach(x=>{x.classList.toggle('on', +x.dataset.i===i);x.setAttribute('aria-pressed', String(+x.dataset.i===i));});
     dbFig.draw();
   });
   dbb.appendChild(b);
@@ -568,14 +427,82 @@ const unFig = fig('unCan', 0.5, function(o){
   lineAt(ctx, xw1, cy+A+7, xw1, cy+A+17, COL.prob, 1.8);
   text(ctx, 'Δx (position spread)', o.w/2, cy+A+26, COL.prob, 11, 'center', true);
   text(ctx, 'the wave packet = all components added', o.w/2, cy-A-14, COL.a0, 11.5, 'center', true);
-  $('unRead').innerHTML = 'mix width Δk = <b>' + dk + '</b> → packet width Δx ∝ 1/Δk. ' +
-    'Narrow mix = long packet (sharp momentum, vague position); wide mix = tight packet ' +
-    '(sharp position, vague momentum). <b>Δx·Δk ≈ constant — always.</b>';
+  $('unRead').innerHTML = 'Mix width Δk = <b>' + dk + '</b> → Δx ∝ 1/Δk; Δx·Δk ≈ constant.';
 });
 $('unDk').addEventListener('input', () => { $('unDkO').value = $('unDk').value; unFig.draw(); });
 
+
+/* Narrow diagrams retain the original calculations; labels live on clear rows. */
+function drawCompact(id, o){
+  const {ctx,w,h}=o;
+  ctx.clearRect(0,0,w,h);
+  const label=(s,x,y,col=COL.dim,align='left',bold=false)=>text(ctx,s,x,y,col,12,align,bold);
+  const axis=(x0,y0,x1,y1)=>lineAt(ctx,x0,y0,x1,y1,COL.axis,1);
+  if(id==='bbCan'){
+    const T=+$('bbT').value, left=22,right=w-20,top=42,bottom=h-40;
+    const ymax=planck(2898e3/7000,7000)*1.12;
+    const X=nm=>left+nm/3000*(right-left),Y=v=>bottom-Math.min(1,v/ymax)*(bottom-top);
+    label('Radiated power',left,16); label('1 Classical → ∞',w-12,16,COL.err,'right');
+    axis(left,top,left,bottom);axis(left,bottom,right,bottom);
+    for(const kind of ['classical','planck']){
+      ctx.strokeStyle=kind==='classical'?COL.err:COL.prob;ctx.lineWidth=2.4;
+      ctx.setLineDash(kind==='classical'?[6,4]:[]);ctx.beginPath();let started=false;
+      for(let nm=60;nm<=3000;nm+=8){const val=kind==='classical'?rayleigh(nm,T):planck(nm,T);
+        if(val>ymax){started=false;continue;} if(started)ctx.lineTo(X(nm),Y(val));else{ctx.moveTo(X(nm),Y(val));started=true;}}
+      ctx.stroke();ctx.setLineDash([]);
+    }
+    const peak=2.898e6/T;lineAt(ctx,X(peak),Y(planck(peak,T)),X(peak),bottom,COL.ghost,1,[3,3]);
+    label('0',left,bottom+17);label('3000 nm',right,bottom+17,COL.dim,'right');
+    label('2 Planck peak: '+Math.round(peak)+' nm',left,h-9,COL.prob);
+  }else if(id==='peCan'){
+    const E=+$('peE').value/100,KE=Math.max(0,E-W_NA),nm=1240/E,col=waveRGB(nm),mx=w*.43;
+    label('1 Photon: '+fmt(E,2)+' eV',12,18,col,'left',true);
+    label('λ = '+Math.round(nm)+' nm',12,39,col);
+    ctx.fillStyle='rgba(143,163,200,.25)';ctx.fillRect(mx,64,20,90);
+    label('Sodium',mx+10,174,COL.slate,'center');
+    for(const y of [85,110,135]){ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();
+      for(let i=0;i<=60;i++){const x=12+i/60*(mx-18),yy=y+4*Math.sin(i/60*TAU*3);if(i===0)ctx.moveTo(x,yy);else ctx.lineTo(x,yy);}ctx.stroke();}
+    if(E>W_NA){for(const y of [85,110,135]){lineAt(ctx,mx+25,y,w-24,y-8,COL.a0,2);dot(ctx,w-24,y-8,4,COL.a0);}label('2 Electrons out',w-12,59,COL.a0,'right');}
+    else{label('2 No electrons',w-12,95,COL.dim,'right');label('Any brightness',w-12,117,COL.dim,'right');}
+    label('W = 2.28 eV',12,198,COL.err);label('KE = '+fmt(KE,2)+' eV',w-12,198,COL.a0,'right');
+    const bx=12,by=217,bw=w-24;ctx.fillStyle='rgba(255,107,107,.2)';ctx.fillRect(bx,by,bw,5);
+    ctx.fillStyle=col;ctx.fillRect(bx,by,bw*E/4,5);lineAt(ctx,bx+bw*W_NA/4,by-4,bx+bw*W_NA/4,by+8,COL.err,2);
+  }else if(id==='bohrCan'){
+    const ni=+$('bohrNi').value,nf=+$('bohrNf').value,dE=En(ni)-En(nf),nm=1240/dE;
+    const left=36,right=w-68,Y=E=>42+E/(-13.6)*150;
+    label('1 Hydrogen levels',12,17,COL.dim,'left',true);
+    for(let n=1;n<=7;n++){const y=Y(En(n));lineAt(ctx,left,y,right,y,n===ni||n===nf?COL.a0:COL.slate,n===ni||n===nf?2:1);}
+    // The original renderer represents its highest rung (n=7) as infinity / zero.
+    label('0 eV',right+8,32);label('−1.51',right+8,Y(En(3)));label('−3.40',right+8,Y(En(2))+7);label('−13.60',right+8,Y(En(1)));
+    label('n=1',left-5,Y(En(1)),COL.dim,'right');label('eV',right+8,211);
+    const x=(left+right)/2;lineAt(ctx,x,Y(En(ni)),x,Y(En(nf)),COL.a0,2,[3,3]);dot(ctx,x,Y(En(ni)),4,COL.a0);
+    label('2 Jump '+ni+' → '+nf+'; '+fmt(dE,2)+' eV',12,231,COL.a0);
+    label('Photon: '+Math.round(nm)+' nm',12,250,waveRGB(nm));
+  }else if(id==='dbCan'){
+    const left=18,right=w-18,X=lg=>left+(lg+36)/30*(right-left);
+    label('1 Wavelengths · logarithmic meters',12,17,COL.dim,'left',true);
+    const short=['Electron · 10⁶ m/s','He atom · 1000 m/s','Dust · 1 mm/s','Baseball · 40 m/s'];
+    OBJS.forEach((ob,i)=>{const y=49+i*51,lam=H/(ob.m*ob.v),col=i===dbSel?COL.prob:COL.slate;
+      label(short[i],12,y,col);label(lam.toExponential(1)+' m',12,y+17,col);
+      ctx.fillStyle=col;ctx.fillRect(left,y+27,Math.max(3,X(Math.log10(lam))-left),5);});
+    const y=258;axis(left,y,right,y);for(const lg of [-36,-24,-12,-6]){const x=X(lg);lineAt(ctx,x,y,x,y+4,COL.axis,1);label('10'+String(lg).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]),x,y+15,COL.dim,lg===-36?'left':lg===-6?'right':'center');}
+    lineAt(ctx,X(-10),40,X(-10),y,COL.ent,1,[3,4]);label('2 Atom size: 10⁻¹⁰ m',12,290,COL.ent);
+  }else if(id==='unCan'){
+    const dk=+$('unDk').value,left=15,right=w-15,cy=162,A=27,M=41;
+    label('1 Mix Δk = '+dk+' (momentum spread)',12,17,COL.ph,'left',true);axis(left,78,right,78);
+    for(let j=0;j<M;j++){const weight=Math.exp(-Math.pow((j-20)/dk,2)/2),x=left+j/40*(right-left);lineAt(ctx,x,78,x,78-38*weight,COL.ph,2);}
+    label('2 Sum → wave packet',12,103,COL.a0,'left',true);axis(left,cy,right,cy);ctx.beginPath();ctx.strokeStyle=COL.a0;ctx.lineWidth=2;
+    for(let i=0;i<=400;i++){const u=i/400;let re=0,norm=0;for(let j=0;j<M;j++){const k=24+(j-20)*.5,weight=Math.exp(-Math.pow((j-20)/dk,2)/2);re+=weight*Math.cos(TAU*k*(u-.5)/4);norm+=weight;}
+      const x=left+u*(right-left),y=cy-A*(re/norm)*Math.min(1.8,norm/6);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();
+    const dx=Math.min(.42,2.4/dk)*(right-left);lineAt(ctx,w/2-dx/2,221,w/2+dx/2,221,COL.prob,2);label('Δx · position spread',w/2,239,COL.prob,'center');
+  }
+}
+const liveReadouts={bbT:'bbRead',peE:'peRead',bohrNi:'bohrRead',bohrNf:'bohrRead',unDk:'unRead'};
+Object.entries(liveReadouts).forEach(([control,readout])=>$(control).addEventListener('change',()=>{
+  $('interactionStatus').textContent=$(readout).textContent;
+}));
+$('dbBtns').addEventListener('click',event=>{if(event.target.closest('button'))$('interactionStatus').textContent=$('dbRead').textContent;});
+
 sizeAll();
 })();
-</script>
-</body>
-</html>
+</script></body></html>

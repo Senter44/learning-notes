@@ -106,6 +106,117 @@
   .legend span::before{content:"●"; margin-right:6px}
   .lg-a::before{color:var(--act)} .lg-w::before{color:var(--wt)}
   .lg-c::before{color:var(--cost)} .lg-g::before{color:var(--grad)}
+  /* Reusable series ribbon: copy this CSS and the .series-ribbon nav together. */
+  .series-ribbon{position:static; background:var(--panel2); backdrop-filter:none;
+    border:1px solid var(--line); border-radius:12px; padding:10px; margin-top:18px}
+  .series-ribbon ol{list-style:none; display:flex; flex-wrap:wrap; gap:5px}
+  .series-ribbon a{display:inline-flex; align-items:center; justify-content:center;
+    min-width:44px; min-height:44px; padding:6px 10px; white-space:normal}
+  .series-ribbon [aria-current=page]{color:var(--cost); border-color:var(--cost); font-weight:600}
+  .series-ribbon .route-context{display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:5px;
+    border-top:1px solid var(--line); padding-top:5px}
+  .series-ribbon .route-context a{justify-content:flex-start; color:var(--dim); font-size:12.5px}
+
+  /* Pilot figure / callout pattern. All teaching content remains open. */
+  body{overflow-x:visible}
+  a{color:var(--act); text-underline-offset:3px}
+  a:focus-visible, button:focus-visible, input:focus-visible, canvas:focus-visible{
+    outline:3px solid var(--cost); outline-offset:3px}
+  nav .wrap{flex-wrap:wrap; white-space:normal; overflow:visible}
+  nav a{min-height:44px; display:inline-flex; align-items:center}
+  section, [id]{scroll-margin-top:120px}
+  .legend{color:var(--dim)}
+  .figure{min-width:0}
+  .figure-body{display:grid; grid-template-columns:minmax(0,1fr) 255px; gap:18px; align-items:start}
+  .figure-body > *, .duo > *{min-width:0}
+  .callouts{list-style:none; display:grid; gap:12px; font-size:13.5px; color:var(--dim)}
+  .callouts li{border-left:2px solid var(--line); padding:2px 0 2px 12px}
+  .callouts b{color:var(--text)}
+  .stepno{color:var(--cost); font-size:19px; margin-right:4px}
+  .callouts a, .fnote a, .lead a{display:inline-flex; align-items:center; min-width:44px; min-height:44px}
+  .controls{gap:8px 16px; padding:8px; align-items:center}
+  .ctl{flex-wrap:wrap; min-width:0; max-width:100%; gap:4px 9px}
+  .ctl label{display:inline-flex; align-items:center; min-height:44px}
+  input[type=range]{height:44px; max-width:100%}
+  button.play{min-height:44px}
+  .hint{font-size:12px; color:var(--dim); flex-basis:100%}
+  .contexts{display:grid; gap:3px}
+  .contexts label{display:flex; align-items:center; gap:8px; min-height:44px; font-size:13px}
+  .contexts input{flex-shrink:0}
+  .contexts small{color:var(--emb)}
+  .credit{color:var(--dim)}
+  .mini{display:grid; gap:8px; margin-top:12px; font-size:13px; color:var(--dim)}
+  .mini .node{border:1px solid var(--line); border-radius:8px; padding:8px; color:var(--text)}
+  .mini .arrow{color:var(--cost); text-align:center; line-height:1}
+  .mini .stat{font:32px var(--serif); color:var(--cost)}
+  .mini .pair{display:flex; flex-wrap:wrap; gap:5px; align-items:center}
+  .mini .tag{padding:4px 7px; background:var(--panel2); border-radius:5px}
+  .card blockquote{font-size:13px; color:var(--dim); margin-top:8px}
+  .card blockquote b{color:var(--cost)}
+  .score-table{font-size:12px; table-layout:fixed}
+  .score-table th,.score-table td{padding:7px 2px; overflow-wrap:anywhere}
+  .score-table th:first-child{width:19%}
+  table caption{text-align:left; font-size:12px; color:var(--dim); padding:8px 0}
+  .tablewrap{overflow:visible}
+  .soft-table{table-layout:fixed; font-size:12px}
+  .soft-table th,.soft-table td{padding:7px 3px; overflow-wrap:anywhere}
+  .soft-table th:first-child{width:29%}
+  .comparison{display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start}
+  .comparison table{margin:0; font-size:12px; table-layout:fixed}
+  .comparison th,.comparison td{padding:5px 3px; overflow-wrap:anywhere}
+  .readout{overflow-wrap:anywhere; font-size:12.5px}
+  .symbol-key{font-size:13px; color:var(--dim); text-align:center; margin:8px 0}
+  .head-key{display:grid; grid-template-columns:1fr 1fr; gap:6px; list-style:none; font-size:13px; margin-top:10px}
+  .head-key li{border:1px solid var(--line); border-radius:6px; padding:7px}
+  .bridge{padding:12px; text-align:left}
+  .routing{display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:13px; color:var(--dim)}
+  .routing b{display:block; color:var(--text)}
+  .bridge a{display:inline-flex; align-items:center; min-height:44px; font-size:13px}
+  .decoder dl{display:grid; grid-template-columns:1fr 1fr; gap:12px 20px; margin-top:12px}
+  .decoder dl > div{border-left:2px solid var(--line); padding-left:10px; min-width:0}
+  .decoder dt{font-size:14px; font-weight:600}
+  .decoder dt a{display:inline-flex; align-items:center; min-width:44px; min-height:44px}
+  .decoder dd{font-size:13px; color:var(--dim)}
+  .mechanism{list-style:none; display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:14px}
+  .mechanism a{display:block; min-height:44px; height:100%; padding:12px 10px; background:var(--panel2);
+    border:1px solid var(--line); border-radius:9px; text-decoration:none; font-size:13px}
+  .mechanism b{display:block; color:var(--cost); margin-bottom:4px}
+  .mechanism span{color:var(--dim)}
+  .boundaries{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:12px}
+  .boundaries > div{padding:12px; border-top:2px solid var(--line); background:var(--panel2)}
+  .boundaries h4{font-size:13px; color:var(--cost); margin-bottom:8px}
+  .boundaries p{font-size:13px; color:var(--dim)}
+  .boundaries a,.footer a{display:inline-flex; min-height:44px; align-items:center}
+  @media(max-width:900px){.figure-body{grid-template-columns:minmax(0,1fr) 220px}.figure-body .duo{grid-template-columns:1fr}}
+  @media(max-width:740px){
+    body > nav{position:static}
+    section,[id]{scroll-margin-top:15px}
+    .figure-body,.comparison,.decoder dl,.boundaries{grid-template-columns:1fr}
+    .callouts{margin-top:3px}
+    .mechanism{grid-template-columns:1fr}
+    .mechanism a{display:flex; flex-wrap:wrap; gap:4px 10px}
+    .routing{grid-template-columns:1fr}
+  }
+  @media(max-width:400px){
+    main{padding-left:10px; padding-right:10px}
+    .figure{padding:7px}
+    .hero-head{padding-top:30px}
+    nav .wrap{padding:8px; gap:2px}
+    nav a{padding:5px 8px}
+    .decoder{padding:12px}
+    .head-key{grid-template-columns:1fr}
+  }
+
+
+  button.word{min-width:44px;min-height:44px}
+  .ctl > label{gap:6px;cursor:pointer}
+  .ctl > label:has(input[type=radio]){min-width:44px;min-height:44px}
+  table{table-layout:fixed;font-size:12px}
+  th,td{padding:7px 3px;overflow-wrap:anywhere}
+  .formula{overflow-wrap:anywhere}
+  .mini .stat{color:var(--cost)}
+  .fixed-table{margin-top:12px}
+  .bridge a{min-width:44px}
 </style>
 </head>
 <body>
@@ -125,241 +236,177 @@
 </div></nav>
 
 <main>
-
 <header class="hero-head" id="top">
   <div class="kicker">Neural nets series · page 9 of 10 · the number training minimizes</div>
   <h1>Cross-entropy:<br>every guess has a price in bits</h1>
-  <p class="sub">Pages 5–8 built a machine that outputs probabilities. This page is about the
-  <b>bill</b>: how badly those probabilities miss reality, measured in bits. That bill is the
-  exact number an LLM's training tries to shrink — and shrinking it is the same thing as
-  <b>compressing text better</b>.</p>
-  <div class="legend" aria-hidden="true">
-    <span class="lg-a">p — reality (how often things truly happen)</span>
-    <span class="lg-w">q — the model's belief</span>
-    <span class="lg-c">bits — surprise / cost / loss</span>
-  </div>
+  <p class="sub">Better probabilities → lower training bill → better text compression.</p>
+  <nav class="series-ribbon" aria-label="Neural nets series">
+    <ol>
+      <li><a href="index.html">0 · Index</a></li>
+      <li><a href="01-what-is-a-neural-network.html">1 · Neurons</a></li>
+      <li><a href="02-gradient-descent.html">2 · Descent</a></li>
+      <li><a href="03-backpropagation-intuition.html">3 · Backprop</a></li>
+      <li><a href="04-backpropagation-calculus.html">4 · Calculus</a></li>
+      <li><a href="05-llms-explained.html">5 · LLMs</a></li>
+      <li><a href="06-transformers.html">6 · Transformers</a></li>
+      <li><a href="07-attention.html">7 · Attention</a></li>
+      <li><a href="08-how-llms-store-facts.html">8 · Facts</a></li>
+      <li><a href="09-cross-entropy.html" aria-current="page">9 · Cross-entropy</a></li>
+      <li><a href="10-diffusion-image-generation.html">10 · Diffusion</a></li>
+    </ol>
+    <div class="route-context"><a href="05-llms-explained.html">you bring: token probabilities (5–8)</a><a href="10-diffusion-image-generation.html">next: noise → pictures</a></div>
+  </nav>
+
+  <div class="legend" aria-label="Shared color key"><span class="lg-a">p — reality's frequencies</span><span class="lg-w">q — model belief</span><span class="lg-c">bits — surprise / cost / loss</span></div>
 </header>
-
-<div class="figure">
-  <div class="fighead"><h3>Play: train the model, watch the bill fall — to a floor</h3>
-    <span class="credit">the whole page in one picture</span></div>
-  <canvas id="heroCan" aria-label="Bars comparing reality's probabilities p with a model's belief q over four weather outcomes, next to a cost gauge showing cross-entropy falling toward the entropy floor as a training slider improves q" role="img"></canvas>
-  <div class="controls">
-    <span class="ctl">training progress <input type="range" class="t-g" id="hM" min="0" max="1" step="0.01" value="0.3"><output id="hMO">30%</output></span>
-  </div>
-  <div class="readout" id="hRead"></div>
-  <p class="caption">Reality deals tomorrow's weather from <b class="c-a">p</b>. The model bets with
-  <b class="c-w">q</b>. The average price it pays per day — <b class="c-c">cross-entropy H(p,q)</b> —
-  falls as q approaches p, but it can <b>never</b> beat the dashed floor: reality's own randomness,
-  <b class="c-a">H(p)</b>. Everything below unpacks this one picture.</p>
+<div class="figure" role="group" aria-labelledby="heroTitle">
+  <div class="fighead"><h3 id="heroTitle">Train the model: the bill falls to a floor</h3><span class="credit">weather · p vs q</span></div>
+  <canvas id="heroCan" role="img" aria-label="Weather probabilities and a bill falling toward the dashed entropy floor" aria-describedby="heroNote hRead"></canvas>
+  <div class="controls"><label class="ctl" for="hM">training progress <input type="range" class="t-g" id="hM" min="0" max="1" step="0.01" value="0.3"><output id="hMO">30%</output></label></div>
+  <div class="readout" id="hRead" role="status" aria-live="polite" aria-atomic="true">entropy floor H(p) = <b>1.633</b> bits · your bill H(p,q) = <b class="c-c">1.812</b> bits · overpay (KL) = <b>0.179</b> bits</div>
+  <p class="caption" id="heroNote"><b>Reality deals; the model bets.</b> Sun/cloud/rain/snow: p = .55/.25/.12/.08. As q → p, average daily bill H(p,q) falls; it never beats reality's randomness H(p).</p>
 </div>
-
 <section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Four things that are secretly this page</h2>
+  <div class="kicker">Applications</div><h2>Four everyday uses</h2>
   <div class="cards">
-    <div class="card"><div class="big">🤖</div><h3>Every LLM's loss curve</h3>
-      <p>The "loss" that falls during GPT training is literally this page's number: average bits per token. Chapter 5 shows it token by token.</p></div>
-    <div class="card"><div class="big">🗜️</div><h3>Zip files &amp; MP3s</h3>
-      <p>Compressors give short codes to likely things, long codes to rare ones — code length = −log₂ p. A better probability model means a smaller file.</p></div>
-    <div class="card"><div class="big">⌨️</div><h3>Phone autocomplete</h3>
-      <p>When your keyboard's top guess is right, that word was cheap — nearly 0 bits of information. Typing surprises your phone; that's why rare words take effort.</p></div>
-    <div class="card"><div class="big">📉</div><h3>Every ML scoreboard</h3>
-      <p>"Log loss" in competitions, "perplexity" on model cards, forecast skill scores in meteorology — all the same quantity in different costumes (see the decoder).</p></div>
+    <div class="card"><h3>Every LLM's loss curve</h3><div class="mini"><div class="node">GPT training</div><div class="arrow">↓ average bits/token</div><div class="node">Falling loss = compression meter</div></div></div>
+    <div class="card"><h3>Zip files &amp; MP3s</h3><div class="mini"><div class="pair"><span class="tag">likely → short</span><span class="tag">rare → long</span></div><div class="node">code length = −log₂ p</div><span>Better probabilities → smaller file.</span></div></div>
+    <div class="card"><h3>Phone autocomplete</h3><div class="mini"><div class="node">Top guess right → nearly 0 bits</div><div class="arrow">↕</div><div class="node">Rare words → surprise → typing effort</div></div></div>
+    <div class="card"><h3>ML scoreboards</h3><div class="mini"><div class="node">Competitions: log loss</div><div class="node">Model cards: perplexity</div><div class="node">Meteorology: forecast skill scores</div><span>Same quantity, different costumes.</span></div></div>
   </div>
 </section>
-
 <section id="warmup">
-  <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Warm-up · one step below</div>
-  <h2>The machine outputs probabilities, then reality picks</h2>
-  <p class="lead">Recap of pages 5–6: for each blank, the model spreads belief over every possible
-  next token — numbers that sum to 1. Then the actual text reveals <b>one</b> winner. How good was
-  the spread? That question needs a number. This page builds it.</p>
-  <div class="figure">
-    <div class="fighead"><h3>"The sun rises in the ___"</h3><span class="credit">a probability spread, waiting to be judged</span></div>
-    <canvas id="wuCan" aria-label="Probability bars over five candidate next words for the sentence 'The sun rises in the blank', with one candidate selected as the word that actually occurred" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">reality picked:</span>
-      <span class="ctl" id="wuBtns" style="gap:6px; flex-wrap:wrap"></span>
-    </div>
-    <div class="readout" id="wuRead"></div>
-    <p class="caption">Tap a word to make it "what actually happened". Intuition check: if reality
-    picks <b>east</b>, the model barely blinks. If reality picks <b>west</b>, something informative
-    just happened. Chapter 1 turns that feeling into an exact number.</p>
+  <div class="kicker">Warm-up</div><h2>The machine predicts; reality picks</h2>
+  <p class="lead">Pages 5–6: next-token probabilities sum to 1; actual text reveals one winner.</p>
+  <div class="figure" role="group" aria-labelledby="wuTitle">
+    <div class="fighead"><h3 id="wuTitle">“The sun rises in the ___”</h3></div>
+    <div class="figure-body"><div>
+      <canvas id="wuCan" role="img" aria-label="Five candidate words; highlight the one that happened" aria-describedby="wuNotes wuRead"></canvas>
+      <div class="controls"><span class="ctl">reality picked:</span><span class="ctl" id="wuBtns" style="gap:6px;flex-wrap:wrap" role="group" aria-label="Choose actual word"></span><span class="hint">Tap a word to judge the spread.</span></div>
+      <div class="readout" id="wuRead" role="status" aria-live="polite">east: .58 · morning: .21 · sky: .13 · west: .05 · soup: .03.</div>
+    </div><ol class="callouts" id="wuNotes">
+      <li><span class="stepno">①</span><b>east → barely news.</b> A likely answer.</li>
+      <li><span class="stepno">②</span><b>west → informative shock.</b> How much? Measure surprise.</li>
+    </ol></div>
   </div>
 </section>
-
 <section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--cost)"></span>Chapter 1 · surprise</div>
-  <h2>Surprise = −log₂ p &nbsp;<span style="font-size:.55em; color:var(--dim)">(rare = informative)</span></h2>
-  <p class="lead">One event with probability <em class="m">p</em> carries <b>−log₂ p bits</b> of
-  information. Halve the probability → exactly <b>+1 bit</b>. A guaranteed event (p = 1) tells you
-  nothing: 0 bits.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Ride the curve</h3><span class="credit">surprisal, computed live</span></div>
-    <canvas id="s1Can" aria-label="The curve of negative log base two of p, with a movable point showing how surprise in bits grows as probability shrinks" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">probability of the event <input type="range" class="t-a" id="s1P" min="0.01" max="1" step="0.01" value="0.25"><output id="s1PO">0.25</output></span>
-    </div>
-    <div class="readout" id="s1Read"></div>
-    <p class="caption">Why a logarithm? So that <b>independent surprises add</b>: two coin flips
-    (p = ¼) surprise exactly twice as much as one (p = ½) — 2 bits vs 1 bit. "Bits" is not a
-    metaphor: it is the length of the yes/no question chain needed to pin the event down.</p>
+  <div class="chapnum" aria-hidden="true">1</div><div class="kicker">Chapter 1 · surprise</div>
+  <h2>Surprise = −log₂ p</h2><p class="lead">Rare = informative; halve probability → +1 bit.</p>
+  <div class="figure" role="group" aria-labelledby="s1Title">
+    <div class="fighead"><h3 id="s1Title">Ride the curve</h3><span class="credit">surprisal · bits</span></div>
+    <div class="figure-body"><div>
+      <canvas id="s1Can" role="img" aria-label="Negative log base two probability: rarity raises surprise" aria-describedby="s1Notes s1Read"></canvas>
+      <div class="controls"><label class="ctl" for="s1P">event probability <input type="range" class="t-a" id="s1P" min="0.01" max="1" step="0.01" value="0.25"><output id="s1PO">0.25</output></label></div>
+      <div class="readout" id="s1Read" role="status" aria-live="polite">p = 0.25 → 2 bits.</div>
+      <table class="fixed-table"><caption>Fixed examples · independent coin flips</caption><thead><tr><th scope="col">Event</th><th scope="col">p</th><th scope="col">Bits</th></tr></thead><tbody><tr><th scope="row">Guaranteed</th><td>1</td><td>0</td></tr><tr><th scope="row">One flip</th><td>½</td><td>1</td></tr><tr><th scope="row">Two flips</th><td>¼</td><td>2</td></tr></tbody></table>
+    </div><ol class="callouts" id="s1Notes">
+      <li><span class="stepno">①</span><b>Why a logarithm?</b> Independent surprises add: two flips surprise twice as much as one.</li>
+      <li><span class="stepno">②</span><b>Bits aren't metaphorical:</b> length of the yes/no question chain that pins down the event.</li>
+      <li><span class="stepno">③</span><b>p = 1 → 0 bits:</b> certainty is free.</li>
+    </ol></div>
   </div>
 </section>
-
 <section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Chapter 2 · entropy</div>
-  <h2>Entropy = the average surprise reality serves</h2>
-  <p class="lead">Weight each outcome's surprise by how often it happens:
-  <b>H(p) = Σ p · (−log₂ p)</b>. It is the randomness of the source itself — the part of the bill
-  <b>no</b> model can ever remove.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Fair coin · loaded coin · 8-sided die</h3><span class="credit">picture and numbers, side by side</span></div>
-    <div class="duo">
-      <div><canvas id="s2Can" aria-label="Probability bars for a coin or die on top, and each outcome's contribution to entropy below, summing to H of p" role="img"></canvas></div>
-      <div class="tablewrap"><table id="s2Table" aria-label="Table of outcomes with probability, surprise, and contribution to entropy">
-        <thead><tr><th>outcome</th><th>p</th><th>−log₂ p</th><th>p·(−log₂ p)</th></tr></thead>
-        <tbody></tbody>
-      </table></div>
-    </div>
-    <div class="controls">
-      <span class="ctl">source:
-        <label style="cursor:pointer"><input type="radio" name="s2Mode" value="coin" checked> coin</label>
-        <label style="cursor:pointer"><input type="radio" name="s2Mode" value="die"> 8-sided die</label></span>
-      <span class="ctl">p(heads) <input type="range" class="t-a" id="s2B" min="0.5" max="0.99" step="0.01" value="0.5"><output id="s2BO">0.50</output></span>
-    </div>
-    <div class="readout" id="s2Read"></div>
-    <p class="caption">A fair coin is maximally unpredictable: 1 full bit per flip. Load it to 90/10
-    and the average drops — heads is cheap and common, tails is expensive but rare. The fair 8-sided
-    die costs exactly 3 bits: three yes/no questions locate one face out of 8. <b>Predictable
-    sources are compressible sources.</b></p>
+  <div class="chapnum" aria-hidden="true">2</div><div class="kicker">Chapter 2 · entropy</div>
+  <h2>Entropy: reality's average surprise</h2><p class="lead">Weight each surprise by its frequency: the source's irreducible randomness.</p>
+  <div class="figure" role="group" aria-labelledby="s2Title">
+    <div class="fighead"><h3 id="s2Title">Fair coin · loaded coin · 8-sided die</h3></div>
+    <div class="figure-body"><div>
+      <canvas id="s2Can" role="img" aria-label="Probabilities above; entropy contributions below" aria-describedby="s2Notes s2Read"></canvas>
+      <div class="controls"><span class="ctl" role="radiogroup" aria-label="Source">source: <label><input type="radio" name="s2Mode" value="coin" checked> coin</label><label><input type="radio" name="s2Mode" value="die"> 8-sided die</label></span><label class="ctl" for="s2B">p(heads) <input type="range" class="t-a" id="s2B" min="0.5" max="0.99" step="0.01" value="0.5"><output id="s2BO">0.50</output></label></div>
+      <div class="readout" id="s2Read" role="status" aria-live="polite">Fair coin: 1 bit per flip, maximum unpredictability.</div>
+      <table id="s2Table" aria-label="Live entropy calculation"><caption>Selected source · bits, rounded</caption><thead><tr><th scope="col">Outcome</th><th scope="col">p</th><th scope="col">−log₂ p</th><th scope="col">p·(−log₂ p)</th></tr></thead><tbody><tr><th scope="row">heads</th><td>.500</td><td>1.000</td><td>.500</td></tr><tr><th scope="row">tails</th><td>.500</td><td>1.000</td><td>.500</td></tr><tr class="sum"><td colspan="3">H(p)</td><td>1.000</td></tr></tbody></table>
+    </div><ol class="callouts" id="s2Notes">
+      <li><span class="stepno">①</span><b>Probability → contribution.</b> Sum the lower bars.</li>
+      <li><span class="stepno">②</span><b>90/10:</b> heads cheap/common; tails expensive/rare. Predictable sources compress.</li>
+      <li><span class="stepno">③</span><b>8 faces → 3 bits.</b> Three yes/no questions locate a face.</li>
+      <li><table><caption>Fixed references</caption><thead><tr><th scope="col">Source</th><th scope="col">H(p), bits</th></tr></thead><tbody><tr><th scope="row">Fair coin</th><td>1</td></tr><tr><th scope="row">90/10 coin</th><td>0.469</td></tr><tr><th scope="row">Fair 8-die</th><td>3</td></tr></tbody></table></li>
+    </ol></div>
+    <div class="formula">H(p) = Σ p · (−log₂ p)</div><div class="fnote">p: reality's frequency · Σ: sum outcomes · no model beats this floor</div>
   </div>
 </section>
-
 <section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--wt)"></span>Chapter 3 · cross-entropy</div>
-  <h2>Cross-entropy = paying with the wrong codebook</h2>
-  <p class="lead">Reality draws from <b class="c-a">p</b>, but you sized your codes — placed your
-  bets — using <b class="c-w">q</b>. Each outcome now costs <b>−log₂ q</b>, and reality decides how
-  often you pay each price: <b>H(p,q) = Σ p · (−log₂ q)</b>. The hardest idea on the page — take
-  your time here.</p>
-  <div class="figure">
-    <div class="fighead"><h3>"My favorite pet is a ___" — sculpt the model's belief q</h3><span class="credit">H(p,q) ≥ H(p), always · equality only at q = p</span></div>
-    <canvas id="s3Can" aria-label="Grouped bars comparing reality p and adjustable model belief q over four pet words, each q bar annotated with the code length it implies" role="img"></canvas>
-    <div class="controls" id="s3Ctls">
-      <button class="play" id="s3Snap" type="button">✨ set q = p (perfect model)</button>
-      <button class="play" id="s3Uni" type="button">↺ reset q to uniform</button>
-    </div>
-    <div class="readout" id="s3Read"></div>
-    <div class="tablewrap"><table id="s3Table" aria-label="Table showing per-outcome probability under reality, the model's belief, the code length the model pays, and reality-weighted cost, summing to cross-entropy">
-      <thead><tr><th>word</th><th class="c-a">p (reality)</th><th class="c-w">q (model)</th><th class="c-c">−log₂ q (price)</th><th class="c-c">p·(−log₂ q) (paid)</th></tr></thead>
-      <tbody></tbody>
-    </table></div>
-    <p class="caption">Slide any q bar and every number recomputes. Notice the trap: shifting belief
-    toward one word makes it cheap <b>but</b> makes the others expensive — and reality still sends
-    them p of the time. The unique minimum of the total is <b>q = p</b> (press ✨ to check). That is
-    why "minimize cross-entropy" forces a model to learn reality's true frequencies.</p>
+  <div class="chapnum" aria-hidden="true">3</div><div class="kicker">Chapter 3 · cross-entropy</div>
+  <h2>Paying with the wrong codebook</h2><p class="lead">Reality picks with p; you price your bets with q.</p>
+  <div class="figure" role="group" aria-labelledby="s3Title">
+    <div class="fighead"><h3 id="s3Title">“My favorite pet is a ___”</h3><span class="credit">H(p,q) ≥ H(p) · equality only at q = p</span></div>
+    <div class="figure-body"><div>
+      <canvas id="s3Can" role="img" aria-label="Pet frequencies p versus adjustable model q, with code prices" aria-describedby="s3Notes s3Read"></canvas>
+      <div class="controls" id="s3Ctls"><button class="play" id="s3Snap" type="button">✨ set q = p</button><button class="play" id="s3Uni" type="button">↺ uniform q</button><span class="hint">Slide belief weights; q renormalizes.</span></div>
+      <div class="readout" id="s3Read" role="status" aria-live="polite">H(p,q) = <b class="c-c">2.000 bits</b> ≥ H(p) = <b class="c-a">1.782</b> · overpay = <b>0.218</b> — keep sculpting q toward p</div>
+      <table id="s3Table" aria-label="Live cross-entropy calculation"><caption>Selected q · prices and paid contributions, bits</caption><thead><tr><th scope="col">Word</th><th scope="col">p</th><th scope="col">q</th><th scope="col">−log₂ q</th><th scope="col">p·(−log₂ q)</th></tr></thead><tbody><tr><th scope="row">cat</th><td>.45</td><td>.25</td><td>2</td><td>.90</td></tr><tr><th scope="row">dog</th><td>.30</td><td>.25</td><td>2</td><td>.60</td></tr><tr><th scope="row">fish</th><td>.15</td><td>.25</td><td>2</td><td>.30</td></tr><tr><th scope="row">iguana</th><td>.10</td><td>.25</td><td>2</td><td>.20</td></tr><tr class="sum"><td colspan="4">H(p,q)</td><td>2.00</td></tr></tbody></table>
+    </div><ol class="callouts" id="s3Notes">
+      <li><span class="stepno">①</span><b>q sets code length:</b> −log₂ q per outcome.</li>
+      <li><span class="stepno">②</span><b>p sets how often you pay.</b> Favor one word → others get expensive; reality still sends them.</li>
+      <li><span class="stepno">③</span><b>Unique minimum: q = p.</b> Minimizing cross-entropy forces learning reality's true frequencies.</li>
+    </ol></div>
+    <div class="formula">H(p,q) = Σ p · (−log₂ q)</div><div class="fnote">Average price under reality p, using belief q</div>
   </div>
 </section>
-
 <section class="chapter" id="ch4">
-  <div class="chapnum" aria-hidden="true">4</div>
-  <div class="kicker"><span class="swatch" style="background:var(--cost)"></span>Chapter 4 · the gap</div>
-  <h2>Your bill splits: reality's share + your penalty</h2>
-  <p class="lead"><b>H(p,q) = H(p) + KL(p‖q)</b>. The first part is reality's own randomness — the
-  irreducible floor. The second, <b>KL divergence</b>, is the extra you pay for believing q instead
-  of p. Training can only shrink the pink part.</p>
-  <div class="figure">
-    <div class="fighead"><h3>One bill, two ingredients</h3><span class="credit">the stacked-bar identity</span></div>
-    <canvas id="s4Can" aria-label="A stacked horizontal bar splitting cross-entropy into the entropy floor plus the KL divergence penalty, with a slider controlling how wrong the model is" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">how wrong the model is <input type="range" id="s4W" min="0" max="1" step="0.01" value="0.55"><output id="s4WO">0.55</output></span>
-    </div>
-    <div class="readout" id="s4Read"></div>
-    <p class="caption">Slide to 0 and the <b class="c-c">penalty</b> vanishes — the bill hits the
-    <b class="c-a">floor</b> exactly. This is why a falling loss curve flattens: early training
-    burns off KL fast, but the entropy of language itself never burns off. Perfect prediction of a
-    random world still costs H(p).</p>
+  <div class="chapnum" aria-hidden="true">4</div><div class="kicker">Chapter 4 · the gap</div>
+  <h2>Reality's share + your penalty</h2><p class="lead">Training can shrink only the pink KL penalty.</p>
+  <div class="figure" role="group" aria-labelledby="s4Title">
+    <div class="fighead"><h3 id="s4Title">One bill, two ingredients</h3></div>
+    <div class="figure-body"><div>
+      <canvas id="s4Can" role="img" aria-label="Stacked bill: entropy floor plus KL overpay" aria-describedby="s4Notes s4Read"></canvas>
+      <div class="controls"><label class="ctl" for="s4W">how wrong <input type="range" id="s4W" min="0" max="1" step="0.01" value="0.55"><output id="s4WO">0.55</output></label><span class="hint">Slide to 0: penalty vanishes.</span></div>
+      <div class="readout" id="s4Read" role="status" aria-live="polite">H(p,q) = H(p) + KL(p‖q) → <b class="c-c">2.034</b> = <b class="c-a">1.782</b> + <b>0.252</b> bits</div>
+    </div><ol class="callouts" id="s4Notes">
+      <li><span class="stepno">①</span><b>Blue: irreducible H(p).</b> Even perfect prediction of a random world costs this.</li>
+      <li><span class="stepno">②</span><b>Pink: believing q instead of p.</b> Early training burns KL fast; language entropy stays → loss curve flattens.</li>
+    </ol></div>
+    <div class="formula">H(p,q) = H(p) + KL(p‖q)</div><div class="fnote">cross-entropy = entropy + overpay</div>
   </div>
 </section>
-
 <section class="chapter" id="ch5">
-  <div class="chapnum" aria-hidden="true">5</div>
-  <div class="kicker"><span class="swatch" style="background:var(--grad)"></span>Chapter 5 · the LLM loss</div>
-  <h2>Training = lowering the bits-per-token bill</h2>
-  <p class="lead">Every next-token prediction is a q over the vocabulary. The loss on one token is
-  <b>−log₂ q(the token that actually came)</b> — chapter 1's surprise, charged to the model.
-  Average it over text: that is <b>the</b> LLM training loss, in bits per token.</p>
-  <div class="figure">
-    <div class="fighead"><h3>"the cat sat on the mat" — the meter runs per token</h3><span class="credit">softmax → q → bill, computed live</span></div>
-    <canvas id="s5Can" aria-label="A token stream where each predicted token shows a pink bar of how many bits the model paid for it, with an average loss line that falls as a training slider increases model skill" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">training progress <input type="range" class="t-g" id="s5S" min="0" max="2" step="0.02" value="0.5"><output id="s5SO">25%</output></span>
-    </div>
-    <div class="readout" id="s5Read"></div>
-    <p class="caption">At zero training the model is uniform over its 6-word toy vocabulary — every
-    token costs log₂ 6 bits. Training sharpens each q toward the right answer, and the average
-    falls. Notice it falls <b>unevenly</b>: "sat on <b>the</b>" gets nearly free, while the first
-    word after "The" stays pricey — cat or dog, reality could go either way. That residue is
-    chapter 2's entropy floor, in the wild. A model paying <b>x bits per token</b> can, with an
-    off-the-shelf coder, compress that text to x bits per token. Lower loss = smaller file.
-    <b>Better prediction is better compression.</b></p>
+  <div class="chapnum" aria-hidden="true">5</div><div class="kicker">Chapter 5 · LLM loss</div>
+  <h2>Lower the bits-per-token bill</h2><p class="lead">Each next-token softmax gives q; average the actual tokens' surprise.</p>
+  <div class="figure" role="group" aria-labelledby="s5Title">
+    <div class="fighead"><h3 id="s5Title">“the cat sat on the mat”</h3><span class="credit">softmax → q → bill</span></div>
+    <div class="figure-body"><div>
+      <canvas id="s5Can" role="img" aria-label="Per-token pink bills and a falling average loss line" aria-describedby="s5Notes s5Read"></canvas>
+      <div class="controls"><label class="ctl" for="s5S">training progress <input type="range" class="t-g" id="s5S" min="0" max="2" step="0.02" value="0.5"><output id="s5SO">25%</output></label></div>
+      <div class="readout" id="s5Read" role="status" aria-live="polite">loss = <b class="c-g">1.376 bits/token</b> · perplexity = 2^1.38 = <b>2.6</b> ("as unsure as picking among 2.6 options") · in nats (PyTorch): <b>0.954</b> · compressed size of this text: <b>6.9 bits</b></div>
+    </div><ol class="callouts" id="s5Notes">
+      <li><span class="stepno">①</span><b>Zero training: uniform q.</b> 6-word toy vocabulary: the, cat, sat, on, mat, dog. Every token costs log₂ 6 ≈ 2.585 bits.</li>
+      <li><span class="stepno">②</span><b>Training sharpens q unevenly.</b> “sat on the” nearly free; after “The”, cat/dog stays pricey: reality could choose either — entropy floor.</li>
+      <li><span class="stepno">③</span><b>x bits/token → x bits/token compressed</b> with an off-the-shelf coder. Lower loss = smaller file.</li>
+    </ol></div>
+    <div class="formula">token loss = −log₂ q(actual token)</div><div class="fnote">Average over text → LLM training loss, bits per token</div>
   </div>
 </section>
-
-<div class="bridge">
-  <p class="big">The loss curve of every LLM ever trained is a <b>compression meter</b>.
-  Minimizing cross-entropy = squeezing text toward its entropy floor —
-  prediction and compression are one skill.</p>
-  <p style="margin-top:14px"><a href="10-diffusion-image-generation.html" style="color:var(--grad)">Page 10: the same losses, now painting pictures →</a></p>
-</div>
-
+<div class="bridge"><p class="big">Better prediction = better compression.</p><a href="../compression-is-intelligence/03-cross-entropy.html">Deeper dive: Compression is Intelligence →</a><br><a href="10-diffusion-image-generation.html">Next: the same losses, painting pictures →</a></div>
 <div class="decoder">
-  <h3>Jargon decoder — different costumes, one idea</h3>
-  <div class="grid">
-    <div class="row"><b>Surprisal / information content</b> — chapter 1's −log₂ p for one event. Also "self-information". Rare = informative.</div>
-    <div class="row"><b>Entropy H(p)</b> — average surprisal under reality's own distribution. Shannon, 1948. The compression floor of a source.</div>
-    <div class="row"><b>Cross-entropy H(p,q)</b> — average of your prices (−log₂ q) weighted by reality (p). What training measures.</div>
-    <div class="row"><b>KL divergence / relative entropy</b> — the gap H(p,q) − H(p). Written KL(p‖q) or D<sub>KL</sub>. Zero only at q = p, and not symmetric: KL(p‖q) ≠ KL(q‖p).</div>
-    <div class="row"><b>Bits vs nats</b> — log₂ gives bits; frameworks use ln, giving nats. Same idea, fixed exchange rate: 1 nat = 1/ln 2 ≈ 1.443 bits.</div>
-    <div class="row"><b>Log loss / negative log-likelihood (NLL)</b> — cross-entropy where p is one-hot ("the true token happened"). PyTorch's <em class="m">CrossEntropyLoss</em> is exactly this, in nats.</div>
-    <div class="row"><b>Perplexity</b> — 2<sup>bits per token</sup>: "the model is as unsure as a fair choice among this many options". Loss 3 bits ⇒ perplexity 8.</div>
-    <div class="row"><b>One-hot p</b> — training treats each observed token as p = (0,…,1,…,0), so H(p) = 0 there and the whole bill is KL: pure model penalty.</div>
-  </div>
+  <h3>Jargon decoder</h3><dl>
+    <div><dt><a href="#ch1">Surprisal</a></dt><dd>Information content / self-information: −log₂ p per event.</dd></div>
+    <div><dt><a href="#ch2">Entropy H(p)</a></dt><dd>Reality's average surprisal; compression floor. Shannon, 1948.</dd></div>
+    <div><dt><a href="#ch3">Cross-entropy H(p,q)</a></dt><dd>Your prices, reality-weighted: training's bill.</dd></div>
+    <div><dt><a href="#ch4">KL / relative entropy</a></dt><dd>KL(p‖q) or D<sub>KL</sub> = H(p,q) − H(p). Zero only at q = p; asymmetric: KL(p‖q) ≠ KL(q‖p).</dd></div>
+    <div><dt><a href="#ch5">Bits vs nats</a></dt><dd>log₂ → bits; frameworks' ln → nats. 1 nat = 1/ln 2 ≈ 1.443 bits.</dd></div>
+    <div><dt><a href="#ch5">Log loss / NLL</a></dt><dd>Negative log-likelihood: one-hot cross-entropy; PyTorch CrossEntropyLoss, in nats.</dd></div>
+    <div><dt><a href="#ch5">Perplexity</a></dt><dd>2<sup>bits per token</sup>: uncertainty as an equivalent fair choice. 3 bits ⇒ 8 options.</dd></div>
+    <div><dt><a href="#ch5">One-hot p</a></dt><dd>Each observed token: p = (0,…,1,…,0); H(p) = 0, whole bill = KL, pure model penalty.</dd></div>
+  </dl>
 </div>
-
 <section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>Surprise is −log₂ p</b> — halving probability adds exactly one bit; certainty is free. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Entropy H(p) is reality's average surprise</b> — fair coin 1 bit, fair 8-die 3 bits — and no model beats it. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>Cross-entropy H(p,q) is the wrong-codebook bill</b>: reality picks with p, you pay prices set by q. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-    <li><b>The overpay is KL(p‖q)</b>: H(p,q) = H(p) + KL — the only part training can remove. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
-    <li><b>LLM loss = bits per token = compression rate.</b> The training curve is a compression meter flattening onto language's entropy floor. (<a href="#ch5" style="color:var(--dim)">ch. 5</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">What this page left out &amp; where to go next</h3>
-  <p class="caption">Left for deeper study: the <b>proof</b> that H(p,q) ≥ H(p) (Gibbs' inequality),
-  how arithmetic coding actually turns q into a real compressed file, KL's asymmetry and what
-  KL(q‖p) optimizes instead, and entropy for continuous variables. A deeper standalone treatment —
-  the "compression is intelligence" angle this page only gestures at — lives at
-  <a href="../compression-is-intelligence/03-cross-entropy.html" style="color:var(--act)">Compression
-  is Intelligence · cross-entropy</a>. Then continue to
-  <a href="10-diffusion-image-generation.html" style="color:var(--grad)">page 10: diffusion image
-  generation</a>, where a trained loss turns noise into pictures.</p>
-  <div class="footer">
-    <span class="pill"><a href="index.html" style="color:var(--dim)">neural nets hub</a></span>
-    <span class="pill"><a href="08-how-llms-store-facts.html" style="color:var(--dim)">← page 8</a> · <a href="10-diffusion-image-generation.html" style="color:var(--dim)">page 10 →</a></span>
-    <span class="pill">self-contained · works offline</span>
-    <p style="margin-top:10px">Neural nets series · page 9 · built 2026-08-18 · after "But what is
-    cross-entropy?" (Compression is Intelligence, part 2).</p>
+  <div class="kicker">Recap</div><h2>The mechanism</h2>
+  <ol class="mechanism" aria-label="Linked recap: surprise to compression">
+    <li><a href="#ch1"><b>① Surprise →</b><span>−log₂ p</span></a></li>
+    <li><a href="#ch2"><b>② Average →</b><span>H(p): floor</span></a></li>
+    <li><a href="#ch3"><b>③ Wrong prices →</b><span>H(p,q): bill</span></a></li>
+    <li><a href="#ch4"><b>④ Learn →</b><span>shrink KL</span></a></li>
+    <li><a href="#ch5"><b>⑤ Compress</b><span>loss = rate</span></a></li>
+  </ol>
+  <h3 style="margin-top:26px">What this page left out</h3>
+  <div class="boundaries">
+    <div><h4>Simplified here</h4><p>Arithmetic coding: how q becomes an actual compressed file.</p></div>
+    <div><h4>Covered elsewhere</h4><p><a href="../compression-is-intelligence/03-cross-entropy.html">Compression is Intelligence: deeper dive</a><a href="10-diffusion-image-generation.html">10: trained loss → pictures</a></p></div>
+    <div><h4>Outside this series</h4><p>Gibbs' inequality: proof H(p,q) ≥ H(p). KL asymmetry: what KL(q‖p) optimizes. Continuous-variable entropy.</p></div>
   </div>
+  <div class="footer"><span class="pill"><a href="index.html">neural nets hub</a></span><span class="pill"><a href="08-how-llms-store-facts.html">← page 8</a> · <a href="10-diffusion-image-generation.html">page 10 →</a></span><span class="pill">self-contained · works offline</span><p style="margin-top:10px">Neural nets series · page 9 · built 2026-08-18 · after “But what is cross-entropy?” (Compression is Intelligence, part 2).</p></div>
 </section>
-
 </main>
 <script>
 'use strict';
@@ -369,14 +416,14 @@ const COL = {a:'#5bc8f5', w:'#ffc94d', g:'#7ee0a3', c:'#ff7fb2', e:'#c39bff',
   text:'#e9edf6', dim:'#9aa7c4', faint:'#6b7896'};
 const $ = id => document.getElementById(id);
 const figs = [];
-function fig(id, aspect, drawFn){
-  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+function fig(id, aspect, drawFn, phoneAspect){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, phoneAspect, w:0, h:0};
   o.draw = () => drawFn(o); figs.push(o); return o;
 }
 function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
-    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * (w < 400 && o.phoneAspect ? o.phoneAspect : o.aspect)));
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
     o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
@@ -427,7 +474,7 @@ const heroFig = fig('heroCan', 0.5, function(o){
   const Hp = entropy(p), Hpq = crossEnt(p, q);
   const phone = o.w < 560;
   // ---- left panel: grouped bars p vs q ----
-  const LX0 = 14, LX1 = phone ? o.w * 0.60 : o.w * 0.62;
+  const LX0 = 14, LX1 = phone ? o.w * 0.55 : o.w * 0.62;
   const baseY = o.h * 0.78, topY = o.h * 0.16;
   const n = p.length, slot = (LX1 - LX0) / n;
   const bw = Math.min(26, slot * 0.26);
@@ -447,7 +494,7 @@ const heroFig = fig('heroCan', 0.5, function(o){
   text(ctx, 'q — model belief', LX0 + (phone ? 78 : 96), topY - 14, COL.w, 11.5, 'left', true);
   text(ctx, 'tomorrow’s weather', (LX0 + LX1) / 2, o.h * 0.94, COL.faint, 10.5, 'center');
   // ---- right panel: cost gauge ----
-  const GX = phone ? o.w * 0.64 : o.w * 0.73, GW = phone ? o.w * 0.14 : o.w * 0.13;
+  const GX = phone ? o.w * 0.70 : o.w * 0.73, GW = phone ? o.w * 0.17 : o.w * 0.13;
   const gTop = o.h * 0.12, gBase = baseY;
   const maxBits = 2.3;
   const yb = b => gBase - (b / maxBits) * (gBase - gTop);
@@ -461,7 +508,7 @@ const heroFig = fig('heroCan', 0.5, function(o){
   if(Hpq > Hp + 1e-9) rrect(ctx, GX, yb(Hpq), GW, yb(Hp) - yb(Hpq), 3, COL.c);
   lineAt(ctx, GX - 12, yb(Hp), GX + GW + 12, yb(Hp), COL.a, 1.6, [5, 4]);
   text(ctx, phone ? 'floor ' + fmt(Hp, 2) : 'floor H(p) = ' + fmt(Hp, 2),
-    GX + GW + 16, yb(Hp), COL.a, phone ? 9.5 : 10.5, 'left', true);
+    phone ? GX + GW / 2 : GX + GW + 16, phone ? o.h * 0.85 : yb(Hp), COL.a, phone ? 9.5 : 10.5, phone ? 'center' : 'left', true);
   if(phone){
     text(ctx, 'H(p,q) ' + fmt(Hpq, 2) + 'b', GX + GW / 2, Math.max(yb(Hpq) - 12, 12), COL.c, 10.5, 'center', true);
   } else {
@@ -472,7 +519,7 @@ const heroFig = fig('heroCan', 0.5, function(o){
   $('hRead').innerHTML = 'entropy floor H(p) = <b>' + fmt(Hp, 3) + '</b> bits · your bill H(p,q) = <b class="c-c">' +
     fmt(Hpq, 3) + '</b> bits · overpay (KL) = <b>' + fmt(Hpq - Hp, 3) + '</b> bits' +
     (Hpq - Hp < 0.001 ? ' — <b class="c-g">perfect: q = p</b>' : '');
-});
+}, 0.7);
 $('hM').addEventListener('input', () => { $('hMO').value = Math.round(+$('hM').value * 100) + '%'; heroFig.draw(); });
 
 /* ================= WARM-UP — a spread, judged by reality ================= */
@@ -511,7 +558,7 @@ const wuFig = fig('wuCan', 0.42, function(o){
   $('wuRead').innerHTML = 'the model gave "<b>' + WU.words[WU.sel] + '</b>" probability <b class="c-a">' +
     fmt(ps, 2) + '</b> — ' + (ps > 0.4 ? 'expected; barely news.' : ps > 0.1 ? 'plausible; mildly informative.' :
     'a shock — lots of information just arrived.') + ' How much exactly? Chapter 1.';
-});
+}, 0.5);
 (function(){
   const box = $('wuBtns');
   WU.words.forEach((w, i) => {
@@ -576,7 +623,7 @@ const s1Fig = fig('s1Can', 0.52, function(o){
   $('s1Read').innerHTML = 'p = <b>' + fmt(p, 2) + '</b> → surprise = −log₂(' + fmt(p, 2) + ') = <b class="c-c">' +
     fmt(b, 2) + ' bits</b> · halve p → exactly <b>+1</b> bit (' + fmt(p, 2) + ' → ' + fmt(p / 2, 2) +
     ' gives ' + fmt(surp(p / 2), 2) + ')';
-});
+}, 0.72);
 $('s1P').addEventListener('input', () => { $('s1PO').value = fmt(+$('s1P').value, 2); s1Fig.draw(); });
 
 /* ================= CH2 — entropy = average surprise ================= */
@@ -595,7 +642,7 @@ const s2Fig = fig('s2Can', 0.72, function(o){
   const base1 = o.h * 0.44, base2 = o.h * 0.90;
   const slot = (o.w - 40) / n, bw = Math.min(44, slot * 0.55);
   // top row: probabilities
-  text(ctx, 'probability p', 16, o.h * 0.05, COL.a, 11.5, 'left', true);
+  text(ctx, '① probability p', 16, o.h * 0.05, COL.a, 11.5, 'left', true);
   lineAt(ctx, 16, base1, o.w - 16, base1, COL.axis, 1);
   const maxRef = Math.max(0.55, ...D.p);
   for(let i = 0; i < n; i++){
@@ -606,7 +653,7 @@ const s2Fig = fig('s2Can', 0.72, function(o){
     text(ctx, D.labels[i], cx, base1 + 11, COL.dim, 10.5, 'center');
   }
   // bottom row: contributions
-  text(ctx, 'contribution to the average:  p · (−log₂ p)', 16, o.h * 0.53, COL.c, 11.5, 'left', true);
+  text(ctx, o.w < 400 ? '① p · (−log₂ p): contribution' : '① contribution to the average: p · (−log₂ p)', 16, o.h * 0.56, COL.c, 11.5, 'left', true);
   lineAt(ctx, 16, base2, o.w - 16, base2, COL.axis, 1);
   const maxC = Math.max(0.55, ...D.p.map(v => v > 0 ? v * -log2(v) : 0));
   for(let i = 0; i < n; i++){
@@ -631,7 +678,7 @@ const s2Fig = fig('s2Can', 0.72, function(o){
     ' bits</b> per draw · ' + (n === 8 ? 'exactly 3 yes/no questions locate one of 8 faces' :
     H > 0.995 ? 'maximum unpredictability for 2 outcomes' :
     'predictable-ish: a compressor can already exploit this');
-});
+}, 0.9);
 for(const el of document.querySelectorAll('input[name=s2Mode]')) el.addEventListener('change', () => {
   $('s2B').disabled = document.querySelector('input[name=s2Mode]:checked').value === 'die';
   s2Fig.draw();
@@ -690,7 +737,7 @@ const s3Fig = fig('s3Can', 0.5, function(o){
   $('s3Read').innerHTML = 'H(p,q) = <b class="c-c">' + fmt(Hpq, 3) + ' bits</b> ≥ H(p) = <b class="c-a">' +
     fmt(Hp, 3) + '</b> · overpay = <b>' + fmt(kl, 3) + '</b>' +
     (kl < 0.0005 ? ' — <b class="c-g">minimum reached: q = p</b>' : ' — keep sculpting q toward p');
-});
+}, 0.64);
 (function(){
   const box = $('s3Ctls');
   S3.labels.forEach((lab, i) => {
@@ -769,26 +816,26 @@ const s4Fig = fig('s4Can', 0.44, function(o){
   rrect(ctx, bX(0), by, bX(Hp) - bX(0), bh2, 4, 'rgba(91,200,245,.55)');
   if(kl > 1e-9) rrect(ctx, bX(Hp), by, bX(Hpq) - bX(Hp), bh2, 4, COL.c);
   lineAt(ctx, bX(Hp), by - 10, bX(Hp), by + bh2 + 10, COL.a, 1.6, [5, 4]);
-  const blueLab = 'H(p) — reality’s share: ' + fmt(Hp, 2);
+  const blueLab = '① H(p) — reality’s share: ' + fmt(Hp, 2);
   const blueFits = textW(blueLab, phone ? 9.5 : 11.5, true) < bX(Hp) - bX(0) - 12;
-  text(ctx, blueFits ? blueLab : 'H(p): ' + fmt(Hp, 2), bX(Hp * 0.5), by + bh2 / 2,
+  text(ctx, blueFits ? blueLab : '① H(p): ' + fmt(Hp, 2), bX(Hp * 0.5), by + bh2 / 2,
     '#0c1322', phone ? 9.5 : 11.5, 'center', true);
   if(kl > 1e-4){
-    const klLab = 'KL — your penalty: ' + fmt(kl, 2);
+    const klLab = '② KL — your penalty: ' + fmt(kl, 2);
     const segW = bX(Hpq) - bX(Hp);
     if(textW(klLab, phone ? 9.5 : 11.5, true) < segW - 10){
       text(ctx, klLab, bX(Hp + kl / 2), by + bh2 / 2, '#0c1322', phone ? 9.5 : 11.5, 'center', true);
     } else {
       // too narrow to label inside: short pink tag under the segment
       const tx = Math.max(bX(Hp) + 12, Math.min(bX(Hp + kl / 2), bx1 - 30));
-      text(ctx, 'KL: ' + fmt(kl, 2), tx, by + bh2 + 12, COL.c, 10.5, 'center', true);
+      text(ctx, '② KL: ' + fmt(kl, 2), tx, by + bh2 + 12, COL.c, 10.5, 'center', true);
     }
   }
   text(ctx, 'total = H(p,q) = ' + fmt(Hpq, 2) + ' bits', bx1, by - 16, COL.text, phone ? 11 : 12.5, 'right', true);
   $('s4Read').innerHTML = 'H(p,q) = H(p) + KL(p‖q) → <b class="c-c">' + fmt(Hpq, 3) + '</b> = <b class="c-a">' +
     fmt(Hp, 3) + '</b> + <b>' + fmt(kl, 3) + '</b> bits' +
     (kl < 0.001 ? ' · <b class="c-g">penalty gone — the floor remains</b>' : '');
-});
+}, 0.55);
 $('s4W').addEventListener('input', () => { $('s4WO').value = fmt(+$('s4W').value, 2); s4Fig.draw(); });
 
 /* ================= CH5 — the LLM loss, per token ================= */
@@ -853,18 +900,18 @@ const s5Fig = fig('s5Can', 0.52, function(o){
   lineAt(ctx, 40, yb(avg), o.w - 16, yb(avg), COL.g, 1.8, [6, 4]);
   // when the two lines nearly coincide (untrained), split their labels left/right above the bars
   if(yb(avg) - yb(uni) < 14){
-    text(ctx, 'clueless: log₂6 = ' + fmt(uni, 2), 44, yb(uni) - 9, COL.faint, 9.5, 'left');
-    text(ctx, 'average — the loss: ' + fmt(avg, 2), o.w - 18, yb(avg) - 9, COL.g, phone ? 10 : 11, 'right', true);
+    text(ctx, '① log₂6 = ' + fmt(uni, 2), 44, yb(uni) - 24, COL.faint, 9.5, 'left');
+    text(ctx, '② average loss: ' + fmt(avg, 2), o.w - 18, yb(avg) - 9, COL.g, phone ? 10 : 11, 'right', true);
   } else {
     text(ctx, 'clueless: log₂6 = ' + fmt(uni, 2), o.w - 18, yb(uni) - 9, COL.faint, 9.5, 'right');
     text(ctx, 'average — the loss: ' + fmt(avg, 2), 60 + slot * 3, yb(avg) - 9, COL.g, phone ? 10 : 11, 'center', true);
   }
-  text(ctx, 'cost of each actual token: −log₂ q(it)', 40, o.h * 0.97, COL.dim, 10.5, 'left');
+  text(ctx, o.w < 400 ? 'token cost: −log₂ q(it)' : 'cost of each actual token: −log₂ q(it)', 40, o.h * 0.97, COL.dim, 10.5, 'left');
   $('s5Read').innerHTML = 'loss = <b class="c-g">' + fmt(avg, 3) + ' bits/token</b> · perplexity = 2^' +
     fmt(avg, 2) + ' = <b>' + fmt(Math.pow(2, avg), 1) + '</b> ("as unsure as picking among ' +
     fmt(Math.pow(2, avg), 1) + ' options") · in nats (PyTorch): <b>' + fmt(avg * LOG2, 3) +
     '</b> · compressed size of this text: <b>' + fmt(avg * n, 1) + ' bits</b>';
-});
+}, 0.85);
 $('s5S').addEventListener('input', () => { $('s5SO').value = Math.round(+$('s5S').value * 50) + '%'; s5Fig.draw(); });
 
 sizeAll();

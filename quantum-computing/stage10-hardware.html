@@ -1,218 +1,51 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stage 10 · Quantum hardware — the zoo of real qubits</title>
+<script>document.documentElement.classList.replace('no-js','js');</script>
 <style>
-  :root{
-    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
-    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
-    --a0:#5bc8f5; --a1:#ff7fb2; --prob:#ffc94d; --ph:#c39bff;
-    --cls:#ffa06e; --ent:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
-    --serif:Georgia, Cambria, "Times New Roman", serif;
-    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  *{box-sizing:border-box; margin:0; padding:0}
-  html{scroll-behavior:smooth}
-  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
-  body{background:var(--ink); color:var(--text); font-family:var(--sans);
-       font-size:16px; line-height:1.55; overflow-x:hidden}
-  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
-  ::selection{background:#2b3d68}
-  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
-      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
-  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
-      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
-  nav .wrap::-webkit-scrollbar{display:none}
-  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
-      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
-  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
-  nav a b{color:var(--text); font-weight:600}
-  section{padding-top:26px; margin-top:34px}
-  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
-  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
-  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
-  h3{font-size:16px; font-weight:600; margin-bottom:6px}
-  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
-  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
-      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
-  .lead{color:var(--dim); max-width:64ch}
-  .lead b, p b{color:var(--text); font-weight:600}
-  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
-      padding:14px 14px 12px; margin:20px 0}
-  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
-  .fighead h3{margin:0}
-  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
-  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
-  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
-  .caption b{color:var(--text)}
-  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
-      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
-  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
-  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
-  input[type=range]{width:150px; accent-color:var(--prob); cursor:pointer}
-  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
-  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
-  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:18px}
-  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
-  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
-  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
-  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
-  .card h3{font-size:14.5px}
-  .card p{font-size:13px; color:var(--dim); margin-top:5px}
-  table{border-collapse:collapse; width:100%; font-size:13px; margin-top:10px}
-  th,td{border:1px solid var(--line); padding:7px 9px; text-align:center}
-  th{color:var(--dim); font-weight:600; background:var(--panel2)}
-  td.l{text-align:left}
-  .tablewrap{overflow-x:auto}
-  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
-      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
-  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:38ch; margin:0 auto}
-  ul.clean{list-style:none; margin-top:10px}
-  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
-  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ent)}
-  ul.clean li b{color:var(--text)}
-  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
-  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
-      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
-  .hero-head{padding:56px 0 8px}
-  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+:root{--ink:#0c1322;--panel:#131b2e;--panel2:#0f1626;--line:rgba(200,215,255,.10);--text:#e9edf6;--dim:#9aa7c4;--faint:#6b7896;--a0:#5bc8f5;--a1:#ff7fb2;--prob:#ffc94d;--ph:#c39bff;--cls:#ffa06e;--ent:#7ee0a3;--err:#ff6b6b;--slate:#8fa3c8;--serif:Georgia,Cambria,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+sup{font-size:.75rem}*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:74px}body{background:var(--ink);color:var(--text);font:16px/1.55 var(--sans)}main{max-width:1120px;margin:auto;padding:0 24px 60px}a{color:var(--a0);text-underline-offset:3px}button,input,summary,a,canvas{outline-offset:5px}:focus-visible{outline:3px solid var(--prob)}::selection{background:#2b3d68}
+.site-nav{position:sticky;top:0;z-index:50;background:rgba(12,19,34,.96);border-bottom:1px solid var(--line)}.site-nav .wrap{max-width:1120px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 22px;padding:10px 24px}.site-nav a{font-size:.8125rem;color:var(--dim);text-decoration:none}.site-nav a:first-child{margin-right:auto;color:var(--text)}.skip{position:fixed;top:5px;left:5px;transform:translateY(-200%);z-index:100;background:var(--panel);padding:10px}.skip:focus{transform:translateY(0)}
+.hero-head{padding-top:44px}.kicker{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}h1{font:400 clamp(34px,5.6vw,58px)/1.08 var(--serif);letter-spacing:-.01em}h2{font:400 clamp(26px,3.7vw,38px)/1.15 var(--serif);margin-bottom:18px}h1,h2{overflow-wrap:anywhere}h3{font-size:1rem;font-weight:600}.sub{color:var(--dim);margin:16px 0}.rating{font-size:.8125rem;color:var(--dim);margin:14px 0}.rating b{color:var(--prob)}.chapter{border-top:1px solid var(--line);margin-top:56px;padding-top:28px}.figure{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:18px 0}.fighead{display:flex;flex-wrap:wrap;gap:5px 18px;align-items:baseline;margin-bottom:12px}.fighead span{color:var(--dim);font-size:.75rem}.figure-stage{display:grid;grid-template-columns:minmax(0,1fr) 252px;gap:20px;align-items:center}.drawing{position:relative;min-width:0}canvas{display:block;width:100%;background:var(--panel2);border-radius:10px}canvas.grab{cursor:grab;touch-action:pan-y}.marker{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--prob);border-radius:50%;color:var(--prob);background:var(--ink);font-size:.75rem;font-weight:700;pointer-events:none}.figure-labels{counter-reset:part;list-style:none;display:grid;gap:16px;font-size:.875rem;color:var(--dim)}.figure-labels li{position:relative;padding-left:32px;counter-increment:part}.figure-labels li::before{content:counter(part);position:absolute;left:0;top:0;width:23px;height:23px;text-align:center;line-height:21px;border:1px solid var(--prob);border-radius:50%;color:var(--prob);font-size:.75rem;font-weight:700}.figure-labels b{color:var(--text)}.value{display:block;color:var(--text);font-variant-numeric:tabular-nums;margin-top:5px;font-size:.8125rem}.equations{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.eq{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:.875rem;overflow-wrap:anywhere}.eq small{font:inherit;color:var(--dim)}.try{font-size:.8125rem;color:var(--dim);margin:14px 0 7px}.try b{color:var(--prob)}.controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;padding:12px;background:var(--panel2);border-radius:9px;border:1px solid var(--line)}.ctl{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;flex:1 1 170px;max-width:300px;font-size:.8125rem;color:var(--dim);min-width:0}.ctl label{grid-column:1/-1}.ctl output{font-size:.8125rem;color:var(--text);min-width:5ch;font-variant-numeric:tabular-nums}input[type=range]{width:100%;min-width:0;accent-color:var(--prob);cursor:pointer}input.t-ph{accent-color:var(--ph)}button{font:inherit}button.play,.gatebtns button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:.8125rem;cursor:pointer;min-height:36px;overflow-wrap:anywhere}.gatebtns{display:flex;flex-wrap:wrap;gap:6px}.gatebtns button.on{background:var(--prob);color:var(--ink)}button:hover{border-color:var(--dim)}.readout{font-size:.8125rem;color:var(--dim);margin-top:10px}.readout b{color:var(--text)}.keyline{margin-top:12px;font-size:.875rem}.keyline b{color:var(--prob)}
+.tile-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;list-style:none}.tile-strip a{display:flex;gap:10px;align-items:center;min-height:84px;height:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;text-decoration:none;color:var(--text)}.tile-strip a:hover{border-color:var(--ph)}.tile-strip b{font-size:.875rem}.tile-eq{display:block;font-size:.75rem;color:var(--dim);margin-top:4px;overflow-wrap:anywhere}.glyph{width:36px;height:36px;flex:0 0 36px;color:var(--ph)}.tile-strip li:nth-child(2) .glyph{color:var(--prob)}.tile-strip li:nth-child(5) .glyph{color:var(--ent)}.tile-strip li:nth-child(6) .glyph{color:var(--err)}
+.notation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}.notation>div,.operator-key>div{padding:12px;border-left:2px solid var(--ph);background:var(--panel2);font-size:.8125rem}.notation dt{color:var(--text);font-weight:600;margin-bottom:4px}.notation dd{color:var(--dim);overflow-wrap:anywhere}.operator-key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.operator-key b{display:block}.operator-key p{color:var(--dim);font-size:.8125rem}details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;font-size:.875rem;color:var(--dim)}summary{cursor:pointer;color:var(--text);width:fit-content}details p{margin-top:10px;max-width:80ch}details .eq{display:block;margin-top:8px}
+.coverage{margin-top:28px}.coverage h3{margin-bottom:12px}.coverage ul{display:flex;flex-wrap:wrap;gap:7px;list-style:none}.coverage a{display:block;border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:.75rem;text-decoration:none;color:var(--text)}.coverage small{font:inherit;color:var(--ent);display:block}.coverage .introduced small{color:var(--ph)}.deferred{border-left:2px solid var(--cls);padding:10px 12px;margin-top:14px;font-size:.8125rem;color:var(--dim)}.deferred b{color:var(--cls)}.next-stage{display:block;margin-top:24px;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:.9375rem}.footer{border-top:1px solid var(--line);margin-top:32px;padding-top:16px;font-size:.75rem;color:var(--dim)}.footer p{margin-top:8px}.legend{display:flex;flex-wrap:wrap;gap:5px 16px;list-style:none;font-size:.75rem;color:var(--dim);margin:16px 0}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--key);margin-right:5px}.a0{color:var(--a0);fill:var(--a0)}.a1{color:var(--a1);fill:var(--a1)}.ph{color:var(--ph);fill:var(--ph)}
+.static-view{background:var(--panel2);border-radius:9px;padding:16px}.static-view svg{display:block;width:100%;height:auto;max-width:500px;margin:auto}.static-view text{font:14px var(--sans);fill:var(--text)}.static-view .a0{fill:var(--a0)}.static-view .a1{fill:var(--a1)}.static-view .ph{fill:var(--ph)}.reference{font-size:.8125rem;color:var(--prob);margin-bottom:10px}.static-view p:not(.reference){font-size:.8125rem;margin-top:8px}.outline{fill:none;stroke:var(--slate);stroke-width:1.5}.axis{fill:none;stroke:var(--dim);stroke-width:1;stroke-dasharray:3 4}.state-line{fill:none;stroke:var(--prob);stroke-width:3}.state-dot{fill:var(--prob)}.projection{fill:none;stroke:var(--ph);stroke-width:2;stroke-dasharray:4 3}.fill-a0{fill:var(--a0);background:var(--a0)}.fill-a1{fill:var(--a1);background:var(--a1)}.reference-flow{display:flex;justify-content:space-between;gap:10px;font-size:.875rem;margin-bottom:20px}.prob-row{display:grid;grid-template-columns:30px 1fr 36px;gap:8px;align-items:center;margin:14px 0;font-size:.875rem}.track{display:block;height:22px;background:var(--line)}.track>span{display:block;height:100%}table{border-collapse:collapse;width:100%;font-size:.875rem}.static-view table{table-layout:fixed}.static-view th:first-child{width:36%}th,td{overflow-wrap:anywhere}caption{color:var(--dim);text-align:left;margin-bottom:8px}th,td{border:1px solid var(--line);padding:7px 4px;text-align:center}th{font-weight:600}
+.js .static-view{display:none}.no-js canvas,.no-js .controls,.no-js .js-only,.no-js .marker{display:none}.no-js .figure-stage{grid-template-columns:1fr}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:800px){.figure-stage{grid-template-columns:1fr}.figure-labels{margin-top:8px;gap:12px}.marker{display:none}.operator-key{grid-template-columns:1fr}.figure{padding:14px}.tile-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){main{padding:0 14px 40px}.site-nav .wrap{padding:10px 14px;gap:7px 14px}.hero-head{padding-top:30px}.tile-strip{grid-template-columns:1fr}.tile-strip a{min-height:68px}.notation{grid-template-columns:1fr}.figure{padding:12px}.chapter{margin-top:38px}.static-view{padding:8px}.static-view svg{overflow:visible}.static-view text{font-size:22px}.static-view svg text{paint-order:stroke;stroke:var(--panel2);stroke-width:2px;stroke-linejoin:round}th,td{font-size:.75rem;padding:7px 3px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.figure-labels.two{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}.figure-labels.three{grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}.tablewrap{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:8px;scrollbar-color:var(--slate) var(--panel2);overscroll-behavior-x:contain;outline-offset:4px}.tablewrap table{min-width:880px;font-size:.8125rem}.tablewrap th,.tablewrap td{padding:9px 10px;overflow-wrap:normal}.tablewrap th[scope=row]{color:var(--text);text-align:left}.tablewrap .l{text-align:left}.tablewrap caption{padding:10px;color:var(--prob);font-size:.8125rem}.scroll-hint{font-size:.8125rem;margin:8px 0;color:var(--prob)}.legend{margin-top:18px}.small-key{font-size:.8125rem;color:var(--dim);margin-top:10px}.small-key b{color:var(--text)}.static-view svg{max-width:420px}.static-view svg text{font:20px var(--sans);paint-order:normal;stroke:none}.static-view .axis-label{font-size:20px}.static-view .chart-line{fill:none;stroke-width:3}.static-view .chart-axis{stroke:var(--slate);stroke-width:1;fill:none}.static-view .chart-grid{stroke:var(--line);stroke-width:1;fill:none}.deferred a{display:inline;color:var(--a0);font:inherit;border:0;padding:0}.recall-strip{grid-template-columns:repeat(3,minmax(0,1fr))}.recall-strip a{min-height:65px}.static-view .results{display:grid;gap:5px;font-size:.8125rem;margin-top:10px}.fixed-ladder{max-width:420px;margin:auto}.drawing{min-width:0}
+@media(max-width:600px){.figure-labels.two,.figure-labels.three{grid-template-columns:1fr}.recall-strip{grid-template-columns:1fr}.figure-labels{gap:9px}.tablewrap{margin-top:10px}.static-view svg text{font-size:20px}.static-view .axis-label{font-size:20px}}
+.scroll-hint{display:none}.scroll-hint.is-overflowing{display:block}
+/* 880px table + 48px main padding + 34px figure + 2px wrapper borders. */
+@media(max-width:963px){.no-js .scroll-hint{display:block}}
 </style>
 </head>
 <body>
-
-<nav aria-label="Chapters"><div class="wrap">
-  <a href="index.html"><b>Quantum</b>&nbsp;hub</a>
-  <a href="stage09-error-correction.html">←&nbsp;Stage&nbsp;9</a>
-  <a href="#ch1"><b>1</b>&nbsp;The zoo</a>
-  <a href="#ch2"><b>2</b>&nbsp;Coherence</a>
-  <a href="#ch3"><b>3</b>&nbsp;Fidelity</a>
-  <a href="#recap">Recap</a>
-  <a href="stage11-programming.html">Stage&nbsp;11&nbsp;→</a>
-</div></nav>
-
-<main>
-
-<header class="hero-head" id="top">
-  <div class="kicker">Quantum computing path · stage 10 of 13</div>
-  <h1>Hardware:<br>where do qubits actually live?</h1>
-  <p class="sub">A qubit is any 2-level quantum system you can <b>control, couple and read</b>
-  — before the environment peeks (stage 4's decoherence). The main defense: make the qubit's
-  energy gap huge compared to thermal kicks. That's why the field's mascot is a
-  <b>giant golden fridge</b>.</p>
-
-  <div class="figure">
-    <div class="fighead"><h3>The temperature ladder — why 15 millikelvin?</h3><span class="credit">a qubit must be colder than its own energy gap</span></div>
-    <canvas id="heroCan" aria-label="Logarithmic temperature ladder from room temperature down to fifteen millikelvin, marking liquid nitrogen, liquid helium, deep space, and the qubit's energy gap around 240 millikelvin" role="img"></canvas>
-    <p class="caption">A 5 GHz superconducting qubit's energy gap equals a temperature of
-    hf/k_B ≈ <b>240 mK</b> (computed live above). Any warmer and thermal noise flips it at
-    random. Dilution refrigerators hold <b>15 mK — 16× colder than the gap, and colder than
-    deep space (2.7 K)</b>. Trapped ions cheat: their gap is optical (~10⁵ K equivalent), so
-    the vacuum does the shielding instead of the fridge.</p>
-  </div>
-</header>
-
-<section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker">Chapter 1 · the seven contenders</div>
-  <h2>One requirement, seven answers</h2>
-  <p class="lead">Numbers are rough 2025-era orders of magnitude — the point is the
-  <b>trade-off pattern</b>: fast qubits forget fast, long-lived qubits are slow or hard to
-  wire up.</p>
-  <div class="tablewrap"><table>
-    <tr><th>platform</th><th>the qubit is…</th><th>coherence</th><th>2-qubit gate</th><th>flagbearers</th><th class="l">character</th></tr>
-    <tr><td><b>superconducting</b></td><td>current in a Josephson circuit</td><td>~100 µs</td><td>~50 ns, 99.5–99.9%</td><td>Google, IBM</td><td class="l">fast &amp; printable like chips; needs the big fridge; neighbors-only coupling</td></tr>
-    <tr><td><b>trapped ions</b></td><td>electron level of a floating ion</td><td>minutes!</td><td>~100 µs, 99.9%</td><td>IonQ, Quantinuum</td><td class="l">best fidelities, all-to-all coupling; slow gates, hard to scale past ~100</td></tr>
-    <tr><td><b>neutral atoms</b></td><td>atom held by laser tweezers</td><td>seconds</td><td>~1 µs (Rydberg)</td><td>QuEra, Pasqal</td><td class="l">thousands of atoms, rearrangeable geometry; readout still maturing</td></tr>
-    <tr><td><b>photonic</b></td><td>a photon's path/polarization</td><td>n/a (flies!)</td><td>probabilistic</td><td>PsiQuantum, Xanadu</td><td class="l">room temperature, natural networking; two-photon gates only succeed sometimes</td></tr>
-    <tr><td><b>spin (silicon)</b></td><td>electron/nucleus spin in Si</td><td>~ms</td><td>99%+ (improving)</td><td>Intel, Diraq</td><td class="l">rides the trillion-dollar chip industry; tiny (100 nm); wiring is the puzzle</td></tr>
-    <tr><td><b>NV centers</b></td><td>defect spin in diamond</td><td>~ms (room T!)</td><td>slow</td><td>labs, sensors</td><td class="l">works at room temperature — star of quantum sensing (stage 13) more than computing</td></tr>
-    <tr><td><b>topological</b></td><td>Majorana quasiparticle pairs</td><td>(in principle) huge</td><td>braiding</td><td>Microsoft</td><td class="l">error-protection built into physics itself; still proving the qubit exists</td></tr>
-  </table></div>
-  <div class="cards">
-    <div class="card"><div class="big">🏁</div><h3>No winner yet</h3>
-      <p>Every platform is missing at least one of: speed, fidelity, count, connectivity. Stage 9's threshold is the referee.</p></div>
-    <div class="card"><div class="big">🧊</div><h3>Control is the real cost</h3>
-      <p>Each superconducting qubit needs microwave lines through the fridge. 1M qubits ≠ 1M cables — cryo-electronics is its own race.</p></div>
-    <div class="card"><div class="big">📉</div><h3>Noise sources</h3>
-      <p>Thermal photons, stray EM fields, material defects ("TLS"), cosmic rays(!), control-pulse miscalibration — stage 5's channels, with faces.</p></div>
-  </div>
-</section>
-
-<section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker">Chapter 2 · coherence time — T₁ and T₂</div>
-  <h2>How long does a qubit remember?</h2>
-  <p class="lead">Two clocks, always quoted: <b>T₁</b> (energy relaxation — |1⟩ decays to
-  |0⟩) and <b>T₂</b> (dephasing — the phase blurs; T₂ ≤ 2T₁). Slide time and watch both
-  decays.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The two decays (superconducting-ish: T₁ = 100 µs, T₂ = 70 µs)</h3><span class="credit">P₁(t) = e^(−t/T₁) · coherence ∝ e^(−t/T₂)</span></div>
-    <canvas id="cohCan" aria-label="Two exponential decay curves for energy relaxation and phase coherence versus time, with a marker showing the current time and a shrinking Bloch arrow inset" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">time t <input type="range" id="cohT" min="0" max="300" step="2" value="60"><output id="cohTO">60 µs</output></span>
-    </div>
-    <div class="readout" id="cohRead"></div>
-    <p class="caption">The number that actually matters is the <b>ratio</b>: coherence time ÷
-    gate time = how many moves you get before the board melts. Superconducting: 100 µs / 50 ns
-    = <b>~2000 moves</b>. Ions: 60 s / 100 µs = <b>~600,000 moves</b> (but each move is 2000×
-    slower in wall-clock). Error correction (stage 9) runs its repair cycle well inside
-    either budget — that's the whole design constraint.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker">Chapter 3 · gate fidelity — the compounding tax</div>
-  <h2>99% is failing; 99.9% is barely passing</h2>
-  <p class="lead">Fidelity (stage 5's F) compounds like interest: after N gates, roughly
-  F^N of your runs are still clean. Slide the circuit length.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Survival probability vs circuit length</h3><span class="credit">F^N — the tyranny of the exponent</span></div>
-    <canvas id="fidCan" aria-label="Decay curves of clean-run probability versus number of gates for fidelities 99 percent, 99.9 percent and 99.99 percent, with the half-life of each marked" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">circuit length N <input type="range" id="fidN" min="10" max="5000" step="10" value="1000"><output id="fidNO">1000</output></span>
-    </div>
-    <div class="readout" id="fidRead"></div>
-    <p class="caption">Half-life of a computation: N½ = ln2/(1−F) ≈ <b>69 gates at 99%</b>,
-    <b>693 at 99.9%</b>, <b>6931 at 99.99%</b>. Useful algorithms need 10⁶–10¹² gates — no
-    achievable F closes that gap raw. This chart is stage 9's threshold theorem, felt from
-    the other side: <b>fidelity buys you distance below threshold; error correction does the
-    rest.</b></p>
-  </div>
-
-  <div class="bridge">
-    <p class="big">Whatever the platform, you'll never touch it directly — you'll send it
-    circuits over the cloud, in Python. Time to actually <b>run something</b>.</p>
-    <p style="margin-top:14px"><a href="stage11-programming.html" style="color:var(--ent)">Stage 11: quantum programming →</a></p>
-  </div>
-</section>
-
-<section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>A qubit needs kT ≪ hf</b>: 5 GHz gap → 240 mK → the 15 mK fridge. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
-    <li><b>Seven platforms, one trade-off triangle</b>: speed vs memory vs scale. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>T₁ = energy decay, T₂ = phase blur</b>; what counts is coherence ÷ gate time. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>Fidelity compounds</b>: N½ = ln2/(1−F) ≈ 693 gates at 99.9%. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 10 topics)</span></h3>
-  <p class="caption">Covered: <b>superconducting</b> · <b>trapped ions</b> · <b>neutral
-  atoms</b> · <b>photonic</b> · <b>spin qubits</b> · <b>topological</b> · <b>NV centers</b> ·
-  <b>coherence time</b> · <b>gate fidelity</b> · <b>noise sources</b>. Left for the journals:
-  how a Josephson junction actually makes a two-level system (needs stage 4's anharmonic
-  oscillator math), and readout physics (dispersive measurement).</p>
-  <div class="footer">
-    <span class="pill"><a href="index.html" style="color:var(--dim)">quantum hub</a></span>
-    <span class="pill"><a href="stage09-error-correction.html" style="color:var(--dim)">← stage 9</a> · <a href="stage11-programming.html" style="color:var(--dim)">stage 11 →</a></span>
-    <span class="pill">self-contained · works offline</span>
-    <p style="margin-top:10px">Quantum computing path · stage 10 · built 2026-07-12.</p>
-  </div>
-</section>
-
-</main>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="site-nav" aria-label="Path"><div class="wrap"><a href="index.html"><b>Quantum hub</b></a><a href="stage09-error-correction.html">← Stage 9</a><a href="#recap">Recall</a><a href="stage11-programming.html">Stage 11 →</a></div></nav>
+<main id="main"><header class="hero-head" id="top"><div class="kicker">Quantum computing path · stage 10 of 13</div><h1>Hardware: where qubits live</h1><p class="sub">A qubit: a 2-level system to <b>control, couple and read</b> before its environment peeks.</p>
+<figure class="figure"><figcaption class="fighead"><h3>The temperature ladder</h3><span>Log scale · colder than the energy gap</span></figcaption><div class="figure-stage"><div class="drawing"><canvas id="heroCan" role="img" aria-label="Log temperature ladder with labelled temperatures: 300 K, 77 K, 4.2 K, 2.7 K, about 240 mK and 15 mK."></canvas><div class="static-view"><p class="reference">Fixed reference · logarithmic kelvin scale</p><svg viewBox="0 0 360 445" class="fixed-ladder" role="img" aria-label="Logarithmic temperature ladder: room 300 K, liquid nitrogen 77 K, liquid helium 4.2 K, deep space 2.7 K, 5 GHz gap about 240 mK, dilution fridge 15 mK"><path class="chart-axis" d="M70 30V410"/><path class="chart-axis" d="M64 72.22h12"/><text x="57" y="77.22" text-anchor="end" class="axis-label">100 K</text><path class="chart-axis" d="M64 156.67h12"/><text x="57" y="161.67" text-anchor="end" class="axis-label">10 K</text><path class="chart-axis" d="M64 241.11h12"/><text x="57" y="246.11" text-anchor="end" class="axis-label">1 K</text><path class="chart-axis" d="M64 325.56h12"/><text x="57" y="330.56" text-anchor="end" class="axis-label">0.1 K</text><path class="chart-axis" d="M64 410.00h12"/><text x="57" y="415.00" text-anchor="end" class="axis-label">0.01 K</text><path d="M70 31.93L105 36H115" fill="none" stroke="var(--err)"/><circle cx="70" cy="31.93" r="4" fill="var(--err)"/><text x="122" y="31">Room</text><text x="122" y="53" style="fill:var(--err)">300 K</text><path d="M70 81.81L105 88H115" fill="none" stroke="var(--cls)"/><circle cx="70" cy="81.81" r="4" fill="var(--cls)"/><text x="122" y="83">Liquid nitrogen</text><text x="122" y="105" style="fill:var(--cls)">77 K</text><path d="M70 188.48L105 166H115" fill="none" stroke="var(--a0)"/><circle cx="70" cy="188.48" r="4" fill="var(--a0)"/><text x="122" y="161">Liquid helium</text><text x="122" y="183" style="fill:var(--a0)">4.2 K</text><path d="M70 204.68L105 216H115" fill="none" stroke="var(--slate)"/><circle cx="70" cy="204.68" r="4" fill="var(--slate)"/><text x="122" y="211">Deep space</text><text x="122" y="233" style="fill:var(--slate)">2.7 K</text><path d="M70 293.45L105 287H115" fill="none" stroke="var(--prob)"/><circle cx="70" cy="293.45" r="4" fill="var(--prob)"/><text x="122" y="282">5 GHz qubit gap</text><text x="122" y="304" style="fill:var(--prob)">≈240 mK</text><path d="M70 395.13L105 385H115" fill="none" stroke="var(--ent)"/><circle cx="70" cy="395.13" r="4" fill="var(--ent)"/><text x="122" y="380">Dilution fridge</text><text x="122" y="402" style="fill:var(--ent)">15 mK</text></svg></div></div><ol class="figure-labels"><li><b>Superconducting gap:</b> 5 GHz → ≈240 mK. Warmer thermal noise flips it randomly.</li><li><b>Fridge:</b> 15 mK, 16× colder; below deep space’s 2.7 K.</li><li><b>Trapped ions:</b> optical gap ~10⁵ K; vacuum shields instead of a fridge.</li></ol></div><div class="equations"><span class="eq">kT ≪ hf</span><span class="eq">hf/k_B ≈ 240 mK <small>at 5 GHz</small></span></div><p class="try"><b>Try:</b> locate the fridge relative to the gap.</p><details><summary>Why the giant golden fridge?</summary><p>Thermal kicks must be small compared with the energy gap. Dilution refrigerators provide the cold; the giant golden fridge is the field’s mascot. The environment “peeking” is stage 4’s decoherence.</p></details></figure>
+<nav aria-label="Chapters"><ol class="tile-strip"><li><a href="#ch1"><span class="glyph" aria-hidden="true">▦</span><span><b>1. Platforms</b><span class="tile-eq">Seven trade-offs</span></span></a></li><li><a href="#ch2"><span class="glyph" aria-hidden="true">↘</span><span><b>2. Coherence</b><span class="tile-eq">T₁ · T₂</span></span></a></li><li><a href="#ch3"><span class="glyph" aria-hidden="true">Fᴺ</span><span><b>3. Fidelity</b><span class="tile-eq">Errors compound</span></span></a></li></ol></nav>
+<ul class="legend" aria-label="Colour key"><li><i style="--key:var(--a0)"></i>|0⟩</li><li><i style="--key:var(--a1)"></i>|1⟩</li><li><i style="--key:var(--prob)"></i>probability</li><li><i style="--key:var(--ph)"></i>phase</li><li><i style="--key:var(--cls)"></i>classical</li><li><i style="--key:var(--ent)"></i>entanglement</li><li><i style="--key:var(--err)"></i>noise</li></ul></header>
+<section class="chapter" id="ch1" aria-labelledby="ch1-title"><div class="kicker">Chapter 1 · the seven contenders</div><h2 id="ch1-title">One requirement, seven answers</h2><figure class="figure"><ol class="figure-labels two"><li><b>Fast qubits</b> forget fast.</li><li><b>Long-lived qubits</b> are slow or hard to wire.</li></ol><p class="small-key" id="platformQualifier">Rough 2025-era orders of magnitude.</p><p id="tableHint" class="scroll-hint">Scroll sideways for all six columns; focus this table and use ← →.</p><div class="tablewrap" id="platformScroll" tabindex="0" role="region" aria-label="Seven quantum hardware platforms" aria-describedby="tableHint platformQualifier"><table id="platformTable" aria-label="Seven hardware platforms"><thead>
+    <tr><th scope="col">platform</th><th scope="col">the qubit is…</th><th scope="col">coherence</th><th scope="col">2-qubit gate</th><th scope="col">flagbearers</th><th scope="col" class="l">character</th></tr></thead><tbody>
+    <tr><th scope="row">superconducting</th><td>current in a Josephson circuit</td><td>~100 µs</td><td>~50 ns, 99.5–99.9%</td><td>Google, IBM</td><td class="l">fast, chip-printable; big fridge; neighbors-only coupling</td></tr>
+    <tr><th scope="row">trapped ions</th><td>electron level of a floating ion</td><td>minutes!</td><td>~100 µs, 99.9%</td><td>IonQ, Quantinuum</td><td class="l">best fidelities; all-to-all; slow gates; scaling past ~100 is hard</td></tr>
+    <tr><th scope="row">neutral atoms</th><td>atom held by laser tweezers</td><td>seconds</td><td>~1 µs (Rydberg)</td><td>QuEra, Pasqal</td><td class="l">thousands; rearrangeable geometry; readout maturing</td></tr>
+    <tr><th scope="row">photonic</th><td>a photon's path/polarization</td><td>n/a (flies!)</td><td>probabilistic</td><td>PsiQuantum, Xanadu</td><td class="l">room temperature; natural networking; two-photon gates sometimes succeed</td></tr>
+    <tr><th scope="row">spin (silicon)</th><td>electron/nucleus spin in Si</td><td>~ms</td><td>99%+ (improving)</td><td>Intel, Diraq</td><td class="l">trillion-dollar chip industry; tiny (100 nm); difficult wiring</td></tr>
+    <tr><th scope="row">NV centers</th><td>defect spin in diamond</td><td>~ms (room T!)</td><td>slow</td><td>labs, sensors</td><td class="l">room-temperature sensing (stage 13), more than computing</td></tr>
+    <tr><th scope="row">topological</th><td>Majorana quasiparticle pairs</td><td>(in principle) huge</td><td>braiding</td><td>Microsoft</td><td class="l">physics provides error-protection; qubit existence still being proved</td></tr>
+  </tbody></table></div><p class="small-key"><b>No winner:</b> each lacks speed, fidelity, count or connectivity; stage 9’s threshold referees.</p><p class="small-key"><b>Control cost:</b> microwave lines through the fridge per superconducting qubit; 1M qubits ≠ 1M cables. Cryo-electronics races to scale.</p><p class="small-key"><b>Noise (stage 5):</b> thermal photons, stray EM, material defects (TLS), cosmic rays, miscalibrated pulses.</p><p class="try"><b>Try:</b> compare speed, memory and scale across rows.</p></figure></section>
+<section class="chapter" id="ch2" aria-labelledby="ch2-title"><div class="kicker">Chapter 2 · coherence time</div><h2 id="ch2-title">Memory has two clocks</h2><figure class="figure"><figcaption class="fighead"><h3>T₁ = 100 µs · T₂ = 70 µs</h3><span>Superconducting-ish</span></figcaption><ol class="figure-labels two"><li><b>T₁:</b> energy relaxation, |1⟩ → |0⟩.</li><li><b>T₂:</b> dephasing; phase blurs, arrow shrinks.</li></ol><canvas id="cohCan" role="img" aria-label="Energy and phase decay exponentially with time; the inset arrow shrinks with phase coherence."></canvas><div class="static-view"><p class="reference">Fixed reference · t = 60 µs</p><svg viewBox="0 0 360 280" role="img" aria-label="Energy and phase decay curves. At 60 microseconds energy probability is 0.549 and phase coherence is 0.424."><path class="chart-axis" d="M48 34V234H340"/><path class="chart-grid" d="M48 134H340"/><text x="41" y="40" text-anchor="end" class="axis-label">1.0</text><text x="41" y="140" text-anchor="end" class="axis-label">0.5</text><path class="chart-line" stroke="var(--a1)" d="M48.00,34.00 L50.92,39.91 L53.84,45.65 L56.76,51.21 L59.68,56.62 L62.60,61.86 L65.52,66.95 L68.44,71.88 L71.36,76.67 L74.28,81.32 L77.20,85.84 L80.12,90.22 L83.04,94.46 L85.96,98.59 L88.88,102.59 L91.80,106.47 L94.72,110.24 L97.64,113.90 L100.56,117.45 L103.48,120.89 L106.40,124.24 L109.32,127.48 L112.24,130.63 L115.16,133.68 L118.08,136.65 L121.00,139.53 L123.92,142.32 L126.84,145.03 L129.76,147.66 L132.68,150.21 L135.60,152.69 L138.52,155.09 L141.44,157.42 L144.36,159.68 L147.28,161.88 L150.20,164.01 L153.12,166.08 L156.04,168.09 L158.96,170.04 L161.88,171.93 L164.80,173.76 L167.72,175.54 L170.64,177.27 L173.56,178.95 L176.48,180.57 L179.40,182.15 L182.32,183.68 L185.24,185.17 L188.16,186.61 L191.08,188.01 L194.00,189.37 L196.92,190.69 L199.84,191.97 L202.76,193.21 L205.68,194.42 L208.60,195.59 L211.52,196.73 L214.44,197.83 L217.36,198.90 L220.28,199.93 L223.20,200.94 L226.12,201.92 L229.04,202.87 L231.96,203.79 L234.88,204.68 L237.80,205.55 L240.72,206.39 L243.64,207.20 L246.56,207.99 L249.48,208.76 L252.40,209.51 L255.32,210.23 L258.24,210.93 L261.16,211.62 L264.08,212.28 L267.00,212.92 L269.92,213.54 L272.84,214.15 L275.76,214.73 L278.68,215.30 L281.60,215.86 L284.52,216.39 L287.44,216.91 L290.36,217.42 L293.28,217.91 L296.20,218.38 L299.12,218.85 L302.04,219.29 L304.96,219.73 L307.88,220.15 L310.80,220.56 L313.72,220.96 L316.64,221.34 L319.56,221.72 L322.48,222.08 L325.40,222.43 L328.32,222.77 L331.24,223.10 L334.16,223.43 L337.08,223.74 L340.00,224.04"/><path class="chart-line" stroke="var(--ph)" d="M48.00,34.00 L50.92,42.39 L53.84,50.43 L56.76,58.13 L59.68,65.51 L62.60,72.58 L65.52,79.35 L68.44,85.84 L71.36,92.05 L74.28,98.01 L77.20,103.71 L80.12,109.18 L83.04,114.41 L85.96,119.43 L88.88,124.24 L91.80,128.84 L94.72,133.25 L97.64,137.48 L100.56,141.53 L103.48,145.41 L106.40,149.13 L109.32,152.69 L112.24,156.10 L115.16,159.37 L118.08,162.50 L121.00,165.50 L123.92,168.37 L126.84,171.12 L129.76,173.76 L132.68,176.29 L135.60,178.71 L138.52,181.03 L141.44,183.25 L144.36,185.38 L147.28,187.42 L150.20,189.37 L153.12,191.25 L156.04,193.04 L158.96,194.76 L161.88,196.40 L164.80,197.98 L167.72,199.49 L170.64,200.94 L173.56,202.33 L176.48,203.66 L179.40,204.93 L182.32,206.15 L185.24,207.32 L188.16,208.44 L191.08,209.51 L194.00,210.54 L196.92,211.52 L199.84,212.46 L202.76,213.37 L205.68,214.23 L208.60,215.06 L211.52,215.86 L214.44,216.62 L217.36,217.35 L220.28,218.05 L223.20,218.71 L226.12,219.36 L229.04,219.97 L231.96,220.56 L234.88,221.12 L237.80,221.66 L240.72,222.18 L243.64,222.68 L246.56,223.15 L249.48,223.61 L252.40,224.04 L255.32,224.46 L258.24,224.86 L261.16,225.24 L264.08,225.61 L267.00,225.96 L269.92,226.30 L272.84,226.62 L275.76,226.93 L278.68,227.23 L281.60,227.51 L284.52,227.79 L287.44,228.05 L290.36,228.30 L293.28,228.54 L296.20,228.76 L299.12,228.98 L302.04,229.19 L304.96,229.40 L307.88,229.59 L310.80,229.77 L313.72,229.95 L316.64,230.12 L319.56,230.28 L322.48,230.44 L325.40,230.59 L328.32,230.73 L331.24,230.87 L334.16,231.00 L337.08,231.13 L340.00,231.25"/><text x="145.33" y="262" text-anchor="middle" class="axis-label">100</text><text x="242.67" y="262" text-anchor="middle" class="axis-label">200</text><text x="340.00" y="262" text-anchor="end" class="axis-label">300 µs</text></svg><p><span class="a1">T₁: upper curve</span>; <span class="ph">T₂: lower curve</span>.</p><p>At 60 µs: P₁ = 0.549; phase = 0.424; 1200 gates at 50 ns/gate.</p></div><div class="equations"><span class="eq">P₁(t) = e^(−t/T₁)</span><span class="eq">coherence ∝ e^(−t/T₂)</span><span class="eq">T₂ ≤ 2T₁</span></div><p class="try js-only"><b>Try:</b> slide time; compare the two decays.</p><div class="controls"><div class="ctl"><label for="cohT">Time t (µs)</label><input type="range" id="cohT" min="0" max="300" step="2" value="60"><output id="cohTO" for="cohT" aria-live="off">60 µs</output></div></div><p class="readout js-only" id="cohRead"></p><div class="equations"><span class="eq">Superconducting: 100 µs / 50 ns ≈ 2000 moves</span><span class="eq">Ions: 60 s / 100 µs ≈ 600,000 moves</span></div><p class="small-key">Ion moves are 2000× slower. Error-correction cycles must fit well inside either budget.</p><details><summary>The useful ratio</summary><p>Coherence time ÷ gate time counts moves before the board “melts.” A long memory helps only alongside the speed of its gates: this is stage 9’s repair-cycle design constraint.</p></details></figure></section>
+<section class="chapter" id="ch3" aria-labelledby="ch3-title"><div class="kicker">Chapter 3 · gate fidelity</div><h2 id="ch3-title">99% fails; 99.9% barely passes</h2><figure class="figure"><figcaption class="fighead"><h3>Survival vs circuit length</h3></figcaption><ol class="figure-labels two"><li><b>Curves:</b> roughly Fᴺ clean runs after N gates; stage 5’s fidelity F.</li><li><b>50% line:</b> computation’s half-life.</li></ol><canvas id="fidCan" role="img" aria-label="Clean-run probability versus gates, for fidelities 99, 99.9 and 99.99 percent; the half-life is marked."></canvas><div class="static-view"><p class="reference">Fixed reference · N = 1000 gates</p><svg viewBox="0 0 360 280" role="img" aria-label="Clean-run probability versus gates for fidelities 99, 99.9 and 99.99 percent."><path class="chart-axis" d="M48 34V234H340"/><path class="chart-grid" d="M48 134H340"/><text x="41" y="40" text-anchor="end" class="axis-label">1.0</text><text x="41" y="140" text-anchor="end" class="axis-label">0.5</text><path class="chart-line" stroke="var(--err)" d="M48.00,34.00 L50.92,113.00 L53.84,160.79 L56.76,189.71 L59.68,207.20 L62.60,217.79 L65.52,224.19 L68.44,228.07 L71.36,230.41 L74.28,231.83 L77.20,232.69 L80.12,233.20 L83.04,233.52 L85.96,233.71 L88.88,233.82 L91.80,233.89 L94.72,233.94 L97.64,233.96 L100.56,233.98 L103.48,233.99 L106.40,233.99 L109.32,233.99 L112.24,234.00 L115.16,234.00 L118.08,234.00 L121.00,234.00 L123.92,234.00 L126.84,234.00 L129.76,234.00 L132.68,234.00 L135.60,234.00 L138.52,234.00 L141.44,234.00 L144.36,234.00 L147.28,234.00 L150.20,234.00 L153.12,234.00 L156.04,234.00 L158.96,234.00 L161.88,234.00 L164.80,234.00 L167.72,234.00 L170.64,234.00 L173.56,234.00 L176.48,234.00 L179.40,234.00 L182.32,234.00 L185.24,234.00 L188.16,234.00 L191.08,234.00 L194.00,234.00 L196.92,234.00 L199.84,234.00 L202.76,234.00 L205.68,234.00 L208.60,234.00 L211.52,234.00 L214.44,234.00 L217.36,234.00 L220.28,234.00 L223.20,234.00 L226.12,234.00 L229.04,234.00 L231.96,234.00 L234.88,234.00 L237.80,234.00 L240.72,234.00 L243.64,234.00 L246.56,234.00 L249.48,234.00 L252.40,234.00 L255.32,234.00 L258.24,234.00 L261.16,234.00 L264.08,234.00 L267.00,234.00 L269.92,234.00 L272.84,234.00 L275.76,234.00 L278.68,234.00 L281.60,234.00 L284.52,234.00 L287.44,234.00 L290.36,234.00 L293.28,234.00 L296.20,234.00 L299.12,234.00 L302.04,234.00 L304.96,234.00 L307.88,234.00 L310.80,234.00 L313.72,234.00 L316.64,234.00 L319.56,234.00 L322.48,234.00 L325.40,234.00 L328.32,234.00 L331.24,234.00 L334.16,234.00 L337.08,234.00 L340.00,234.00"/><path class="chart-line" stroke="var(--prob)" d="M48.00,34.00 L50.92,43.76 L53.84,53.04 L56.76,61.87 L59.68,70.27 L62.60,78.26 L65.52,85.86 L68.44,93.09 L71.36,99.96 L74.28,106.50 L77.20,112.72 L80.12,118.64 L83.04,124.27 L85.96,129.62 L88.88,134.72 L91.80,139.56 L94.72,144.17 L97.64,148.55 L100.56,152.72 L103.48,156.69 L106.40,160.46 L109.32,164.05 L112.24,167.46 L115.16,170.71 L118.08,173.80 L121.00,176.73 L123.92,179.53 L126.84,182.19 L129.76,184.72 L132.68,187.12 L135.60,189.41 L138.52,191.58 L141.44,193.65 L144.36,195.62 L147.28,197.49 L150.20,199.28 L153.12,200.97 L156.04,202.58 L158.96,204.11 L161.88,205.57 L164.80,206.96 L167.72,208.28 L170.64,209.53 L173.56,210.73 L176.48,211.86 L179.40,212.94 L182.32,213.97 L185.24,214.95 L188.16,215.88 L191.08,216.76 L194.00,217.60 L196.92,218.40 L199.84,219.16 L202.76,219.89 L205.68,220.58 L208.60,221.23 L211.52,221.86 L214.44,222.45 L217.36,223.01 L220.28,223.55 L223.20,224.06 L226.12,224.54 L229.04,225.00 L231.96,225.44 L234.88,225.86 L237.80,226.26 L240.72,226.64 L243.64,226.99 L246.56,227.34 L249.48,227.66 L252.40,227.97 L255.32,228.27 L258.24,228.55 L261.16,228.81 L264.08,229.06 L267.00,229.31 L269.92,229.53 L272.84,229.75 L275.76,229.96 L278.68,230.16 L281.60,230.34 L284.52,230.52 L287.44,230.69 L290.36,230.85 L293.28,231.01 L296.20,231.15 L299.12,231.29 L302.04,231.42 L304.96,231.55 L307.88,231.67 L310.80,231.78 L313.72,231.89 L316.64,231.99 L319.56,232.09 L322.48,232.19 L325.40,232.27 L328.32,232.36 L331.24,232.44 L334.16,232.51 L337.08,232.59 L340.00,232.66"/><path class="chart-line" stroke="var(--ent)" d="M48.00,34.00 L50.92,35.00 L53.84,35.99 L56.76,36.98 L59.68,37.96 L62.60,38.94 L65.52,39.91 L68.44,40.88 L71.36,41.84 L74.28,42.80 L77.20,43.75 L80.12,44.70 L83.04,45.65 L85.96,46.59 L88.88,47.52 L91.80,48.45 L94.72,49.38 L97.64,50.30 L100.56,51.21 L103.48,52.13 L106.40,53.03 L109.32,53.94 L112.24,54.83 L115.16,55.73 L118.08,56.62 L121.00,57.50 L123.92,58.38 L126.84,59.26 L129.76,60.13 L132.68,61.00 L135.60,61.86 L138.52,62.72 L141.44,63.57 L144.36,64.42 L147.28,65.27 L150.20,66.11 L153.12,66.95 L156.04,67.78 L158.96,68.61 L161.88,69.43 L164.80,70.26 L167.72,71.07 L170.64,71.88 L173.56,72.69 L176.48,73.50 L179.40,74.30 L182.32,75.10 L185.24,75.89 L188.16,76.68 L191.08,77.46 L194.00,78.24 L196.92,79.02 L199.84,79.79 L202.76,80.56 L205.68,81.33 L208.60,82.09 L211.52,82.85 L214.44,83.60 L217.36,84.35 L220.28,85.10 L223.20,85.84 L226.12,86.58 L229.04,87.31 L231.96,88.04 L234.88,88.77 L237.80,89.50 L240.72,90.22 L243.64,90.93 L246.56,91.65 L249.48,92.36 L252.40,93.06 L255.32,93.77 L258.24,94.47 L261.16,95.16 L264.08,95.86 L267.00,96.54 L269.92,97.23 L272.84,97.91 L275.76,98.59 L278.68,99.27 L281.60,99.94 L284.52,100.61 L287.44,101.27 L290.36,101.93 L293.28,102.59 L296.20,103.25 L299.12,103.90 L302.04,104.55 L304.96,105.20 L307.88,105.84 L310.80,106.48 L313.72,107.11 L316.64,107.75 L319.56,108.38 L322.48,109.00 L325.40,109.63 L328.32,110.25 L331.24,110.86 L334.16,111.48 L337.08,112.09 L340.00,112.70"/><text x="106.40" y="262" text-anchor="middle" class="axis-label">1000</text><text x="223.20" y="262" text-anchor="middle" class="axis-label">3000</text><text x="340.00" y="262" text-anchor="end" class="axis-label">5000</text></svg><p>Curves, fastest to slowest decay: 99%, 99.9%, 99.99%.</p><p>N = 1000 gates: 99% → ≈0; 99.9% → 0.3677; 99.99% → 0.9048.</p></div><div class="equations"><span class="eq">N½ = ln2/(1−F)</span><span class="eq">99%: ≈69 gates</span><span class="eq">99.9%: ≈693</span><span class="eq">99.99%: ≈6931</span></div><p class="try js-only"><b>Try:</b> lengthen the circuit; watch errors compound.</p><div class="controls"><div class="ctl"><label for="fidN">Circuit length N (gates)</label><input type="range" id="fidN" min="10" max="5000" step="10" value="1000"><output id="fidNO" for="fidN" aria-live="off">1000</output></div></div><p class="readout js-only" id="fidRead"></p><p class="small-key">Useful algorithms: 10⁶–10¹² gates. No achievable raw F closes that gap. Fidelity gets below threshold; error correction does the rest.</p><details><summary>Compounding like interest</summary><p>Every gate taxes the clean-run probability. This is stage 9’s threshold theorem felt from the other side: fidelity buys distance below threshold, then error correction protects longer computations.</p></details></figure></section>
+<section class="chapter" id="recap"><div class="kicker">Recall</div><h2>Cold → coherent → correctable</h2><ol class="tile-strip recall-strip"><li><a href="#top"><b>Energy gap beats heat</b></a></li><li><a href="#ch2"><b>Memory ÷ gate time</b></a></li><li><a href="#ch3"><b>Fidelity compounds</b></a></li></ol><a class="next-stage" href="stage11-programming.html">Stage 11: send cloud circuits in Python →</a><div class="coverage"><h3>Roadmap check · stage 10</h3><ul><li class="introduced"><a href="#ch1">Seven platforms<small>introduced</small></a></li><li class="introduced"><a href="#ch1">Noise sources<small>introduced</small></a></li><li><a href="#ch2">Coherence time<small>demonstrated</small></a></li><li><a href="#ch3">Gate fidelity<small>demonstrated</small></a></li></ul><p class="deferred"><b>Deferred to journals:</b> Josephson two-level physics (stage 4’s anharmonic-oscillator math); dispersive readout.</p></div><footer class="footer"><p>Self-contained · works offline</p><p>Quantum computing path · stage 10 · built 2026-07-12.</p></footer></section></main><p class="sr-only" id="liveStatus" role="status" aria-live="polite" aria-atomic="true"></p>
 <script>
 'use strict';
 (function(){
@@ -228,9 +61,14 @@ function fig(id, aspect, drawFn){
   o.draw = () => drawFn(o); figs.push(o); return o;
 }
 function sizeAll(){
+  const tableScroll = $('platformScroll');
+  const tableOverflows = tableScroll.scrollWidth > tableScroll.clientWidth;
+  $('tableHint').classList.toggle('is-overflowing', tableOverflows);
+  tableScroll.setAttribute('aria-describedby', tableOverflows ? 'tableHint platformQualifier' : 'platformQualifier');
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
-    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    const w = o.c.clientWidth || 300;
+    const h = o.c.id === 'heroCan' ? 440 : o.c.id === 'cohCan' ? (w < 540 ? 390 : 340) : 320;
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
     o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
@@ -239,7 +77,7 @@ function sizeAll(){
 let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
 function text(ctx, s, x, y, color, size, align, bold){
   ctx.fillStyle = color || COL.dim;
-  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.font = (bold ? '600 ' : '') + Math.max(12, size || 12) + 'px system-ui, sans-serif';
   ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
 }
 function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
@@ -252,117 +90,81 @@ const sup = n => String(n).split('').map(d => d==='-'?'⁻':'⁰¹²³⁴⁵⁶�
 
 /* ============ HERO: temperature ladder ============ */
 fig('heroCan', 0.36, function(o){
-  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  // vertical log ladder from 1e-2 K to 1e3 K, drawn horizontally
-  const x0 = o.w*0.1, x1 = o.w*0.92, cy = o.h*0.55;
-  const X = lgK => x0 + (lgK - (-2))/(2.5 - (-2))*(x1-x0);
-  lineAt(ctx, x0, cy, x1, cy, COL.axis, 1.6);
-  for(const lg of [-2,-1,0,1,2]){
-    lineAt(ctx, X(lg), cy-5, X(lg), cy+5, COL.axis, 1);
-    text(ctx, (lg<0? '10'+sup(lg) : lg===0? '1' : '10'+sup(lg)) + ' K', X(lg), cy+18, COL.dim, 10.5, 'center');
+  const {ctx,w,h}=o; ctx.clearRect(0,0,w,h);
+  const axisX=Math.max(62,w*.22), top=28, bottom=h-28;
+  const Y=T=>top+(2.5-Math.log10(T))/4.5*(bottom-top);
+  lineAt(ctx,axisX,top,axisX,bottom,COL.axis,1.6);
+  for(const T of [.01,.1,1,10,100]){
+    const y=Y(T);lineAt(ctx,axisX-5,y,axisX+5,y,COL.axis,1);
+    text(ctx,T+' K',axisX-9,y,COL.dim,12,'right');
   }
-  // computed: T of 5 GHz gap = h f / kB
-  const hP = 6.62607e-34, kB = 1.380649e-23;
-  const Tgap = hP*5e9/kB;  // ≈ 0.2399 K
-  const marks = [
-    {T:300, lbl:'room (300 K)', col:COL.err, dy:-26},
-    {T:77, lbl:'liquid N₂', col:COL.cls, dy:-58},
-    {T:4.2, lbl:'liquid He', col:COL.a0, dy:-26},
-    {T:2.7, lbl:'deep space', col:COL.slate, dy:-58},
-    {T:Tgap, lbl:'5 GHz qubit gap: ' + Math.round(Tgap*1000) + ' mK', col:COL.prob, dy:-26},
-    {T:0.015, lbl:'dilution fridge: 15 mK', col:COL.ent, dy:-58}
+  const gap=6.62607e-34*5e9/1.380649e-23;
+  const marks=[
+    [300,'Room','300 K',COL.err,35],
+    [77,'Liquid nitrogen','77 K',COL.cls,87],
+    [4.2,'Liquid helium','4.2 K',COL.a0,166],
+    [2.7,'Deep space','2.7 K',COL.slate,215],
+    [gap,'5 GHz qubit gap','≈'+Math.round(gap*1000)+' mK',COL.prob,286],
+    [.015,'Dilution fridge','15 mK',COL.ent,385]
   ];
-  for(const m of marks){
-    const x = X(Math.log10(m.T));
-    lineAt(ctx, x, cy, x, cy + m.dy + 10, m.col, 1.4, [3,3]);
-    dot(ctx, x, cy, 4.5, m.col);
-    text(ctx, m.lbl, x, cy + m.dy, m.col, 11, 'center', true);
+  for(const [T,name,value,col,labelY] of marks){
+    const y=Y(T),lx=axisX+44;
+    lineAt(ctx,axisX,y,lx-8,labelY,col,1.3);dot(ctx,axisX,y,4,col);
+    text(ctx,name,lx,labelY-7,COL.text,12,'left',true);
+    text(ctx,value,lx,labelY+12,col,13,'left',true);
   }
-  text(ctx, '← colder', x0, o.h*0.9, COL.dim, 11, 'left');
-  text(ctx, 'the qubit must sit FAR left of its own gap', o.w*0.52, o.h*0.9, COL.prob, 11.5, 'center', true);
+  text(ctx,'colder ↓',w-12,h-12,COL.dim,12,'right');
 });
 
 /* ============ CH2: coherence ============ */
 const T1 = 100, T2 = 70; // µs
 const cohFig = fig('cohCan', 0.46, function(o){
-  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  const t = +$('cohT').value;
-  const pl = 52, pr = o.w*0.26, pt = 18, pb = 32;
-  const tMax = 300;
-  const X = tt => pl + tt/tMax*(o.w-pl-pr);
-  const Y = v => pt + (1-v)*(o.h-pt-pb);
-  lineAt(ctx, pl, Y(0), o.w-pr, Y(0), COL.axis, 1);
-  lineAt(ctx, pl, pt, pl, Y(0), COL.axis, 1);
-  for(const tt of [100,200,300]) text(ctx, tt+' µs', X(tt), o.h-pb+13, COL.dim, 10.5, 'center');
-  text(ctx, '1.0', pl-6, Y(1), COL.dim, 10, 'right');
-  text(ctx, '0.5', pl-6, Y(0.5), COL.dim, 10, 'right');
-  lineAt(ctx, pl, Y(0.5), o.w-pr, Y(0.5), COL.grid, 1, [4,4]);
-  // curves
-  function curve(f, col){
-    ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.beginPath();
-    for(let tt=0; tt<=tMax; tt+=2){
-      const x = X(tt), y = Y(f(tt));
-      if(tt===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-    }
-    ctx.stroke();
+  const {ctx,w,h}=o;ctx.clearRect(0,0,w,h);const t=+$('cohT').value,narrow=w<540;
+  const pl=42,pr=narrow?18:Math.max(145,w*.23),pt=54,base=narrow?244:h-40;
+  const X=tt=>pl+tt/300*(w-pl-pr),Y=v=>pt+(1-v)*(base-pt);
+  text(ctx,'1  T₁: energy (solid)',14,18,COL.a1,12,'left',true);
+  text(ctx,'2  T₂: phase (dashed)',14,36,COL.ph,12,'left',true);
+  lineAt(ctx,pl,pt,pl,base,COL.axis,1);lineAt(ctx,pl,base,w-pr,base,COL.axis,1);
+  for(const tt of [0,100,200,300])text(ctx,tt+'',X(tt),base+17,COL.dim,12,tt===300?'right':'center');
+  text(ctx,'time (µs)',(pl+w-pr)/2,base+35,COL.dim,12,'center');
+  text(ctx,'1.0',pl-8,Y(1),COL.dim,12,'right');text(ctx,'0.5',pl-8,Y(.5),COL.dim,12,'right');
+  lineAt(ctx,pl,Y(.5),w-pr,Y(.5),COL.grid,1,[4,4]);
+  for(const [T,col] of [[T1,COL.a1],[T2,COL.ph]]){
+    ctx.strokeStyle=col;ctx.lineWidth=2.4;ctx.setLineDash(T===T2?[8,4]:[]);ctx.beginPath();
+    for(let tt=0;tt<=300;tt+=2){const x=X(tt),y=Y(Math.exp(-tt/T));if(tt===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();ctx.setLineDash([]);
+    dot(ctx,X(t),Y(Math.exp(-t/T)),4,col);
   }
-  curve(tt => Math.exp(-tt/T1), COL.a1);
-  curve(tt => Math.exp(-tt/T2), COL.ph);
-  text(ctx, 'T₁ decay: P(still |1⟩)', X(190), Y(Math.exp(-190/T1))+16, COL.a1, 11.5, 'left', true);
-  text(ctx, 'T₂ decay: phase memory', X(90), Y(Math.exp(-90/T2))-14, COL.ph, 11.5, 'left', true);
-  lineAt(ctx, X(t), pt, X(t), Y(0), COL.ghost, 1.2, [4,4]);
-  dot(ctx, X(t), Y(Math.exp(-t/T1)), 5, COL.a1);
-  dot(ctx, X(t), Y(Math.exp(-t/T2)), 5, COL.ph);
-  // inset shrinking arrow
-  const bx = o.w - pr/2, by = o.h*0.42, bR = Math.min(o.h*0.24, pr*0.32);
-  ctx.strokeStyle = 'rgba(200,215,255,.3)'; ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.arc(bx, by, bR, 0, TAU); ctx.stroke();
-  const rr = Math.exp(-t/T2);
-  lineAt(ctx, bx, by, bx + bR*rr*0.71, by - bR*rr*0.71, COL.prob, 2.6);
-  dot(ctx, bx + bR*rr*0.71, by - bR*rr*0.71, 4, COL.prob);
-  text(ctx, 'the arrow, shrinking', bx, by + bR + 14, COL.dim, 10.5, 'center');
-  $('cohRead').innerHTML = 't = <b>' + t + ' µs</b>: energy survives with P = e^(−t/T₁) = <b>' +
-    fmt(Math.exp(-t/T1),3) + '</b>, phase survives with <b>' + fmt(Math.exp(-t/T2),3) +
-    '</b>. At 50 ns per gate, ' + t + ' µs = <b>' + Math.round(t*1000/50) + ' gates</b> of budget.';
+  lineAt(ctx,X(t),pt,X(t),base,COL.ghost,1.2,[4,4]);
+  const bx=narrow?w*.25:w-pr/2,by=narrow?333:h*.43,bR=narrow?34:Math.min(54,pr*.28),rr=Math.exp(-t/T2);
+  ctx.strokeStyle=COL.slate;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(bx,by,bR,0,TAU);ctx.stroke();
+  lineAt(ctx,bx,by,bx+bR*rr*.71,by-bR*rr*.71,COL.prob,2.6);dot(ctx,bx+bR*rr*.71,by-bR*rr*.71,4,COL.prob);
+  text(ctx,'Phase arrow',narrow?w*.51:bx,narrow?325:by+bR+24,COL.dim,12,narrow?'left':'center');
+  text(ctx,'× '+fmt(rr,3),narrow?w*.51:bx,narrow?345:by+bR+43,COL.ph,12,narrow?'left':'center',true);
+  $('cohRead').innerHTML='t = <b>'+t+' µs</b>: P₁ = <b>'+fmt(Math.exp(-t/T1),3)+'</b>; phase = <b>'+fmt(Math.exp(-t/T2),3)+'</b>; <b>'+Math.round(t*1000/50)+' gates</b> at 50 ns/gate.';
 });
 $('cohT').addEventListener('input', () => { $('cohTO').value = $('cohT').value + ' µs'; cohFig.draw(); });
 
 /* ============ CH3: fidelity compounding ============ */
 const fidFig = fig('fidCan', 0.46, function(o){
-  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  const N = +$('fidN').value;
-  const pl = 52, pr = 18, pt = 18, pb = 32;
-  const Nmax = 5000;
-  const X = n => pl + n/Nmax*(o.w-pl-pr);
-  const Y = v => pt + (1-v)*(o.h-pt-pb);
-  lineAt(ctx, pl, Y(0), o.w-pr, Y(0), COL.axis, 1);
-  lineAt(ctx, pl, pt, pl, Y(0), COL.axis, 1);
-  for(const n of [1000,3000,5000]) text(ctx, n+'', X(n), o.h-pb+13, COL.dim, 10.5, 'center');
-  text(ctx, 'gates →', o.w-pr, o.h-pb+13, COL.dim, 10.5, 'right');
-  lineAt(ctx, pl, Y(0.5), o.w-pr, Y(0.5), COL.grid, 1, [4,4]);
-  text(ctx, '50%', pl-6, Y(0.5), COL.dim, 10, 'right');
-  const FS = [{F:0.99, col:COL.err, lbl:'99%', at:300}, {F:0.999, col:COL.prob, lbl:'99.9%', at:1500}, {F:0.9999, col:COL.ent, lbl:'99.99%', at:4150}];
-  for(const S of FS){
-    ctx.strokeStyle = S.col; ctx.lineWidth = 2.3; ctx.beginPath();
-    for(let n=0; n<=Nmax; n+=10){
-      const x = X(n), y = Y(Math.pow(S.F, n));
-      if(n===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-    }
-    ctx.stroke();
-    const half = Math.log(2)/(1-S.F);
-    if(half < Nmax){
-      lineAt(ctx, X(half), Y(0.5)-8, X(half), Y(0.5)+8, S.col, 1.6);
-      text(ctx, '½ at ' + Math.round(half), X(half)+5, Y(0.5)+16, S.col, 10, 'left');
-    }
-    text(ctx, 'F = ' + S.lbl, X(S.at), Y(Math.pow(S.F, S.at))-11, S.col, 11.5, 'center', true);
-  }
-  lineAt(ctx, X(N), pt, X(N), Y(0), COL.ghost, 1.2, [4,4]);
-  $('fidRead').innerHTML = 'N = <b>' + N + '</b> gates → clean-run probability: 99%: <b>' +
-    (Math.pow(0.99,N) < 1e-4 ? '≈0' : fmt(Math.pow(0.99,N),4)) + '</b> · 99.9%: <b>' +
-    fmt(Math.pow(0.999,N),4) + '</b> · 99.99%: <b>' + fmt(Math.pow(0.9999,N),4) + '</b>';
+  const {ctx,w,h}=o;ctx.clearRect(0,0,w,h);const N=+$('fidN').value;
+  const pl=42,pr=16,pt=62,base=h-42,X=n=>pl+n/5000*(w-pl-pr),Y=v=>pt+(1-v)*(base-pt);
+  lineAt(ctx,pl,pt,pl,base,COL.axis,1);lineAt(ctx,pl,base,w-pr,base,COL.axis,1);
+  for(const n of [1000,3000,5000])text(ctx,n+'',X(n),base+17,COL.dim,12,n===5000?'right':'center');
+  text(ctx,'gates',(pl+w-pr)/2,h-9,COL.dim,12,'center');
+  text(ctx,'100%',pl-5,Y(1),COL.dim,12,'right');text(ctx,'50%',pl-5,Y(.5),COL.dim,12,'right');
+  lineAt(ctx,pl,Y(.5),w-pr,Y(.5),COL.grid,1,[4,4]);
+  const fs=[{F:.99,col:COL.err,lbl:'99%',half:69},{F:.999,col:COL.prob,lbl:'99.9%',half:693},{F:.9999,col:COL.ent,lbl:'99.99%',half:6931}];
+  fs.forEach((s,i)=>{
+    const lx=12+(w-24)*i/3,dash=[[],[8,4],[2,4]][i];text(ctx,s.lbl,lx,17,s.col,12,'left',true);text(ctx,'½ ≈ '+s.half,lx,37,s.col,12,'left');lineAt(ctx,lx,51,lx+44,51,s.col,2.3,dash);
+    ctx.strokeStyle=s.col;ctx.lineWidth=2.3;ctx.setLineDash(dash);ctx.beginPath();for(let n=0;n<=5000;n+=10){const x=X(n),y=Y(Math.pow(s.F,n));if(n===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();ctx.setLineDash([]);
+    const half=Math.log(2)/(1-s.F);if(half<5000)lineAt(ctx,X(half),Y(.5)-8,X(half),Y(.5)+8,s.col,1.6);
+  });
+  lineAt(ctx,X(N),pt,X(N),Y(0),COL.ghost,1.2,[4,4]);
+  $('fidRead').innerHTML='N = <b>'+N+'</b>; clean runs: 99% <b>'+(Math.pow(.99,N)<1e-4?'≈0':fmt(Math.pow(.99,N),4))+'</b>; 99.9% <b>'+fmt(Math.pow(.999,N),4)+'</b>; 99.99% <b>'+fmt(Math.pow(.9999,N),4)+'</b>.';
 });
 $('fidN').addEventListener('input', () => { $('fidNO').value = $('fidN').value; fidFig.draw(); });
 
+['cohT','fidN'].forEach(id=>$(id).addEventListener('change',()=>{const read=id==='cohT'?'cohRead':'fidRead';$('liveStatus').textContent=$(read).textContent;}));
 sizeAll();
 })();
 </script>

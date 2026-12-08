@@ -98,225 +98,28 @@
   .legend span::before{content:"●"; margin-right:6px}
   .lg-e::before{color:var(--efield)} .lg-b::before{color:var(--bfield)} .lg-flow::before{color:var(--flow)}
   .lg-med::before{color:var(--med)} .lg-force::before{color:var(--force)}
+
+:root{--faint:#9aa7c4}body{overflow-x:visible}a{color:var(--flow);text-underline-offset:3px}nav{position:static}nav .wrap{flex-wrap:wrap;white-space:normal;overflow:visible;padding:10px 16px}nav a{font-size:.8rem;padding:6px 9px}section,[id]{scroll-margin-top:18px}h1{max-width:15ch}h4{font-size:.85rem;color:var(--dim);margin:16px 0 7px}main{padding-bottom:50px}button,input,a{touch-action:manipulation}:focus-visible{outline:3px solid var(--flow);outline-offset:4px}.skip{position:absolute;left:12px;top:-100px;padding:10px;background:var(--panel);z-index:100}.skip:focus{top:10px}.figure-title{font-size:1.55rem}.figure h3{font-size:1rem}.figure{padding:clamp(12px,2.4vw,24px)}.plot{min-width:0;position:relative}.plot canvas{display:none}.plot.live canvas{display:block}.plot.live>.static{display:none}.static{display:block;width:100%;height:auto;min-height:120px;background:var(--panel2);border-radius:9px}.controls,.presets{min-width:0}.controls legend,.presets legend{font-size:.78rem;color:var(--dim);padding:0 6px}.controls{gap:12px 20px}.ctl{flex-wrap:wrap;min-width:0;max-width:100%;font-size:.84rem}.ctl input{max-width:100%;height:28px}.ctl output{font-size:.84rem}button.play{font-size:.84rem;min-height:36px}button:disabled,fieldset:disabled{opacity:1}.notes{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.notes li{border-top:2px solid var(--line);padding-top:10px;font-size:.86rem;color:var(--dim)}.notes b{display:block;color:var(--text);margin-bottom:3px}.caption,.readout{font-size:.86rem}.key{font-size:.8rem;color:var(--dim);text-align:center;padding:8px 12px 14px}.equation{background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin:12px 0}.equation .formula{padding:12px 8px 4px}.formula{overflow-wrap:anywhere;font-size:1.5rem}.formula.small{font-size:1.2rem}.derivation{list-style:none}.derivation li{padding:8px 0}.operation{text-align:center;color:var(--dim);font-size:.84rem;margin:12px 0 4px}.values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}.values.three{grid-template-columns:repeat(3,minmax(0,1fr))}.values>div{padding:14px;background:var(--panel2);border-radius:9px;font-size:.85rem}.values b,.values span{display:block}.values span{color:var(--dim);margin-top:5px}.card .big{font-size:1.65rem;line-height:1.2;overflow-wrap:anywhere}.card p{font-size:.84rem}.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border:0;margin-top:16px}.preset{font:inherit;text-align:left;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);cursor:pointer}.preset svg{width:100%;height:56px}.preset b,.preset span{display:block;font-size:.85rem}.preset span{color:var(--dim);margin-top:4px}.preset:hover{border-color:var(--med)}.constants{table-layout:fixed}.constants caption{font-size:.85rem;text-align:left;margin:16px 0 8px}.constants th,.constants td{overflow-wrap:anywhere;font-size:.86rem;padding:10px}.symbols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;margin-top:16px}.symbols>div{border-top:1px solid var(--line);padding-top:10px}.symbols dt{font-family:var(--serif);font-size:1.1rem}.symbols dd{font-size:.85rem;color:var(--dim);margin-top:3px}.reference{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}.reference a{display:flex;flex-direction:column;gap:8px;padding:18px;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text)}.reference b{font-size:.86rem;color:var(--dim)}.reference span{font-family:var(--serif);font-size:1.2rem}.reference small{color:var(--dim);font-size:.82rem}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips a{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:7px 12px;font-size:.85rem;text-decoration:none}.footer{font-size:.8rem;line-height:1.8}.offline{padding:12px;border:1px solid var(--med);margin-top:12px}.credit{font-size:.76rem}main *{min-width:0}p,span,dd,dt,b,a{overflow-wrap:anywhere}
+
+@media(max-width:740px){.notes,.reference,.symbols,.values,.values.three{grid-template-columns:1fr}.presets{grid-template-columns:1fr}.chapter{margin-top:40px}.notes{gap:10px}.hero-head{padding-top:32px}.constants th,.constants td{padding:8px 6px}.chapnum{display:none}}
+@media(max-width:400px){main{padding-left:12px;padding-right:12px}.controls{padding:10px}.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%}.ctl input{grid-column:1;width:100%}.ctl output{grid-column:2}.figure{padding:12px}.decoder{padding:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+.preset svg{height:88px}.figure-title{font-size:1.55rem}.tablewrap{overflow:visible}table{table-layout:fixed}th,td{overflow-wrap:anywhere;padding:8px 6px}.symbols dd span{display:block}.mechanism{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:.9rem}.figure-marker{font-size:.82rem;color:var(--dim);margin:8px 0}.static text{font:16px system-ui,sans-serif;fill:var(--text)}.static .note{font-size:13px}.presets{margin-bottom:12px}fieldset{min-inline-size:0}.controls>legend{float:none}.ctl{font-size:.84rem}.s-modes{gap:10px}.s-modes label{white-space:normal}@media(max-width:400px){table{font-size:.75rem}.ctl{grid-template-columns:minmax(0,1fr) auto}.s-modes{display:flex}.s-modes label{display:block}}
+.notes li>b:not(:first-child){display:inline}
+h1,h2,h3{overflow-wrap:anywhere}
+
+.plot canvas{display:none}.plot.live canvas{display:block}.plot.live>.static{display:none}.mechanism{font-size:.88rem;color:var(--flow);margin-bottom:6px}.preset svg{height:100px}.symbols{grid-template-columns:repeat(3,minmax(0,1fr))}.directions{display:flex;flex-wrap:wrap;gap:8px 15px;border:0;color:var(--dim);font-size:.84rem}.directions legend{padding:0}.reference{grid-template-columns:repeat(3,minmax(0,1fr))}.flow-steps{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:12px}.flow-steps .formula{padding:0;font-size:1.2rem}.flow-steps .operation{margin:0}button[aria-pressed=true]{border-color:var(--flow)}@media(max-width:740px){.reference,.symbols{grid-template-columns:1fr}}@media(max-width:480px){.flow-steps{grid-template-columns:1fr}.directions{display:flex}.formula{font-size:1.2rem}}
 </style>
 </head>
-<body>
-
-<nav aria-label="Chapters"><div class="wrap">
-  <a href="index.html"><b>EM</b>&nbsp;hub</a>
-  <a href="stage06-em-waves.html">←&nbsp;Stage&nbsp;6</a>
-  <a href="#why">Why care</a>
-  <a href="#warmup">Warm-up</a>
-  <a href="#ch1"><b>1</b>&nbsp;Snell</a>
-  <a href="#ch2"><b>2</b>&nbsp;Why it bends</a>
-  <a href="#ch3"><b>3</b>&nbsp;Brewster</a>
-  <a href="#ch4"><b>4</b>&nbsp;Conductors</a>
-  <a href="#ch5"><b>5</b>&nbsp;Plasma</a>
-  <a href="#recap">Recap</a>
-  <a href="stage08-transmission-lines.html">Stage&nbsp;8&nbsp;→</a>
-</div></nav>
-
-<main>
-
-<header class="hero-head" id="top">
-  <div class="kicker">EM wave path · stage 7 of 13</div>
-  <h1>Propagation:<br>the wave meets matter</h1>
-  <p class="sub">Four kinds of stuff, four fates. <b>Dielectrics</b> slow the wave (n = √ε_r) and bend it.
-  <b>Conductors</b> kill it within a skin depth. <b>Plasma</b> is a bouncer with a frequency cutoff.
-  And every boundary splits the wave in two: <b class="c-force">reflected</b> + <b class="c-flow">transmitted</b>.</p>
-  <div class="legend" aria-hidden="true">
-    <span class="lg-b">incident wave</span><span class="lg-force">reflected</span>
-    <span class="lg-flow">transmitted</span><span class="lg-med">the medium</span>
-  </div>
-</header>
-
-<div class="figure">
-  <div class="fighead"><h3>Play: one boundary, three rays</h3>
-    <span class="credit">Snell's law · total internal reflection, live</span></div>
-  <canvas id="heroCan" aria-label="A light ray hitting a boundary between two media, splitting into reflected and refracted rays whose angles follow Snell's law" role="img"></canvas>
-  <div class="controls">
-    <span class="ctl">direction:
-      <label style="cursor:pointer"><input type="radio" name="hDir" value="in" checked> air → glass</label>
-      <label style="cursor:pointer"><input type="radio" name="hDir" value="out"> glass → air</label></span>
-    <span class="ctl">incidence θ₁ <input type="range" class="t-b" id="hTh" min="0" max="89" step="1" value="40"><output id="hThO">40°</output></span>
-    <span class="ctl">glass n <input type="range" class="t-med" id="hN" min="1.2" max="2.4" step="0.05" value="1.5"><output id="hNO">1.50</output></span>
-  </div>
-  <div class="readout" id="hRead"></div>
-  <div class="formula">n₁ sin θ₁ = n₂ sin θ₂</div>
-  <div class="fnote"><span>into denser: bends <b>toward</b> the normal</span>
-    <span>out of denser: bends <b>away</b> — and beyond the critical angle, can't escape at all</span></div>
-  <p class="caption">Switch to <b>glass → air</b> and push θ₁ past the critical angle
-  (41.8° for n = 1.5): the transmitted ray dies and <b>everything reflects</b> — total internal
-  reflection, the physics that makes optical fiber lossless enough to cross oceans (stage 11).</p>
-</div>
-
-<section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Four things that are secretly this page</h2>
-  <div class="cards">
-    <div class="card"><div class="big">🌈</div><h3>Rainbows &amp; prisms</h3>
-      <p>n depends slightly on f (dispersion) → each color bends its own amount. A rainbow is Snell's law sorted by wavelength.</p></div>
-    <div class="card"><div class="big">🕶️</div><h3>Polarized sunglasses</h3>
-      <p>Glare off water is light reflected near Brewster's angle — almost fully horizontal-polarized. One filter kills it (ch. 3).</p></div>
-    <div class="card"><div class="big">📻</div><h3>Shortwave around the globe</h3>
-      <p>The ionosphere is a plasma with f_p ≈ 9 MHz: below that, radio bounces back down. AM travels continents; FM doesn't (ch. 5).</p></div>
-    <div class="card"><div class="big">🥫</div><h3>Faraday cages</h3>
-      <p>Microwave-oven doors and elevator dead zones: conductors eat waves within a skin depth (ch. 4). Your phone in a metal box is mute.</p></div>
-  </div>
-</section>
-
-<section id="warmup">
-  <div class="kicker"><span class="swatch" style="background:var(--med)"></span>Warm-up · the one thing to know first</div>
-  <h2>The refractive index is just a speed limit</h2>
-  <p class="lead">n = c/v: how many times slower light runs in the stuff. That's the whole input to this
-  page — everything else is geometry and bookkeeping.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The four-lane race</h3><span class="credit">same pulse, four media</span></div>
-    <canvas id="raceCan" aria-label="Four light pulses racing through vacuum, water, glass and diamond, arriving in order of refractive index" role="img"></canvas>
-    <div class="controls"><button class="play" id="racePlay" type="button">⏸ pause</button>
-      <button class="play" id="raceReset" type="button">↺ restart race</button></div>
-    <p class="caption">Diamond (n = 2.42) runs at 41% of c — that huge slowdown (and the tight critical
-    angle it causes, 24°) is literally why diamonds sparkle: light gets trapped and ricochets.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--bfield)"></span>Chapter 1 · reflection &amp; refraction</div>
-  <h2>Every boundary is a toll booth</h2>
-  <p class="lead">At any interface, impedances mismatch → part of the wave turns back. At normal incidence
-  the arithmetic is one line:</p>
-  <div class="figure">
-    <div class="fighead"><h3>How much bounces?</h3><span class="credit">normal incidence, computed live</span></div>
-    <div class="formula">r = (n₁ − n₂)/(n₁ + n₂) &nbsp;·&nbsp; R = r²</div>
-    <div class="controls">
-      <span class="ctl">n₂ <input type="range" class="t-med" id="rN" min="1" max="2.5" step="0.05" value="1.5"><output id="rNO">1.50</output></span>
-    </div>
-    <div class="readout" id="rRead"></div>
-    <div class="fnote"><span>air → glass: 4% bounces — why windows faintly mirror at night</span>
-      <span>the other 96% carries on</span>
-      <span>same formula returns in stage 8 with Z's instead of n's</span></div>
-  </div>
-</section>
-
-<section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--flow)"></span>Chapter 2 · why it bends</div>
-  <h2>The marching-band picture: fronts kink because one side slows first</h2>
-  <p class="lead">Wavefronts are rows of marchers. Hit the mud at an angle: the side that enters first slows
-  first, the row pivots. Frequency can't change at the boundary — so λ must shrink.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Wavefronts crossing into glass, live</h3><span class="credit">the actual field cos(k·r − ωt), both media</span></div>
-    <canvas id="mbCan" aria-label="Animated wavefront stripes crossing a boundary into a slower medium, kinking and compressing" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">glass n <input type="range" class="t-med" id="mbN" min="1.1" max="2.2" step="0.05" value="1.5"><output id="mbNO">1.50</output></span>
-      <button class="play" id="mbPlay" type="button">⏸ pause</button>
-    </div>
-    <p class="caption">Watch the stripe spacing: same f on both sides, but tighter λ below the line —
-    and the fronts <b>stay connected</b> at the boundary, which is exactly what forces the kink.
-    Snell's law isn't a new rule; it's continuity.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--force)"></span>Chapter 3 · Brewster's angle</div>
-  <h2>One special angle where reflection forgets one polarization</h2>
-  <p class="lead">Reflection strength depends on polarization. For p-polarized light (E in the plane of the
-  drawing) there is one angle — <b>Brewster's</b> — where reflection drops to exactly <b>zero</b>.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Reflectance vs angle — the Brewster dip</h3><span class="credit">Fresnel equations, air → glass, computed live</span></div>
-    <canvas id="brCan" aria-label="Reflectance curves for s and p polarization versus incidence angle, with the p curve dipping to zero at Brewster's angle" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">glass n <input type="range" class="t-med" id="brN" min="1.2" max="2.4" step="0.05" value="1.5"><output id="brNO">1.50</output></span>
-      <span class="ctl">probe angle <input type="range" class="t-b" id="brA" min="0" max="89" step="1" value="56"><output id="brAO">56°</output></span>
-    </div>
-    <div class="readout" id="brRead"></div>
-    <div class="formula small" style="font-size:clamp(16px,2.4vw,20px)">θ_B = arctan(n₂/n₁)</div>
-    <div class="fnote"><span>at θ_B the reflected and refracted rays are exactly 90° apart</span>
-      <span>reflected glare = almost pure s-polarization → one filter kills it</span></div>
-    <p class="caption">The <b class="c-force">pink</b> curve (p) touches zero at θ_B ≈ 56° for glass.
-    Light reflecting off lakes and roads near that angle is nearly pure s-polarized — your sunglasses'
-    vertical filter erases it. Photographers' polarizing filters: same trick, rotated to taste.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch4">
-  <div class="chapnum" aria-hidden="true">4</div>
-  <div class="kicker"><span class="swatch" style="background:var(--minus)"></span>Chapter 4 · conductors</div>
-  <h2>Metal eats waves in a skin depth</h2>
-  <p class="lead">In a conductor, free electrons short-circuit the E field: the wave decays exponentially.
-  The 1/e distance is the <b>skin depth δ</b> — and it shrinks with frequency.</p>
-  <div class="figure">
-    <div class="fighead"><h3>A wave hitting copper</h3><span class="credit">δ = √(2/μ₀σω), computed live</span></div>
-    <canvas id="skCan" aria-label="A wave entering a conductor and dying out exponentially within a few skin depths" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">frequency <input type="range" class="t-e" id="skF" min="1" max="9" step="0.1" value="6"><output id="skFO">1 MHz</output></span>
-      <button class="play" id="skPlay" type="button">⏸ pause</button>
-    </div>
-    <div class="readout" id="skRead"></div>
-    <div class="tablewrap"><table aria-label="Skin depth of copper at several frequencies">
-      <tr><th>copper at…</th><td>50 Hz (mains)</td><td>1 MHz (AM)</td><td>2.4 GHz (Wi-Fi)</td></tr>
-      <tr><th>skin depth δ</th><td id="skT1">·</td><td id="skT2">·</td><td id="skT3">·</td></tr>
-    </table></div>
-    <p class="caption">At Wi-Fi frequencies copper swallows the wave in ~1.3 <b>micro</b>meters — so foil
-    blocks radio, and high-frequency currents ride only the <b>surface</b> of wires (why RF cables are
-    hollow or silver-plated, and why Litz wire exists).</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch5">
-  <div class="chapnum" aria-hidden="true">5</div>
-  <div class="kicker"><span class="swatch" style="background:var(--med)"></span>Chapter 5 · plasma</div>
-  <h2>A bouncer with a frequency cutoff</h2>
-  <p class="lead">Free electrons in a plasma slosh at their own natural rate — the plasma frequency
-  <em class="m">f_p</em>. Waves slower than the electrons (f &lt; f_p) get <b>reflected</b>; faster waves
-  slip through before the electrons can respond.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Radio vs the ionosphere</h3><span class="credit">f_p ≈ 9√n_e — the sky as a mirror</span></div>
-    <canvas id="plCan" aria-label="A wave hitting a plasma layer: below the plasma frequency it reflects, above it passes through" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">wave frequency <input type="range" class="t-e" id="plF" min="1" max="30" step="0.5" value="6"><output id="plFO">6 MHz</output></span>
-      <button class="play" id="plPlay" type="button">⏸ pause</button>
-    </div>
-    <div class="readout" id="plRead"></div>
-    <p class="caption">The layer's f_p here is <b>9 MHz</b> (ionosphere at night, n_e ≈ 10¹² /m³).
-    Below: the wave <b>bounces</b> — that's how 1930s shortwave crossed oceans. Above: it sails through —
-    which is why satellites and GPS must use much higher f. One number decides.</p>
-  </div>
-
-  <div class="bridge">
-    <p class="big">Boundaries split waves: some back, some through, ratios set by mismatch.
-    Now put <b>two conductors in parallel</b> and make the wave follow them — a transmission line.</p>
-    <p style="margin-top:14px"><a href="stage08-transmission-lines.html" style="color:var(--flow)">Stage 8: transmission lines →</a></p>
-  </div>
-</section>
-
-<section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>n = c/v</b> — an index is a speed limit; diamond runs light at 41%. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
-    <li><b>Boundaries split waves</b>: R = ((n₁−n₂)/(n₁+n₂))² at normal incidence — 4% off glass. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Snell is continuity</b>: fronts can't tear at the boundary, so they kink; f never changes, λ does. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>Past the critical angle, nothing escapes</b> — total internal reflection, the soul of fiber optics. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
-    <li><b>At Brewster's angle p-reflection = 0</b> — glare is s-polarized; sunglasses exploit it. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-    <li><b>Conductors: dead in a skin depth</b> δ ∝ 1/√f — µm at GHz. <b>Plasma: reflect below f_p, pass above.</b> (<a href="#ch4" style="color:var(--dim)">ch. 4–5</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 7 topics)</span></h3>
-  <p class="caption">Covered: propagation in <b>vacuum, dielectrics, conductors, plasma</b> ·
-  <b>reflection</b> · <b>refraction</b> · <b>Snell's law</b> · <b>total internal reflection</b> ·
-  <b>Brewster angle</b> (with full Fresnel curves). Left for the books: oblique-incidence Fresnel algebra,
-  complex refractive index in absorbing media, and dispersion relations done properly.</p>
-  <div class="footer">
-    <span class="pill"><a href="index.html" style="color:var(--dim)">EM wave hub</a></span>
-    <span class="pill"><a href="stage06-em-waves.html" style="color:var(--dim)">← stage 6</a> · <a href="stage08-transmission-lines.html" style="color:var(--dim)">stage 8 →</a></span>
-    <span class="pill">self-contained · works offline</span>
-    <p style="margin-top:10px">EM wave path · stage 7 · built 2026-07-11 · skin depths and Fresnel curves computed live.</p>
-  </div>
-</section>
-
-</main>
+<body><a class="skip" href="#top">Skip to lesson</a>
+<nav aria-label="Chapters"><div class="wrap"><a href="index.html"><b>EM</b> hub</a><a href="stage06-em-waves.html">← Stage 6</a><a href="#top">Rays</a><a href="#why">Why care</a><a href="#warmup">Index</a><a href="#ch1">1 Boundary</a><a href="#ch2">2 Bending</a><a href="#ch3">3 Brewster</a><a href="#ch4">4 Conductors</a><a href="#ch5">5 Plasma</a><a href="#recap">Reference</a><a href="stage08-transmission-lines.html">Stage 8 →</a></div></nav>
+<main><header class="hero-head" id="top"><div class="kicker">EM wave path · stage 7 of 13</div><h1>Propagation:<br>the wave meets matter</h1><p class="sub">Dielectrics: slower, bent waves; n = √ε_r. Conductors: skin-depth decay. Plasma: frequency cutoff.</p><div class="legend"><span class="lg-b">incident</span><span class="lg-force">reflected</span><span class="lg-flow">transmitted</span><span class="lg-med">medium</span></div></header>
+<div class="figure" id="hero"><div class="fighead"><h2 class="figure-title">Three rays</h2></div><div class="plot"><span class="figure-marker" aria-hidden="true">②</span><canvas id="heroCan" aria-label="Incident ray splits into reflected and refracted rays at the boundary" aria-describedby="heroNotes" role="img"></canvas></div><fieldset class="controls" disabled><legend>① Change</legend><fieldset class="directions"><legend>Direction</legend><label><input type="radio" name="hDir" value="in" checked>air → glass</label><label><input type="radio" name="hDir" value="out">glass → air</label></fieldset><label class="ctl" for="hTh">incidence θ₁<input type="range" class="t-b" id="hTh" min="0" max="89" step="1" value="40" aria-describedby="hThO"><output id="hThO" for="hTh">40°</output></label><label class="ctl" for="hN">glass n<input type="range" class="t-med" id="hN" min="1.2" max="2.4" step="0.05" value="1.5" aria-describedby="hNO"><output id="hNO" for="hN">1.50</output></label></fieldset><fieldset class="presets" disabled><legend>Critical-angle presets</legend><button class="preset" id="tirBelow" type="button"><svg viewBox="0 0 240 100" aria-hidden="true"><path d="M10 50H230 M120 5V95" stroke="#9aa7c4" stroke-dasharray="4 4"/><path d="M85 5L120 50" stroke="#5bc8f5" stroke-width="3"/><path d="M120 50L155 5" stroke="#ff7fb2" stroke-width="3"/><path d="M120 50L195 95" stroke="#7ee0a3" stroke-width="3"/></svg><b>Below θ_c: transmitted + reflected</b><span>Glass → air</span></button><button class="preset" id="tirAbove" type="button"><svg viewBox="0 0 240 100" aria-hidden="true"><path d="M10 50H230 M120 5V95" stroke="#9aa7c4" stroke-dasharray="4 4"/><path d="M45 5L120 50" stroke="#5bc8f5" stroke-width="3"/><path d="M120 50L195 5" stroke="#ff7fb2" stroke-width="3"/></svg><b>Above θ_c: 100% reflected</b><span>No transmitted ray</span></button></fieldset><div class="readout" id="hRead" aria-live="polite" aria-atomic="true">θ₁ = 40° · θ₂ = 25.4° · reflected power ≈ 4.6%</div><ol class="notes" id="heroNotes"><li><b>① Change</b>Reverse direction; increase θ₁.</li><li><b>② Observe</b>Denser: toward the normal. Leaving: away.</li><li><b>③ Reason</b>Beyond θ_c: sinθ₂ &gt; 1 → total internal reflection.</li></ol><div class="equation"><div class="formula">n₁ sin θ₁ = n₂ sin θ₂</div><p class="key">n index · θ angle from normal (°) · 1 incident, 2 transmitted</p></div><p class="caption">θ_c = asin(n₂/n₁): <b>41.8° for n = 1.5</b>. Optical fiber: lossless enough to cross oceans (<a href="stage11-optics.html">stage 11</a>).</p></div>
+<section id="why"><div class="kicker">Why this is everywhere</div><h2>Familiar mechanisms</h2><div class="cards"><div class="card"><div class="mechanism">f → n → bending</div><h3>Rainbows &amp; prisms</h3><p>Dispersion: n depends slightly on f. Each color bends differently; rainbows sort Snell's law by wavelength.</p></div><div class="card"><div class="mechanism">Glare → filter</div><h3>Polarized sunglasses</h3><p><a href="#ch3">Brewster's angle</a>: water glare is almost fully horizontal-polarized.</p></div><div class="card"><div class="big c-med">≈ 9 MHz</div><h3>Global shortwave</h3><p>Ionosphere <a href="#ch5">plasma cutoff</a>: radio below it bounces down. AM travels continents; FM doesn't.</p></div><div class="card"><div class="mechanism">Metal → skin depth</div><h3>Faraday cages</h3><p>Microwave-oven doors, elevator dead zones, a mute phone in a metal box.</p></div></div></section>
+<section id="warmup"><div class="kicker">Warm-up</div><h2>Refractive index = speed limit</h2><p class="lead">The input; everything else: geometry/bookkeeping.</p><div class="figure"><div class="fighead"><h3>Same pulse, four media</h3></div><div class="plot"><span class="figure-marker" aria-hidden="true">②</span><canvas id="raceCan" aria-label="Pulses from top to bottom: vacuum, water, glass, diamond; vacuum arrives first" aria-describedby="raceNotes" role="img"></canvas><svg class="static" viewBox="0 0 600 200" role="img" aria-label="Pulses from top to bottom: vacuum, water, glass, diamond; vacuum arrives first" aria-describedby="raceNotes"><path d="M130 40H550 M130 80H550 M130 120H550 M130 160H550" stroke="#9aa7c4"/><path d="M550 15V185" stroke="#9aa7c4" stroke-dasharray="4 5"/><circle cx="550" cy="40" r="7" fill="#7ee0a3"/><circle cx="446" cy="80" r="7" fill="#5bc8f5"/><circle cx="410" cy="120" r="7" fill="#c39bff"/><circle cx="304" cy="160" r="7" fill="#ff7fb2"/></svg></div><fieldset class="controls" disabled><legend>① Change</legend><button class="play" id="racePlay" type="button">⏸ pause</button><button class="play" id="raceReset" type="button">↺ restart race</button></fieldset><div class="values"><div><b>1</b><span>Vacuum n</span></div><div><b>1.33</b><span>Water n</span></div><div><b>1.5</b><span>Glass n</span></div><div><b>2.42</b><span>Diamond n</span></div></div><ol class="notes" id="raceNotes"><li><b>① Change</b>Restart; lanes follow values below.</li><li><b>② Observe</b>Diamond: 41% of c; critical angle 24°.</li><li><b>③ Reason</b>Trapped light ricochets → sparkle.</li></ol><div class="equation"><div class="formula">n = c/v</div><p class="key">n times slower · c vacuum light speed · v medium light speed (m/s)</p></div></div></section><section class="chapter" id="ch1"><div class="chapnum" aria-hidden="true">1</div><div class="kicker">Chapter 1 · reflection &amp; refraction</div><h2>Every boundary splits waves</h2><div class="figure"><div class="fighead"><h3>Reflected power</h3><span class="credit">Normal incidence</span></div><div class="equation"><div class="flow-steps"><div class="formula">r = (n₁ − n₂)/(n₁ + n₂)</div><div class="operation">square →</div><div class="formula">R = r²</div></div><p class="key">r field reflection ratio · R reflected power fraction · n₁, n₂ indices</p></div><fieldset class="controls" disabled><legend>① Change</legend><label class="ctl" for="rN">n₂<input type="range" class="t-med" id="rN" min="1" max="2.5" step="0.05" value="1.5" aria-describedby="rNO"><output id="rNO" for="rN">1.50</output></label></fieldset><div class="readout" id="rRead" aria-live="polite" aria-atomic="true">Air (n₁=1) → glass: r = −0.200 · R = 4% · transmitted 96%</div><ol class="notes" id="rNotes"><li><b>① Change</b>Change n₂.</li><li><b>② Observe</b>Windows faintly mirror at night.</li><li><b>③ Reason</b>Impedance mismatch sets back/through ratios; stage 8 uses Z's instead of n's.</li></ol></div></section><section class="chapter" id="ch2"><div class="chapnum" aria-hidden="true">2</div><div class="kicker">Chapter 2 · why it bends</div><h2>Fronts kink because one side slows first</h2><div class="figure"><div class="fighead"><h3>Wavefronts in glass</h3><span class="credit">cos(k·r − ωt)</span></div><div class="plot"><span class="figure-marker" aria-hidden="true">②</span><canvas id="mbCan" aria-label="Connected wavefronts kink and compress in the slower medium" aria-describedby="mbNotes" role="img"></canvas><svg class="static" viewBox="0 0 600 200" role="img" aria-label="Connected wavefronts kink and compress in the slower medium" aria-describedby="mbNotes"><path d="M10 100H590" stroke="#9aa7c4"/><g fill="none" stroke="#5bc8f5" stroke-width="3"><path d="M208 10L80 100L-137 190 M328 10L200 100L-17 190 M448 10L320 100L103 190 M568 10L440 100L223 190 M688 10L560 100L343 190 M808 10L680 100L463 190 M928 10L800 100L583 190"/></g></svg></div><fieldset class="controls" disabled><legend>① Change</legend><label class="ctl" for="mbN">glass n<input type="range" class="t-med" id="mbN" min="1.1" max="2.2" step="0.05" value="1.5" aria-describedby="mbNO"><output id="mbNO" for="mbN">1.50</output></label><button class="play" id="mbPlay" type="button">⏸ pause</button></fieldset><ol class="notes" id="mbNotes"><li><b>① Change</b>Raise glass n.</li><li><b>② Observe</b>Same f; shorter λ below the boundary.</li><li><b>③ Reason</b>Marchers enter mud: first side slows; row pivots. Fronts stay connected; Snell is continuity.</li></ol><p class="key">k wave vector · r position · ω angular frequency · t time · f frequency · λ wavelength</p></div></section><section class="chapter" id="ch3"><div class="chapnum" aria-hidden="true">3</div><div class="kicker">Chapter 3 · Brewster's angle</div><h2>Polarization sets reflection</h2><div class="figure"><div class="fighead"><h3>Reflectance vs angle</h3><span class="credit">Full Fresnel curves · air → glass</span></div><div class="plot"><span class="figure-marker" aria-hidden="true">②</span><canvas id="brCan" aria-label="Solid s reflectance and dashed p reflectance; p touches zero at Brewster’s angle" aria-describedby="brNotes" role="img"></canvas><svg class="static" viewBox="0 0 600 200" role="img" aria-label="Solid s reflectance and dashed p reflectance; p touches zero at Brewster’s angle" aria-describedby="brNotes"><path d="M40 20V170H570" fill="none" stroke="#9aa7c4"/><path d="M40.00 164.20 L45.78 164.20 L51.56 164.19 L57.33 164.18 L63.11 164.16 L68.89 164.14 L74.67 164.11 L80.44 164.08 L86.22 164.05 L92.00 164.01 L97.78 163.96 L103.56 163.91 L109.33 163.85 L115.11 163.79 L120.89 163.72 L126.67 163.64 L132.44 163.56 L138.22 163.48 L144.00 163.38 L149.78 163.28 L155.56 163.17 L161.33 163.06 L167.11 162.93 L172.89 162.80 L178.67 162.66 L184.44 162.51 L190.22 162.36 L196.00 162.19 L201.78 162.01 L207.56 161.82 L213.33 161.62 L219.11 161.41 L224.89 161.18 L230.67 160.94 L236.44 160.69 L242.22 160.42 L248.00 160.13 L253.78 159.83 L259.56 159.51 L265.33 159.17 L271.11 158.81 L276.89 158.43 L282.67 158.03 L288.44 157.60 L294.22 157.14 L300.00 156.66 L305.78 156.14 L311.56 155.60 L317.33 155.02 L323.11 154.41 L328.89 153.75 L334.67 153.06 L340.44 152.32 L346.22 151.53 L352.00 150.70 L357.78 149.81 L363.56 148.86 L369.33 147.85 L375.11 146.77 L380.89 145.62 L386.67 144.40 L392.44 143.09 L398.22 141.70 L404.00 140.21 L409.78 138.63 L415.56 136.93 L421.33 135.12 L427.11 133.19 L432.89 131.12 L438.67 128.92 L444.44 126.56 L450.22 124.04 L456.00 121.34 L461.78 118.46 L467.56 115.38 L473.33 112.09 L479.11 108.57 L484.89 104.81 L490.67 100.79 L496.44 96.50 L502.22 91.90 L508.00 87.00 L513.78 81.76 L519.56 76.16 L525.33 70.19 L531.11 63.81 L536.89 57.01 L542.67 49.75 L548.44 42.02 L554.22 33.78" fill="none" stroke="#5bc8f5" stroke-width="3"/><path d="M40.00 164.20 L45.78 164.20 L51.56 164.21 L57.33 164.22 L63.11 164.24 L68.89 164.26 L74.67 164.28 L80.44 164.32 L86.22 164.35 L92.00 164.39 L97.78 164.44 L103.56 164.49 L109.33 164.54 L115.11 164.60 L120.89 164.66 L126.67 164.73 L132.44 164.81 L138.22 164.88 L144.00 164.97 L149.78 165.06 L155.56 165.15 L161.33 165.25 L167.11 165.35 L172.89 165.46 L178.67 165.57 L184.44 165.69 L190.22 165.81 L196.00 165.93 L201.78 166.06 L207.56 166.20 L213.33 166.34 L219.11 166.48 L224.89 166.63 L230.67 166.78 L236.44 166.94 L242.22 167.09 L248.00 167.26 L253.78 167.42 L259.56 167.59 L265.33 167.76 L271.11 167.93 L276.89 168.10 L282.67 168.27 L288.44 168.44 L294.22 168.61 L300.00 168.77 L305.78 168.94 L311.56 169.09 L317.33 169.25 L323.11 169.39 L328.89 169.52 L334.67 169.65 L340.44 169.76 L346.22 169.85 L352.00 169.92 L357.78 169.97 L363.56 170.00 L369.33 169.99 L375.11 169.95 L380.89 169.87 L386.67 169.74 L392.44 169.56 L398.22 169.31 L404.00 169.00 L409.78 168.60 L415.56 168.12 L421.33 167.53 L427.11 166.83 L432.89 165.99 L438.67 165.00 L444.44 163.84 L450.22 162.48 L456.00 160.90 L461.78 159.07 L467.56 156.96 L473.33 154.52 L479.11 151.71 L484.89 148.48 L490.67 144.78 L496.44 140.53 L502.22 135.66 L508.00 130.09 L513.78 123.71 L519.56 116.41 L525.33 108.05 L531.11 98.48 L536.89 87.52 L542.67 74.96 L548.44 60.55 L554.22 44.01" fill="none" stroke="#ff7fb2" stroke-width="3" stroke-dasharray="7 4"/><path d="M365 20V175" stroke="#7ee0a3" stroke-dasharray="4 5"/></svg></div><fieldset class="controls" disabled><legend>① Change</legend><label class="ctl" for="brN">glass n<input type="range" class="t-med" id="brN" min="1.2" max="2.4" step="0.05" value="1.5" aria-describedby="brNO"><output id="brNO" for="brN">1.50</output></label><label class="ctl" for="brA">probe angle<input type="range" class="t-b" id="brA" min="0" max="89" step="1" value="56" aria-describedby="brAO"><output id="brAO" for="brA">56°</output></label></fieldset><div class="readout" id="brRead" aria-live="polite" aria-atomic="true">θ = 56° · R_s = 14.6% · R_p = 0.00% · Brewster = 56.3°</div><ol class="notes" id="brNotes"><li><b>① Change</b>Probe n and angle.</li><li><b>② Observe</b>Pink dashed p: zero at θ_B ≈ 56° for glass.</li><li><b>③ Reason</b>Reflected/refracted rays: 90° apart. Lakes/roads glare nearly pure s; sunglasses’ vertical filter erases it. Photographers rotate theirs.</li></ol><div class="equation"><div class="formula">θ_B = arctan(n₂/n₁)</div><p class="key">θ_B Brewster angle · s: E ⊥ drawing plane (solid) · p: E ∥ plane (dashed) · R_s, R_p reflectances</p></div></div></section><section class="chapter" id="ch4"><div class="chapnum" aria-hidden="true">4</div><div class="kicker">Chapter 4 · conductors</div><h2>Metal eats waves in a skin depth</h2><p class="lead">Free electrons short-circuit E: exponential decay. Skin depth δ: <b>1/e distance</b>.</p><div class="figure"><div class="fighead"><h3>A wave hitting copper</h3></div><div class="plot"><span class="figure-marker" aria-hidden="true">②</span><canvas id="skCan" aria-label="Electric wave decays exponentially inside copper; dashed line marks one skin depth" aria-describedby="skNotes" role="img"></canvas><svg class="static" viewBox="0 0 600 200" role="img" aria-label="Electric wave decays exponentially inside copper; dashed line marks one skin depth" aria-describedby="skNotes"><rect x="225" y="10" width="360" height="180" fill="#8fa3c8" opacity=".13"/><path d="M25.0 35.0 L28.0 35.7 L31.0 37.9 L34.0 41.5 L37.0 46.4 L40.0 52.4 L43.0 59.6 L46.0 67.7 L49.0 76.4 L52.0 85.8 L55.0 95.4 L58.0 105.1 L61.0 114.8 L64.0 124.1 L67.0 132.8 L70.0 140.8 L73.0 147.9 L76.0 154.0 L79.0 158.8 L82.0 162.3 L85.0 164.3 L88.0 165.0 L91.0 164.2 L94.0 161.9 L97.0 158.3 L100.0 153.3 L103.0 147.2 L106.0 140.0 L109.0 131.9 L112.0 123.0 L115.0 113.7 L118.0 104.1 L121.0 94.3 L124.0 84.7 L127.0 75.4 L130.0 66.7 L133.0 58.7 L136.0 51.7 L139.0 45.7 L142.0 41.0 L145.0 37.6 L148.0 35.6 L151.0 35.0 L154.0 35.9 L157.0 38.2 L160.0 42.0 L163.0 47.0 L166.0 53.2 L169.0 60.5 L172.0 68.6 L175.0 77.5 L178.0 86.8 L181.0 96.5 L184.0 106.2 L187.0 115.8 L190.0 125.1 L193.0 133.8 L196.0 141.7 L199.0 148.7 L202.0 154.6 L205.0 159.2 L208.0 162.6 L211.0 164.5 L214.0 165.0 L217.0 164.0 L220.0 161.6 L223.0 157.8 L226.0 151.8 L229.0 143.4 L232.0 134.8 L235.0 126.2 L238.0 117.7 L241.0 109.7 L244.0 102.2 L247.0 95.3 L250.0 89.2 L253.0 84.0 L256.0 79.6 L259.0 76.1 L262.0 73.5 L265.0 71.8 L268.0 71.0 L271.0 70.9 L274.0 71.5 L277.0 72.7 L280.0 74.4 L283.0 76.6 L286.0 79.2 L289.0 82.0 L292.0 84.9 L295.0 88.0 L298.0 91.0 L301.0 93.9 L304.0 96.8 L307.0 99.4 L310.0 101.8 L313.0 103.9 L316.0 105.7 L319.0 107.2 L322.0 108.4 L325.0 109.3 L328.0 109.9 L331.0 110.2 L334.0 110.2 L337.0 110.0 L340.0 109.6 L343.0 108.9 L346.0 108.2 L349.0 107.3 L352.0 106.3 L355.0 105.2 L358.0 104.2 L361.0 103.1 L364.0 102.1 L367.0 101.1 L370.0 100.2 L373.0 99.3 L376.0 98.6 L379.0 98.0 L382.0 97.4 L385.0 97.0 L388.0 96.7 L391.0 96.5 L394.0 96.4 L397.0 96.4 L400.0 96.5 L403.0 96.7 L406.0 96.9 L409.0 97.2 L412.0 97.5 L415.0 97.8 L418.0 98.2 L421.0 98.6 L424.0 98.9 L427.0 99.3 L430.0 99.6 L433.0 100.0 L436.0 100.2 L439.0 100.5 L442.0 100.7 L445.0 100.9 L448.0 101.1 L451.0 101.2 L454.0 101.2 L457.0 101.3 L460.0 101.3 L463.0 101.2 L466.0 101.2 L469.0 101.1 L472.0 101.0 L475.0 100.9 L478.0 100.8 L481.0 100.6 L484.0 100.5 L487.0 100.4 L490.0 100.2 L493.0 100.1 L496.0 100.0 L499.0 99.9 L502.0 99.8 L505.0 99.7 L508.0 99.7 L511.0 99.6 L514.0 99.6 L517.0 99.6 L520.0 99.6 L523.0 99.6 L526.0 99.6 L529.0 99.6 L532.0 99.6 L535.0 99.7 L538.0 99.7 L541.0 99.7 L544.0 99.8 L547.0 99.8 L550.0 99.9 L553.0 99.9 L556.0 100.0 L559.0 100.0 L562.0 100.0 L565.0 100.1 L568.0 100.1 L571.0 100.1 L574.0 100.1" fill="none" stroke="#ffc94d" stroke-width="3"/><path d="M285 30V155" stroke="#ff7fb2" stroke-dasharray="4 5"/></svg></div><fieldset class="controls" disabled><legend>① Change</legend><label class="ctl" for="skF">frequency<input type="range" class="t-e" id="skF" min="1" max="9" step="0.1" value="6" aria-describedby="skFO"><output id="skFO" for="skF">1 MHz</output></label><button class="play" id="skPlay" type="button">⏸ pause</button></fieldset><div class="readout" id="skRead" aria-live="polite" aria-atomic="true">1 MHz → δ = 66.1 µm · after 5δ: 99.3% gone</div><ol class="notes" id="skNotes"><li><b>① Change</b>Increase frequency.</li><li><b>② Observe</b>δ shrinks; ~1.3 micrometers at Wi-Fi. Foil blocks radio.</li><li><b>③ Reason</b>High-frequency currents ride wire surfaces → hollow/silver-plated RF cables; Litz wire.</li></ol><div class="equation"><div class="formula">δ = √(2/μ₀σω) · δ ∝ 1/√f</div><p class="key">δ depth (m) · μ₀ vacuum permeability · σ conductivity · ω angular frequency · f frequency (Hz)</p></div><div class="values three"><div><b id="skT1">9.3 mm</b><span>Copper · 50 Hz (mains)</span></div><div><b id="skT2">66 µm</b><span>Copper · 1 MHz (AM)</span></div><div><b id="skT3">1.35 µm</b><span>Copper · 2.4 GHz (Wi-Fi)</span></div></div></div></section><section class="chapter" id="ch5"><div class="chapnum" aria-hidden="true">5</div><div class="kicker">Chapter 5 · plasma</div><h2>A bouncer with a frequency cutoff</h2><p class="lead">Plasma frequency f_p = free electrons’ natural sloshing rate.</p><div class="figure"><div class="fighead"><h3>Radio meets ionosphere</h3></div><div class="plot"><span class="figure-marker" aria-hidden="true">②</span><canvas id="plCan" aria-label="Below the plasma frequency: standing wave outside, fading tail inside; above: transmission" aria-describedby="plNotes" role="img"></canvas></div><fieldset class="controls" disabled><legend>① Change</legend><label class="ctl" for="plF">wave frequency<input type="range" class="t-e" id="plF" min="1" max="30" step="0.5" value="6" aria-describedby="plFO"><output id="plFO" for="plF">6 MHz</output></label><button class="play" id="plPlay" type="button">⏸ pause</button></fieldset><fieldset class="presets" disabled><legend>Plasma presets</legend><button class="preset" id="plBelow" type="button"><svg viewBox="0 0 240 100" aria-hidden="true"><rect x="115" y="5" width="120" height="90" fill="#c39bff" opacity=".15"/><path d="M10 50Q25 0 40 50T70 50T100 50Q115 5 130 35Q145 50 230 50" fill="none" stroke="#ffc94d" stroke-width="3"/><path d="M90 85H20l10 -5m-10 5l10 5" stroke="#ff7fb2"/></svg><b>f &lt; f_p: reflected</b><span>Standing wave outside; fading tail inside.</span></button><button class="preset" id="plAbove" type="button"><svg viewBox="0 0 240 100" aria-hidden="true"><rect x="115" y="5" width="120" height="90" fill="#c39bff" opacity=".15"/><path d="M10 50Q25 0 40 50T70 50T100 50Q140 -20 175 50T235 50" fill="none" stroke="#ffc94d" stroke-width="3"/><path d="M140 85H220l-10 -5m10 5l-10 5" stroke="#7ee0a3"/></svg><b>f &gt; f_p: transparent</b><span>λ stretches: n &lt; 1.</span></button></fieldset><div class="readout" id="plRead" aria-live="polite" aria-atomic="true">6 MHz vs f_p = 9 MHz → bounces</div><ol class="notes" id="plNotes"><li><b>① Change</b>Cross the cutoff.</li><li><b>② Observe</b>1930s shortwave crossed oceans; GPS at 1575 MHz passes.</li><li><b>③ Reason</b>Slower waves reflect; faster waves escape before electrons respond. Satellites/GPS need much higher f.</li></ol><div class="equation"><div class="formula">f_p ≈ 9√n_e</div><p class="key">f_p frequency (Hz) · n_e electron density (/m³)</p></div><p class="caption">Here: <b>9 MHz</b> — ionosphere at night, n_e ≈ <b>10¹² /m³</b>.</p></div><div class="bridge"><p class="big">Two parallel conductors guide the wave: a transmission line.</p><p><a href="stage08-transmission-lines.html">Stage 8: transmission lines →</a></p></div></section>
+<section class="chapter" id="recap"><div class="kicker">Reference</div><h2>Reference</h2><div class="reference"><a href="#warmup"><b>Index</b><span>n = c/v</span><small>Speed limit</small></a><a href="#top"><b>Rays</b><span>n₁ sin θ₁ = n₂ sin θ₂</span><small>Critical angle traps light</small></a><a href="#ch1"><b>1 · Boundary</b><span>R = ((n₁−n₂)/(n₁+n₂))²</span><small>Mismatch splits waves</small></a><a href="#ch2"><b>2 · Bending</b><span>Same f; shorter λ</span><small>Connected fronts kink</small></a><a href="#ch3"><b>3 · Brewster</b><span>p-reflection = 0</span><small>Glare loses p</small></a><a href="#ch4"><b>4 · Conductors</b><span>δ ∝ 1/√f</span><small>µm at GHz</small></a><a href="#ch5"><b>5 · Plasma</b><span>f &lt; f_p</span><small>Reflect below; pass above</small></a></div><h3 style="margin-top:26px">Roadmap check <span style="font-weight:400">(ChatGPT stage 7 topics)</span></h3><h4>Covered</h4><div class="chips"><a href="#warmup">Vacuum</a><a href="#top">Dielectrics</a><a href="#ch4">Conductors</a><a href="#ch5">Plasma</a><a href="#ch1">Reflection</a><a href="#ch2">Refraction</a><a href="#top">Snell's law</a><a href="#hero">Total internal reflection</a><a href="#ch3">Brewster angle</a></div><h4>Further study</h4><div class="chips"><a href="#ch3">Oblique-incidence Fresnel algebra</a><a href="#ch4">Complex refractive index in absorbing media</a><a href="#ch5">Dispersion relations</a></div><div class="footer"><span class="pill"><a href="index.html">EM wave hub</a></span><span class="pill"><a href="stage06-em-waves.html">← stage 6</a> · <a href="stage08-transmission-lines.html">stage 8 →</a></span><span class="pill">self-contained · works offline</span><p>EM wave path · stage 7 · built 2026-07-11 · skin depths and Fresnel curves computed live.</p></div></section></main>
 <script>
 'use strict';
 (function(){
@@ -325,6 +128,7 @@ const COL = {e:'#ffc94d', b:'#5bc8f5', plus:'#ffa06e', minus:'#8fa3c8', flow:'#7
   med:'#c39bff', force:'#ff7fb2', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
   text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
 const $ = id => document.getElementById(id);
+function setReadout(id, html){ const el = $(id); if(el.innerHTML !== html) el.innerHTML = html; }
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const figs = [];
 function fig(id, aspect, drawFn){
@@ -372,8 +176,8 @@ function loop(ts){
 requestAnimationFrame(loop);
 function mkAnim(o, btnId){
   const a = {o, playing: !reduced, t: reduced ? 2.0 : 0};
-  const b = $(btnId);
-  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  const b = $(btnId); a.button = b;
+  const upd = () => { b.textContent = a.playing ? '⏸ pause' : '▶ play'; b.setAttribute('aria-pressed', String(a.playing)); };
   b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
   upd(); anims.push(a); return a;
 }
@@ -422,12 +226,12 @@ const heroFig = fig('heroCan', 0.52, function(o){
     arrow(ctx, bx, by, tx, ty, COL.flow, 2.6);
     ctx.globalAlpha = 1;
     text(ctx, 'transmitted', tx - 8, ty - 12, COL.flow, 12, 'right', true);
-    $('hRead').innerHTML = 'n₁sinθ₁ = ' + fmt(n1, 2) + '×' + fmt(Math.sin(th1), 3) + ' = ' + fmt(n1 * Math.sin(th1), 3) +
-      ' → θ₂ = <b>' + fmt(th2 * 180 / Math.PI, 1) + '°</b> · reflected power ≈ <b>' + fmt(R * 100, 1) + '%</b>';
+    setReadout('hRead', 'n₁sinθ₁ = ' + fmt(n1, 2) + '×' + fmt(Math.sin(th1), 3) + ' = ' + fmt(n1 * Math.sin(th1), 3) +
+      ' → θ₂ = <b>' + fmt(th2 * 180 / Math.PI, 1) + '°</b> · reflected power ≈ <b>' + fmt(R * 100, 1) + '%</b>');
   } else {
     const thc = Math.asin(n2 / n1) * 180 / Math.PI;
-    $('hRead').innerHTML = 'sinθ₂ would be ' + fmt(s, 2) + ' &gt; 1 → <b>no transmitted ray</b>. ' +
-      'θ₁ &gt; critical angle θ_c = asin(n₂/n₁) = <b>' + fmt(thc, 1) + '°</b> — total internal reflection, 100% back';
+    setReadout('hRead', 'sinθ₂ would be ' + fmt(s, 2) + ' &gt; 1 → <b>no transmitted ray</b>. ' +
+      'θ₁ &gt; critical angle θ_c = asin(n₂/n₁) = <b>' + fmt(thc, 1) + '°</b> — total internal reflection, 100% back');
     text(ctx, 'TOTAL INTERNAL REFLECTION', bx, by + 30, COL.force, 13, 'center', true);
   }
 });
@@ -461,8 +265,8 @@ $('raceReset').addEventListener('click', () => { raceAnim.t = 0; raceFig.draw();
 function rDraw(){
   const n2 = +$('rN').value;
   const r = (1 - n2) / (1 + n2), R = r * r;
-  $('rRead').innerHTML = 'air (n₁=1) → n₂ = <b>' + fmt(n2, 2) + '</b>: r = <b>' + fmt(r, 3) +
-    '</b> → reflected power R = <b>' + fmt(R * 100, 1) + '%</b> · transmitted <b>' + fmt((1 - R) * 100, 1) + '%</b>';
+  setReadout('rRead', 'air (n₁=1) → n₂ = <b>' + fmt(n2, 2) + '</b>: r = <b>' + fmt(r, 3) +
+    '</b> → reflected power R = <b>' + fmt(R * 100, 1) + '%</b> · transmitted <b>' + fmt((1 - R) * 100, 1) + '%</b>');
 }
 $('rN').addEventListener('input', () => { $('rNO').value = fmt(+$('rN').value, 2); rDraw(); });
 rDraw();
@@ -525,7 +329,7 @@ const brFig = fig('brCan', 0.5, function(o){
   for(const v of [0.25, 0.5, 0.75, 1]){ lineAt(ctx, pl, Y(v), o.w - pr, Y(v), COL.grid, 1); text(ctx, Math.round(v * 100) + '%', pl - 6, Y(v), COL.dim, 10.5, 'right'); }
   for(const a of [0, 30, 60, 90]){ text(ctx, a + '°', X(a), o.h - pb + 12, COL.dim, 10.5, 'center'); }
   function curve(idx, col){
-    ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath();
+    ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.setLineDash(idx === 1 ? [7, 4] : []); ctx.beginPath();
     for(let a = 0; a <= 89.5; a += 0.5){
       const R = fresnelR(1, n2, a * Math.PI / 180)[idx];
       const x = X(a), y = Y(R);
@@ -533,7 +337,7 @@ const brFig = fig('brCan', 0.5, function(o){
     }
     ctx.stroke();
   }
-  curve(0, COL.b); curve(1, COL.force);
+  curve(0, COL.b); curve(1, COL.force); ctx.setLineDash([]);
   const thB = Math.atan(n2) * 180 / Math.PI;
   lineAt(ctx, X(thB), Y(0), X(thB), Y(1), 'rgba(126,224,163,.5)', 1.2, [4, 4]);
   text(ctx, 'Brewster ' + fmt(thB, 1) + '°', X(thB), pt + 8, COL.flow, 11.5, 'center', true);
@@ -543,8 +347,8 @@ const brFig = fig('brCan', 0.5, function(o){
   const [Rs, Rp] = fresnelR(1, n2, probe);
   dot(ctx, X(+$('brA').value), Y(Rs), 4.5, COL.b);
   dot(ctx, X(+$('brA').value), Y(Rp), 4.5, COL.force);
-  $('brRead').innerHTML = 'at θ = <b>' + $('brA').value + '°</b>: R_s = <b>' + fmt(Rs * 100, 1) +
-    '%</b>, R_p = <b>' + fmt(Rp * 100, 2) + '%</b> · Brewster for n = ' + fmt(n2, 2) + ': <b>' + fmt(thB, 1) + '°</b>';
+  setReadout('brRead', 'at θ = <b>' + $('brA').value + '°</b>: R_s = <b>' + fmt(Rs * 100, 1) +
+    '%</b>, R_p = <b>' + fmt(Rp * 100, 2) + '%</b> · Brewster for n = ' + fmt(n2, 2) + ': <b>' + fmt(thB, 1) + '°</b>');
 });
 $('brN').addEventListener('input', () => { $('brNO').value = fmt(+$('brN').value, 2); brFig.draw(); });
 $('brA').addEventListener('input', () => { $('brAO').value = $('brA').value + '°'; brFig.draw(); });
@@ -592,8 +396,8 @@ const skFig = fig('skCan', 0.42, function(o){
   const lbl = f >= 1e9 ? fmt(f / 1e9, 1) + ' GHz' : f >= 1e6 ? fmt(f / 1e6, 1) + ' MHz' : f >= 1e3 ? fmt(f / 1e3, 0) + ' kHz' : fmt(f, 0) + ' Hz';
   $('skFO').value = lbl;
   const dl = del >= 1e-3 ? fmt(del * 1000, 2) + ' mm' : fmt(del * 1e6, 1) + ' µm';
-  $('skRead').innerHTML = 'f = <b>' + lbl + '</b> → skin depth in copper δ = √(2/μ₀σω) = <b>' + dl +
-    '</b> · after 5δ the wave is 99.3% gone';
+  setReadout('skRead', 'f = <b>' + lbl + '</b> → skin depth in copper δ = √(2/μ₀σω) = <b>' + dl +
+    '</b> · after 5δ the wave is 99.3% gone');
 });
 const skAnim = mkAnim(skFig, 'skPlay');
 $('skF').addEventListener('input', () => skFig.draw());
@@ -632,14 +436,28 @@ const plFig = fig('plCan', 0.42, function(o){
     ctx.stroke();
     text(ctx, 'PASSES — plasma is transparent above f_p (λ even stretches: n < 1)', o.w / 2, o.h - 16, COL.flow, 11.5, 'center', true);
   }
-  $('plRead').innerHTML = 'f = <b>' + fmt(f, 1) + ' MHz</b> vs f_p = <b>9 MHz</b> → ' +
+  setReadout('plRead', 'f = <b>' + fmt(f, 1) + ' MHz</b> vs f_p = <b>9 MHz</b> → ' +
     (f < fp ? '<b>bounces</b> (this is how shortwave radio crosses oceans)' :
-      '<b>passes through</b> (GPS at 1575 MHz doesn’t even notice)');
+      '<b>passes through</b> (GPS at 1575 MHz doesn’t even notice)'));
 });
 const plAnim = mkAnim(plFig, 'plPlay');
 $('plF').addEventListener('input', () => { $('plFO').value = fmt(+$('plF').value, 1) + ' MHz'; plFig.draw(); });
 
+function setValue(id, value){ $(id).value = value; $(id).dispatchEvent(new Event('input')); }
+function setTir(angle){
+  document.querySelector('input[name=hDir][value=out]').checked = true;
+  setValue('hN', 1.5); setValue('hTh', angle);
+}
+$('tirBelow').addEventListener('click', () => setTir(30));
+$('tirAbove').addEventListener('click', () => setTir(60));
+$('plBelow').addEventListener('click', () => setValue('plF', 6));
+$('plAbove').addEventListener('click', () => setValue('plF', 18));
+window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => {
+  if(e.matches) for(const a of anims) if(a.playing) a.button.click();
+});
+for(const o of figs) o.c.parentElement.classList.add('live');
 sizeAll();
+for(const el of document.querySelectorAll('fieldset[disabled]')) el.disabled = false;
 })();
 </script>
 </body>

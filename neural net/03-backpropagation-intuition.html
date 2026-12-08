@@ -1,8 +1,9 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Page 3 · Backpropagation, intuitively — the network's wish lists</title>
 <style>
   :root{
@@ -102,239 +103,239 @@
   .legend span::before{content:"●"; margin-right:6px}
   .lg-a::before{color:var(--act)} .lg-w::before{color:var(--wt)}
   .lg-g::before{color:var(--grad)} .lg-c::before{color:var(--cost)}
+
+  /* Series ribbon and teaching components copied from the page 07 pilot. */
+  .series-ribbon{position:static; background:var(--panel2); backdrop-filter:none;
+    border:1px solid var(--line); border-radius:12px; padding:10px; margin-top:18px}
+  .series-ribbon ol{list-style:none; display:flex; flex-wrap:wrap; gap:5px}
+  .series-ribbon a{display:inline-flex; align-items:center; justify-content:center;
+    min-width:44px; min-height:44px; padding:6px 10px; white-space:normal}
+  .series-ribbon [aria-current=page]{color:var(--act); border-color:var(--act); font-weight:600}
+  .series-ribbon .route-context{display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:5px;
+    border-top:1px solid var(--line); padding-top:5px}
+  .series-ribbon .route-context a{justify-content:flex-start; color:var(--dim); font-size:12.5px}
+  body{overflow-x:visible}
+  a{color:var(--act); text-underline-offset:3px}
+  a:focus-visible,button:focus-visible,input:focus-visible,canvas:focus-visible{
+    outline:3px solid var(--act); outline-offset:3px}
+  nav .wrap{flex-wrap:wrap; white-space:normal; overflow:visible}
+  nav a{min-height:44px; display:inline-flex; align-items:center}
+  section,[id]{scroll-margin-top:120px}
+  .figure{min-width:0}
+  .figure-body{display:grid; grid-template-columns:minmax(0,1fr) 255px; gap:18px; align-items:start}
+  .figure-body > *,.duo > *{min-width:0}
+  .callouts{list-style:none; display:grid; gap:12px; font-size:13.5px; color:var(--dim)}
+  .callouts li{border-left:2px solid var(--line); padding:2px 0 2px 12px}
+  .callouts b{color:var(--text)}
+  .stepno{color:var(--act); font-size:19px; margin-right:4px}
+  .callouts a,.fnote a,.lead a{display:inline-flex; align-items:center; min-width:44px; min-height:44px}
+  .controls{gap:8px 16px; padding:8px; align-items:center}
+  .ctl{flex-wrap:wrap; min-width:0; max-width:100%; gap:4px 9px}
+  .ctl label{display:inline-flex; align-items:center; min-height:44px; gap:5px}
+  input[type=range]{height:44px; max-width:100%}
+  input[type=radio],input[type=checkbox]{width:20px; height:20px; margin:12px 0}
+  button.play{min-height:44px}
+  .hint{font-size:12px; color:var(--dim); flex-basis:100%}
+  .credit{color:var(--dim)}
+  .mini{display:grid; gap:8px; margin-top:12px; font-size:13px; color:var(--dim)}
+  .mini .node{border:1px solid var(--line); border-radius:8px; padding:8px; color:var(--text)}
+  .mini .arrow{color:var(--act); text-align:center; line-height:1}
+  .readout{overflow-wrap:anywhere; font-size:12.5px}
+  .tablewrap{overflow:visible}
+  table{table-layout:fixed}
+  th,td{padding:7px 3px; overflow-wrap:anywhere}
+  table caption{text-align:left; font-size:12px; color:var(--dim); padding:8px 0}
+  .decoder dl{display:grid; grid-template-columns:1fr 1fr; gap:12px 20px; margin-top:12px}
+  .decoder dl > div{border-left:2px solid var(--line); padding-left:10px; min-width:0}
+  .decoder dt{font-size:14px; font-weight:600}
+  .decoder dt a{display:inline-flex; align-items:center; min-width:44px; min-height:44px}
+  .decoder dd{font-size:13px; color:var(--dim)}
+  .mechanism{list-style:none; display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-top:14px}
+  .mechanism a{display:block; min-height:44px; height:100%; padding:12px 10px; background:var(--panel2);
+    border:1px solid var(--line); border-radius:9px; text-decoration:none; font-size:13px}
+  .mechanism b{display:block; color:var(--act); margin-bottom:4px}
+  .mechanism span{color:var(--dim)}
+  .boundaries{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:12px}
+  .boundaries > div{padding:12px; border-top:2px solid var(--line); background:var(--panel2)}
+  .boundaries h4{font-size:13px; color:var(--act); margin-bottom:8px}
+  .boundaries p{font-size:13px; color:var(--dim)}
+  .boundaries a,.footer a,.bridge a{display:inline-flex; min-width:44px; min-height:44px; align-items:center}
+  .count-table td:first-child{color:var(--wt)}
+  @media(max-width:900px){.figure-body{grid-template-columns:minmax(0,1fr) 220px}}
+  @media(max-width:740px){
+    body > nav{position:static}
+    section,[id]{scroll-margin-top:15px}
+    .figure-body,.decoder dl,.boundaries,.mechanism{grid-template-columns:1fr}
+    .callouts{margin-top:3px}
+    .mechanism a{display:flex; flex-wrap:wrap; gap:4px 10px}
+  }
+  @media(max-width:400px){
+    main{padding-left:10px; padding-right:10px}
+    .figure{padding:7px}
+    .hero-head{padding-top:30px}
+    nav .wrap{padding:8px; gap:2px}
+    nav a{padding:5px 8px}
+    .decoder{padding:12px}
+  }
+
+  .mechanism{grid-template-columns:repeat(5,1fr)}
+  .figure-body .duo{grid-template-columns:1fr}
+  @media(max-width:740px){.mechanism{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-
 <nav aria-label="Chapters"><div class="wrap">
-  <a href="index.html"><b>Neural nets</b>&nbsp;hub</a>
-  <a href="02-gradient-descent.html">←&nbsp;Page&nbsp;2</a>
-  <a href="#why">Why care</a>
-  <a href="#warmup">Warm-up</a>
-  <a href="#ch1"><b>1</b>&nbsp;Wishes</a>
-  <a href="#ch2"><b>2</b>&nbsp;Three routes</a>
-  <a href="#ch3"><b>3</b>&nbsp;Backward</a>
-  <a href="#ch4"><b>4</b>&nbsp;Average</a>
-  <a href="#ch5"><b>5</b>&nbsp;Mini-batch</a>
-  <a href="#recap">Recap</a>
-  <a href="04-backpropagation-calculus.html">Page&nbsp;4&nbsp;→</a>
+<a href="index.html"><b>Neural nets</b> hub</a>
+<a href="02-gradient-descent.html">← Page 2</a>
+<a href="#why">Why care</a>
+<a href="#warmup">Warm-up</a>
+<a href="#ch1"><b>1</b> Wishes</a>
+<a href="#ch2"><b>2</b> Three routes</a>
+<a href="#ch3"><b>3</b> Backward</a>
+<a href="#ch4"><b>4</b> Average</a>
+<a href="#ch5"><b>5</b> Mini-batch</a>
+<a href="#recap">Recap</a>
+<a href="04-backpropagation-calculus.html">Page 4 →</a>
 </div></nav>
-
-<main>
-
+<main><noscript><p class="caption">JavaScript is off: fixed examples and explanations remain; controls need JavaScript.</p></noscript>
 <header class="hero-head" id="top">
-  <div class="kicker">Neural nets path · page 3 of 10 · 3Blue1Brown ch. 3</div>
-  <h1>Backpropagation:<br>the network's wish lists</h1>
-  <p class="sub">Page 2 said learning = walk downhill on the cost surface. But who computes the
-  13,002-number gradient? <b>Backprop</b>: show the network one example, let every neuron say what it
-  <b>wishes</b> had happened, pass the wishes backward, average over all examples. That's the whole trick.</p>
-  <div class="legend" aria-hidden="true">
-    <span class="lg-a">activations (data flowing forward)</span><span class="lg-w">weights &amp; biases (knobs)</span>
-    <span class="lg-g">wishes / gradient (learning signal)</span><span class="lg-c">cost (how wrong)</span>
-  </div>
-</header>
-
-<div class="figure">
-  <div class="fighead"><h3>The whole page in one loop</h3>
-    <span class="credit">forward: data · backward: wishes</span></div>
-  <canvas id="heroCan" aria-label="A small four-layer network: blue activations flow forward, the output is scored against the target, then green wish arrows sweep backward layer by layer" role="img"></canvas>
-  <div class="controls">
-    <button class="play" id="heroPlay" type="button">⏸ pause</button>
-  </div>
-  <div class="readout" id="heroRead"></div>
-  <p class="caption"><b class="c-a">Blue</b> flows forward: pixels → activations → a guess.
-  <b class="c-c">Pink</b> scores the guess against the truth. Then <b class="c-g">green</b> flows
-  backward: every neuron gets an arrow saying "the cost would drop if you'd been brighter ↑ (or dimmer ↓)".
-  Those arrows, turned into knob-nudges, ARE the gradient page 2 rolled downhill on.</p>
+<div class="kicker">Neural nets path · page 3 of 10 · 3Blue1Brown ch. 3</div>
+<h1>Backpropagation:<br/>the network's wish lists</h1>
+<p class="sub">Backprop fills the 13,002-number gradient: wishes travel backward, then average over examples.</p><nav aria-label="Neural nets series" class="series-ribbon">
+<ol>
+<li><a href="index.html">0 · Index</a></li>
+<li><a href="01-what-is-a-neural-network.html">1 · Neurons</a></li>
+<li><a href="02-gradient-descent.html">2 · Descent</a></li>
+<li><a aria-current="page" href="03-backpropagation-intuition.html">3 · Backprop</a></li>
+<li><a href="04-backpropagation-calculus.html">4 · Calculus</a></li>
+<li><a href="05-llms-explained.html">5 · LLMs</a></li>
+<li><a href="06-transformers.html">6 · Transformers</a></li>
+<li><a href="07-attention.html">7 · Attention</a></li>
+<li><a href="08-how-llms-store-facts.html">8 · Facts</a></li>
+<li><a href="09-cross-entropy.html">9 · Cross-entropy</a></li>
+<li><a href="10-diffusion-image-generation.html">10 · Diffusion</a></li>
+</ol>
+<div class="route-context"><a href="02-gradient-descent.html">you bring: downhill learning</a><a href="04-backpropagation-calculus.html">next: exact chain rule</a></div>
+</nav>
+<div aria-label="Shared color key" class="legend">
+<span class="lg-a">activations (data flowing forward)</span><span class="lg-w">weights &amp; biases (knobs)</span>
+<span class="lg-g">wishes / gradient (learning signal)</span><span class="lg-c">cost (how wrong)</span>
 </div>
-
+</header>
+<div aria-labelledby="heroCanTitle" class="figure" role="group"><div class="fighead"><h3 id="heroCanTitle">Forward → backward</h3>
+<span class="credit">Data → wishes</span></div><div class="figure-body"><div>
+<canvas aria-describedby="heroCanNotes" aria-label="A small four-layer network: blue activations flow forward, the output is scored against the target, then green wish arrows sweep backward layer by layer" id="heroCan" role="img"></canvas>
+<div class="controls">
+<button class="play" id="heroPlay" type="button">⏸ pause</button>
+</div>
+<div class="readout" id="heroRead">Fixed run: C = <b>0.918</b>; output 2 wishes <b>+0.55</b> (brighten).</div>
+</div><ol class="callouts" id="heroCanNotes"><li><span class="stepno">①</span><b>Blue → guess.</b> Pixels become activations; 8 of 784 pixels shown.</li><li><span class="stepno">②</span><b>Pink → score.</b> Compare the guess against truth.</li><li><span class="stepno">③</span><b>Green ← wishes.</b> Brighter ↑ or dimmer ↓ would lower cost; knob-nudges form page 2’s downhill gradient.</li></ol></div></div>
 <section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Four things that are secretly this page</h2>
-  <div class="cards">
-    <div class="card"><div class="big">💬</div><h3>Every chatbot ever trained</h3>
-      <p>GPT-scale models learn by exactly this wish-bookkeeping — just with billions of knobs instead of 13,002. Nothing smarter happens during training.</p></div>
-    <div class="card"><div class="big">📱</div><h3>Face unlock &amp; photo search</h3>
-      <p>The net that spots your face was never programmed — it was nudged, one averaged wish list at a time, over millions of photos.</p></div>
-    <div class="card"><div class="big">⌨️</div><h3>Autocorrect that adapts</h3>
-      <p>Your keyboard's next-word guesser keeps taking tiny backprop steps on the phrases you actually type.</p></div>
-    <div class="card"><div class="big">⚡</div><h3>Why training needs GPUs</h3>
-      <p>One wish list per example, per step, for millions of examples — trillions of tiny nudge computations. Chapter 5 is why it's still affordable.</p></div>
-  </div>
+<div class="kicker">Why this is everywhere</div>
+<h2>Four things that are secretly this page</h2>
+<div class="cards"><div class="card"><h3>💬 Every chatbot trained</h3><div class="mini"><div class="node">13,002 knobs → billions</div><div class="arrow">↓ same wish-bookkeeping</div><div class="node">GPT-scale learning</div><span>Nothing smarter happens during training.</span></div></div><div class="card"><h3>📱 Face unlock &amp; photo search</h3><div class="mini"><div class="node">Millions of photos</div><div class="arrow">↓ averaged wish lists</div><div class="node">Face spotter: nudged, never programmed</div></div></div><div class="card"><h3>⌨️ Adaptive autocorrect</h3><div class="mini"><div class="node">Phrases you actually type</div><div class="arrow">↓ tiny backprop steps</div><div class="node">Keyboard’s next-word guesser</div></div></div><div class="card"><h3>⚡ Why training needs GPUs</h3><div class="mini"><div class="node">Millions of examples × every step</div><div class="arrow">↓ one wish list each</div><div class="node">Trillions of nudge computations</div><span>Chapter 5: why affordable.</span></div></div></div>
 </section>
-
 <section id="warmup">
-  <div class="kicker"><span class="swatch" style="background:var(--grad)"></span>Warm-up · one step below (recap of page 2)</div>
-  <h2>The gradient is a to-do list for knobs</h2>
-  <p class="lead">One entry per knob: <b>"how much does the cost care about you?"</b> Big entry = touchy
-  knob, nudge it a lot; tiny entry = barely matters. Downhill = nudge every knob <b>against</b> its entry.
-  This page is about where those numbers come from.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Six knobs of the 13,002</h3><span class="credit">sensitivity number → nudge arrow</span></div>
-    <canvas id="preCan" aria-label="Six weight knobs, each with its cost-sensitivity number and a green arrow showing which way and how far to nudge it" role="img"></canvas>
-    <p class="caption">Same list twice: as <b>numbers</b> (∂C/∂w, how the cost reacts) and as
-    <b class="c-g">arrows</b> (the nudge: opposite sign, proportional size). Backprop's only job is
-    filling in this list — for all 13,002 knobs, cheaply.</p>
-  </div>
+<div class="kicker"><span class="swatch" style="background:var(--grad)"></span>Warm-up · page 2’s gradient</div>
+<h2>The gradient is a to-do list for knobs</h2>
+<p class="lead">One sensitivity per knob: <b>how much does cost care?</b></p>
+<div aria-labelledby="preCanTitle" class="figure" role="group"><div class="fighead"><h3 id="preCanTitle">Six knobs of the 13,002</h3><span class="credit">sensitivity number → nudge arrow</span></div><div class="figure-body"><div>
+<canvas aria-describedby="preCanNotes" aria-label="Six weight knobs, each with its cost-sensitivity number and a green arrow showing which way and how far to nudge it" id="preCan" role="img"></canvas>
+<table><caption>Fixed six-knob example</caption><thead><tr><th scope="col">Knob</th><th scope="col">∂C/∂w</th><th scope="col">Nudge</th></tr></thead><tbody><tr><th scope="row">w1</th><td>+1.80</td><td>−1.80</td></tr><tr><th scope="row">w2</th><td>−0.60</td><td>+0.60</td></tr><tr><th scope="row">w3</th><td>+0.10</td><td>−0.10</td></tr><tr><th scope="row">w4</th><td>−1.40</td><td>+1.40</td></tr><tr><th scope="row">w5</th><td>+0.30</td><td>−0.30</td></tr><tr><th scope="row">w6</th><td>−0.05</td><td>+0.05</td></tr></tbody></table></div><ol class="callouts" id="preCanNotes"><li><span class="stepno">①</span><b>∂C/∂w: sensitivity numbers.</b> Big entry = touchy knob; tiny entry = barely matters.</li><li><span class="stepno">②</span><b>Downhill nudges:</b> opposite sign, proportional size. Same list as arrows.</li><li><span class="stepno">③</span><b>Backprop fills the list cheaply</b> for all 13,002 knobs; descent uses it.</li></ol></div></div>
 </section>
-
 <section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--cost)"></span>Chapter 1 · one example, one wish list</div>
-  <h2>A "2" image wants 2 up — and everything else down</h2>
-  <p class="lead">Show the untrained net one image of a 2. The output layer is a mess. The training label
-  says exactly what it <b>wishes</b>: output-2 → 1, all others → 0. And wish strength is
-  <b>proportional to how wrong</b> each output is — the worst offenders get the loudest wishes.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Drag the bars — the wishes react</h3><span class="credit">wish = target − activation, live</span></div>
-    <canvas id="w1Can" aria-label="Ten output bars for digits zero to nine with green wish arrows pointing each bar toward its target value; arrow length grows with the error" role="img" style="touch-action:none; cursor:ns-resize"></canvas>
-    <div class="controls">
-      <span class="ctl">the image actually shows <input type="range" class="t-c" id="w1Digit" min="0" max="9" step="1" value="2"><output id="w1DigitO">2</output></span>
-      <button class="play" id="w1New" type="button">🎲 new untrained guess</button>
-    </div>
-    <div class="readout" id="w1Read"></div>
-    <p class="caption">Drag any bar (or reroll) and watch: an output that's nearly right gets a whisper of
-    a wish; an output that's badly wrong gets a shout. Change the label slider — <b>same bars, totally
-    different wish list</b>. The wishes belong to the (image, label) pair, not to the network alone.</p>
-  </div>
+<div aria-hidden="true" class="chapnum">1</div>
+<div class="kicker"><span class="swatch" style="background:var(--cost)"></span>Chapter 1 · wishes</div>
+<h2>One example, one wish list</h2>
+<p class="lead">One “2” image: <b>output-2 → 1; all others → 0.</b></p>
+<div aria-labelledby="w1CanTitle" class="figure" role="group"><div class="fighead"><h3 id="w1CanTitle">Drag bars, change wishes</h3><span class="credit">wish = target − activation</span></div><div class="figure-body"><div>
+<canvas aria-describedby="w1CanNotes w1Hint w1KeyRead" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home End" aria-label="Ten output bars for digits zero to nine with green wish arrows pointing each bar toward its target value; arrow length grows with the error" id="w1Can" role="img" style="touch-action:none; cursor:ns-resize" tabindex="0"></canvas>
+<div class="controls">
+<label class="ctl" for="w1Digit">the image actually shows <input class="t-c" id="w1Digit" max="9" min="0" step="1" type="range" value="2"/><output id="w1DigitO">2</output></label>
+<button class="play" id="w1New" type="button">🎲 new untrained guess</button>
+<span class="hint" id="w1Hint">Drag bars or reroll. Keyboard: ←/→ selects an output; ↑/↓ changes its activation.</span></div>
+<div aria-atomic="true" aria-live="polite" class="readout" id="w1Read" role="status">Initial label 2: output-2 wish <b>+0.38</b>; loudest wish: output 3, <b>−0.81</b>.</div><div aria-atomic="true" aria-live="polite" class="readout" id="w1KeyRead" role="status">Selected output 0: activation 0.28.</div>
+</div><ol class="callouts" id="w1CanNotes"><li><span class="stepno">①</span><b>wish = target − activation.</b> The untrained output is a mess; wishes belong to the (image, label) pair.</li><li><span class="stepno">②</span><b>Loudness ∝ wrongness.</b> Nearly right: whisper; worst offenders: shout.</li><li><span class="stepno">③</span><b>Change the label:</b> same bars, totally different wish list.</li></ol></div></div>
 </section>
-
 <section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--wt)"></span>Chapter 2 · granting a wish</div>
-  <h2>Three ways to brighten one neuron</h2>
-  <p class="lead">Say output-2 wishes to be brighter. Its value is σ(w·a + b), so there are exactly three
-  routes: <b>raise the bias</b>, <b>raise the weights</b> — most effective on connections from
-  <b class="c-a">bright</b> inputs — or <b>brighten the previous neurons</b> — most effective where the
-  <b class="c-w">weight</b> is big (and dim them where it's negative!).</p>
-  <div class="figure">
-    <div class="fighead"><h3>Pull each route separately</h3><span class="credit">z = w·a + b, recomputed live</span></div>
-    <canvas id="r3Can" aria-label="Three input neurons connected to one target neuron; sliders apply a bias nudge, weight nudges proportional to each input activation, and activation nudges proportional to each weight" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">route 1 · bias +ε <input type="range" class="t-w" id="r3B" min="0" max="0.6" step="0.02" value="0"><output id="r3BO">0.00</output></span>
-      <span class="ctl">route 2 · weights +ε·aᵢ <input type="range" class="t-w" id="r3W" min="0" max="0.6" step="0.02" value="0"><output id="r3WO">0.00</output></span>
-      <span class="ctl">route 3 · activations +ε·wᵢ <input type="range" class="t-a" id="r3A" min="0" max="0.6" step="0.02" value="0"><output id="r3AO">0.00</output></span>
-    </div>
-    <div class="readout" id="r3Read"></div>
-    <p class="caption">Route 2 is <b>"neurons that fire together, wire together"</b>: the weight from the
-    brightest input gets the biggest nudge, because that's where a weight change buys the most.
-    Route 3 is the strange one — the neuron can't reach back and edit other neurons, <b>but the wish
-    still gets written down</b>. That wish is what chapter 3 passes backward. (Note a₂'s weight is
-    negative: route 3 wishes it <b>dimmer</b>.)</p>
-  </div>
+<div aria-hidden="true" class="chapnum">2</div>
+<div class="kicker"><span class="swatch" style="background:var(--wt)"></span>Chapter 2 · granting a wish</div>
+<h2>Three ways to brighten one neuron</h2>
+<p class="lead">Output-2 wants brighter: <b>σ(w·a + b)</b> offers three routes.</p>
+<div aria-labelledby="r3CanTitle" class="figure" role="group"><div class="fighead"><h3 id="r3CanTitle">Three routes</h3><span class="credit">z = w·a + b, live</span></div><div class="figure-body"><div>
+<canvas aria-describedby="r3CanNotes" aria-label="Three input neurons connected to one target neuron; sliders apply a bias nudge, weight nudges proportional to each input activation, and activation nudges proportional to each weight" id="r3Can" role="img"></canvas>
+<div class="controls">
+<label class="ctl" for="r3B">route 1 · bias +ε <input class="t-w" id="r3B" max="0.6" min="0" step="0.02" type="range" value="0"/><output id="r3BO">0.00</output></label>
+<label class="ctl" for="r3W">route 2 · weights +ε·aᵢ <input class="t-w" id="r3W" max="0.6" min="0" step="0.02" type="range" value="0"/><output id="r3WO">0.00</output></label>
+<label class="ctl" for="r3A">route 3 · activations +ε·wᵢ <input class="t-a" id="r3A" max="0.6" min="0" step="0.02" type="range" value="0"/><output id="r3AO">0.00</output></label>
+</div>
+<div aria-atomic="true" aria-live="polite" class="readout" id="r3Read" role="status">Fixed start: a = (0.90, 0.50, 0.05), w = (+1.00, −0.50, +2.00), b = −0.30 → z = 0.450 → σ(z) = <b>0.611</b>.</div>
+</div><ol class="callouts" id="r3CanNotes"><li><span class="stepno">①</span><b>Bias:</b> raise b.</li><li><span class="stepno">②</span><b>Weights:</b> raise most on bright inputs (∝ aᵢ). “Fire together, wire together”: most change per weight nudge.</li><li><span class="stepno">③</span><b>Previous activations:</b> nudge ∝ wᵢ. Big positive weight → brighter; a₂'s negative weight → dimmer. A neuron cannot edit earlier neurons: write the wish down and pass it backward.</li></ol></div></div>
 </section>
-
 <section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--grad)"></span>Chapter 3 · the backward wave</div>
-  <h2>Every output votes; each layer sums its votes; repeat</h2>
-  <p class="lead">Output-2 wants some layer-2 neurons brighter; output-7 wants some of the <b>same</b>
-  neurons dimmer. No neuron gets its way alone — <b>add up all the votes</b> and layer 2 has its own
-  wish list. Now recurse: layer 2's wishes vote on layer 1. That backward recursion is the "back" in backprop.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Watch the wishes travel — then interrogate a neuron</h3><span class="credit">votes summed live from the real weights</span></div>
-    <canvas id="bwCan" aria-label="A four-layer network where green wish arrows appear at the output and sweep backward layer by layer; selecting a hidden neuron highlights the individual votes it receives from the layer after it" role="img"></canvas>
-    <div class="controls">
-      <button class="play" id="bwReplay" type="button">↺ replay the wave</button>
-      <button class="play" id="bwStep" type="button">⏭ step</button>
-      <span class="ctl">inspect a layer-2 neuron <input type="range" id="bwSel" min="0" max="6" step="1" value="0"><output id="bwSelO">off</output></span>
-    </div>
-    <div class="readout" id="bwRead"></div>
-    <p class="caption">Slide "inspect" to any layer-2 neuron: solid <b class="c-g">green</b> edges are
-    outputs voting "brighten", dashed ones vote "dim" — the net wish is just their sum. The pixel layer
-    gets wishes too, but you can't repaint the training image; its wishes only mattered as bookkeeping
-    on the way to the <b class="c-w">weight</b> nudges.</p>
-  </div>
+<div aria-hidden="true" class="chapnum">3</div>
+<div class="kicker"><span class="swatch" style="background:var(--grad)"></span>Chapter 3 · backward wave</div>
+<h2>Sum votes, then repeat</h2>
+<p class="lead"><b>Every output votes → each layer sums → repeat backward.</b></p>
+<div aria-labelledby="bwCanTitle" class="figure" role="group"><div class="fighead"><h3 id="bwCanTitle">Inspect the backward wave</h3><span class="credit">Summed real-weight votes</span></div><div class="figure-body"><div>
+<canvas aria-describedby="bwCanNotes" aria-label="A four-layer network where green wish arrows appear at the output and sweep backward layer by layer; selecting a hidden neuron highlights the individual votes it receives from the layer after it" id="bwCan" role="img"></canvas>
+<div class="controls">
+<button class="play" id="bwReplay" type="button">↺ replay the wave</button>
+<button class="play" id="bwStep" type="button">⏭ step</button>
+<label class="ctl" for="bwSel">inspect a layer-2 neuron <input id="bwSel" max="6" min="0" step="1" type="range" value="0"/><output id="bwSelO">off</output></label>
+</div>
+<div class="readout" id="bwRead">Fixed layer-2 wishes: <b>+0.40 · −1.44 · +0.85 · +0.06 · +0.03 · +0.46</b>.</div>
+</div><ol class="callouts" id="bwCanNotes"><li><span class="stepno">①</span><b>Conflicting votes:</b> output-2 wants some layer-2 neurons brighter; output-7 wants those same neurons dimmer.</li><li><span class="stepno">②</span><b>Sum, then recurse.</b> Layer 2’s wishes vote on layer 1: the “back” in backprop. Inspect: solid green = brighten; dashed = dim.</li><li><span class="stepno">③</span><b>Pixels get wishes too;</b> you cannot repaint the training image. Their wishes are bookkeeping toward weight nudges.</li></ol></div></div>
 </section>
-
 <section class="chapter" id="ch4">
-  <div class="chapnum" aria-hidden="true">4</div>
-  <div class="kicker"><span class="swatch" style="background:var(--grad)"></span>Chapter 4 · average the wish lists</div>
-  <h2>One example shouts; the gradient is the choir's average</h2>
-  <p class="lead">A lone "2" image would warp the net into a 2-detector. So collect <b>every</b> training
-  example's wish list for <b>every</b> knob, and average. That averaged column IS ∇C — the exact arrow
-  page 2 rolled downhill on.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Same data, two costumes</h3><span class="credit">picture = table, entry by entry</span></div>
-    <div class="duo">
-      <div><canvas id="avCan" aria-label="For three weights, each training example's wish drawn as a faint arrow on a number line, with the bold average arrow on top" role="img"></canvas></div>
-      <div class="tablewrap"><table id="avTable" aria-label="Table of each example's wish per weight, with the average row at the bottom"></table></div>
-    </div>
-    <div class="controls">
-      <span class="ctl">examples included <input type="range" id="avN" min="2" max="8" step="1" value="8"><output id="avNO">8</output></span>
-    </div>
-    <p class="caption">Each faint arrow = one example's wish for that weight (one <b>row</b> of the table).
-    They disagree — that's normal. The bold <b class="c-g">average</b> (the green table row) is the only
-    thing the knob ever feels. Slide the count down and watch the average twitch: few examples = a
-    jumpy, opinionated estimate.</p>
-  </div>
+<div aria-hidden="true" class="chapnum">4</div>
+<div class="kicker"><span class="swatch" style="background:var(--grad)"></span>Chapter 4 · average</div>
+<h2>Average the wish lists</h2>
+<p class="lead">A lone “2” makes a 2-detector; <b>average every example’s wishes for every knob.</b></p>
+<div aria-labelledby="avCanTitle" class="figure" role="group"><div class="fighead"><h3 id="avCanTitle">One dataset</h3><span class="credit">Picture = table</span></div><div class="figure-body"><div>
+<div class="duo">
+<div><canvas aria-describedby="avCanNotes" aria-label="For three weights, each training example's wish drawn as a faint arrow on a number line, with the bold average arrow on top" id="avCan" role="img"></canvas></div>
+<div class="tablewrap"><table aria-label="Table of each example's wish per weight, with the average row at the bottom" id="avTable"><caption>Initial 8 examples; rounded to 2 decimals.</caption><thead><tr><th scope="col">Example</th><th scope="col">wish w¹</th><th scope="col">w²</th><th scope="col">w³</th></tr></thead><tbody><tr><th scope="row">a “2”</th><td>+0.35</td><td>−0.59</td><td>+0.23</td></tr><tr><th scope="row">a “7”</th><td>+0.41</td><td>−0.53</td><td>+0.34</td></tr><tr><th scope="row">a “0”</th><td>+0.76</td><td>+0.08</td><td>−0.35</td></tr><tr><th scope="row">a “4”</th><td>+0.13</td><td>+0.19</td><td>+0.13</td></tr><tr><th scope="row">a “2”</th><td>+0.42</td><td>−0.01</td><td>−0.02</td></tr><tr><th scope="row">a “9”</th><td>+0.02</td><td>−0.51</td><td>−0.33</td></tr><tr><th scope="row">a “5”</th><td>+0.34</td><td>−0.17</td><td>+0.48</td></tr><tr><th scope="row">a “1”</th><td>+0.02</td><td>−0.37</td><td>−0.18</td></tr><tr class="avg"><th scope="row">Average (8)</th><td>+0.31</td><td>−0.24</td><td>+0.04</td></tr></tbody></table></div>
+</div>
+<div class="controls">
+<label class="ctl" for="avN">③ examples included <input id="avN" max="8" min="2" step="1" type="range" value="8"/><output id="avNO">8</output></label>
+</div>
+</div><ol class="callouts" id="avCanNotes"><li><span class="stepno">①</span><b>Picture = table.</b> Each faint arrow is one example’s wish: one row. Disagreement is normal.</li><li><span class="stepno">②</span><b>Bold green = average.</b> The knob feels only this row: ∇C, page 2’s exact downhill arrow.</li><li><span class="stepno">③</span><b>Fewer examples → twitchier average:</b> a jumpy, opinionated estimate.</li></ol></div></div>
 </section>
-
 <section class="chapter" id="ch5">
-  <div class="chapnum" aria-hidden="true">5</div>
-  <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Chapter 5 · mini-batches (recap of page 2's drunk man)</div>
-  <h2>Don't poll everyone — poll a random handful</h2>
-  <p class="lead">Averaging <b>all</b> examples for every single step is slow. A random mini-batch's
-  average is a noisy but honest estimate — roughly the right direction, computed thousands of times
-  faster. That's <b>stochastic</b> gradient descent.</p>
-  <div class="figure">
-    <div class="fighead"><h3>True average vs a random batch</h3><span class="credit">64 wish lists for two knobs, resampled live</span></div>
-    <canvas id="sgCan" aria-label="Sixty-four faint per-example gradient arrows for two weights, the bold true average arrow, and a dashed mini-batch estimate arrow that changes on each resample" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">batch size <input type="range" class="t-a" id="sgK" min="1" max="32" step="1" value="8"><output id="sgKO">8</output></span>
-      <button class="play" id="sgNew" type="button">🎲 draw a new batch</button>
-    </div>
-    <div class="readout" id="sgRead"></div>
-    <p class="caption">Every faint arrow is one example's opinion about knobs (w<sub>a</sub>, w<sub>b</sub>).
-    Batch of 1 → the dashed estimate lurches anywhere. Batch of 32 → it hugs the true arrow. Each
-    training step only needs "roughly downhill" — noisy-but-fast wins.</p>
-  </div>
-
-  <div class="bridge">
-    <p class="big">Backprop is not magic — it's <b>careful bookkeeping</b>: every neuron's wishes,
-    passed backward as votes, averaged over the data. The ledger's total is the gradient.</p>
-    <p style="margin-top:14px"><a href="04-backpropagation-calculus.html" style="color:var(--grad)">Page 4 makes the ledger exact — with the chain rule →</a></p>
-  </div>
-
-  <div class="decoder">
-    <h3>Jargon decoder — different costumes, one idea</h3>
-    <div class="grid">
-      <div class="row"><b>Backpropagation</b> — computing every knob's wish efficiently, output layer first, then backward. "Propagate the error backward" = pass the votes.</div>
-      <div class="row"><b>δ, "the error signal"</b> — textbook name for a neuron's wish: how much the cost would drop if its input sum nudged up.</div>
-      <div class="row"><b>∂C/∂w, ∇C</b> — one knob's sensitivity; the full 13,002-entry wish list. Backprop fills it in; gradient descent (page 2) uses it.</div>
-      <div class="row"><b>"Fire together, wire together"</b> — chapter 2's route 2: weight nudges scale with the incoming activation. An old neuroscience slogan, echoed in the algebra.</div>
-      <div class="row"><b>SGD</b> — stochastic gradient descent: descend using mini-batch estimates instead of the full average (chapter 5).</div>
-      <div class="row"><b>Mini-batch / epoch</b> — one random handful of examples / one full pass through all of them, handful by handful.</div>
-      <div class="row"><b>Learning rate η</b> — how far you actually move along the wishes each step. Too big: overshoot. Too small: forever.</div>
-      <div class="row"><b>Chain rule</b> — the calculus that turns "pass the votes backward" into exact formulas. That's the whole of page 4.</div>
-    </div>
-  </div>
+<div aria-hidden="true" class="chapnum">5</div>
+<div class="kicker"><span class="swatch" style="background:var(--act)"></span>Chapter 5 · mini-batches: page 2's drunk man</div>
+<h2>Poll a random handful</h2>
+<p class="lead">All-example averages are slow; <b>random mini-batches estimate them thousands of times faster.</b></p>
+<div aria-labelledby="sgCanTitle" class="figure" role="group"><div class="fighead"><h3 id="sgCanTitle">Full average / mini-batch</h3><span class="credit">64 examples · two knobs</span></div><div class="figure-body"><div>
+<canvas aria-describedby="sgCanNotes" aria-label="Sixty-four faint per-example gradient arrows for two weights, the bold true average arrow, and a dashed mini-batch estimate arrow that changes on each resample" id="sgCan" role="img"></canvas>
+<div class="controls">
+<label class="ctl" for="sgK">③ batch size <input class="t-a" id="sgK" max="32" min="1" step="1" type="range" value="8"/><output id="sgKO">8</output></label>
+<button class="play" id="sgNew" type="button">🎲 draw a new batch</button>
+<span class="hint">Resample a few times, then raise the batch size.</span></div>
+<div aria-atomic="true" aria-live="polite" class="readout" id="sgRead" role="status">Fixed initial batch of 8: <b>(+0.53, +0.30)</b>; true <b>(+0.49, +0.25)</b>; direction off <b>1.9°</b>.</div>
+</div><ol class="callouts" id="sgCanNotes"><li><span class="stepno">①</span><b>64 faint opinions</b> about two knobs (w<sub>a</sub>, w<sub>b</sub>); bold green = true average.</li><li><span class="stepno">②</span><b>Dashed blue = random batch.</b> Noisy but honest, roughly right: stochastic gradient descent.</li><li><span class="stepno">③</span><b>1 → lurches anywhere; 32 → hugs the true arrow.</b> Each step needs roughly downhill; noisy-but-fast wins.</li></ol></div></div>
+<div class="bridge">
+<p style="margin-top:14px">Careful bookkeeping → <a href="04-backpropagation-calculus.html">page 4 makes the ledger exact</a>.</p>
+</div>
+<div class="decoder">
+<h3>Jargon decoder</h3>
+<dl><div><dt><a href="#ch3">Backpropagation</a></dt><dd>Efficient knob wishes, output first. “Propagate error backward” = pass votes.</dd></div><div><dt><a href="#ch3">δ · error signal</a></dt><dd>Neuron’s wish: cost drop if its input sum nudges up.</dd></div><div><dt><a href="#warmup">∂C/∂w · ∇C</a></dt><dd>One sensitivity / full 13,002-entry list; backprop fills, descent uses.</dd></div><div><dt><a href="#ch2">Fire together, wire together</a></dt><dd>Route 2’s activation-scaled weight nudges echo an old neuroscience slogan.</dd></div><div><dt><a href="#ch5">SGD</a></dt><dd>Stochastic gradient descent: mini-batch estimates replace full averages.</dd></div><div><dt><a href="#ch5">Mini-batch / epoch</a></dt><dd>Random handful / full pass through every example, handful by handful.</dd></div><div><dt><a href="02-gradient-descent.html#ch3">Learning rate η</a></dt><dd>Distance along wishes per step. Too big: overshoot; too small: forever.</dd></div><div><dt><a href="04-backpropagation-calculus.html">Chain rule</a></dt><dd>Calculus makes the backward votes exact.</dd></div></dl>
+</div>
 </section>
-
 <section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>One example writes a wish list</b>: push the true output up, the rest down — loudness ∝ wrongness. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Three routes grant a wish</b>: bias, weights (∝ incoming activation), previous activations (∝ weight). (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>Wishes travel backward as summed votes</b>, layer by layer — that recursion is backprop. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-    <li><b>The gradient = the average wish list</b> over all training examples. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
-    <li><b>Mini-batches approximate the average</b> — noisy, fast, good enough: SGD. (<a href="#ch5" style="color:var(--dim)">ch. 5</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">What this page left out</h3>
-  <p class="caption">Everything here was <b>intuition</b>: the votes were weighted only by the raw weights,
-  not by the exact σ-slope factors a real implementation multiplies in — the precise recipe
-  (∂C/∂w = ∂z/∂w · ∂a/∂z · ∂C/∂a) is <b>page 4</b>. Also skipped: the learning-rate schedule, why
-  backprop is cheap (it reuses shared sub-results instead of re-deriving each knob), and modern
-  activation functions (ReLU) that change the slopes but not the story.</p>
-  <div class="footer">
-    <span class="pill"><a href="index.html" style="color:var(--dim)">neural nets hub</a></span>
-    <span class="pill"><a href="02-gradient-descent.html" style="color:var(--dim)">← page 2</a> · <a href="04-backpropagation-calculus.html" style="color:var(--dim)">page 4 →</a></span>
-    <span class="pill">self-contained · works offline</span>
-    <p style="margin-top:10px">Neural nets path · page 3 · 3Blue1Brown "Backpropagation, intuitively" · built 2026-08-18.</p>
-  </div>
+<div class="kicker">Recap</div>
+<h2>The learning ledger</h2>
+<ol aria-label="Backpropagation recap map" class="mechanism"><li><a href="#ch1"><b>1 · Wish</b><span>Truth up, rest down</span></a></li><li><a href="#ch2"><b>2 · Three routes</b><span>Bias · weights · inputs</span></a></li><li><a href="#ch3"><b>3 · Backward</b><span>Sum votes per layer</span></a></li><li><a href="#ch4"><b>4 · Average</b><span>All training examples</span></a></li><li><a href="#ch5"><b>5 · Mini-batch</b><span>Noisy, fast, good enough</span></a></li></ol>
+<h3 style="margin-top:26px">What this page left out</h3>
+<div class="boundaries"><div><h4>Simplified here</h4><p><b>Intuition only:</b> votes use raw weights, <b>not the exact σ-slope factors</b> a real implementation multiplies in.</p></div><div><h4>Covered elsewhere</h4><p><a href="04-backpropagation-calculus.html">Page 4: precise recipe</a><br/>∂C/∂w = ∂z/∂w · ∂a/∂z · ∂C/∂a.<br/>Why cheap: reuse shared sub-results instead of re-deriving each knob.<br/><a href="01-what-is-a-neural-network.html#ch4">Modern activations (ReLU)</a> change slopes, not the story.</p></div><div><h4>Outside this series</h4><p>Learning-rate schedule.</p></div></div>
+<div class="footer">
+<span class="pill"><a href="index.html" style="color:var(--dim)">neural nets hub</a></span>
+<span class="pill"><a href="02-gradient-descent.html" style="color:var(--dim)">← page 2</a> · <a href="04-backpropagation-calculus.html" style="color:var(--dim)">page 4 →</a></span>
+<span class="pill">self-contained · works offline</span>
+<p style="margin-top:10px">Neural nets path · page 3 · 3Blue1Brown "Backpropagation, intuitively" · built 2026-08-18.</p>
+</div>
 </section>
-
 </main>
 <script>
 'use strict';
@@ -530,16 +531,28 @@ const heroFig = fig('heroCan', w => w < 560 ? 0.74 : 0.5, function(o){
     const q = P[3][k];
     text(ctx, 'want ' + NET.y[k], o.w - 6, q.y, NET.y[k] ? COL.g : COL.faint, narrow ? 9.5 : 10.5, 'right', NET.y[k] === 1);
   }
-  text(ctx, 'activations →', o.w*0.05, o.h*0.05, COL.a, 11.5, 'left', true);
-  text(ctx, '← wishes', o.w - 6, o.h*0.05, COL.g, 11.5, 'right', true);
-  text(ctx, 'pixels (8 of 784 shown)', P[0][0].x - 6, o.h - 10, COL.faint, 10, 'left');
-  if(costOn) text(ctx, 'cost C = ' + fmtU(NET.cost, 2), o.w - 6, o.h - 10, COL.c, 12, 'right', true);
+  text(ctx, '① activations →', o.w*0.05, o.h*0.05, COL.a, 11.5, 'left', true);
+  text(ctx, '③ ← wishes', o.w - 6, o.h*0.05, COL.g, 11.5, 'right', true);
+  text(ctx, narrow ? '8 / 784 pixels' : 'pixels (8 of 784 shown)', P[0][0].x - 6, o.h - 10, COL.faint, 10, 'left');
+  if(costOn) text(ctx, '② cost C = ' + fmtU(NET.cost, 2), o.w - 6, o.h - 10, COL.c, 12, 'right', true);
 });
 (function(){
   const a = {o: heroFig, playing: !reduced, t: 0, step: dt => { HERO.t += dt; }};
   const b = $('heroPlay');
-  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
-  b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing){ HERO.t = 7.6; heroFig.draw(); } });
+  const upd = () => b.textContent = reduced ? '⏭ next phase' : a.playing ? '⏸ pause' : '▶ play';
+  const phases = [0, 1.3, 2.5, 3.7, 4.5, 5.5, 6.5, 7.6];
+  const phaseNames = ['input pixels', 'first hidden layer', 'second hidden layer', 'output scored', 'output wishes', 'layer-2 wishes', 'layer-1 wishes', 'loop complete'];
+  let phaseIndex = phases.length - 1;
+  b.addEventListener('click', () => {
+    if(reduced){
+      phaseIndex = (phaseIndex + 1) % phases.length;
+      HERO.t = phases[phaseIndex]; a.playing = false;
+      b.setAttribute('aria-label', 'Next phase; current phase: ' + phaseNames[phaseIndex]);
+      heroFig.draw(); return;
+    }
+    a.playing = !a.playing; upd();
+    if(!a.playing){ HERO.t = 7.6; heroFig.draw(); }
+  });
   upd(); anims.push(a);
 })();
 $('heroRead').innerHTML = 'this run, computed live: cost C = <b>' + fmtU(NET.cost, 3) +
@@ -551,13 +564,13 @@ const PRE = [1.8, -0.6, 0.1, -1.4, 0.3, -0.05];
 fig('preCan', w => w < 560 ? 0.52 : 0.34, function(o){
   const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
   const n = PRE.length, narrow = o.w < 560;
-  const gut = narrow ? 54 : 78;
+  const gut = narrow ? 68 : 90;
   const colW = (o.w - gut - 8)/n;
   const maxAbs = Math.max(...PRE.map(Math.abs));
   const yNum = o.h*0.10, yArr = o.h*0.38, yKnob = o.h*0.78, yNudge = o.h*0.945;
-  text(ctx, '∂C/∂w', gut - 10, yNum, COL.dim, 10, 'right');
-  text(ctx, 'nudge', gut - 10, yArr, COL.g, 10, 'right');
-  text(ctx, 'knob', gut - 10, yKnob, COL.w, 10, 'right');
+  text(ctx, '① ∂C/∂w', gut - 10, yNum, COL.dim, 10, 'right');
+  text(ctx, '② nudge', gut - 10, yArr, COL.g, 10, 'right');
+  text(ctx, '③ knob', gut - 10, yKnob, COL.w, 10, 'right');
   for(let i = 0; i < n; i++){
     const cx = gut + colW*i + colW/2;
     // sensitivity number (how much the cost cares)
@@ -602,6 +615,10 @@ const w1Fig = fig('w1Can', w => w < 560 ? 0.62 : 0.52, function(o){
     // bar
     ctx.fillStyle = i === W1.digit ? 'rgba(91,200,245,.85)' : 'rgba(91,200,245,.45)';
     ctx.fillRect(cx - bw/2, top, bw, y1 - top);
+    if(document.activeElement === o.c && i === w1Selected){
+      ctx.strokeStyle = COL.text; ctx.lineWidth = 2;
+      ctx.strokeRect(cx - colW*0.46, y0 - 3, colW*0.92, H + 6);
+    }
     // target tick
     const ty = y1 - y*H;
     lineAt(ctx, cx - colW*0.42, ty, cx + colW*0.42, ty, i === W1.digit ? COL.c : 'rgba(255,127,178,.45)', 1.6, [4, 3]);
@@ -614,8 +631,8 @@ const w1Fig = fig('w1Can', w => w < 560 ? 0.62 : 0.52, function(o){
     text(ctx, String(i), cx, y1 + 12, i === W1.digit ? COL.text : COL.dim, 11.5, 'center', i === W1.digit);
     text(ctx, fmt(wish, 2).replace('0.', '.'), cx, y1 + 27, COL.g, 9.5, 'center');
   }
-  text(ctx, 'activation', x0 + 6, y0 - 10, COL.a, 10.5, 'left');
-  text(ctx, '– – target', x1 - 4, y0 - 10, COL.c, 10.5, 'right');
+  text(ctx, o.w < 400 ? '① a · ② wish' : '① activation · ② wishes', x0 + 6, y0 - 10, COL.a, 10.5, 'left');
+  text(ctx, '③ – – target', x1 - 4, y0 - 10, COL.c, 10.5, 'right');
   $('w1Read').innerHTML = 'cost of this example: <b style="color:var(--cost)">C = ' + fmtU(cost, 3) +
     '</b> · loudest wish: <b>output ' + loud + ' → ' + fmt(loudV, 2) +
     '</b> · quiet wishes are outputs already close to their dashed target';
@@ -625,19 +642,36 @@ function w1SetFromEvent(e){
   const x = e.clientX - r.left, y = e.clientY - r.top;
   const x0 = 34, x1 = w1Fig.w - 10, y0 = 24, y1 = w1Fig.h - 44;
   const i = Math.max(0, Math.min(9, Math.floor((x - x0)/((x1 - x0)/10))));
+  w1Selected = i;
   W1.acts[i] = Math.max(0.01, Math.min(0.99, (y1 - y)/(y1 - y0)));
-  w1Fig.draw();
+  w1SelectionRead(); w1Fig.draw();
 }
-let w1Drag = false;
+let w1Drag = false, w1Selected = 0;
+function w1SelectionRead(){
+  $('w1KeyRead').textContent = 'Selected output ' + w1Selected + ': activation ' + W1.acts[w1Selected].toFixed(2) + ', wish ' + fmt((w1Selected === W1.digit ? 1 : 0) - W1.acts[w1Selected], 2) + '.';
+}
+w1Fig.c.addEventListener('keydown', e => {
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)) return;
+  e.preventDefault();
+  if(e.key === 'ArrowLeft') w1Selected = Math.max(0, w1Selected - 1);
+  if(e.key === 'ArrowRight') w1Selected = Math.min(9, w1Selected + 1);
+  if(e.key === 'Home') w1Selected = 0;
+  if(e.key === 'End') w1Selected = 9;
+  if(e.key === 'ArrowUp' || e.key === 'ArrowDown') W1.acts[w1Selected] = Math.max(0.01, Math.min(0.99, W1.acts[w1Selected] + (e.key === 'ArrowUp' ? 0.01 : -0.01)));
+  w1SelectionRead(); w1Fig.draw();
+});
+w1Fig.c.addEventListener('focus', () => w1Fig.draw());
+w1Fig.c.addEventListener('blur', () => w1Fig.draw());
+w1Fig.c.addEventListener('pointercancel', () => { w1Drag = false; });
 w1Fig.c.addEventListener('pointerdown', e => { w1Drag = true; w1Fig.c.setPointerCapture(e.pointerId); w1SetFromEvent(e); });
 w1Fig.c.addEventListener('pointermove', e => { if(w1Drag) w1SetFromEvent(e); });
 w1Fig.c.addEventListener('pointerup', () => { w1Drag = false; });
 $('w1Digit').addEventListener('input', () => {
-  W1.digit = +$('w1Digit').value; $('w1DigitO').value = W1.digit; w1Fig.draw();
+  W1.digit = +$('w1Digit').value; $('w1DigitO').value = W1.digit; w1SelectionRead(); w1Fig.draw();
 });
 $('w1New').addEventListener('click', () => {
   for(let i = 0; i < 10; i++) W1.acts[i] = 0.03 + W1.rng()*0.92;
-  w1Fig.draw();
+  w1SelectionRead(); w1Fig.draw();
 });
 
 /* ================= CH2 — three routes to brighten one neuron ================= */
@@ -662,22 +696,22 @@ const r3Fig = fig('r3Can', w => w < 560 ? 0.68 : 0.44, function(o){
     ctx.beginPath(); ctx.moveTo(lx, lys[i]); ctx.lineTo(rx, ry); ctx.stroke();
     ctx.globalAlpha = 1; ctx.setLineDash([]);
     const mx = lx + (rx - lx)*0.44, my = lys[i] + (ry - lys[i])*0.44;
-    tagText(ctx, 'w' + '₁₂₃'[i] + ' = ' + fmt(R3.w[i], 2), mx, my - 10, COL.w, 10.5);
+    tagText(ctx, '② w' + '₁₂₃'[i] + ' = ' + fmt(R3.w[i], 2), mx, my - 10, COL.w, 10.5);
     if(ew > 0) tagText(ctx, 'Δw = ε·a' + '₁₂₃'[i] + ' = ' + fmt(ew*R3.a[i], 2), mx, my + 7, COL.g, 10);
   }
   // input neurons
   for(let i = 0; i < 3; i++){
     drawNeuron(ctx, lx, lys[i], 15, aNew[i], true);
-    text(ctx, 'a' + '₁₂₃'[i] + ' = ' + fmtU(R3.a[i], 2), lx - 20, lys[i] - 6, COL.a, 11, 'right');
-    if(ea > 0) text(ctx, 'Δ ' + fmt(ea*R3.w[i], 2), lx - 20, lys[i] + 10, COL.g, 10, 'right');
+    text(ctx, '③ a' + '₁₂₃'[i] + ' = ' + fmtU(R3.a[i], 2), 6, lys[i] - 25, COL.a, narrow ? 9.5 : 11, 'left');
+    if(ea > 0) text(ctx, 'Δ ' + fmt(ea*R3.w[i], 2), 6, lys[i] - 11, COL.g, 10, 'left');
   }
   // target neuron
   drawNeuron(ctx, rx, ry, 21, aAll, true);
-  tagText(ctx, 'wants to be brighter ↑', rx, ry - 36, COL.g, 11, true);
-  text(ctx, 'a = σ(z) = ' + fmtU(aAll, 3), rx, ry + 38, COL.text, 12, 'center', true);
+  tagText(ctx, narrow ? 'brighter ↑' : 'wants to be brighter ↑', rx, ry - 36, COL.g, 11, true);
+  text(ctx, 'a = σ(z) = ' + fmtU(aAll, 3), rx, ry + 38, COL.text, narrow ? 10 : 12, 'center', true);
   text(ctx, 'z = ' + fmtU(zAll, 3), rx, ry + 54, COL.dim, 10.5, 'center');
   // bias tag
-  text(ctx, 'bias b = ' + fmtU(R3.b, 2) + (eb > 0 ? '  (+' + eb.toFixed(2) + ')' : ''), rx, o.h*0.13, eb > 0 ? COL.g : COL.w, 11, 'center');
+  text(ctx, (narrow ? '① b = ' : '① bias b = ') + fmtU(R3.b, 2) + (eb > 0 ? '  (+' + eb.toFixed(2) + ')' : ''), rx, o.h*0.13, eb > 0 ? COL.g : COL.w, 11, 'center');
   const dB = sig(z0 + eb) - a0;
   const dW = sig(r3Z(R3.w.map((w, i) => w + ew*R3.a[i]), R3.a, R3.b)) - a0;
   const dA = sig(r3Z(R3.w, R3.a.map((a, i) => Math.max(0, Math.min(1, a + ea*R3.w[i]))), R3.b)) - a0;
@@ -748,18 +782,20 @@ const bwFig = fig('bwCan', w => w < 560 ? 0.8 : 0.55, function(o){
   }
   for(let k = 0; k < 4; k++)
     text(ctx, 'want ' + NET.y[k], o.w - 6, P[3][k].y, NET.y[k] ? COL.g : COL.faint, o.w < 560 ? 9.5 : 10.5, 'right', NET.y[k] === 1);
-  text(ctx, 'pixels', P[0][0].x, o.h - 10, COL.faint, 10, 'left');
+  text(ctx, '③ pixels', P[0][0].x, o.h - 10, COL.faint, 10, 'left');
   text(ctx, 'layer 1', P[1][0].x, o.h - 10, COL.faint, 10, 'center');
-  text(ctx, 'layer 2', P[2][0].x, o.h - 10, COL.faint, 10, 'center');
-  text(ctx, 'outputs', P[3][0].x, o.h - 10, COL.faint, 10, 'center');
+  text(ctx, '② layer 2', P[2][0].x, o.h - 10, COL.faint, 10, 'center');
+  text(ctx, '① outputs', P[3][0].x, o.h - 10, COL.faint, 10, 'center');
   const stage = BW.prog >= 2 ? 'wave complete: every neuron has its wish' :
     BW.prog >= 1 ? 'layer 2 has its wishes — voting on layer 1…' : 'outputs voting on layer 2…';
-  text(ctx, stage, o.w/2, o.h*0.055, COL.g, 11.5, 'center', true);
+  text(ctx, o.w < 400 ? (BW.prog >= 2 ? 'wave complete' : BW.prog >= 1 ? 'layer 2 → layer 1' : 'outputs → layer 2') : stage, o.w/2, o.h*0.055, COL.g, 11.5, 'center', true);
 });
-anims.push({o: bwFig, playing: true, t: 0,
-  step: dt => { if(BW.prog < 2) BW.prog = Math.min(2, BW.prog + dt*0.55); }});
-$('bwReplay').addEventListener('click', () => { BW.prog = reduced ? 2 : 0; bwFig.draw(); });
+const bwAnim = {o: bwFig, playing: false, t: 0,
+  step: dt => { BW.prog = Math.min(2, BW.prog + dt*0.55); if(BW.prog >= 2) bwAnim.playing = false; }};
+anims.push(bwAnim);
+$('bwReplay').addEventListener('click', () => { BW.prog = reduced ? 2 : 0; bwAnim.playing = !reduced; bwFig.draw(); });
 $('bwStep').addEventListener('click', () => {
+  bwAnim.playing = false;
   BW.prog = BW.prog >= 2 ? 0 : Math.min(2, Math.floor(BW.prog + 1e-6) + 1);
   bwFig.draw();
 });
@@ -801,17 +837,17 @@ const avFig = fig('avCan', 0.62, function(o){
     text(ctx, fmt(means[j], 2), cx + (means[j]/maxAbs)*span + (means[j] >= 0 ? 14 : -14),
       y - 12, COL.g, 10.5, means[j] >= 0 ? 'left' : 'right', true);
   }
-  text(ctx, 'faint = one example\'s wish · bold = average of ' + n, o.w/2, o.h - 12, COL.dim, 11, 'center');
+  text(ctx, '① faint: one · ② bold: average (' + n + ')', o.w/2, o.h - 12, COL.dim, 11, 'center');
 });
 function avTable(){
   const n = +$('avN').value, means = avMeans(n);
-  let html = '<thead><tr><th>example</th><th>wish for w¹</th><th>w²</th><th>w³</th></tr></thead><tbody>';
+  let html = '<caption>Examples included: ' + n + '; rounded to 2 decimals.</caption><thead><tr><th scope="col">example</th><th scope="col">wish w¹</th><th scope="col">w²</th><th scope="col">w³</th></tr></thead><tbody>';
   AV.rows.forEach((row, e) => {
     const off = e >= n ? ' class="dimrow"' : '';
-    html += '<tr><td' + off + '>a "' + AV.labels[e] + '"</td>' +
+    html += '<tr><th scope="row"' + off + '>a "' + AV.labels[e] + '"</th>' +
       row.map(v => '<td' + off + '>' + fmt(v, 2) + '</td>').join('') + '</tr>';
   });
-  html += '<tr class="avg"><td>average (' + n + ')</td>' +
+  html += '<tr class="avg"><th scope="row">average (' + n + ')</th>' +
     means.map(v => '<td>' + fmt(v, 2) + '</td>').join('') + '</tr></tbody>';
   $('avTable').innerHTML = html;
 }
@@ -843,7 +879,7 @@ const sgFig = fig('sgCan', 0.6, function(o){
   const ox = o.w*0.32, oy = o.h*0.60, sc = Math.min(o.w, o.h)*0.46;
   lineAt(ctx, 10, oy, o.w - 10, oy, COL.grid, 1);
   lineAt(ctx, ox, 10, ox, o.h - 10, COL.grid, 1);
-  text(ctx, 'wish for w_a →', o.w - 12, oy + 13, COL.faint, 10, 'right');
+  text(ctx, '① wish for w_a →', o.w - 12, oy + 13, COL.faint, 10, 'right');
   const px = p => ({x: ox + p[0]*sc, y: oy - p[1]*sc});
   for(let i = 0; i < 64; i++){
     const q = px(SG.pts[i]);
@@ -861,7 +897,7 @@ const sgFig = fig('sgCan', 0.6, function(o){
   // fixed legend (labels at the arrow tips collide — keep them here)
   ctx.fillStyle = 'rgba(15,22,38,.82)'; ctx.fillRect(8, 6, 186, 46);
   lineAt(ctx, 16, 19, 42, 19, COL.g, 3.4); text(ctx, 'true average (all 64)', 48, 19, COL.g, 11, 'left', true);
-  lineAt(ctx, 16, 39, 42, 39, COL.a, 2.4, [6, 4]); text(ctx, 'mini-batch estimate', 48, 39, COL.a, 11, 'left', true);
+  lineAt(ctx, 16, 39, 42, 39, COL.a, 2.4, [6, 4]); text(ctx, '② mini-batch estimate', 48, 39, COL.a, 11, 'left', true);
   const wbY = Math.max(oy - sc + 6, 62);
   ctx.fillStyle = 'rgba(15,22,38,.82)'; ctx.fillRect(ox + 2, wbY - 8, 82, 16);
   text(ctx, '↑ wish for w_b', ox + 6, wbY, COL.faint, 10, 'left');

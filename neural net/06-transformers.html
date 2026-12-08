@@ -108,6 +108,89 @@
   .legend span::before{content:"●"; margin-right:6px}
   .lg-e::before{color:var(--emb)} .lg-a::before{color:var(--act)}
   .lg-t::before{color:var(--attn)} .lg-w::before{color:var(--wt)}
+  /* Series ribbon and teaching components copied from the page 07 pilot. */
+  .series-ribbon{position:static; background:var(--panel2); backdrop-filter:none;
+    border:1px solid var(--line); border-radius:12px; padding:10px; margin-top:18px}
+  .series-ribbon ol{list-style:none; display:flex; flex-wrap:wrap; gap:5px}
+  .series-ribbon a{display:inline-flex; align-items:center; justify-content:center;
+    min-width:44px; min-height:44px; padding:6px 10px; white-space:normal}
+  .series-ribbon [aria-current=page]{color:var(--act); border-color:var(--act); font-weight:600}
+  .series-ribbon .route-context{display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:5px;
+    border-top:1px solid var(--line); padding-top:5px}
+  .series-ribbon .route-context a{justify-content:flex-start; color:var(--dim); font-size:12.5px}
+  body{overflow-x:visible}
+  a{color:var(--act); text-underline-offset:3px}
+  a:focus-visible,button:focus-visible,input:focus-visible,canvas:focus-visible{
+    outline:3px solid var(--act); outline-offset:3px}
+  nav .wrap{flex-wrap:wrap; white-space:normal; overflow:visible}
+  nav a{min-height:44px; display:inline-flex; align-items:center}
+  section,[id]{scroll-margin-top:120px}
+  .figure{min-width:0}
+  .figure-body{display:grid; grid-template-columns:minmax(0,1fr) 255px; gap:18px; align-items:start}
+  .figure-body > *,.duo > *{min-width:0}
+  .callouts{list-style:none; display:grid; gap:12px; font-size:13.5px; color:var(--dim)}
+  .callouts li{border-left:2px solid var(--line); padding:2px 0 2px 12px}
+  .callouts b{color:var(--text)}
+  .stepno{color:var(--act); font-size:19px; margin-right:4px}
+  .callouts a,.fnote a,.lead a{display:inline-flex; align-items:center; min-width:44px; min-height:44px}
+  .controls{gap:8px 16px; padding:8px; align-items:center}
+  .ctl{flex-wrap:wrap; min-width:0; max-width:100%; gap:4px 9px}
+  .ctl label{display:inline-flex; align-items:center; min-height:44px; gap:5px}
+  input[type=range]{height:44px; max-width:100%}
+  input[type=radio],input[type=checkbox]{width:20px; height:20px; margin:12px 0}
+  button.play{min-height:44px}
+  .hint{font-size:12px; color:var(--dim); flex-basis:100%}
+  .credit{color:var(--dim)}
+  .mini{display:grid; gap:8px; margin-top:12px; font-size:13px; color:var(--dim)}
+  .mini .node{border:1px solid var(--line); border-radius:8px; padding:8px; color:var(--text)}
+  .mini .arrow{color:var(--act); text-align:center; line-height:1}
+  .readout{overflow-wrap:anywhere; font-size:12.5px}
+  .tablewrap{overflow:visible}
+  table{table-layout:fixed}
+  th,td{padding:7px 3px; overflow-wrap:anywhere}
+  table caption{text-align:left; font-size:12px; color:var(--dim); padding:8px 0}
+  .decoder dl{display:grid; grid-template-columns:1fr 1fr; gap:12px 20px; margin-top:12px}
+  .decoder dl > div{border-left:2px solid var(--line); padding-left:10px; min-width:0}
+  .decoder dt{font-size:14px; font-weight:600}
+  .decoder dd a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+  .decoder dt a{display:inline-flex; align-items:center; min-width:44px; min-height:44px}
+  .decoder dd{font-size:13px; color:var(--dim)}
+  .mechanism{list-style:none; display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:14px}
+  .mechanism a{display:block; min-height:44px; height:100%; padding:12px 10px; background:var(--panel2);
+    border:1px solid var(--line); border-radius:9px; text-decoration:none; font-size:13px}
+  .mechanism b{display:block; color:var(--act); margin-bottom:4px}
+  .mechanism span{color:var(--dim)}
+  .boundaries{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:12px}
+  .boundaries > div{padding:12px; border-top:2px solid var(--line); background:var(--panel2)}
+  .boundaries h4{font-size:13px; color:var(--act); margin-bottom:8px}
+  .boundaries p{font-size:13px; color:var(--dim)}
+  .boundaries a,.footer a,.bridge a{display:inline-flex; min-width:44px; min-height:44px; align-items:center}
+  .count-table td:first-child{color:var(--wt)}
+  @media(max-width:900px){.figure-body{grid-template-columns:minmax(0,1fr) 220px}}
+  @media(max-width:740px){
+    body > nav{position:static}
+    section,[id]{scroll-margin-top:15px}
+    .figure-body,.decoder dl,.boundaries,.mechanism{grid-template-columns:1fr}
+    .callouts{margin-top:3px}
+    .mechanism a{display:flex; flex-wrap:wrap; gap:4px 10px}
+  }
+  @media(max-width:400px){
+    main{padding-left:10px; padding-right:10px}
+    .figure{padding:7px}
+    .hero-head{padding-top:30px}
+    nav .wrap{padding:8px; gap:2px}
+    nav a{padding:5px 8px}
+    .decoder{padding:12px}
+  }
+
+  .chip,.ck{min-height:44px}
+  .chip{max-width:100%;white-space:normal;text-align:left}
+  .caption a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+  .formula{overflow-wrap:anywhere}
+  .word-key{font-size:12px;color:var(--dim);margin-top:10px}
+  .controls .ck input{flex-shrink:0}
+  .soft-table th:first-child{width:24%}
+  .symbol-key{font-size:12px;color:var(--dim);text-align:center}
 </style>
 </head>
 <body>
@@ -130,214 +213,197 @@
 <header class="hero-head" id="top">
   <div class="kicker">Neural nets path · page 06 of 10 · 3Blue1Brown ch. 5</div>
   <h1>Transformers:<br>meaning is a place in space</h1>
-  <p class="sub">The engine inside GPT never "reads" words. It turns each one into an
-  <b>arrow in a ~12,000-dimensional space</b>, lets the arrows nudge each other, and reads the
-  next-word prediction off the <b>last arrow</b>. This page: the full pipeline, the space,
-  the nudging, and the way back to words.</p>
-  <div class="legend" aria-hidden="true">
+  <p class="sub">GPT turns words into arrows in ~12,000-dimensional space, mixes context, then predicts from the last arrow.</p>
+  <nav class="series-ribbon" aria-label="Neural nets series">
+    <ol>
+      <li><a href="index.html">0 · Index</a></li>
+      <li><a href="01-what-is-a-neural-network.html">1 · Neurons</a></li>
+      <li><a href="02-gradient-descent.html">2 · Descent</a></li>
+      <li><a href="03-backpropagation-intuition.html">3 · Backprop</a></li>
+      <li><a href="04-backpropagation-calculus.html">4 · Calculus</a></li>
+      <li><a href="05-llms-explained.html">5 · LLMs</a></li>
+      <li><a href="06-transformers.html" aria-current="page">6 · Transformers</a></li>
+      <li><a href="07-attention.html">7 · Attention</a></li>
+      <li><a href="08-how-llms-store-facts.html">8 · Facts</a></li>
+      <li><a href="09-cross-entropy.html">9 · Cross-entropy</a></li>
+      <li><a href="10-diffusion-image-generation.html">10 · Diffusion</a></li>
+    </ol>
+    <div class="route-context"><a href="05-llms-explained.html">you bring: next-word probabilities</a><a href="07-attention.html">next: attention, step by step</a></div>
+  </nav>
+
+  <div class="legend" aria-label="Shared color key">
     <span class="lg-e">meaning vectors (embeddings)</span><span class="lg-a">activations &amp; probabilities</span>
     <span class="lg-t">context influence</span><span class="lg-w">learned knobs</span>
   </div>
 </header>
 
-<div class="figure">
-  <div class="fighead"><h3>Play: the loop a chatbot lives in</h3>
-    <span class="credit">toy next-word machine · softmax computed live</span></div>
-  <canvas id="heroCan" aria-label="A toy language model writing a sentence one word at a time: the current probability bars for the next word are shown, one word gets sampled and appended, and the longer text is fed back in" role="img"></canvas>
+<div class="figure" role="group" aria-labelledby="heroTitle">
+  <div class="fighead"><h3 id="heroTitle">Play: the loop a chatbot lives in</h3><span class="credit">toy · live softmax</span></div>
+  <canvas id="heroCan" aria-label="Toy generation: predict probabilities, sample one word, append, feed the longer text back" aria-describedby="heroNote heroRead" role="img"></canvas>
   <div class="controls">
     <button class="play" id="heroPlay" type="button">▶ play</button>
     <button class="play" id="heroStepB" type="button">+1 word</button>
     <button class="play" id="heroReset" type="button">↺ restart</button>
   </div>
-  <p class="caption">Predict a probability for every possible next word → <b>sample one</b> →
-  stick it on the end → feed the longer text back in. That loop is the whole show
-  (page 05's big idea). Everything below is what happens <b>inside one turn</b> of it —
-  inside the box called a <b>transformer</b>.</p>
+  <div class="readout" id="heroRead" role="status" aria-live="polite" aria-atomic="true">Empty text → The 54.1%; A 29.7%; My 16.3%.</div>
+  <p class="caption" id="heroNote"><a href="05-llms-explained.html">Page 05 explains the loop.</a> Here: inside one transformer turn.</p>
 </div>
 
 <section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Four things that are secretly this page</h2>
+  <div class="kicker">Why this is everywhere</div><h2>Four things that are secretly this page</h2>
   <div class="cards">
-    <div class="card"><div class="big">💬</div><h3>The T in GPT</h3>
-      <p><b>G</b>enerative <b>P</b>retrained <b>T</b>ransformer. Every ChatGPT reply is this page's
-      pipeline, run once per word, thousands of times per answer.</p></div>
-    <div class="card"><div class="big">🌍</div><h3>Translation</h3>
-      <p>Transformers debuted in 2017 to translate text ("Attention is all you need", Google).
-      Translate apps still run on them.</p></div>
-    <div class="card"><div class="big">🎨</div><h3>Image &amp; audio generators</h3>
-      <p>Chop pictures into patches or sound into snippets — anything token-shaped, a transformer
-      can eat. Same blocks, different diet.</p></div>
-    <div class="card"><div class="big">⌨️</div><h3>Your keyboard, scaled up</h3>
-      <p>Phone autocomplete guesses from your last few words. GPT-3 plays the same game with
-      2,048 tokens of context and 175 billion knobs.</p></div>
+    <div class="card"><h3>💬 The T in GPT</h3><div class="mini"><div class="node">Generative Pretrained Transformer</div><div class="arrow">↓ pipeline, once per word</div><div class="node">Every ChatGPT reply</div><span>Thousands of passes per answer.</span></div></div>
+    <div class="card"><h3>🌍 Translation</h3><div class="mini"><div class="node">2017 · Google</div><div class="arrow">↓ “Attention is all you need”</div><div class="node">Translation debut → translate apps still use transformers</div></div></div>
+    <div class="card"><h3>🎨 Image &amp; audio generators</h3><div class="mini"><div class="node">Pictures → patches<br>Sound → snippets</div><div class="arrow">↓ anything token-shaped</div><div class="node">Same transformer blocks</div></div></div>
+    <div class="card"><h3>⌨️ Your keyboard, scaled up</h3><div class="mini"><div class="node">Phone: last few words</div><div class="arrow">↓ GPT-3</div><div class="node">2,048 tokens of context<br>175 billion knobs</div></div></div>
   </div>
 </section>
 
 <section id="warmup">
-  <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Warm-up · one step below</div>
-  <h2>The machine from page 05, in one picture</h2>
-  <p class="lead">An LLM is a <b>next-word probability machine</b>: text in, a probability for
-  every possible next word out. Page 05 said <b>what</b> it does. This page is <b>how</b>.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Autocomplete, the tiny cousin</h3><span class="credit">percentages computed live from scores</span></div>
-    <canvas id="preCan" aria-label="A phone keyboard suggestion strip: the text 'See you tom' with three completions — tomorrow, tonight, today — each with its probability" role="img"></canvas>
-    <p class="caption">Your phone already runs this loop. The only differences at GPT scale:
-    the guess uses <b>pages</b> of context instead of three words, and the machine in the middle
-    is a transformer with <b class="c-w">175,181,291,520 knobs</b> (GPT-3) instead of a lookup table.</p>
+  <div class="kicker">Warm-up · one step below</div><h2>Page 05's machine, in one picture</h2>
+  <p class="lead">Text in → next-word probabilities out.</p>
+  <div class="figure" role="group" aria-labelledby="preTitle">
+    <div class="fighead"><h3 id="preTitle">Autocomplete, the tiny cousin</h3><span class="credit">live percentages</span></div>
+    <div class="figure-body"><div>
+      <canvas id="preCan" aria-label="See you tom: tomorrow, tonight, today" aria-describedby="preNotes preRead" role="img"></canvas>
+      <div class="readout" id="preRead">“See you tom” → tomorrow 73%, tonight 20%, today 7%.</div>
+    </div><ol class="callouts" id="preNotes">
+      <li><span class="stepno">①</span><b>Three words → pages of context.</b></li>
+      <li><span class="stepno">②</span><b>Lookup table → transformer:</b> GPT-3 has 175,181,291,520 knobs.</li>
+    </ol></div>
+    <p class="caption"><a href="05-llms-explained.html">Page 05: what the machine does.</a> Below: how.</p>
   </div>
 </section>
 
 <section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Chapter 1 · the pipeline</div>
-  <h2>One trip through the machine</h2>
-  <p class="lead">Text is chopped into <b>tokens</b>. Each token becomes a <b class="c-e">vector</b>.
-  The vectors pass through the same two-step block — <b class="c-t">attention</b>, then
-  <b class="c-w">MLP</b> — dozens of times. The <b>last vector</b> is turned back into
-  probabilities.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Follow one sentence through</h3><span class="credit">final percentages computed live</span></div>
-    <canvas id="pipeCan" aria-label="Pipeline diagram: the sentence 'The tall woman with the crown is the' is tokenized, each token becomes a vector column, the vectors pass through attention and MLP blocks repeated 96 times, and the last vector is unembedded into probability bars where queen wins" role="img"></canvas>
-    <div class="controls">
-      <button class="play" id="pipePlay" type="button">⏸ pause</button>
-      <span class="ctl">a pulse walks the five stages on repeat</span>
-    </div>
-    <p class="caption">Note the two bare <b>"the"</b> tokens: they start as <b>identical</b>
-    vectors — the embedding step only knows the word, not its situation. Every block after that
-    mixes context in, so by the end each copy is different. Only the <b>last</b> vector is used
-    for the prediction; with all context baked in, it can point at <b class="c-a">queen</b>.</p>
+  <div class="chapnum" aria-hidden="true">1</div><div class="kicker">Chapter 1 · the pipeline</div>
+  <h2>One trip through the machine</h2><p class="lead">Tokens → vectors → [attention → MLP] × ~100 → last vector → probabilities.</p>
+  <div class="figure" role="group" aria-labelledby="pipeTitle">
+    <div class="fighead"><h3 id="pipeTitle">Follow one sentence through</h3><span class="credit">live final percentages</span></div>
+    <div class="figure-body"><div>
+      <canvas id="pipeCan" aria-label="The tall woman with the crown is the: tokens become vectors, then 96 attention and MLP blocks, then last-vector unembedding and probabilities" aria-describedby="pipeNotes pipeRead" role="img"></canvas>
+      <div class="controls"><button class="play" id="pipePlay" type="button">⏸ pause</button><span class="hint">A pulse walks the stages.</span></div>
+      <div class="readout" id="pipeRead">“The tall woman with the crown is the” → queen 79.5%, king 13.1%, hat 5.3%, tall 2.0%.</div>
+    </div><ol class="callouts" id="pipeNotes">
+      <li><span class="stepno">①②</span><b>Chop text; look up vectors.</b> The two bare “the” tokens start identical: word only, no situation.</li>
+      <li><span class="stepno">③④</span><b>Attention trades information; MLP updates each vector alone.</b> Most knobs live in MLP. Repeat ×96 (GPT-3): dozens of blocks.</li>
+      <li><span class="stepno">⑤</span><b>Context changes each copy.</b> The final arrow has absorbed the whole passage.</li>
+      <li><span class="stepno">⑥⑦</span><b>Only the last vector:</b> unembedding → 50,257 scores → probabilities; queen wins.</li>
+    </ol></div>
   </div>
 </section>
 
 <section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--emb)"></span>Chapter 2 · embeddings</div>
-  <h2>Words become arrows — and directions mean things</h2>
-  <p class="lead">Every token gets a point in meaning-space. Nearness = related meaning. Better:
-  <b>directions</b> carry meaning — one fixed step turns any male word female, any singular
-  plural, any country into its capital.</p>
-  <div class="figure">
-    <div class="fighead"><h3>A meaning-space you can spin — drag it</h3>
-      <span class="credit">14 words in 3D · real models use ~12,288 dims</span></div>
-    <canvas id="embCan" tabindex="0" aria-label="A rotatable three-dimensional cloud of 14 word vectors: man, woman, king, queen, boy, girl, cat, cats, dog, dogs, Germany, Italy, Berlin, Rome. Toggleable arrows show that the woman-minus-man direction, the plural direction, and the country-to-capital direction are each the same arrow wherever they are applied" role="img" style="cursor:grab; touch-action:none"></canvas>
-    <div class="controls">
-      <button class="play" id="embWalk" type="button" aria-pressed="true">king − man + woman = ?</button>
-      <label class="ck"><input type="checkbox" id="famG" checked> gender arrows</label>
-      <label class="ck"><input type="checkbox" id="famP"> plural arrows</label>
-      <label class="ck"><input type="checkbox" id="famC"> capital arrows</label>
-      <button class="play" id="embSpin" type="button">▶ spin</button>
-    </div>
-    <div class="readout" id="embRead"></div>
-    <div class="tablewrap"><table aria-label="Live vector arithmetic: king minus man plus woman compared with queen">
-      <thead><tr><th style="text-align:left">vector</th><th>x</th><th>y</th><th>z</th></tr></thead>
-      <tbody id="embTb"></tbody>
-    </table></div>
-    <p class="caption"><b>Same arrow, wherever you put it.</b> The dashed arrow is
-    woman − man, <b>copied onto king</b> — it lands next to queen (✕ marks the landing point;
-    the table is the same fact in numbers). The three axes here mean nothing by themselves —
-    only <b>directions between words</b> mean anything. A real model learns thousands of such
-    directions in ~12,288 dimensions; this 3D cloud is a hand-made shadow of that.
-    Drag to rotate (arrow keys work too).</p>
+  <div class="chapnum" aria-hidden="true">2</div><div class="kicker">Chapter 2 · embeddings</div>
+  <h2>Words become arrows — directions mean things</h2><p class="lead">Nearby points mean related words; directions carry concepts.</p>
+  <div class="figure" role="group" aria-labelledby="embTitle">
+    <div class="fighead"><h3 id="embTitle">Spin meaning-space</h3><span class="credit">14 words · hand-made 3D shadow</span></div>
+    <div class="figure-body"><div>
+      <canvas id="embCan" tabindex="0" aria-label="Rotatable 14-word embedding cloud, with gender, plural, capital and analogy arrows" aria-describedby="embHint embNotes embRead embKey" role="img" style="cursor:grab;touch-action:none"></canvas>
+      <div class="controls">
+        <button class="play" id="embWalk" type="button" aria-pressed="true">king − man + woman = ?</button>
+        <label class="ck"><input type="checkbox" id="famG" checked> gender arrows</label>
+        <label class="ck"><input type="checkbox" id="famP"> plural arrows</label>
+        <label class="ck"><input type="checkbox" id="famC"> capital arrows</label>
+        <button class="play" id="embSpin" type="button" aria-pressed="false">▶ spin</button>
+        <span class="hint" id="embHint">Drag or use arrow keys to rotate.</span>
+      </div>
+      <div class="readout" id="embRead" role="status" aria-live="polite">king − man + woman: nearest queen (0.07 away; runner-up 1.23).</div>
+    </div><ol class="callouts" id="embNotes">
+      <li><span class="stepno">①</span><b>Same step:</b> any male → female; singular → plural; country → capital.</li>
+      <li><span class="stepno">②</span><b>Thick dashes:</b> woman − man copied onto king. ✕ lands next to queen.</li>
+      <li><span class="stepno">③</span><b>Axes alone mean nothing.</b> Real models learn thousands of directions in ~12,288 dimensions; real direction-arithmetic is approximate.</li>
+    </ol></div>
+    <p class="word-key" id="embKey">Solid: man→woman, boy→girl. Dotted: cat→cats, dog→dogs. Dash-dot: Germany→Berlin, Italy→Rome. Plus king, queen: 14 words.</p>
+    <div class="tablewrap"><table aria-label="Vector arithmetic: king minus man plus woman compared with queen">
+      <caption>Fixed toy coordinates · same arithmetic as the cloud</caption>
+      <thead><tr><th scope="col">vector</th><th scope="col">x</th><th scope="col">y</th><th scope="col">z</th></tr></thead><tbody id="embTb">
+      <tr><td>king</td><td>−1.00</td><td>1.40</td><td>0.10</td></tr>
+      <tr><td>− man</td><td>−1.00</td><td>−0.80</td><td>−0.50</td></tr>
+      <tr><td>+ woman</td><td>1.00</td><td>−0.80</td><td>−0.50</td></tr>
+      <tr><td>= result ✕</td><td>1.00</td><td>1.40</td><td>0.10</td></tr>
+      <tr><td>queen (actual)</td><td>1.05</td><td>1.38</td><td>0.15</td></tr>
+      <tr><td>gap |result − queen|</td><td colspan="3">0.073 — a whisker</td></tr>
+    </tbody></table></div>
+    <div class="formula">king − man + woman ≈ queen</div>
   </div>
 </section>
 
 <section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--attn)"></span>Chapter 3 · context</div>
-  <h2>Context bends the arrow</h2>
-  <p class="lead">The embedding table gives <b>one</b> vector per word — but "mole" means three
-  things. The blocks fix this: surrounding words <b class="c-t">push</b> the vector toward the
-  meaning that fits.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Push "mole" around meaning-space</h3><span class="credit">toggle context words on and off</span></div>
-    <canvas id="moleCan" aria-label="A map of meaning-space with three regions — animal, skin spot, spy. The vector for the word mole starts in the middle and is pushed toward a region as context words are toggled on" role="img"></canvas>
-    <div class="chipbar" role="group" aria-label="Context words that push the vector for mole">
-      <button class="chip" type="button" data-z="0" aria-pressed="false">🐾 digs in the garden</button>
-      <button class="chip" type="button" data-z="0" aria-pressed="false">🐾 furry little</button>
-      <button class="chip" type="button" data-z="1" aria-pressed="false">🩺 on her cheek</button>
-      <button class="chip" type="button" data-z="1" aria-pressed="false">🩺 ask a doctor</button>
-      <button class="chip" type="button" data-z="2" aria-pressed="false">🕵 inside the agency</button>
-      <button class="chip" type="button" data-z="2" aria-pressed="false">🕵 sold secrets</button>
-    </div>
-    <div class="readout" id="moleRead"></div>
-    <p class="caption">This is the whole job of the stack of blocks: <b>start from the dictionary
-    vector, end at the in-this-sentence vector</b>. Contradictory context (garden + doctor) leaves
-    it torn in between — exactly what the network feels. The machinery doing the pushing is
-    <b class="c-t">attention</b> — next page.</p>
+  <div class="chapnum" aria-hidden="true">3</div><div class="kicker">Chapter 3 · context</div>
+  <h2>Context bends the arrow</h2><p class="lead">One dictionary vector; three meanings for “mole”.</p>
+  <div class="figure" role="group" aria-labelledby="moleTitle">
+    <div class="fighead"><h3 id="moleTitle">Push “mole” around meaning-space</h3><span class="credit">toggle context</span></div>
+    <div class="figure-body"><div>
+      <canvas id="moleCan" aria-label="Context pushes the dictionary vector for mole toward animal, skin spot or spy; a trail shows its movement" aria-describedby="moleNotes moleRead" role="img"></canvas>
+      <div class="chipbar" role="group" aria-label="Context words that push mole">
+        <button class="chip" type="button" data-z="0" aria-pressed="false">🐾 digs in the garden</button>
+        <button class="chip" type="button" data-z="0" aria-pressed="false">🐾 furry little</button>
+        <button class="chip" type="button" data-z="1" aria-pressed="false">🩺 on her cheek</button>
+        <button class="chip" type="button" data-z="1" aria-pressed="false">🩺 ask a doctor</button>
+        <button class="chip" type="button" data-z="2" aria-pressed="false">🕵 inside the agency</button>
+        <button class="chip" type="button" data-z="2" aria-pressed="false">🕵 sold secrets</button>
+      </div>
+      <div class="readout" id="moleRead" role="status" aria-live="polite">No context: “mole” sits between animal, skin spot and spy.</div>
+    </div><ol class="callouts" id="moleNotes">
+      <li><span class="stepno">①</span><b>Surrounding words push</b> the dictionary vector toward this sentence's meaning.</li>
+      <li><span class="stepno">②</span><b>Garden + doctor:</b> contradictory context leaves it torn between meanings — exactly what the network feels.</li>
+      <li><span class="stepno">③</span><b>Attention does the pushing.</b> <a href="07-attention.html">Next: the machinery.</a></li>
+    </ol></div>
   </div>
 </section>
 
 <section class="chapter" id="ch4">
-  <div class="chapnum" aria-hidden="true">4</div>
-  <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Chapter 4 · unembedding</div>
-  <h2>From vector back to words</h2>
-  <p class="lead">The last vector is scored against every token → a list of <b>logits</b>.
-  <b>Softmax</b> squashes them into probabilities. <b>Temperature</b> decides how daring the
-  sampling is.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Logits → softmax → probabilities</h3><span class="credit">every number recomputed as you slide</span></div>
-    <canvas id="smCan" aria-label="Probability bars for the next word after 'The roses in her garden finally': bloomed, opened, wilted, exploded, sang. A temperature slider reshapes the distribution live" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">temperature <input type="range" class="t-e" id="smT" min="0.2" max="3" step="0.05" value="1"><output id="smTO">1.00</output></span>
-      <span class="ctl" id="smEnt"></span>
-    </div>
-    <div class="tablewrap"><table aria-label="Live softmax computation table">
-      <thead><tr><th style="text-align:left">word</th><th>logit z</th><th>z ÷ T</th><th>e<sup>z÷T</sup></th><th>probability</th></tr></thead>
-      <tbody id="smTb"></tbody>
+  <div class="chapnum" aria-hidden="true">4</div><div class="kicker">Chapter 4 · unembedding</div>
+  <h2>From vector back to words</h2><p class="lead">Score the last vector against every token; softmax turns scores into probabilities.</p>
+  <div class="figure" role="group" aria-labelledby="smTitle">
+    <div class="fighead"><h3 id="smTitle">Logits → softmax → probabilities</h3><span class="credit">recomputed live</span></div>
+    <div class="figure-body"><div>
+      <canvas id="smCan" aria-label="The roses in her garden finally: bloomed, opened, wilted, exploded, sang probabilities" aria-describedby="smNotes smEnt smExample" role="img"></canvas>
+      <div class="controls"><label class="ctl" for="smT">temperature T <input type="range" class="t-e" id="smT" min="0.2" max="3" step="0.05" value="1"><output id="smTO">1.00</output></label><span class="ctl" id="smEnt" role="status" aria-live="polite">uncertainty: 1.48 bits</span></div>
+    </div><ol class="callouts" id="smNotes">
+      <li><span class="stepno">①</span><b>Logits stay fixed.</b> Slide T: only the squashing changes.</li>
+      <li><span class="stepno">②</span><b>Low T:</b> favourite takes almost everything; predictable. <b>T = 1:</b> raw learned distribution.</li>
+      <li><span class="stepno">③</span><b>High T:</b> underdogs get chances; creative, riskier. Every chatbot API exposes this “creativity” knob.</li>
+    </ol></div>
+    <div class="tablewrap"><table class="soft-table" aria-label="Softmax calculation">
+      <caption id="smExample">“The roses in her garden finally ___” · starts at T = 1</caption>
+      <thead><tr><th scope="col">word</th><th scope="col">logit z</th><th scope="col">z ÷ T</th><th scope="col">e<sup>z÷T</sup></th><th scope="col">probability</th></tr></thead><tbody id="smTb"><tr><td>bloomed</td><td>2.6</td><td>2.60</td><td>13.46</td><td>59.5%</td></tr><tr><td>opened</td><td>1.8</td><td>1.80</td><td>6.05</td><td>26.7%</td></tr><tr><td>wilted</td><td>0.9</td><td>0.90</td><td>2.46</td><td>10.9%</td></tr><tr><td>exploded</td><td>−0.8</td><td>−0.80</td><td>0.45</td><td>2.0%</td></tr><tr><td>sang</td><td>−1.6</td><td>−1.60</td><td>0.20</td><td>0.9%</td></tr></tbody>
     </table></div>
     <div class="formula">p<sub>i</sub> = e<sup>z<sub>i</sub>/T</sup> / Σ<sub>j</sub> e<sup>z<sub>j</sub>/T</sup></div>
-    <div class="fnote"><span>low T → the favourite takes almost everything (predictable)</span>
-      <span>T = 1 → the raw learned distribution</span>
-      <span>high T → underdogs get real chances (creative, riskier)</span></div>
-    <p class="caption">Slide T and watch both picture and table: the <b>logits never change</b> —
-    only the squashing does. This one knob is the "creativity" setting exposed in every
-    chatbot API.</p>
+    <div class="fnote"><span>z: score · T: temperature · p: probability</span><span>Exponentiate; divide by total → sum = 1.</span></div>
   </div>
-
-  <div class="bridge">
-    <p class="big">Every block just nudges arrows around meaning-space. By the last layer, the
-    final arrow has soaked up the whole passage — and that one arrow <b>is</b> the prediction.
-    The nudging machinery has a name: <b>attention</b>.</p>
-    <p style="margin-top:14px"><a href="07-attention.html" style="color:var(--grad)">Page 07: attention, step by step →</a></p>
-  </div>
-
-  <div class="decoder">
-    <h3>Jargon decoder — different costumes, one idea</h3>
-    <div class="grid">
-      <div class="row"><b>Token</b> — the chunks text is chopped into: words, word-pieces, punctuation. GPT-3 knows 50,257 of them.</div>
-      <div class="row"><b>Embedding</b> — the vector a token turns into; also the name of the lookup table (W<sub>E</sub>) that stores one learned vector per token.</div>
-      <div class="row"><b>Logits</b> — the raw scores for every token, before squashing. Any size, any sign.</div>
-      <div class="row"><b>Softmax</b> — the squasher: exponentiate, then divide by the total. Turns any score list into probabilities that sum to 1.</div>
-      <div class="row"><b>Temperature T</b> — divide logits by T before softmax. Small T sharpens, big T flattens. Not learned — you choose it at generation time.</div>
-      <div class="row"><b>Unembedding (W<sub>U</sub>)</b> — the final matrix scoring the last vector against every token. The embedding table's mirror twin.</div>
-      <div class="row"><b>Parameters = weights = knobs</b> — three names for the same learned numbers (pages 01–02). GPT-3 has 175 billion.</div>
-      <div class="row"><b>Context window</b> — how many tokens fit in one pass (2,048 in the video's GPT-3). Why long chats forget their beginnings.</div>
-    </div>
-  </div>
+  <div class="bridge"><p class="big">Blocks nudge arrows; the final arrow is the prediction.</p><a href="07-attention.html">Page 07: attention, step by step →</a></div>
+  <div class="decoder"><h3>Jargon decoder</h3><dl>
+    <div><dt><a href="#ch1">Token</a></dt><dd>Word, word-piece or punctuation chunk; GPT-3 knows 50,257.</dd></div>
+    <div><dt><a href="#ch2">Embedding · W<sub>E</sub></a></dt><dd>Token vector; also its lookup table, one learned vector per token.</dd></div>
+    <div><dt><a href="#ch4">Logits</a></dt><dd>Raw scores: any size, any sign.</dd></div>
+    <div><dt><a href="#ch4">Softmax</a></dt><dd>The squasher: exponentiate, then normalize into probabilities.</dd></div>
+    <div><dt><a href="#ch4">Temperature T</a></dt><dd>Divides logits before softmax. Small sharpens; big flattens. Chosen at generation, not learned.</dd></div>
+    <div><dt><a href="#ch4">Unembedding · W<sub>U</sub></a></dt><dd>Final scoring matrix; embedding table's mirror twin.</dd></div>
+    <div><dt><a href="01-what-is-a-neural-network.html">Parameters = weights = knobs</a></dt><dd>Three names for the same learned numbers (pages <a href="01-what-is-a-neural-network.html">01</a>–<a href="02-gradient-descent.html">02</a>). GPT-3 has 175 billion.</dd></div>
+    <div><dt><a href="#warmup">Context window</a></dt><dd>Tokens per pass (2,048 in the video's GPT-3); why long chats forget beginnings.</dd></div>
+  </dl></div>
 </section>
 
 <section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>A chatbot is a loop</b>: predict next-word probabilities, sample, append, repeat. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
-    <li><b>One pass = tokens → vectors → [attention → MLP] × ~100 → last vector → probabilities.</b> (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Meaning is geometry</b>: words are points; directions are concepts; king − man + woman ≈ queen. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>Context bends vectors</b>: "mole" starts generic and gets pushed to the meaning that fits this sentence. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-    <li><b>Softmax + temperature</b> turn the final scores into a probability dial from safe to adventurous. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
-  </ul>
+  <div class="kicker">Recap</div><h2>One pass, four linked steps</h2>
+  <ol class="mechanism" aria-label="Transformer mechanism recap">
+    <li><a href="#ch1"><b>Tokens → vectors</b><span>Look up each word.</span></a></li>
+    <li><a href="#ch2"><b>Meaning-space</b><span>Directions carry concepts.</span></a></li>
+    <li><a href="#ch3"><b>Context</b><span>Attention → MLP, repeatedly.</span></a></li>
+    <li><a href="#ch4"><b>Last vector → scores</b><span>Softmax + T: safe → adventurous.</span></a></li>
+  </ol>
   <h3 style="margin-top:26px">What this page left out</h3>
-  <p class="caption">How attention actually decides who pushes whom (queries, keys, values —
-  <a href="07-attention.html" style="color:var(--dim)">page 07</a>) · what the MLP blocks store
-  (facts — page 08) · positional encoding, layer norm, and residual streams (the plumbing) ·
-  how the 175B knobs get trained (that was pages 02–04). The 3D cloud is a hand-built shadow:
-  real embedding spaces have ~12,288 axes, and real direction-arithmetic is only approximate.</p>
+  <div class="boundaries">
+    <div><h4>Simplified here</h4><p>Hand-built 3D cloud; approximate real direction-arithmetic.</p></div>
+    <div><h4>Covered elsewhere</h4><p><a href="07-attention.html">07: queries, keys, values</a> · <a href="08-how-llms-store-facts.html">08: MLP facts</a> · training 175B knobs: <a href="02-gradient-descent.html">02</a>, <a href="03-backpropagation-intuition.html">03</a>, <a href="04-backpropagation-calculus.html">04</a>.</p></div>
+    <div><h4>Outside this suite</h4><p>Positional encoding, layer norm, residual streams: the plumbing.</p></div>
+  </div>
   <div class="footer">
-    <span class="pill"><a href="index.html" style="color:var(--dim)">neural nets hub</a></span>
-    <span class="pill"><a href="05-llms-explained.html" style="color:var(--dim)">← 05 LLMs</a> · <a href="07-attention.html" style="color:var(--dim)">07 attention →</a></span>
-    <span class="pill">self-contained · works offline</span>
-    <p style="margin-top:10px">Neural nets path · page 06 · built 2026-08-18.</p>
+    <span class="pill"><a href="index.html">neural nets hub</a></span>
+    <span class="pill"><a href="05-llms-explained.html">← 05 LLMs</a> · <a href="07-attention.html">07 attention →</a></span>
+    <span class="pill">self-contained · works offline</span><p style="margin-top:10px">Neural nets path · page 06 · built 2026-08-18.</p>
   </div>
 </section>
 
@@ -488,6 +554,8 @@ const heroFig = fig('heroCan', w => w < 560 ? 0.92 : 0.44, function(o){
   const cands = heroCands();
   const probs = softmax(cands.map(c => c[1]));
   const rows = cands.map((c, i) => ({w: c[0], p: probs[i]})).sort((a, b) => b.p - a.p).slice(0, 4);
+  const heroMsg = (hero.words.join(' ') || 'Empty text') + (hero.done ? ' — sentence finished.' : ' → ' + rows.map(r => r.w + ' ' + (r.p * 100).toFixed(1) + '%').join('; '));
+  if($('heroRead').textContent !== heroMsg) $('heroRead').textContent = heroMsg;
   const by0 = Math.max(y + 34, o.h * 0.36);
   text(ctx, hero.done ? 'sentence finished — ↺ restart to run again' : 'probability of the NEXT word', pad, by0 - 12, hero.done ? COL.grad : COL.faint, 10.5);
   const rowH = Math.min(30, (o.h - by0 - 34) / 4);
@@ -501,7 +569,7 @@ const heroFig = fig('heroCan', w => w < 560 ? 0.92 : 0.44, function(o){
   });
   // loop caption
   const ly = o.h - 14;
-  text(ctx, 'predict  →  sample one  →  append  →  feed the longer text back in  ↻', o.w / 2, ly, COL.attn, 11.5, 'center');
+  text(ctx, o.w < 560 ? 'predict → sample → append → feed back ↻' : 'predict → sample one → append → feed the longer text back in ↻', o.w / 2, ly, COL.attn, 11.5, 'center');
 });
 const heroAnim = mkAnim(heroFig, 'heroPlay', function(dt){
   hero.timer += dt;
@@ -798,7 +866,7 @@ const embFig = fig('embCan', w => w < 560 ? 0.95 : 0.62, function(o){
     eLabel(ctx, EWORDS[i].n, onRight ? p.x - tw - 9 : p.x + 8, p.y + dy,
       isStar ? COL.text : COL.dim, fs2, isStar);
   }
-  text(ctx, '↻ drag to rotate · arrow keys too', o.w - 12, 16, COL.faint, 10.5, 'right');
+  text(ctx, o.w < 560 ? '↻ drag / arrow keys' : '↻ drag to rotate · arrow keys too', o.w - 12, 16, COL.faint, 10.5, 'right');
   // fixed legend, bottom-left — explains every visible arrow, at any rotation
   const leg = [];
   if(E3.walk) leg.push({d: [7, 5], w: 2.6, c: COL.emb, t: 'thick dashes = woman − man, copied onto king → ✕'});
@@ -807,13 +875,15 @@ const embFig = fig('embCan', w => w < 560 ? 0.95 : 0.62, function(o){
   leg.forEach((L, i) => {
     const ly = o.h - 12 - (leg.length - 1 - i) * 17;
     lineAt(ctx, 12, ly, 38, ly, L.c, L.w, L.d);
-    eLabel(ctx, L.t, 44, ly, COL.dim, 10.5);
+    const shortLegend = L.t.startsWith('thick') ? 'woman − man → king to ✕' : L.t;
+    eLabel(ctx, o.w < 560 ? shortLegend : L.t, 44, ly, COL.dim, o.w < 560 ? 9.5 : 10.5);
   });
 });
 anims.push({o: embFig, playing: !reduced, t: 0,
   step: dt => { E3.t += dt; if(E3.spin && !E3.drag) E3.yaw += dt * 0.16; }});
 $('embSpin').addEventListener('click', function(){
   E3.spin = !E3.spin; this.textContent = E3.spin ? '⏸ spin' : '▶ spin';
+  this.setAttribute('aria-pressed', String(E3.spin));
   const a = anims.find(x => x.o === embFig);
   a.playing = E3.spin || !reduced ? true : false;
   if(!a.playing) embFig.draw();
@@ -832,7 +902,10 @@ embFig.c.addEventListener('pointermove', e => {
   E3.pitch = Math.max(-1.45, Math.min(1.45, E3.pitch + (e.clientY - E3.drag.y) * 0.008));
   E3.drag = {x: e.clientX, y: e.clientY}; embFig.draw();
 });
-embFig.c.addEventListener('pointerup', () => { E3.drag = null; embFig.c.style.cursor = 'grab'; });
+function endEmbDrag(){ E3.drag = null; embFig.c.style.cursor = 'grab'; }
+embFig.c.addEventListener('pointerup', endEmbDrag);
+embFig.c.addEventListener('pointercancel', endEmbDrag);
+embFig.c.addEventListener('lostpointercapture', endEmbDrag);
 embFig.c.addEventListener('keydown', e => {
   const st = 0.12;
   if(e.key === 'ArrowLeft') E3.yaw -= st;
@@ -867,6 +940,7 @@ function moleTarget(){
   });
   return {x: Math.max(0.06, Math.min(0.94, tx)), y: Math.max(0.08, Math.min(0.92, ty)), cnt};
 }
+let moleFigRead = '';
 const moleFig = fig('moleCan', w => w < 560 ? 0.85 : 0.54, function(o){
   const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
   const R = Math.min(o.w, o.h);
@@ -909,7 +983,7 @@ const moleFig = fig('moleCan', w => w < 560 ? 0.85 : 0.54, function(o){
     msg = 'context pushes: <b>' + cnt[0] + '×</b> animal · <b>' + cnt[1] + '×</b> skin · <b>' +
       cnt[2] + '×</b> spy → the vector now sits nearest <b>' + ZONES[best].n + '</b>';
   }
-  $('moleRead').innerHTML = msg;
+  if(moleFigRead !== msg){ $('moleRead').innerHTML = msg; moleFigRead = msg; }
 });
 anims.push({o: moleFig, playing: true, t: 0, step: function(dt){
   const t = moleTarget();

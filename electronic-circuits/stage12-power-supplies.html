@@ -91,6 +91,72 @@
       padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
   .hero-head{padding:56px 0 8px}
   .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  /* Pilot pattern: figure + numbered key, Try row, recall board. */
+  :focus-visible{outline:3px solid var(--volt);outline-offset:4px}
+  [id]{scroll-margin-top:82px}
+  nav a{min-height:44px;display:inline-flex;align-items:center}
+  .figure-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(240px,1fr);gap:20px;align-items:start}
+  .figure-grid>*{min-width:0}
+  .callouts{counter-reset:note;list-style:none;padding:0;display:grid;gap:12px}
+  .callouts li{counter-increment:note;position:relative;padding-left:34px;color:var(--dim);font-size:14px}
+  .callouts li::before{content:counter(note);position:absolute;left:0;top:0;width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--dim);border-radius:50%;color:var(--text);font:600 12px var(--sans)}
+  .callouts b{color:var(--text)}
+  .try{border-left:3px solid var(--sig);padding:10px 12px;margin-top:14px;font-size:14px;color:var(--dim)}
+  .try b{color:var(--sig);margin-right:8px}
+  .settings{font-size:12px;color:var(--dim);margin:8px 0}
+  .ctl{flex-wrap:wrap;min-width:0;max-width:100%;gap:4px 9px}
+  .ctl label{color:var(--text)}
+  input[type=range]{min-height:44px;max-width:100%;margin:0}
+  button.play{min-height:44px;min-width:74px}
+  .formula{overflow-wrap:anywhere;padding-bottom:14px}
+  .tablewrap{max-width:100%;border-radius:9px}
+  .tablewrap table{min-width:620px}
+  th[scope=row]{text-align:left}
+  .mini{display:block;width:100%;max-width:240px;height:auto;margin:8px auto;color:var(--text)}
+  .mini text{font-family:var(--sans);fill:var(--text);font-size:12px}
+  .mini .wire{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .mini .signal{fill:none;stroke:var(--sig);stroke-width:2}
+  .mini .current{fill:none;stroke:var(--curr);stroke-width:2}
+  .mini .voltage{fill:none;stroke:var(--volt);stroke-width:2}
+  .region-sketch{width:118px;height:48px;margin:5px 0}
+  .badge,.chip{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px;color:var(--dim)}
+  .chain{display:grid;gap:5px;margin-top:10px;font-size:14px;color:var(--dim)}
+  .chain .step{border-top:1px solid var(--line);padding-top:7px}
+  .card{display:block;color:var(--text);text-decoration:none}
+  .card:hover,.recall-tile:hover{border-color:var(--dim)}
+  .card .badge{margin-bottom:10px;color:var(--volt)}
+  .filmstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+  .frame,.definition{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
+  .frame strong{display:block;font-size:13px;color:var(--dim)}
+  .frame p{font-size:13px;color:var(--dim)}
+  .definition dt{font-weight:600;color:var(--text);margin-bottom:6px}
+  .definition dd{color:var(--dim)}
+  .warning{border:1px solid var(--ptype);border-left:4px solid var(--ptype);border-radius:10px;padding:14px;margin-top:14px;font-size:14px}
+  .warning strong{color:var(--ptype)}
+  .recall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+  .recall-tile{display:block;min-width:0;padding:16px;border:1px solid var(--line);background:var(--panel);border-radius:12px;color:var(--text);text-decoration:none}
+  .recall-tile h3{font-size:14px;color:var(--dim)}
+  .recall-tile .equation{font-family:var(--serif);font-size:19px;overflow-wrap:anywhere}
+  .recall-tile p{font-size:13px;color:var(--dim)}
+  .coverage{margin-top:18px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .bridge-pair{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:14px 0}
+  .bridge-pair p{font-size:14px;color:var(--dim)}
+  .stage-strip{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:18px;flex-wrap:wrap}
+  .stage-strip a,.bridge>a,.footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--pwr)}
+  .stage-strip strong{border:1px solid var(--curr);padding:8px 12px;border-radius:9px}
+  .noscript{padding:12px;border:1px solid var(--line);color:var(--dim);font-size:14px}
+  .legend{color:var(--dim)}
+  .credit,.footer{color:var(--dim)}
+  .tablewrap th .mini{min-width:170px}
+  #warmup .mini{width:118px;min-width:118px}
+  @media(max-width:760px){.figure-grid{grid-template-columns:1fr}.recall-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:480px){main{padding-inline:14px}.figure{padding:12px}.filmstrip,.recall-grid{grid-template-columns:1fr}.bridge{padding:18px 12px}.bridge-pair{grid-template-columns:1fr}.bridge-pair>.direction{transform:rotate(90deg)}.credit{border-radius:8px;overflow-wrap:anywhere}.controls{padding:8px;gap:8px}.ctl{width:100%}.ctl label{flex-basis:100%}.ctl input{flex:1;min-width:0}.chapnum{font-size:64px}.footer .pill{border-radius:9px}}
+
+  .formula sub,.formula sup{font-size:.62em}
+  .comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+  .comparison>*{min-width:0}
+  .callouts{margin:12px 0}
+  .filmstrip .formula{font-size:20px}
 </style>
 </head>
 <body>
@@ -108,148 +174,70 @@
 
 <main>
 
-<header class="hero-head" id="top">
-  <div class="kicker">Electronic circuits path · stage 12 of 15 · 📚 in your course syllabus (regulators)</div>
-  <h1>Power supplies:<br>taming the wall socket</h1>
-  <p class="sub">Everything so far quietly assumed clean DC. The wall gives you a 325 V-peak sine.
-  Between them: transformer → stage 3's rectifier → a big capacitor → and a <b>regulator</b> that
-  holds the output steady no matter what the mains or the load does.</p>
-</header>
-
-<div class="figure">
-  <div class="fighead"><h3>Play: the whole pipeline, four waveforms</h3>
-    <span class="credit">mains → transformer → bridge + C → regulator</span></div>
-  <canvas id="heroCan" aria-label="Four stacked waveforms: mains sine, stepped-down sine, rectified voltage with ripple after the capacitor, and the flat regulated output" role="img"></canvas>
-  <div class="controls">
-    <span class="ctl">filter C <input type="range" class="t-z" id="hC" min="220" max="4700" step="100" value="1000"><output id="hCO">1000 µF</output></span>
-    <span class="ctl">load <input type="range" class="t-i" id="hI" min="50" max="500" step="10" value="200"><output id="hIO">200 mA</output></span>
-    <button class="play" id="hPlay" type="button">⏸ pause</button>
-  </div>
-  <div class="readout" id="hRead"></div>
-  <p class="caption">Follow the taming: 230 V RMS mains, stepped to 9 V RMS, bridge-flipped (100 bumps/s),
-  bucketed by C (sawtooth ripple = stage 3's I/fC), then the regulator plane-shaves whatever ripple is
-  left into flat 5.00 V. Slide the load heavier: the ripple deepens — and the regulator's job gets
-  harder. If the valleys ever dip below ~5.7 V, even a perfect regulator fails ("dropout").</p>
-</div>
-
-<section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Four things that are secretly this page</h2>
-  <div class="cards">
-    <div class="card"><div class="big">🔌</div><h3>Phone chargers</h3>
-      <p>A flyback converter (ch. 3): mains rectified, chopped at ~100 kHz through a tiny transformer. High f = small parts = pocket size.</p></div>
-    <div class="card"><div class="big">💻</div><h3>Laptop guts</h3>
-      <p>19 V in, but the CPU wants ~1 V at 60 A. Multi-phase buck converters (ch. 2) inches from the silicon.</p></div>
-    <div class="card"><div class="big">🚗</div><h3>Cars &amp; USB-PD</h3>
-      <p>12 V board nets, 48 V hybrids, USB-C negotiating 5–20 V — all buck/boost conversions happening around you constantly.</p></div>
-    <div class="card"><div class="big">🔇</div><h3>Audio hum</h3>
-      <p>That 50/100 Hz hum in cheap gear is this page's ripple leaking through an underbuilt supply into the signal path (PSRR, stage 8!).</p></div>
-  </div>
-</section>
-
-<section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--volt)"></span>Chapter 1 · linear regulators</div>
-  <h2>A transistor as a self-adjusting resistor</h2>
-  <p class="lead">The series regulator is pure stage-10 feedback: an error amp compares the output to a
-  Zener reference and leans on a pass transistor exactly hard enough. Silent, simple — and it <b>burns
-  the difference</b>.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The series pass regulator + its efficiency bill</h3><span class="credit">your course's "series regulator" · shunt = the stage-3 Zener</span></div>
-    <canvas id="lrCan" aria-label="A series pass transistor between input and output, controlled by an error amplifier comparing the output to a reference, with the wasted power shown as heat" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">V_in <input type="range" class="t-v" id="lVin" min="6" max="20" step="0.5" value="12"><output id="lVinO">12.0 V</output></span>
-    </div>
-    <div class="readout" id="lRead"></div>
-    <div class="formula">efficiency = V<sub>out</sub> / V<sub>in</sub></div>
-    <div class="fnote"><span>the pass device drops (V_in − V_out) at full load current: pure heat</span>
-      <span>LDO = a pass device that can drop as little as ~0.1–0.3 V</span>
-      <span>quiet output (no switching hash) — analog and RF still love linears</span></div>
-    <p class="caption">Slide V_in up: the output stays put (that's the point) but the <b class="c-s">heat
-    bar</b> grows — at 12 → 5 V, <b>58% of the energy warms the room</b>. Rule: linear regulators buy
-    <b>quiet</b> with heat. When the wasted watts hurt, switch to chapter 2 — literally.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--pwr)"></span>Chapter 2 · the buck converter</div>
-  <h2>Don't burn the difference — chop it</h2>
-  <p class="lead">Switch the input on and off fast (stage 11's PWM!), then let an LC filter (stage 1!)
-  keep only the average: <b>V_out = D·V_in</b>, with almost nothing wasted. The transistor is either
-  fully on (no drop) or fully off (no current) — never in the middle where heat lives.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Chop, average, deliver</h3><span class="credit">V_out = D·V_in, computed live</span></div>
-    <canvas id="bkCan" aria-label="The switching node square wave, the triangular inductor current, and the smooth output voltage of a buck converter, with adjustable duty cycle" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">duty cycle D <input type="range" class="t-w" id="bD" min="0.1" max="0.9" step="0.01" value="0.42"><output id="bDO">42%</output></span>
-      <button class="play" id="bPlay" type="button">⏸ pause</button>
-    </div>
-    <div class="readout" id="bRead"></div>
-    <div class="tablewrap"><table aria-label="Linear versus buck efficiency for 12 volt to 5 volt conversion at 1 amp">
-      <tr><th>12 V → 5 V @ 1 A</th><th>linear</th><th>buck</th></tr>
-      <tr><th>efficiency</th><td>42%</td><td>~92%</td></tr>
-      <tr><th>heat</th><td>7 W (needs a heatsink)</td><td>~0.4 W (needs nothing)</td></tr>
-      <tr><th>output noise</th><td>silent</td><td>switching hash at f_sw</td></tr>
-    </table></div>
-    <p class="caption">The <b class="c-v">switch node</b> slams between 12 V and 0; the
-    <b class="c-i">inductor current</b> rides a triangle (charging while on, discharging while off);
-    the <b class="c-w">output</b> is the creamy average. Slide D and the output tracks 12·D exactly.
-    A feedback loop (stage 10, again) trims D automatically to hold the target — that's "PWM control".</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--imp)"></span>Chapter 3 · the converter zoo</div>
-  <h2>Rearrange three parts, get any voltage</h2>
-  <p class="lead">Switch, inductor, diode — the same three parts in different orders make every
-  converter. One table to keep:</p>
-  <div class="tablewrap"><table aria-label="The switching converter family">
-    <tr><th>topology</th><th>output</th><th>trick</th><th>lives in</th></tr>
-    <tr><th>buck</th><td>V_out = D·V_in (lower)</td><td>chop then average</td><td>laptops, POL rails</td></tr>
-    <tr><th>boost</th><td>V_in/(1−D) (higher!)</td><td>charge L, then stack its kick on top of V_in</td><td>battery → 5 V, LED strings</td></tr>
-    <tr><th>buck-boost</th><td>either side of V_in (inverted)</td><td>both moves combined</td><td>single-cell systems</td></tr>
-    <tr><th>flyback</th><td>anything, isolated</td><td>boost with a transformer as the inductor</td><td><b>every phone charger</b></td></tr>
-  </table></div>
-  <p class="caption">The boost's party trick deserves one sentence: interrupt an inductor's current and
-  it <b>spikes its voltage as high as needed</b> to keep the current flowing (stage 1's L physics) —
-  aim that kick through a diode into a capacitor and you've stepped <b>up</b>. Ignition coils and camera
-  flashes are boosts with attitude.</p>
-
-  <div class="bridge">
-    <p class="big">Rectify, bucket, regulate — or chop and average. Either way, feedback holds the
-    line. Next: inside the chips themselves — <b>the building blocks of analog ICs</b>.</p>
-    <p style="margin-top:14px"><a href="stage13-analog-ic.html" style="color:var(--pwr)">Stage 13: analog IC blocks →</a></p>
-  </div>
-</section>
-
-<section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>The pipeline:</b> transformer → bridge → capacitor (ripple = I/fC) → regulator. Valleys below dropout = game over. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
-    <li><b>Linear regulator = feedback-driven pass transistor</b>: quiet, simple, efficiency V_out/V_in — heat buys silence. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Buck: V_out = D·V_in at ~92%</b> — the switch never lingers where heat lives; PWM feedback holds the target. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>Boost stacks the inductor's kick; flyback isolates it</b> — three parts, every voltage. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 12 + your course's "series and shunt voltage regulators")</span></h3>
-  <p class="caption">Covered: <b>half/full/bridge rectification</b> (stage 3 + hero) · <b>capacitor &amp;
-  LC filtering, ripple</b> · <b>Zener (shunt)</b>, <b>series linear</b>, <b>LDO</b> · <b>buck, boost,
-  buck-boost, flyback</b> · <b>PWM control</b>. Left for the books: continuous/discontinuous conduction
-  math, compensation of the PWM loop (stage 9's job, harder here), and power-factor correction.</p>
+<header class="hero-head" id="top"><div class="kicker">Electronic circuits path · stage 12 of 15 · 📚 in your course syllabus (regulators)</div><h1>Power supplies:<br>taming the wall socket</h1><p class="sub">Clean DC starts at a 325 V-peak wall sine; regulation counters mains and load changes.</p></header>
+<noscript><style>canvas{display:none}</style><p class="noscript">Live figures need JavaScript. Sketches, equations, tables and defaults remain visible.</p></noscript>
+<div class="figure"><div class="fighead"><h3>Play: the whole pipeline, four waveforms</h3><span class="credit">Schematic shapes · numerical ripple below</span></div>
+<canvas id="heroCan" role="img" aria-label="Mains sine, transformer sine, capacitor ripple and the regulator's five-volt target" aria-describedby="heroNotes dropoutNote"></canvas><noscript><svg class="mini" viewBox="0 0 240 190" role="img" aria-label="Mains sine, lower sine, capacitor ripple, then flat regulated voltage"><path class="signal" d="M10 28Q25 0 40 28T70 28T100 28"/><text x="120" y="30">230 V RMS</text><path class="signal" d="M10 75Q25 55 40 75T70 75T100 75"/><text x="120" y="77">9 V RMS</text><path class="voltage" d="M10 115L40 127V115L70 127V115L100 127"/><text x="120" y="122">bridge + C</text><path class="current" d="M10 170H100"/><text x="120" y="174">5.00 V target</text></svg></noscript>
+<ol class="callouts" id="heroNotes"><li><b>Mains:</b> 230 V RMS; ±325 V peak sine.</li><li><b>Transformer:</b> steps down to 9 V RMS; ±12.7 V peak.</li><li><b>Bridge + C:</b> stage 3’s rectifier; 100 bumps/s → sawtooth ripple.</li><li><b>Regulator:</b> flat 5.00 V only while valleys exceed ~5.7 V.</li></ol>
+<div class="formula">V<sub>r</sub> = I/(fC)</div>
+<div class="controls"><span class="ctl"><label for="hC">filter C</label><input type="range" class="t-z" id="hC" min="220" max="4700" step="20" value="1000"><output id="hCO" for="hC">1000 µF</output></span><span class="ctl"><label for="hI">load</label><input type="range" class="t-i" id="hI" min="50" max="500" step="10" value="200"><output id="hIO" for="hI">200 mA</output></span><button class="play" id="hPlay" type="button">⏸ pause</button></div>
+<div class="readout" id="hRead">200 mA/(100 Hz·1000 µF) → ripple <b>2.00 V</b>; valley ≈ <b>9.3 V</b> — regulator happy ✓</div>
+<p class="try"><b>Try</b> C=220 µF; load 200→500 mA. Ripple deepens; dropout prevents regulation.</p>
+<p class="warning" id="dropoutNote"><strong>Dropout:</strong> valleys below ~5.7 V → output sags, even with a perfect regulator. Dashed 5 V is the target; sag is not plotted.</p></div>
+<section id="why"><div class="kicker">Why this is everywhere</div><h2>Four applications</h2><div class="cards">
+<a class="card" href="#ch3"><span class="badge">~100 kHz</span><h3>Phone chargers</h3><div class="chain"><span>Rectified mains</span><span class="step">↓ Flyback chops through tiny transformer</span><span class="step">↓ High frequency → small parts → pocket size</span></div></a>
+<a class="card" href="#ch2"><span class="badge">19 V → ~1 V · 60 A</span><h3>Laptop guts</h3><div class="chain"><span>CPU supply</span><span class="step">↓ Multi-phase bucks, inches from silicon</span><span class="step">↓ Low voltage, high current</span></div></a>
+<a class="card" href="#ch3"><span class="badge">12 V nets · 48 V hybrids</span><h3>Cars &amp; USB-PD</h3><div class="chain"><span>USB-C negotiates 5–20 V</span><span class="step">↓ Buck / boost conversion</span><span class="step">↓ Voltages matched continuously</span></div></a>
+<a class="card" href="#top"><span class="badge">50/100 Hz · PSRR, stage 8</span><h3>Audio hum</h3><div class="chain"><span>Underbuilt supply</span><span class="step">↓ Ripple leaks into signal path</span><span class="step">↓ Hum in cheap gear</span></div></a>
+</div></section>
+<section class="chapter" id="ch1"><div class="chapnum" aria-hidden="true">1</div><div class="kicker"><span class="swatch" style="background:var(--volt)"></span>Chapter 1 · linear regulators</div><h2>A transistor as a self-adjusting resistor</h2><p class="lead">Stage-10 feedback holds output steady; a series pass transistor burns the voltage difference.</p>
+<div class="formula">efficiency = V<sub>out</sub>/V<sub>in</sub><br>P<sub>heat</sub> = (V<sub>in</sub> − V<sub>out</sub>)I<sub>load</sub></div>
+<div class="figure"><div class="fighead"><h3>The series pass regulator + its efficiency bill</h3><span class="credit">Course: series regulator · shunt = stage-3 Zener</span></div>
+<canvas id="lrCan" role="img" aria-label="Error amplifier adjusts a pass transistor from reference and output feedback; wasted power is heat" aria-describedby="linearNotes"></canvas><noscript><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Linear regulator drops input voltage and dissipates heat"><path class="wire" d="M10 28H80M150 28H230"/><rect x="80" y="10" width="70" height="36" fill="none" stroke="var(--ptype)"/><text x="94" y="33">pass</text><path class="signal" d="M115 47V72M109 64L115 72L121 64"/><text x="136" y="78">heat</text></svg></noscript>
+<ol class="callouts" id="linearNotes"><li><b>Pass transistor:</b> full load current × dropped voltage becomes heat.</li><li><b>Error amp:</b> compares output sample with Zener reference; adjusts transistor.</li><li><b>Heat bar:</b> higher input voltage → more wasted watts.</li></ol>
+<div class="controls"><span class="ctl"><label for="lVin">V<sub>in</sub></label><input type="range" class="t-v" id="lVin" min="6" max="20" step="0.5" value="12"><output id="lVinO" for="lVin">12.0 V</output></span></div>
+<div class="readout" id="lRead">At 1 A, 12→5 V: efficiency <b>42%</b>; heat <b>7 W</b> — heatsink territory.</div>
+<p class="try"><b>Try</b> V<sub>in</sub>: 6→20 V; output holds 5 V, heat rises.</p>
+<div class="fnote"><span><b>LDO:</b> pass-device drop as little as ~0.1–0.3 V</span><span>Simple, quiet; no switching hash → analog and RF</span></div>
+<p class="caption">12→5 V: <b>58% warms the room</b>. Linears buy quiet with heat; painful waste → buck.</p></div></section>
+<section class="chapter" id="ch2"><div class="chapnum" aria-hidden="true">2</div><div class="kicker"><span class="swatch" style="background:var(--pwr)"></span>Chapter 2 · the buck converter</div><h2>Don’t burn the difference — chop it</h2><p class="lead">Stage 11’s PWM chops fast; stage 1’s LC filter keeps the average.</p>
+<div class="formula">V<sub>out</sub> = D·V<sub>in</sub></div>
+<div class="figure"><div class="fighead"><h3>Chop, average, deliver</h3><span class="credit">Fully on: no drop · fully off: no current (ideal)</span></div>
+<canvas id="bkCan" role="img" aria-label="Buck switch voltage, triangular inductor current and smooth output controlled by duty cycle" aria-describedby="buckNotes"></canvas><noscript><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Pulsed switch voltage becomes a smooth lower average"><path class="voltage" d="M10 55V15H40V55H70V15H100V55"/><path class="wire" d="M110 35H145M136 28L145 35L136 42"/><path class="current" d="M155 35H230"/></svg></noscript>
+<ol class="callouts" id="buckNotes"><li><b>Switch node:</b> 12 V for D·T; 0 V otherwise.</li><li><b>Inductor current:</b> triangular; charges while on, discharges while off.</li><li><b>Output:</b> smooth average; follows 12·D.</li></ol>
+<div class="controls"><span class="ctl"><label for="bD">duty cycle D</label><input type="range" class="t-w" id="bD" min="0.1" max="0.9" step="0.01" value="0.42"><output id="bDO" for="bD">42%</output></span><button class="play" id="bPlay" type="button">⏸ pause</button></div>
+<div class="readout" id="bRead">D = <b>42%</b> → 12×0.42 = <b>5.04 V</b>; switch never half-on → little heat.</div>
+<p class="try"><b>Try</b> D: 10→90%; output tracks 1.20→10.80 V.</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Linear versus buck; scroll horizontally"><table aria-label="Linear versus buck efficiency for 12 volt to 5 volt conversion at 1 amp">
+<tr><th scope="col">12 V → 5 V @ 1 A</th><th scope="col">Linear<svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Linear regulator drops input voltage and dissipates heat"><path class="wire" d="M10 28H80M150 28H230"/><rect x="80" y="10" width="70" height="36" fill="none" stroke="var(--ptype)"/><text x="94" y="33">pass</text><path class="signal" d="M115 47V72M109 64L115 72L121 64"/><text x="136" y="78">heat</text></svg></th><th scope="col">Buck<svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Pulsed switch voltage becomes a smooth lower average"><path class="voltage" d="M10 55V15H40V55H70V15H100V55"/><path class="wire" d="M110 35H145M136 28L145 35L136 42"/><path class="current" d="M155 35H230"/></svg></th></tr>
+<tr><th scope="row">efficiency</th><td>42%</td><td>~92%</td></tr><tr><th scope="row">heat</th><td>7 W · needs a heatsink</td><td>~0.4 W · needs nothing</td></tr><tr><th scope="row">output noise</th><td>silent</td><td>switching hash at f<sub>sw</sub></td></tr></table></div>
+<p class="caption"><b>PWM control:</b> stage-10 feedback automatically trims D to hold the target; switching avoids the hot middle.</p></div></section>
+<section class="chapter" id="ch3"><div class="chapnum" aria-hidden="true">3</div><div class="kicker"><span class="swatch" style="background:var(--imp)"></span>Chapter 3 · the converter zoo</div><h2>Rearrange three parts, get any voltage</h2><p class="lead">Switch, inductor, diode: rearrange the same parts into the converter families.</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Switching converter families; scroll horizontally"><table aria-label="The switching converter family"><tr><th scope="col">Topology</th><th scope="col">Output</th><th scope="col">Trick</th><th scope="col">Lives in</th></tr>
+<tr><th scope="row">buck<svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Pulsed switch voltage becomes a smooth lower average"><path class="voltage" d="M10 55V15H40V55H70V15H100V55"/><path class="wire" d="M110 35H145M136 28L145 35L136 42"/><path class="current" d="M155 35H230"/></svg></th><td>V<sub>out</sub> = D·V<sub>in</sub><br>lower</td><td>chop → average</td><td>laptops, POL rails</td></tr>
+<tr><th scope="row">boost<svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Inductor current interruption gives a voltage kick through a diode"><path class="wire" d="M10 55Q20 25 30 55Q40 25 50 55H80L100 40V70L80 55M101 40V70M101 55H225"/><path class="voltage" d="M140 50V12M134 20L140 12L146 20"/><text x="152" y="26">kick ↑</text></svg></th><td>V<sub>in</sub>/(1−D)<br>higher</td><td>charge L → stack its kick on V<sub>in</sub></td><td>battery → 5 V, LED strings</td></tr>
+<tr><th scope="row">buck-boost<svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Buck-boost makes an inverted output above or below input magnitude"><path class="wire" d="M10 42H230"/><path class="voltage" d="M20 18H95M145 66H220"/><path class="signal" d="M115 15V70M109 62L115 70L121 62"/></svg></th><td>either side of V<sub>in</sub>; inverted</td><td>both moves combined</td><td>single-cell systems</td></tr>
+<tr><th scope="row">flyback<svg class="mini" viewBox="0 0 240 90" role="img" aria-label="A transformer transfers energy across an isolation barrier"><path class="wire" d="M20 20H60Q90 30 60 40Q90 50 60 60H20M220 20H160Q130 30 160 40Q130 50 160 60H220M105 10V70M115 10V70"/><text x="76" y="86">isolated</text></svg></th><td>anything; isolated</td><td>boost with transformer as inductor</td><td>every phone charger</td></tr></table></div>
+<div class="filmstrip"><div class="frame"><strong>1 · Interrupt</strong><p>Stage-1 inductor current is interrupted.</p><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Inductor current interruption gives a voltage kick through a diode"><path class="wire" d="M10 55Q20 25 30 55Q40 25 50 55H80L100 40V70L80 55M101 40V70M101 55H225"/><path class="voltage" d="M140 50V12M134 20L140 12L146 20"/><text x="152" y="26">kick ↑</text></svg></div><div class="frame"><strong>2 · Kick</strong><p>Voltage spikes as high as needed to keep current flowing.</p></div><div class="frame"><strong>3 · Capture</strong><p>Diode directs kick into capacitor → stepped-up voltage.</p></div></div>
+<p class="caption">Ignition coils and camera flashes use the boost kick.</p>
+<div class="bridge"><div class="bridge-pair"><div><h3>Supplies</h3><p>Rectify → bucket → regulate<br>or chop → average; feedback holds voltage.</p></div><span class="direction" aria-hidden="true">→</span><div><h3>Inside chips</h3><p>Analog IC building blocks</p></div></div><a href="stage13-analog-ic.html">Stage 13: analog IC blocks →</a><div class="stage-strip" aria-label="Stage position"><a href="stage11-oscillators.html">11 · Oscillators</a><span aria-hidden="true">→</span><strong>12 · Power</strong><span aria-hidden="true">→</span><a href="stage13-analog-ic.html">13 · Analog ICs</a></div></div></section>
+<section class="chapter" id="recap"><div class="kicker">Recap</div><h2>Four things to remember</h2><div class="recall-grid">
+<a class="recall-tile" href="#top"><h3>1 · The pipeline</h3><div class="equation">V<sub>r</sub> = I/(fC)</div><svg class="mini" viewBox="0 0 240 190" role="img" aria-label="Mains sine, lower sine, capacitor ripple, then flat regulated voltage"><path class="signal" d="M10 28Q25 0 40 28T70 28T100 28"/><text x="120" y="30">230 V RMS</text><path class="signal" d="M10 75Q25 55 40 75T70 75T100 75"/><text x="120" y="77">9 V RMS</text><path class="voltage" d="M10 115L40 127V115L70 127V115L100 127"/><text x="120" y="122">bridge + C</text><path class="current" d="M10 170H100"/><text x="120" y="174">5.00 V target</text></svg><p>Transformer → bridge → C → regulator; dropout defeats regulation.</p></a>
+<a class="recall-tile" href="#ch1"><h3>2 · Linear</h3><div class="equation">efficiency = V<sub>out</sub>/V<sub>in</sub></div><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Linear regulator drops input voltage and dissipates heat"><path class="wire" d="M10 28H80M150 28H230"/><rect x="80" y="10" width="70" height="36" fill="none" stroke="var(--ptype)"/><text x="94" y="33">pass</text><path class="signal" d="M115 47V72M109 64L115 72L121 64"/><text x="136" y="78">heat</text></svg><p>Feedback-driven pass transistor: quiet, simple; heat buys silence.</p></a>
+<a class="recall-tile" href="#ch2"><h3>3 · Buck</h3><div class="equation">V<sub>out</sub> = D·V<sub>in</sub> · ~92%</div><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Pulsed switch voltage becomes a smooth lower average"><path class="voltage" d="M10 55V15H40V55H70V15H100V55"/><path class="wire" d="M110 35H145M136 28L145 35L136 42"/><path class="current" d="M155 35H230"/></svg><p>PWM feedback holds the target with little heat.</p></a>
+<a class="recall-tile" href="#ch3"><h3>4 · Boost / flyback</h3><div class="equation">switch + inductor + diode</div><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="A transformer transfers energy across an isolation barrier"><path class="wire" d="M20 20H60Q90 30 60 40Q90 50 60 60H20M220 20H160Q130 30 160 40Q130 50 160 60H220M105 10V70M115 10V70"/><text x="76" y="86">isolated</text></svg><p>Boost stacks the kick; flyback isolates it.</p></a>
+</div><h3 style="margin-top:26px">Roadmap check</h3><p class="settings">ChatGPT stage 12 + course: “series and shunt voltage regulators”.</p>
+<div class="coverage"><h3>Covered</h3><div class="chips"><span class="chip">half/full/bridge rectification (stage 3 + hero)</span><span class="chip">capacitor &amp; LC filtering, ripple</span><span class="chip">Zener (shunt)</span><span class="chip">series linear</span><span class="chip">LDO</span><span class="chip">buck</span><span class="chip">boost</span><span class="chip">buck-boost</span><span class="chip">flyback</span><span class="chip">PWM control</span></div></div>
+<div class="coverage"><h3>Left for the books</h3><div class="chips"><span class="chip">continuous/discontinuous conduction math</span><span class="chip">PWM-loop compensation (stage 9’s job; harder here)</span><span class="chip">power-factor correction</span></div></div>
   <div class="footer">
     <span class="pill"><a href="index.html" style="color:var(--dim)">circuits hub</a></span>
     <span class="pill"><a href="stage11-oscillators.html" style="color:var(--dim)">← stage 11</a> · <a href="stage13-analog-ic.html" style="color:var(--dim)">stage 13 →</a></span>
     <span class="pill">self-contained · works offline</span>
     <p style="margin-top:10px">Electronic circuits path · stage 12 · built 2026-07-12 · ripple and efficiency computed live.</p>
-  </div>
-</section>
-
-</main>
+  </div></section></main>
 <script>
 'use strict';
-(function(){
+{
 const TAU = Math.PI * 2;
 const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
   z:'#c39bff', w:'#7ee0a3', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
@@ -257,14 +245,15 @@ const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
 const $ = id => document.getElementById(id);
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const figs = [];
+const markerPositions = new WeakMap();
 function fig(id, aspect, drawFn){
   const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
-  o.draw = () => drawFn(o); figs.push(o); return o;
+  o.draw = () => { markerPositions.set(o.ctx, []); drawFn(o); }; figs.push(o); return o;
 }
 function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
-    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    const w = o.c.clientWidth || 300, h = Math.max(300, Math.round(w * o.aspect));
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
     o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
@@ -289,6 +278,25 @@ function arrow(ctx, x0, y0, x1, y1, color, width){
   ctx.lineTo(x1 - L * Math.cos(ang + 0.44), y1 - L * Math.sin(ang + 0.44));
   ctx.closePath(); ctx.fill();
 }
+function markerSpot(ctx, x, y){
+  const w=ctx.canvas.clientWidth, h=parseFloat(ctx.canvas.style.height);
+  const used=markerPositions.get(ctx), clamp=(v,max)=>Math.max(13,Math.min(max-13,v));
+  const offsets=[[0,0]];
+  for(const r of [26,39,52]) offsets.push([0,-r],[-r,0],[r,0],[0,r],[-r,-r],[r,-r],[-r,r],[r,r]);
+  for(const [dx,dy] of offsets){
+    const p={x:clamp(x+dx,w),y:clamp(y+dy,h)};
+    if(used.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>=25)){ used.push(p); return p; }
+  }
+  const p={x:clamp(x,w),y:clamp(y,h)}; used.push(p); return p;
+}
+function marker(ctx, n, x, y, dx=0, dy=0){
+  const p=markerSpot(ctx,x+dx,y+dy);
+  if(Math.hypot(p.x-x,p.y-y)>2) lineAt(ctx,x,y,p.x,p.y,COL.dim,1);
+  dot(ctx,p.x,p.y,11,'#0c1322');
+  ctx.strokeStyle=COL.text;ctx.lineWidth=1;ctx.stroke();
+  text(ctx,String(n),p.x,p.y,COL.text,11,'center',true);
+}
+
 const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
 const anims = [];
 let lastT = null;
@@ -303,7 +311,7 @@ requestAnimationFrame(loop);
 function mkAnim(o, btnId){
   const a = {o, playing: !reduced, t: reduced ? 0.6 : 0};
   const b = $(btnId);
-  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  const upd = () => { b.textContent = a.playing ? '⏸ pause' : '▶ play'; b.setAttribute('aria-pressed',String(a.playing)); b.setAttribute('aria-label',(a.playing?'Pause ':'Play ')+(btnId==='hPlay'?'supply waveforms':'buck waveforms')); };
   b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
   upd(); anims.push(a); return a;
 }
@@ -314,13 +322,13 @@ const heroFig = fig('heroCan', 0.6, function(o){
   const C = +$('hC').value, I = +$('hI').value;
   const t0 = heroAnim.t;
   const rows = 4, rh = o.h / rows;
-  const labels = ['mains 230 V RMS (±325 V!)', 'after transformer: 9 V RMS (±12.7 V)', 'after bridge + C: ripple', 'after regulator: 5.00 V'];
+  const labels = ['mains: 230 V RMS', 'transformer: 9 V RMS', 'bridge + C: ripple', 'regulator: 5.00 V target'];
   const cols = [COL.s, COL.s, COL.v, COL.w];
   const Vr = I / 1000 / (100 * C * 1e-6);         // ripple V
   for(let r = 0; r < rows; r++){
     const mid = rh * (r + 0.55), amp = rh * 0.32;
     lineAt(ctx, 8, mid, o.w - 8, mid, COL.grid, 1);
-    ctx.strokeStyle = cols[r]; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.strokeStyle = cols[r]; ctx.lineWidth = 2; ctx.setLineDash(r === 3 && 12.7 - 1.4 - Vr <= 5.7 ? [5,4] : []); ctx.beginPath();
     let vc = 12.7;
     for(let px = 8; px < o.w - 8; px += 2){
       const t = t0 + (px - 8) / 160;
@@ -337,14 +345,16 @@ const heroFig = fig('heroCan', 0.6, function(o){
       if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
     }
     ctx.stroke();
+    ctx.setLineDash([]);
+    marker(ctx, r + 1, o.w - 30, r === 3 ? mid - 5 / 12.7 * 0.75 * amp : mid, -2, 10);
     text(ctx, labels[r], 14, rh * r + 13, cols[r], 11.5, 'left', true);
     if(r === 2){
-      lineAt(ctx, 8, mid - 5 / 12.7 * 0.75 * amp, o.w - 8, mid - 5 / 12.7 * 0.75 * amp, 'rgba(126,224,163,.35)', 1, [4, 4]);
-      text(ctx, 'must stay above ~5.7 V', o.w - 14, mid - 5 / 12.7 * 0.75 * amp + 12, COL.w, 10, 'right');
+      lineAt(ctx, 8, mid - 5.7 / 12.7 * 0.75 * amp, o.w - 8, mid - 5.7 / 12.7 * 0.75 * amp, 'rgba(126,224,163,.35)', 1, [4, 4]);
+      text(ctx, 'must stay above ~5.7 V', o.w - 14, mid - 5.7 / 12.7 * 0.75 * amp + 12, COL.w, 10, 'right');
     }
   }
   $('hRead').innerHTML = 'ripple V_r = I/(fC) = ' + I + ' mA/(100 Hz·' + C + ' µF) = <b>' + fmt(Vr, 2) +
-    ' V</b> · valley ≈ <b>' + fmt(12.7 - 1.4 - Vr, 1) + ' V</b> ' +
+    ' V</b> · valley ≈ <b>' + fmt(12.7 - 1.4 - Vr, 1) + ' V</b> ' + (Vr >= 11.3 ? '(small-ripple estimate fails: capacitor depleted) ' : '') +
     (12.7 - 1.4 - Vr > 5.7 ? '— regulator happy ✓' : '— <b style="color:#ff7fb2">below dropout: output will sag!</b>');
 });
 const heroAnim = mkAnim(heroFig, 'hPlay');
@@ -372,35 +382,32 @@ const lrFig = fig('lrCan', 0.42, function(o){
   ctx.strokeStyle = COL.i; ctx.lineWidth = 2;
   const ax = o.w * 0.55, ay = o.h * 0.66;
   ctx.beginPath(); ctx.moveTo(ax, ay - 18); ctx.lineTo(ax, ay + 18); ctx.lineTo(ax + 30, ay); ctx.closePath(); ctx.stroke();
-  text(ctx, 'error amp', ax + 38, ay, COL.i, 11, 'left');
+  text(ctx, 'error amp', o.w - 12, ay + 34, COL.i, 11, 'right');
   lineAt(ctx, o.w * 0.7, cy, o.w * 0.7, ay - 9, COL.z, 1.6);
   lineAt(ctx, o.w * 0.7, ay - 9, ax, ay - 9, COL.z, 1.6);
   text(ctx, 'sample', o.w * 0.71, (cy + ay) / 2, COL.z, 10, 'left');
   lineAt(ctx, ax - 40, ay + 9, ax, ay + 9, COL.z, 1.6);
-  text(ctx, 'Zener ref', ax - 44, ay + 9, COL.z, 10.5, 'right');
+  text(ctx, 'Zener ref', 12, ay + 29, COL.z, 10.5, 'left');
   lineAt(ctx, ax + 15, ay, o.w * 0.37, ay, COL.i, 1.6);
   arrow(ctx, o.w * 0.37, ay, o.w * 0.37, cy + 24, COL.i, 1.6);
-  text(ctx, 'lean harder / softer', o.w * 0.37 - 8, ay + 14, COL.i, 10, 'right');
+  text(ctx, 'adjust pass', o.w * 0.37 - 8, ay + 14, COL.i, 10, 'right');
   // heat bar
   const hb = Math.min(o.w * 0.3, Pheat / 15 * o.w * 0.3);
   ctx.fillStyle = 'rgba(255,127,178,.45)';
   ctx.fillRect(o.w * 0.06, o.h * 0.86, hb, 12);
   ctx.strokeStyle = COL.s; ctx.strokeRect(o.w * 0.06, o.h * 0.86, o.w * 0.3, 12);
   text(ctx, 'heat: ' + fmt(Pheat, 1) + ' W', o.w * 0.06 + o.w * 0.3 + 10, o.h * 0.86 + 6, COL.s, 11.5, 'left', true);
+  marker(ctx, 1, o.w * 0.37, cy - 22, 0, -25);
+  marker(ctx, 2, ax + 10, ay, 0, -32);
+  marker(ctx, 3, o.w * 0.06 + hb / 2, o.h * 0.86 + 6, 0, 25);
   $('lRead').innerHTML = 'at 1 A: efficiency = 5/' + fmt(Vin, 1) + ' = <b>' + fmt(eff, 0) +
     '%</b> · wasted as heat: <b>' + fmt(Pheat, 1) + ' W</b>' + (Pheat > 5 ? ' — heatsink territory' : '');
 });
 $('lVin').addEventListener('input', () => { $('lVinO').value = fmt(+$('lVin').value, 1) + ' V'; lrFig.draw(); });
 
 /* ================= CH2 — buck ================= */
-const bkFig = fig('bkCan', 0.52, function(o){
-  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  const D = +$('bD').value, Vin = 12;
-  const t0 = bkAnim.t;
-  const rows = 3, rh = o.h / rows;
-  const per = 90;                                   // px per switching period
-  // row 0: switch node
-  {
+function buckRow0(o, D, t0, rh, per){
+  const {ctx}=o, Vin=12;
     const mid = rh * 0.6, amp = rh * 0.3;
     lineAt(ctx, 8, mid + amp, o.w - 8, mid + amp, COL.grid, 1);
     ctx.strokeStyle = COL.v; ctx.lineWidth = 2; ctx.beginPath();
@@ -410,10 +417,10 @@ const bkFig = fig('bkCan', 0.52, function(o){
       if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
     }
     ctx.stroke();
-    text(ctx, 'switch node: 12 V for D·T, 0 V for the rest', 14, rh * 0.14, COL.v, 11.5, 'left', true);
-  }
-  // row 1: inductor current triangle
-  {
+    text(ctx, 'switch: 12 V ↔ 0 V', 14, rh * 0.14, COL.v, 11.5, 'left', true);
+}
+function buckRow1(o, D, t0, rh, per){
+  const {ctx}=o, Vin=12;
     const mid = rh * 1.62, amp = rh * 0.26;
     lineAt(ctx, 8, mid, o.w - 8, mid, COL.grid, 1);
     ctx.strokeStyle = COL.i; ctx.lineWidth = 2; ctx.beginPath();
@@ -426,10 +433,10 @@ const bkFig = fig('bkCan', 0.52, function(o){
       if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
     }
     ctx.stroke();
-    text(ctx, 'inductor current: charge up (on), coast down (off)', 14, rh * 1.14, COL.i, 11.5, 'left', true);
-  }
-  // row 2: output
-  {
+    text(ctx, 'inductor: charge ↗ coast ↘', 14, rh * 1.14, COL.i, 11.5, 'left', true);
+}
+function buckRow2(o, D, t0, rh, per){
+  const {ctx}=o, Vin=12;
     const mid = rh * 2.66, ampFull = rh * 0.52;
     lineAt(ctx, 8, mid, o.w - 8, mid, COL.grid, 1);
     const y = mid - D * ampFull;
@@ -441,8 +448,17 @@ const bkFig = fig('bkCan', 0.52, function(o){
       if(px === 8) ctx.moveTo(px, yy); else ctx.lineTo(px, yy);
     }
     ctx.stroke();
-    text(ctx, 'output: the average — V_out = D·V_in = ' + fmt(D * Vin, 1) + ' V', 14, rh * 2.14, COL.w, 11.5, 'left', true);
-  }
+    text(ctx, 'output average: ' + fmt(D * Vin, 1) + ' V', 14, rh * 2.14, COL.w, 11.5, 'left', true);
+}
+const bkFig = fig('bkCan', 0.52, function(o){
+  const {ctx}=o; ctx.clearRect(0,0,o.w,o.h);
+  const D=+$('bD').value, Vin=12, t0=bkAnim.t, rh=o.h/3, per=90;
+  buckRow0(o,D,t0,rh,per); buckRow1(o,D,t0,rh,per); buckRow2(o,D,t0,rh,per);
+  const x=o.w-28, ph=((x+t0*60)%per)/per;
+  const triangle=ph<D ? -1+2*ph/D : 1-2*(ph-D)/(1-D);
+  marker(ctx,1,x,rh*(ph<D ? 0.3 : 0.9),-8,0);
+  marker(ctx,2,x,rh*(1.62-triangle*0.26*0.8),-8,0);
+  marker(ctx,3,x,rh*(2.66-D*0.52),0,15);
   $('bRead').innerHTML = 'D = <b>' + fmt(D * 100, 0) + '%</b> → V_out = 12 × ' + fmt(D, 2) + ' = <b>' +
     fmt(D * Vin, 2) + ' V</b> · the switch is never half-on, so almost nothing heats';
 });
@@ -450,7 +466,7 @@ const bkAnim = mkAnim(bkFig, 'bPlay');
 $('bD').addEventListener('input', () => { $('bDO').value = fmt(+$('bD').value * 100, 0) + '%'; bkFig.draw(); });
 
 sizeAll();
-})();
+}
 </script>
 </body>
 </html>

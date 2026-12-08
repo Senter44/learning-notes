@@ -103,10 +103,71 @@
   .legend span::before{content:"●"; margin-right:6px}
   .lg-v::before{color:var(--volt)} .lg-i::before{color:var(--curr)} .lg-p::before{color:var(--ptype)}
   .lg-n::before{color:var(--ntype)} .lg-w::before{color:var(--pwr)}
+  /* Pilot pattern: figure + numbered key, Try row, recall board. */
+  :focus-visible{outline:3px solid var(--volt);outline-offset:4px}
+  [id]{scroll-margin-top:82px}
+  nav a{min-height:44px;display:inline-flex;align-items:center}
+  .figure-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(240px,1fr);gap:20px;align-items:start}
+  .figure-grid>*{min-width:0}
+  .callouts{counter-reset:note;list-style:none;padding:0;display:grid;gap:12px}
+  .callouts li{counter-increment:note;position:relative;padding-left:34px;color:var(--dim);font-size:14px}
+  .callouts li::before{content:counter(note);position:absolute;left:0;top:0;width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--dim);border-radius:50%;color:var(--text);font:600 12px var(--sans)}
+  .callouts b{color:var(--text)}
+  .try{border-left:3px solid var(--sig);padding:10px 12px;margin-top:14px;font-size:14px;color:var(--dim)}
+  .try b{color:var(--sig);margin-right:8px}
+  .settings{font-size:12px;color:var(--dim);margin:8px 0}
+  .ctl{flex-wrap:wrap;min-width:0;max-width:100%;gap:4px 9px}
+  .ctl label{color:var(--text)}
+  input[type=range]{min-height:44px;max-width:100%;margin:0}
+  button.play{min-height:44px;min-width:74px}
+  .formula{overflow-wrap:anywhere;padding-bottom:14px}
+  .tablewrap{max-width:100%;border-radius:9px}
+  .tablewrap table{min-width:620px}
+  th[scope=row]{text-align:left}
+  .mini{display:block;width:100%;max-width:240px;height:auto;margin:8px auto;color:var(--text)}
+  .mini text{font-family:var(--sans);fill:var(--text);font-size:12px}
+  .mini .wire{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .mini .signal{fill:none;stroke:var(--sig);stroke-width:2}
+  .mini .current{fill:none;stroke:var(--curr);stroke-width:2}
+  .mini .voltage{fill:none;stroke:var(--volt);stroke-width:2}
+  .region-sketch{width:118px;height:48px;margin:5px 0}
+  .badge,.chip{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px;color:var(--dim)}
+  .chain{display:grid;gap:5px;margin-top:10px;font-size:14px;color:var(--dim)}
+  .chain .step{border-top:1px solid var(--line);padding-top:7px}
+  .card{display:block;color:var(--text);text-decoration:none}
+  .card:hover,.recall-tile:hover{border-color:var(--dim)}
+  .card .badge{margin-bottom:10px;color:var(--volt)}
+  .filmstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+  .frame,.definition{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
+  .frame strong{display:block;font-size:13px;color:var(--dim)}
+  .frame p{font-size:13px;color:var(--dim)}
+  .definition dt{font-weight:600;color:var(--text);margin-bottom:6px}
+  .definition dd{color:var(--dim)}
+  .warning{border:1px solid var(--ptype);border-left:4px solid var(--ptype);border-radius:10px;padding:14px;margin-top:14px;font-size:14px}
+  .warning strong{color:var(--ptype)}
+  .recall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+  .recall-tile{display:block;min-width:0;padding:16px;border:1px solid var(--line);background:var(--panel);border-radius:12px;color:var(--text);text-decoration:none}
+  .recall-tile h3{font-size:14px;color:var(--dim)}
+  .recall-tile .equation{font-family:var(--serif);font-size:19px;overflow-wrap:anywhere}
+  .recall-tile p{font-size:13px;color:var(--dim)}
+  .coverage{margin-top:18px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .bridge-pair{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:14px 0}
+  .bridge-pair p{font-size:14px;color:var(--dim)}
+  .stage-strip{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:18px;flex-wrap:wrap}
+  .stage-strip a,.bridge>a,.footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--pwr)}
+  .stage-strip strong{border:1px solid var(--curr);padding:8px 12px;border-radius:9px}
+  .noscript{padding:12px;border:1px solid var(--line);color:var(--dim);font-size:14px}
+  .legend{color:var(--dim)}
+  .credit,.footer{color:var(--dim)}
+  .tablewrap th .mini{min-width:170px}
+  #warmup .mini{width:118px;min-width:118px}
+  @media(max-width:760px){.figure-grid{grid-template-columns:1fr}.recall-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:480px){main{padding-inline:14px}.figure{padding:12px}.filmstrip,.recall-grid{grid-template-columns:1fr}.bridge{padding:18px 12px}.bridge-pair{grid-template-columns:1fr}.bridge-pair>.direction{transform:rotate(90deg)}.credit{border-radius:8px;overflow-wrap:anywhere}.controls{padding:8px;gap:8px}.ctl{width:100%}.ctl label{flex-basis:100%}.ctl input{flex:1;min-width:0}.chapnum{font-size:64px}.footer .pill{border-radius:9px}}
+
+.duo>*{min-width:0}.duo .callouts{margin-top:14px}.truth{min-width:0!important}#recap .caption a{display:inline-flex;min-height:44px;align-items:center;color:var(--pwr)}
 </style>
 </head>
 <body>
-
 <nav aria-label="Chapters"><div class="wrap">
   <a href="index.html"><b>Circuits</b>&nbsp;hub</a>
   <a href="stage05-mosfet.html">←&nbsp;Stage&nbsp;5</a>
@@ -119,176 +180,27 @@
   <a href="stage07-bicmos.html">Stage&nbsp;7&nbsp;→</a>
 </div></nav>
 
-<main>
-
-<header class="hero-head" id="top">
-  <div class="kicker">Electronic circuits path · stage 6 of 15 · 📚 course: "digital applications"</div>
-  <h1>CMOS:<br>two switches, zero waste</h1>
-  <p class="sub">Pair an NMOS (pulls down when input is high) with a PMOS (pulls up when input is low)
-  and you get an inverter in which <b>exactly one switch is ever on</b> — no path from supply to ground
-  at rest, no standing current. That single trick is why a chip with 10 billion gates doesn't melt.</p>
-  <div class="legend" aria-hidden="true">
-    <span class="lg-p">PMOS (pulls up)</span><span class="lg-n">NMOS (pulls down)</span>
-    <span class="lg-v">voltage</span><span class="lg-i">current</span><span class="lg-w">output</span>
-  </div>
-</header>
-
-<div class="figure">
-  <div class="fighead"><h3>Play: the CMOS inverter's transfer curve</h3>
-    <span class="credit">VTC solved numerically from two square laws, live</span></div>
-  <div class="duo">
-    <div><canvas id="invCan" aria-label="The CMOS inverter schematic with PMOS on top and NMOS below, showing which transistor conducts at the chosen input voltage" role="img"></canvas></div>
-    <div><canvas id="vtcCan" aria-label="The voltage transfer characteristic: output high for low input, a steep transition at midscale, output low for high input" role="img"></canvas></div>
-  </div>
-  <div class="controls">
-    <span class="ctl">V_in <input type="range" class="t-v" id="hVin" min="0" max="1.8" step="0.01" value="0.4"><output id="hVinO">0.40 V</output></span>
-  </div>
-  <div class="readout" id="hRead"></div>
-  <p class="caption">Sweep V_in: the output snaps from rail to rail through a cliff-steep middle — the
-  inverter is actually a <b>huge-gain amplifier</b> used only at its two ends. The flat shoulders are the
-  <b>noise margins</b>: garbage on the input simply doesn't reach the output. Digital's whole
-  superpower — signal restoration at every gate — is this curve's shape.</p>
-</div>
-
-<section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Four things that are secretly this page</h2>
-  <div class="cards">
-    <div class="card"><div class="big">⌚</div><h3>A year on a coin cell</h3>
-      <p>A watch's CMOS logic draws ~zero between ticks — only edges cost energy. The static-power miracle, worn on wrists since the 70s.</p></div>
-    <div class="card"><div class="big">🔥</div><h3>Why laptops throttle</h3>
-      <p>P = C·V²·f per gate (ch. 2). Raise the clock → hotter, linearly; raise the voltage → hotter, squared. Turbo modes are this equation negotiated.</p></div>
-    <div class="card"><div class="big">🏗️</div><h3>Standard cells</h3>
-      <p>Chips are assembled from a library of a few hundred pre-drawn gates — all variations of chapter 3's pull-up/pull-down recipe.</p></div>
-    <div class="card"><div class="big">📡</div><h3>Logic you already met</h3>
-      <p>Your EM page's FDTD solver, the wiki, this page — every computation everywhere runs on these two complementary switches.</p></div>
-  </div>
-</section>
-
-<section id="warmup">
-  <div class="kicker"><span class="swatch" style="background:var(--ntype)"></span>Warm-up · the one thing to know first</div>
-  <h2>A transistor as a switch: the two ends of stage 4's load line</h2>
-  <p class="lead">Digital abandons the careful middle of the load line and <b>sprints between its
-  ends</b>: cutoff (open) and full-on (closed). NMOS closes when its gate is HIGH; PMOS closes when its
-  gate is LOW — natural opposites, perfect partners.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Complementary by nature</h3><span class="credit">why "C" MOS</span></div>
-    <canvas id="swCan" aria-label="An NMOS and PMOS switch side by side: with a high input the NMOS conducts and PMOS opens; with a low input the roles swap" role="img"></canvas>
-    <div class="controls">
+<main><header class="hero-head" id="top"><div class="kicker">Electronic circuits path · stage 6 of 15 · 📚 course: “digital applications”</div><h1>CMOS:<br>two switches, zero waste</h1><p class="sub">Complementary switches restore logic without a supply-to-ground path at rest.</p><span class="badge">10 billion gates · no standing current in the ideal model</span><div class="legend"><span class="lg-p">PMOS · pulls up</span><span class="lg-n">NMOS · pulls down</span><span class="lg-v">voltage</span><span class="lg-i">current</span><span class="lg-w">output</span></div></header><noscript><style>canvas{display:none}</style><p class="noscript">Live figures need JavaScript. Sketches, equations, tables and defaults work without it.</p></noscript>
+<div class="figure"><div class="fighead"><h3>Play: the CMOS inverter</h3><span class="credit">VTC solved numerically from two square laws</span></div><div class="duo"><div><canvas id="invCan" role="img" aria-label="PMOS above NMOS; labels show conducting state at the selected input" aria-describedby="invNotes"></canvas><ol class="callouts" id="invNotes"><li><b>PMOS:</b> pulls up when input is LOW.</li><li><b>NMOS:</b> pulls down when input is HIGH.</li><li><b>Output:</b> exactly one rail connection at settled rail inputs.</li></ol></div><div><canvas id="vtcCan" role="img" aria-label="Output-versus-input curve with flat shoulders and a steep transition" aria-describedby="vtcNotes"></canvas><ol class="callouts" id="vtcNotes"><li><b>High shoulder:</b> low input becomes clean HIGH output.</li><li><b>Cliff:</b> huge-gain amplifier; digital uses its two ends.</li><li><b>Low shoulder:</b> high input becomes clean LOW output.</li></ol></div></div><div class="controls">
+    <span class="ctl"><label for="hVin">V_in</label><input type="range" class="t-v" id="hVin" min="0" max="1.8" step="0.01" value="0.4"><output id="hVinO" for="hVin">0.40 V</output></span>
+  </div><div class="readout" id="hRead">V_in = <b>0.40 V</b> → V_out = <b>1.80 V</b> · PMOS on, NMOS off</div><p class="try"><b>Try</b>V_in 0→1.8 V: cross the cliff; watch both switches mid-swing.</p><p class="caption">Flat shoulders reject input noise: every gate restores the signal.</p><noscript><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="PMOS pulls up to supply for low input; NMOS pulls down to ground for high input"><path class="wire" d="M120 8V22M120 40V65M120 83V103M120 53H212M25 53H70M70 31V75M70 31H105M70 75H105"/><rect x="105" y="22" width="30" height="18" fill="var(--ptype)"/><rect x="105" y="65" width="30" height="18" fill="var(--ntype)"/><text x="142" y="34">P: LOW</text><text x="142" y="79">N: HIGH</text><text x="10" y="47">in</text><text x="183" y="47">out</text></svg><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="High and low flat shoulders separated by a steep inverter transition"><path class="wire" d="M20 10V88H225"/><path class="current" d="M20 18H95C125 18 115 80 145 80H220"/><text x="24" y="105">input →</text><text x="25" y="42">HIGH</text><text x="177" y="68">LOW</text></svg></noscript></div>
+<section id="why"><div class="kicker">Why this is everywhere</div><h2>Four applications</h2><div class="cards"><a class="card" href="#warmup"><span class="badge">since the 70s · a year</span><h3>Coin-cell watch</h3><div class="chain"><span>CMOS logic</span><span class="step">↓ ~zero current between ticks</span><span class="step">↓ only edges cost energy</span></div></a><a class="card" href="#ch2"><span class="badge">P = CV²f</span><h3>Laptop throttling / turbo</h3><div class="chain"><span>clock↑ → heat↑ linearly</span><span class="step">↓ voltage↑ → heat↑ squared</span><span class="step">↓ negotiate speed and heat</span></div></a><a class="card" href="#ch3"><span class="badge">a few hundred pre-drawn gates</span><h3>Standard cells</h3><div class="chain"><span>gate library</span><span class="step">↓ pull-up / pull-down variations</span><span class="step">↓ assembled chips</span></div></a><a class="card" href="#warmup"><span class="badge">every computation</span><h3>Logic you already met</h3><div class="chain"><span>EM FDTD solver · wiki · this page</span><span class="step">↓ complementary switches</span><span class="step">↓ computation everywhere</span></div></a></div></section>
+<section id="warmup"><div class="kicker">Warm-up · stage 4's load-line ends</div><h2>Open ↔ closed: leave the middle</h2><p class="lead">Digital sprints between cutoff and full-on; opposite gate polarities make complementary partners.</p><div class="figure"><div class="fighead"><h3>Complementary by nature</h3><span class="credit">the “C” in CMOS</span></div><div class="figure-grid"><div><canvas id="swCan" role="img" aria-label="NMOS and PMOS switch positions swap for high and low inputs" aria-describedby="swNotes"></canvas><noscript><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="A high input closes NMOS and opens PMOS"><path class="wire" d="M45 20V90"/><path class="wire" d="M170 20V40L195 65M170 70V90"/><text x="20" y="105">NMOS</text><text x="148" y="105">PMOS</text></svg></noscript></div><ol class="callouts" id="swNotes"><li><b>NMOS:</b> HIGH closes; LOW opens.</li><li><b>PMOS:</b> LOW closes; HIGH opens.</li></ol></div><div class="controls">
       <span class="ctl">input:
         <button class="play" id="swLo" type="button">LOW (0)</button>
         <button class="play on" id="swHi" type="button">HIGH (1)</button></span>
-    </div>
-    <p class="caption">Whatever the input, <b>one switch conducts and the other blocks</b>. Stack them —
-    PMOS to the supply, NMOS to ground — and the output is always firmly connected to exactly one rail:
-    strong, restored logic with no contest and no idle current.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--volt)"></span>Chapter 1 · reading the VTC</div>
-  <h2>Noise margins: how much garbage a gate forgives</h2>
-  <p class="lead">The VTC's flat shoulders define safe zones: any input below V_IL reads as clean 0,
-  anything above V_IH as clean 1. The gap between what a gate <b>outputs</b> and what the next gate
-  <b>requires</b> is the noise margin.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The safety budget, annotated</h3><span class="credit">V_DD = 1.8 V example</span></div>
-    <canvas id="nmCan" aria-label="The transfer curve annotated with input low and high thresholds and the shaded noise margin zones" role="img"></canvas>
-    <div class="fnote"><span>NM_L = V_IL − V_OL · NM_H = V_OH − V_IH</span>
-      <span>bigger margins = tolerance for crosstalk, ringing (EM stage 8!), and supply wobble</span></div>
-    <p class="caption">The steeper the cliff, the wider the shoulders, the healthier the margins —
-    and CMOS's cliff is glorious because both transistors gang up on it (one turning on while the other
-    turns off). Lower V_DD squeezes the whole budget: modern 0.7 V chips fight for every millivolt.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--pwr)"></span>Chapter 2 · power &amp; delay</div>
-  <h2>Only the edges cost: P = C·V²·f</h2>
-  <p class="lead">At rest a CMOS gate burns nothing. Every <b>switch</b> of the output charges or dumps
-  the load capacitance: energy CV² per full cycle, f times a second — plus a brief "shoot-through" blip
-  while both transistors half-conduct mid-swing.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The power meter</h3><span class="credit">dynamic power, computed live</span></div>
-    <canvas id="pwCan" aria-label="A clock waveform with current spikes at each edge, and the resulting power consumption" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">clock f <input type="range" class="t-i" id="pF" min="0.1" max="5" step="0.1" value="3"><output id="pFO">3.0 GHz</output></span>
-      <span class="ctl">V_DD <input type="range" class="t-v" id="pV" min="0.6" max="1.8" step="0.05" value="1"><output id="pVO">1.00 V</output></span>
+    </div><p class="readout" id="swRead">HIGH (1): NMOS closed · PMOS open</p><p class="try"><b>Try</b>LOW ↔ HIGH: one conducts, one blocks.</p><p class="caption">PMOS to supply + NMOS to ground → strong, restored logic; no idle contest.</p></div></section>
+<section class="chapter" id="ch1"><div class="chapnum" aria-hidden="true">1</div><div class="kicker">Chapter 1 · reading the VTC</div><h2>Noise margins: a forgiveness budget</h2><p class="lead">Output guarantees must clear the next gate's input limits.</p><div class="formula">NM<sub>L</sub> = V<sub>IL</sub> − V<sub>OL</sub><br>NM<sub>H</sub> = V<sub>OH</sub> − V<sub>IH</sub></div><div class="figure"><div class="fighead"><h3>The safety budget</h3><span class="credit">V_DD = 1.8 V example</span></div><div class="figure-grid"><div><canvas id="nmCan" role="img" aria-label="Safe low and high input zones on the voltage transfer curve" aria-describedby="nmNotes"></canvas></div><ol class="callouts" id="nmNotes"><li><b>Low zone:</b> input below V_IL reads as clean 0.</li><li><b>Transition:</b> one transistor turns on while the other turns off.</li><li><b>High zone:</b> input above V_IH reads as clean 1.</li></ol></div><p class="readout" id="nmRead">V_IL = <b>0.77 V</b> · V_IH = <b>1.05 V</b></p><div class="duo"><svg class="mini" viewBox="0 0 240 210" role="img" aria-label="Noise margins are gaps between output guarantees and next-gate input limits, separately for low and high"><path class="wire" d="M25 46H215"/><path class="wire" d="M25 38V54M215 38V54"/><path class="current" d="M25 46H215"/><text x="22" y="25">LOW budget: NM_L</text><text x="20" y="73">V_OL</text><text x="183" y="73">V_IL</text><text x="47" y="96">output → input limit</text><path class="wire" d="M25 146H215"/><path class="wire" d="M25 138V154M215 138V154"/><path class="current" d="M25 146H215"/><text x="22" y="125">HIGH budget: NM_H</text><text x="20" y="173">V_IH</text><text x="179" y="173">V_OH</text><text x="47" y="196">input limit ← output</text></svg><div><p class="caption">Steeper cliff → wider shoulders → healthier margins.</p><div class="chips"><span class="chip">reject crosstalk</span><span class="chip">tolerate ringing · EM stage 8!</span><span class="chip">tolerate supply wobble</span></div><p class="caption">Lower V_DD squeezes the budget: modern <b>0.7 V</b> chips fight for millivolts.</p></div></div></div></section>
+<section class="chapter" id="ch2"><div class="chapnum" aria-hidden="true">2</div><div class="kicker">Chapter 2 · power &amp; delay</div><h2>Only the edges cost</h2><p class="lead">Charging and dumping load capacitance costs energy; lower voltage cools but slows.</p><div class="formula">E<sub>cycle</sub> = CV<sup>2</sup> · P = CV<sup>2</sup>f<br>t<sub>p</sub> ≈ CV/I</div><div class="figure"><div class="fighead"><h3>The power meter</h3><span class="credit">C = 2 fF per gate · dynamic power</span></div><div class="figure-grid"><div><canvas id="pwCan" role="img" aria-label="Clock transitions and associated current spikes; lower voltage reduces their height" aria-describedby="pwNotes"></canvas></div><ol class="callouts" id="pwNotes"><li><b>Clock:</b> full charge–discharge cycles repeat f times per second.</li><li><b>Current:</b> spikes at edges; silence between them (ideal model).</li></ol></div><div class="controls">
+      <span class="ctl"><label for="pF">clock f</label><input type="range" class="t-i" id="pF" min="0.1" max="5" step="0.1" value="3"><output id="pFO" for="pF">3.0 GHz</output></span>
+      <span class="ctl"><label for="pV">V_DD</label><input type="range" class="t-v" id="pV" min="0.6" max="1.8" step="0.05" value="1"><output id="pVO" for="pV">1.00 V</output></span>
       <button class="play" id="pPlay" type="button">⏸ pause</button>
-    </div>
-    <div class="readout" id="pRead"></div>
-    <div class="fnote"><span>delay also scales: t_p ≈ CV/I — lower V is cooler but slower</span>
-      <span>the art of chip design: race the delay, budget the heat, same three letters C, V, f</span></div>
-    <p class="caption">Watch the <b class="c-i">current spikes</b> ride the clock edges — between them,
-    silence. Slide V_DD down: power falls with the <b>square</b>. This is why every phone chip runs as
-    close to the threshold voltage as it dares, and why "5 GHz overclock" comes with a bigger fan.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--curr)"></span>Chapter 3 · logic gates</div>
-  <h2>NAND: series pull-down, parallel pull-up — click it</h2>
-  <p class="lead">Rules of the recipe: NMOS network pulls the output LOW when the logic condition is
-  true; the PMOS network is its <b>dual</b> (series ↔ parallel swapped). NAND: both inputs high →
-  series NMOS chain conducts → output low.</p>
-  <div class="figure">
-    <div class="fighead"><h3>A live 4-transistor NAND</h3><span class="credit">click the inputs, follow the highlighted path</span></div>
-    <canvas id="ndCan" aria-label="A CMOS NAND gate schematic where clicking the inputs highlights which transistors conduct and lights the output accordingly" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">A: <button class="play" id="ndA" type="button">0</button></span>
-      <span class="ctl">B: <button class="play" id="ndB" type="button">0</button></span>
-      <span class="ctl" id="ndOut" style="font-weight:600"></span>
-    </div>
-    <div class="tablewrap"><table aria-label="NAND truth table filled by the interactive gate">
-      <tr><th>A</th><td>0</td><td>0</td><td>1</td><td>1</td></tr>
-      <tr><th>B</th><td>0</td><td>1</td><td>0</td><td>1</td></tr>
-      <tr><th>out</th><td id="tt00">·</td><td id="tt01">·</td><td id="tt10">·</td><td id="tt11">·</td></tr>
-    </table></div>
-    <p class="caption">Toggle A and B and watch the conducting path light up: parallel <b class="c-p">PMOS</b>
-    on top (either low input pulls the output high), series <b class="c-n">NMOS</b> below (only both-high
-    reaches ground). NAND is <b>functionally complete</b> — every circuit ever built can be made of it
-    alone. NOR is the upside-down twin; XOR and the <b>transmission gate</b> (a perfect two-transistor
-    analog switch) round out the family.</p>
-  </div>
-
-  <div class="bridge">
-    <p class="big">CMOS: perfect logic, gentle muscles. BJTs: brute analog strength.
-    Stage 7 asks the obvious question — <b>why not both on one chip?</b></p>
-    <p style="margin-top:14px"><a href="stage07-bicmos.html" style="color:var(--pwr)">Stage 7: BiCMOS →</a></p>
-  </div>
-
-  <div class="decoder">
-    <h3>Jargon decoder — different costumes, one idea</h3>
-    <div class="grid">
-      <div class="row"><b>VTC</b> — voltage transfer characteristic: the out-vs-in curve. Digital designers read gates the way stage 4 read load lines.</div>
-      <div class="row"><b>Switching threshold V_M</b> — where V_out = V_in on the cliff; ideally V_DD/2, set by the PMOS:NMOS strength ratio.</div>
-      <div class="row"><b>Noise margin</b> — forgiveness budget: NM_L, NM_H. The reason a billion-gate chain doesn't accumulate errors.</div>
-      <div class="row"><b>Transmission gate</b> — NMOS + PMOS in parallel, gates driven oppositely: a clean bidirectional analog switch. Multiplexers love it.</div>
-      <div class="row"><b>Pass-transistor logic</b> — steering signals through transistors instead of gating rails; fewer devices, weaker levels — used with care.</div>
-      <div class="row"><b>Fan-out</b> — how many gate inputs one output drives; more fan-out = more C = more delay (ch. 2's equation again).</div>
-    </div>
-  </div>
-</section>
-
-<section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>Complementary switches:</b> NMOS closes on HIGH, PMOS on LOW — exactly one conducts, no idle current. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
-    <li><b>The VTC is a cliff between shoulders</b> — a huge-gain amp used at its ends; shoulders = noise margins = signal restoration. (<a href="#top" style="color:var(--dim)">hero</a>, <a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>P = C·V²·f, only on edges</b> — voltage costs squared; delay t_p ≈ CV/I pushes the other way. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>Gates = dual networks:</b> series NMOS ↔ parallel PMOS; NAND alone can build anything. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 6 + your course's "transistors as switches and basic logic gates")</span></h3>
-  <p class="caption">Covered: <b>CMOS inverter</b> · <b>VTC</b> · <b>switching threshold</b> ·
-  <b>noise margin</b> · <b>power dissipation</b> · <b>propagation delay</b> · <b>NAND/NOR</b> ·
-  <b>transmission gate &amp; pass-transistor logic</b> (decoder). Left for the books: XOR's transistor
-  count games, sizing for equal rise/fall, and sequential logic (latches, flip-flops) — a digital-design
-  course of its own.</p>
-  <div class="footer">
+    </div><div class="readout" id="pRead">Per switching gate: 2 fF × 1.00² × 3.0 GHz = <b>6.00 µW</b> · ~10 million toggling gates (≈1% example activity) → <b>60 W</b></div><p class="try"><b>Try</b>V_DD 0.6→1.2 V: 4× power. Clock 2→4 GHz: 2× power.</p><div class="duo"><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="At fixed capacitance: doubled clock gives double power; doubled voltage gives quadruple power"><rect x="92" y="20" width="28" height="12" fill="var(--pwr)"/><rect x="92" y="48" width="56" height="12" fill="var(--pwr)"/><rect x="92" y="76" width="112" height="12" fill="var(--pwr)"/><text x="8" y="30">reference</text><text x="8" y="58">f ×2</text><text x="8" y="86">V ×2</text><text x="126" y="30">P</text><text x="154" y="58">2P</text><text x="207" y="86">4P</text></svg><div><p class="settings">Fixed C; voltage and frequency scale power differently.</p><p class="caption">Brief <b>shoot-through</b>: both transistors half-conduct mid-swing.</p><p class="caption">Phone chips stay near threshold; “<b>5 GHz overclock</b>” needs a bigger fan.</p></div></div><div class="filmstrip"><div class="frame"><strong>1 · Charge</strong><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="Supply charges load capacitance through PMOS"><path class="voltage" d="M20 28H120V58M100 58H140M100 67H140M120 67V95"/><text x="20" y="18">supply → C</text></svg></div><div class="frame"><strong>2 · Dump</strong><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="Capacitance discharges through NMOS to ground"><path class="current" d="M100 18H140M100 28H140M120 28V82M90 82H150"/><text x="20" y="104">C → ground</text></svg></div><div class="frame"><strong>3 · Repeat</strong><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="Repeated switching multiplies energy per cycle by frequency"><path class="voltage" d="M15 75H55V25H95V75H135V25H175V75H220"/><text x="30" y="102">CV² × f → heat</text></svg></div></div><p class="caption">Chip design balances delay against heat using C, V and f.</p></div></section>
+<section class="chapter" id="ch3"><div class="chapnum" aria-hidden="true">3</div><div class="kicker">Chapter 3 · logic gates</div><h2>NAND: series down, parallel up</h2><p class="lead">Dual networks swap series and parallel; both HIGH completes the NMOS ground path.</p><div class="figure"><div class="fighead"><h3>A live 4-transistor NAND</h3><span class="credit">toggle inputs; follow the conducting path</span></div><div class="figure-grid"><div><canvas id="ndCan" role="img" aria-label="Four-transistor NAND with parallel PMOS pull-up and series NMOS pull-down" aria-describedby="ndNotes"></canvas><noscript><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="Parallel PMOS pull-up branches above two series NMOS pull-down switches"><path class="wire" d="M55 12H185M55 12V52H185V12M120 52V100M120 52H225"/><rect x="46" y="25" width="18" height="15" fill="var(--ptype)"/><rect x="176" y="25" width="18" height="15" fill="var(--ptype)"/><rect x="111" y="62" width="18" height="12" fill="var(--ntype)"/><rect x="111" y="82" width="18" height="12" fill="var(--ntype)"/><text x="18" y="36">P_A</text><text x="200" y="36">P_B</text><text x="65" y="72">N_A</text><text x="65" y="92">N_B</text><text x="196" y="70">out</text></svg></noscript></div><ol class="callouts" id="ndNotes"><li><b>Pull-up:</b> parallel PMOS; either LOW input makes output HIGH.</li><li><b>Pull-down:</b> series NMOS; both HIGH inputs make output LOW.</li><li><b>Output:</b> NMOS pulls LOW when its network condition is true.</li></ol></div><div class="controls">
+      <span class="ctl">A: <button class="play" id="ndA" aria-label="Input A" aria-pressed="false" type="button">0</button></span>
+      <span class="ctl">B: <button class="play" id="ndB" aria-label="Input B" aria-pressed="false" type="button">0</button></span>
+      <span class="ctl" id="ndOut" style="font-weight:600" aria-live="polite">OUT = 1</span>
+    </div><p class="try"><b>Try</b>Click A/B, or Tab then Space/Enter: test 00, 01, 10, 11.</p><div class="tablewrap" tabindex="0" role="region" aria-label="NAND truth table"><table class="truth" aria-label="NAND truth table"><tr><th scope="row">A</th><td>0</td><td>0</td><td>1</td><td>1</td></tr><tr><th scope="row">B</th><td>0</td><td>1</td><td>0</td><td>1</td></tr><tr><th scope="row">out</th><td id="tt00">1</td><td id="tt01">1</td><td id="tt10">1</td><td id="tt11">0</td></tr></table></div><p class="caption"><b>NAND alone is functionally complete:</b> every circuit can use it alone.</p><div class="chips"><span class="chip">NOR: upside-down twin</span><span class="chip">XOR: another family member</span><span class="chip">transmission gate: two-transistor analog switch</span></div></div><div class="decoder"><h3>Jargon decoder</h3><dl class="grid"><div class="definition"><dt>VTC · voltage transfer characteristic</dt><dd>Output-versus-input curve; digital designers read it like stage 4's load lines.</dd></div><div class="definition"><dt>Switching threshold V_M</dt><dd>V_out = V_in on the cliff; ideally V_DD/2. PMOS:NMOS strength ratio sets it.</dd></div><div class="definition"><dt>Noise margin · NM_L, NM_H</dt><dd>Forgiveness budget: signal restoration prevents accumulating errors across a billion-gate chain.</dd></div><div class="definition"><dt>Transmission gate</dt><dd>Parallel NMOS + PMOS, opposite gate drives: clean bidirectional analog switch; multiplexers use it.</dd></div><div class="definition"><dt>Pass-transistor logic</dt><dd>Steers signals instead of gating rails. Fewer devices, weaker levels; use with care.</dd></div><div class="definition"><dt>Fan-out</dt><dd>Number of gate inputs one output drives.<div class="formula">fan-out ↑ → C ↑ → t<sub>p</sub> ↑</div></dd></div></dl></div><div class="bridge"><div class="bridge-pair"><div><h3>CMOS</h3><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="PMOS pulls up to supply for low input; NMOS pulls down to ground for high input"><path class="wire" d="M120 8V22M120 40V65M120 83V103M120 53H212M25 53H70M70 31V75M70 31H105M70 75H105"/><rect x="105" y="22" width="30" height="18" fill="var(--ptype)"/><rect x="105" y="65" width="30" height="18" fill="var(--ntype)"/><text x="142" y="34">P: LOW</text><text x="142" y="79">N: HIGH</text><text x="10" y="47">in</text><text x="183" y="47">out</text></svg><p>Logic · gentle drive</p></div><span class="direction">→</span><div><h3>BiCMOS</h3><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="CMOS logic drives a BJT output stage on one chip"><path class="wire" d="M12 25H90V75H12ZM90 50H145M145 20V85M145 35L195 10M145 65L195 95"/><text x="22" y="55">CMOS</text><text x="175" y="56">BJT</text></svg><p>CMOS + BJT analog strength · one chip</p></div></div><a href="stage07-bicmos.html">Stage 7: BiCMOS →</a><div class="stage-strip"><a href="stage05-mosfet.html">05 · MOSFET</a><span>→</span><strong>06 · CMOS</strong><span>→</span><a href="stage07-bicmos.html">07 · BiCMOS</a></div></div></section><section class="chapter" id="recap"><div class="kicker">Recap</div><h2>Four pictures to remember</h2><div class="recall-grid"><a class="recall-tile" href="#warmup"><h3>1 · Complementary switches</h3><div class="equation">NMOS: HIGH · PMOS: LOW</div><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="A high input closes NMOS and opens PMOS"><path class="wire" d="M45 20V90"/><path class="wire" d="M170 20V40L195 65M170 70V90"/><text x="20" y="105">NMOS</text><text x="148" y="105">PMOS</text></svg><p>One conducts at rail inputs; no ideal idle current.</p></a><a class="recall-tile" href="#ch1"><h3>2 · Restored logic</h3><div class="equation">NM<sub>L</sub> · NM<sub>H</sub></div><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="High and low flat shoulders separated by a steep inverter transition"><path class="wire" d="M20 10V88H225"/><path class="current" d="M20 18H95C125 18 115 80 145 80H220"/><text x="24" y="105">input →</text><text x="25" y="42">HIGH</text><text x="177" y="68">LOW</text></svg><p>Huge-gain cliff; flat shoulders reject noise.</p></a><a class="recall-tile" href="#ch2"><h3>3 · Heat and speed</h3><div class="equation">P = CV<sup>2</sup>f<br>t<sub>p</sub> ≈ CV/I</div><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="At fixed capacitance: doubled clock gives double power; doubled voltage gives quadruple power"><rect x="92" y="20" width="28" height="12" fill="var(--pwr)"/><rect x="92" y="48" width="56" height="12" fill="var(--pwr)"/><rect x="92" y="76" width="112" height="12" fill="var(--pwr)"/><text x="8" y="30">reference</text><text x="8" y="58">f ×2</text><text x="8" y="86">V ×2</text><text x="126" y="30">P</text><text x="154" y="58">2P</text><text x="207" y="86">4P</text></svg><p>Voltage costs squared; delay pushes the other way.</p></a><a class="recall-tile" href="#ch3"><h3>4 · Dual networks</h3><div class="equation">series N ↔ parallel P</div><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="Parallel PMOS pull-up branches above two series NMOS pull-down switches"><path class="wire" d="M55 12H185M55 12V52H185V12M120 52V100M120 52H225"/><rect x="46" y="25" width="18" height="15" fill="var(--ptype)"/><rect x="176" y="25" width="18" height="15" fill="var(--ptype)"/><rect x="111" y="62" width="18" height="12" fill="var(--ntype)"/><rect x="111" y="82" width="18" height="12" fill="var(--ntype)"/><text x="18" y="36">P_A</text><text x="200" y="36">P_B</text><text x="65" y="72">N_A</text><text x="65" y="92">N_B</text><text x="196" y="70">out</text></svg><p>NAND alone builds any logic circuit.</p></a></div><p class="caption"><a href="#top">Revisit the live inverter →</a></p><h3 style="margin-top:26px">Roadmap check</h3><p class="settings">ChatGPT stage 6 + course “transistors as switches and basic logic gates”.</p><div class="coverage"><h3>Covered</h3><div class="chips"><span class="chip">CMOS inverter</span><span class="chip">VTC</span><span class="chip">switching threshold</span><span class="chip">noise margin</span><span class="chip">power dissipation</span><span class="chip">propagation delay</span><span class="chip">NAND/NOR</span><span class="chip">transmission gate &amp; pass-transistor logic (decoder)</span></div></div><div class="coverage"><h3>Left for the books</h3><div class="chips"><span class="chip">XOR transistor-count games</span><span class="chip">sizing for equal rise/fall</span><span class="chip">sequential logic: latches, flip-flops (a digital-design course)</span></div></div>  <div class="footer">
     <span class="pill"><a href="index.html" style="color:var(--dim)">circuits hub</a></span>
     <span class="pill"><a href="stage05-mosfet.html" style="color:var(--dim)">← stage 5</a> · <a href="stage07-bicmos.html" style="color:var(--dim)">stage 7 →</a></span>
     <span class="pill">self-contained · works offline</span>
@@ -299,7 +211,7 @@
 </main>
 <script>
 'use strict';
-(function(){
+{
 const TAU = Math.PI * 2;
 const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
   z:'#c39bff', w:'#7ee0a3', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
@@ -307,14 +219,15 @@ const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
 const $ = id => document.getElementById(id);
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const figs = [];
+const markerPositions = new WeakMap();
 function fig(id, aspect, drawFn){
   const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
-  o.draw = () => drawFn(o); figs.push(o); return o;
+  o.draw = () => { markerPositions.set(o.ctx,[]); drawFn(o); }; figs.push(o); return o;
 }
 function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
-    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    const w = o.c.clientWidth || 300, h = Math.max(o.c.id==='ndCan'?310:240, Math.round(w * o.aspect));
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
     o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
@@ -331,6 +244,24 @@ function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
   ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
 }
 function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function markerSpot(ctx, x, y){
+  const w=ctx.canvas.clientWidth, h=parseFloat(ctx.canvas.style.height);
+  const used=markerPositions.get(ctx), clamp=(v,max)=>Math.max(13,Math.min(max-13,v));
+  const offsets=[[0,0]];
+  for(const r of [26,39,52]) offsets.push([0,-r],[-r,0],[r,0],[0,r],[-r,-r],[r,-r],[-r,r],[r,r]);
+  for(const [dx,dy] of offsets){
+    const p={x:clamp(x+dx,w),y:clamp(y+dy,h)};
+    if(used.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>=25)){ used.push(p); return p; }
+  }
+  const p={x:clamp(x,w),y:clamp(y,h)}; used.push(p); return p;
+}
+function marker(ctx, n, x, y, dx=0, dy=0){
+  const p=markerSpot(ctx,x+dx,y+dy);
+  if(Math.hypot(p.x-x,p.y-y)>2) lineAt(ctx,x,y,p.x,p.y,COL.dim,1);
+  dot(ctx,p.x,p.y,11,'#0c1322');
+  ctx.strokeStyle=COL.text;ctx.lineWidth=1;ctx.stroke();
+  text(ctx,String(n),p.x,p.y,COL.text,11,'center',true);
+}
 const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
 const anims = [];
 let lastT = null;
@@ -345,7 +276,7 @@ requestAnimationFrame(loop);
 function mkAnim(o, btnId){
   const a = {o, playing: !reduced, t: reduced ? 0.4 : 0};
   const b = $(btnId);
-  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  const upd = () => { b.textContent = a.playing ? '⏸ pause' : '▶ play'; b.setAttribute('aria-pressed',String(a.playing)); b.setAttribute('aria-label',(a.playing?'Pause':'Play')+' power waveform'); };
   b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
   upd(); anims.push(a); return a;
 }
@@ -386,20 +317,20 @@ const invFig = fig('invCan', 0.72, function(o){
   const pOn = vin < VDD - VTP, nOn = vin > VTN;
   // rails
   lineAt(ctx, cx - 60, o.h * 0.08, cx + 60, o.h * 0.08, COL.v, 2);
-  text(ctx, 'V_DD = 1.8 V', cx + 66, o.h * 0.08, COL.v, 11, 'left');
+  text(ctx, 'V_DD = 1.8 V', cx, 10, COL.v, 11, 'center');
   lineAt(ctx, cx - 60, o.h * 0.92, cx + 60, o.h * 0.92, COL.axis, 2);
-  text(ctx, 'GND', cx + 66, o.h * 0.92, COL.dim, 11, 'left');
+  text(ctx, 'GND', cx, o.h-8, COL.dim, 11, 'center');
   // PMOS box
   ctx.fillStyle = pOn ? 'rgba(255,160,110,.4)' : 'rgba(255,160,110,.10)';
   ctx.fillRect(cx - 24, o.h * 0.16, 48, o.h * 0.2);
   ctx.strokeStyle = COL.p; ctx.strokeRect(cx - 24, o.h * 0.16, 48, o.h * 0.2);
-  text(ctx, 'PMOS', cx, o.h * 0.26, pOn ? '#0c1322' : COL.p, 11.5, 'center', true);
+  text(ctx, 'PMOS', cx, o.h * 0.26, pOn ? COL.text : COL.p, 11.5, 'center', true);
   text(ctx, pOn ? 'ON' : 'off', cx - 34, o.h * 0.26, pOn ? COL.w : COL.dim, 11, 'right', pOn);
   // NMOS box
   ctx.fillStyle = nOn ? 'rgba(143,163,200,.45)' : 'rgba(143,163,200,.10)';
   ctx.fillRect(cx - 24, o.h * 0.64, 48, o.h * 0.2);
   ctx.strokeStyle = COL.n; ctx.strokeRect(cx - 24, o.h * 0.64, 48, o.h * 0.2);
-  text(ctx, 'NMOS', cx, o.h * 0.74, nOn ? '#0c1322' : COL.n, 11.5, 'center', true);
+  text(ctx, 'NMOS', cx, o.h * 0.74, nOn ? COL.text : COL.n, 11.5, 'center', true);
   text(ctx, nOn ? 'ON' : 'off', cx - 34, o.h * 0.74, nOn ? COL.w : COL.dim, 11, 'right', nOn);
   // wires
   lineAt(ctx, cx, o.h * 0.08, cx, o.h * 0.16, COL.text, 2);
@@ -409,23 +340,28 @@ const invFig = fig('invCan', 0.72, function(o){
   lineAt(ctx, cx - 90, o.h * 0.5, cx - 24, o.h * 0.5, COL.v, 2);
   lineAt(ctx, cx - 56, o.h * 0.5, cx - 56, o.h * 0.26, COL.v, 1.4);
   lineAt(ctx, cx - 56, o.h * 0.5, cx - 56, o.h * 0.74, COL.v, 1.4);
-  text(ctx, 'V_in', cx - 96, o.h * 0.5, COL.v, 12, 'right', true);
+  lineAt(ctx,cx-56,o.h*.26,cx-24,o.h*.26,COL.v,1.4);
+  lineAt(ctx,cx-56,o.h*.74,cx-24,o.h*.74,COL.v,1.4);
+  text(ctx, 'V_in', 12, o.h * 0.5-15, COL.v, 12, 'left', true);
   // output
   dot(ctx, cx, o.h * 0.5, 4, COL.w);
-  lineAt(ctx, cx, o.h * 0.5, cx + 76, o.h * 0.5, COL.w, 2);
-  text(ctx, 'V_out = ' + fmt(vout, 2) + ' V', cx + 82, o.h * 0.5, COL.w, 12, 'left', true);
+  lineAt(ctx, cx, o.h * 0.5, o.w-14, o.h * 0.5, COL.w, 2);
+  text(ctx, 'out '+fmt(vout,2)+' V', o.w-10, o.h*.5+20, COL.w, 11, 'right', true);
+  marker(ctx,1,cx+24,o.h*.26,25,0);
+  marker(ctx,2,cx+24,o.h*.74,25,0);
+  marker(ctx,3,cx,o.h*.5,-5,-24);
 });
 const vtcFig = fig('vtcCan', 0.72, function(o){
   const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
   const vin = +$('hVin').value;
-  const pl = 46, pr = 14, pt = 14, pb = 30;
+  const pl = 36, pr = 18, pt = 28, pb = 52;
   const X = v => pl + v / VDD * (o.w - pl - pr);
   const Y = v => pt + (VDD - v) / VDD * (o.h - pt - pb);
   lineAt(ctx, pl, Y(0), o.w - pr, Y(0), COL.axis, 1);
   lineAt(ctx, pl, pt, pl, Y(0), COL.axis, 1);
   for(const v of [0.6, 1.2, 1.8]){ text(ctx, fmt(v, 1), X(v), o.h - pb + 12, COL.dim, 10, 'center'); text(ctx, fmt(v, 1), pl - 5, Y(v), COL.dim, 10, 'right'); }
-  text(ctx, 'V_in →', o.w - pr, o.h - pb + 12, COL.dim, 10.5, 'right');
-  text(ctx, 'V_out', pl + 6, pt + 8, COL.dim, 10.5);
+  text(ctx, 'V_in →', o.w - pr, o.h - 12, COL.dim, 10.5, 'right');
+  text(ctx, 'V_out', pl, 11, COL.dim, 10.5);
   ctx.strokeStyle = COL.w; ctx.lineWidth = 2.4; ctx.beginPath();
   for(let v = 0; v <= VDD; v += 0.01){
     const y = Y(vtc(v));
@@ -436,11 +372,14 @@ const vtcFig = fig('vtcCan', 0.72, function(o){
   lineAt(ctx, X(0), Y(0), X(VDD), Y(VDD), COL.grid, 1, [4, 4]);
   dot(ctx, X(vin), Y(vtc(vin)), 6, COL.v);
   text(ctx, 'the cliff', X(0.9), Y(0.9) - 26, COL.w, 11.5, 'center', true);
+  marker(ctx,1,X(.25),Y(vtc(.25)),0,22);
+  marker(ctx,2,X(.9),Y(.9),25,0);
+  marker(ctx,3,X(1.55),Y(vtc(1.55)),0,-22);
   const vout = vtc(vin);
   $('hRead').innerHTML = 'V_in = <b>' + fmt(vin, 2) + ' V</b> → V_out = <b>' + fmt(vout, 2) + ' V</b> · ' +
-    (vin < 0.55 ? 'PMOS on, NMOS off — output pinned HIGH' :
-     vin > 1.25 ? 'NMOS on, PMOS off — output pinned LOW' :
-     '<b style="color:#ff7fb2">both half-on — the cliff, huge gain, brief shoot-through current</b>');
+    (vin <= VTN ? 'PMOS on, NMOS off — output pinned HIGH' :
+     vin >= VDD - VTP ? 'NMOS on, PMOS off — output pinned LOW' :
+     '<b style="color:#ff7fb2">both conduct — transition current; cliff steepest near mid-supply</b>');
 });
 $('hVin').addEventListener('input', () => { $('hVinO').value = fmt(+$('hVin').value, 2) + ' V'; invFig.draw(); vtcFig.draw(); });
 
@@ -452,7 +391,7 @@ const swFig = fig('swCan', 0.4, function(o){
   function panel(cx, isN){
     const on = isN ? hi : !hi;
     const col = isN ? COL.n : COL.p;
-    text(ctx, isN ? 'NMOS' : 'PMOS', cx, 20, col, 13, 'center', true);
+    text(ctx, isN ? 'NMOS' : 'PMOS', cx, 44, col, 13, 'center', true);
     lineAt(ctx, cx, o.h * 0.24, cx, o.h * 0.4, COL.text, 2);
     // switch blade
     ctx.strokeStyle = on ? COL.w : COL.dim; ctx.lineWidth = 3;
@@ -464,17 +403,18 @@ const swFig = fig('swCan', 0.4, function(o){
   }
   panel(o.w * 0.32, true);
   panel(o.w * 0.68, false);
+  marker(ctx,1,o.w*.32,o.h*.5,-28,0);
+  marker(ctx,2,o.w*.68,o.h*.5,28,0);
+  $('swRead').textContent=hi?'HIGH (1): NMOS closed · PMOS open':'LOW (0): NMOS open · PMOS closed';
+  $('swLo').setAttribute('aria-pressed',String(!hi));
+  $('swHi').setAttribute('aria-pressed',String(hi));
   text(ctx, 'input = ' + (hi ? 'HIGH (1)' : 'LOW (0)'), o.w / 2, o.h * 0.08, COL.v, 12.5, 'center', true);
 });
 $('swLo').addEventListener('click', () => { swState = 0; $('swLo').classList.add('on'); $('swHi').classList.remove('on'); swFig.draw(); });
 $('swHi').addEventListener('click', () => { swState = 1; $('swHi').classList.add('on'); $('swLo').classList.remove('on'); swFig.draw(); });
 
 /* ================= CH1 — noise margins ================= */
-fig('nmCan', 0.46, function(o){
-  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  const pl = 46, pr = 14, pt = 14, pb = 30;
-  const X = v => pl + v / VDD * (o.w - pl - pr);
-  const Y = v => pt + (VDD - v) / VDD * (o.h - pt - pb);
+function noiseBounds(){
   // find VIL/VIH: where slope = -1
   let vil = 0.5, vih = 1.0;
   let prev = vtc(0), found1 = false;
@@ -485,6 +425,15 @@ fig('nmCan', 0.46, function(o){
     if(found1 && slope > -1 && v > vil + 0.05){ vih = v; break; }
     prev = cur;
   }
+  return {vil,vih};
+}
+fig('nmCan', 0.46, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const pl = 36, pr = 18, pt = 28, pb = 52;
+  const X = v => pl + v / VDD * (o.w - pl - pr);
+  const Y = v => pt + (VDD - v) / VDD * (o.h - pt - pb);
+  const {vil,vih}=noiseBounds();
+  $('nmRead').innerHTML='V_IL = <b>'+fmt(vil,2)+' V</b> · V_IH = <b>'+fmt(vih,2)+' V</b>';
   // shaded zones
   ctx.fillStyle = 'rgba(126,224,163,.10)';
   ctx.fillRect(pl, pt, X(vil) - pl, Y(0) - pt);
@@ -499,11 +448,16 @@ fig('nmCan', 0.46, function(o){
   ctx.stroke();
   lineAt(ctx, pl, Y(0), o.w - pr, Y(0), COL.axis, 1);
   lineAt(ctx, pl, pt, pl, Y(0), COL.axis, 1);
-  text(ctx, 'reads as clean 0', X(vil / 2), Y(0) + 14, COL.w, 10.5, 'center');
-  text(ctx, 'forbidden zone', X((vil + vih) / 2), Y(0) + 14, COL.s, 10.5, 'center');
-  text(ctx, 'reads as clean 1', X((vih + VDD) / 2), Y(0) + 14, COL.w, 10.5, 'center');
-  text(ctx, 'V_IL = ' + fmt(vil, 2), X(vil), pt + 10, COL.dim, 10.5, 'center');
-  text(ctx, 'V_IH = ' + fmt(vih, 2), X(vih), pt + 10, COL.dim, 10.5, 'center');
+  text(ctx, '0', X(vil / 2), Y(0) + 14, COL.w, 10.5, 'center');
+  text(ctx, '?', X((vil + vih) / 2), Y(0) + 14, COL.s, 10.5, 'center');
+  text(ctx, '1', X((vih + VDD) / 2), Y(0) + 14, COL.w, 10.5, 'center');
+  text(ctx,'V_IL '+fmt(vil,2)+' V',pl,11,COL.dim,10.5);
+  text(ctx,'V_IH '+fmt(vih,2)+' V',o.w-pr,11,COL.dim,10.5,'right');
+  text(ctx,'V_in →',o.w-pr,o.h-12,COL.dim,11,'right');
+  text(ctx,'V_out',pl+5,pt+18,COL.dim,11);
+  marker(ctx,1,X(vil/2),Y(1.4));
+  marker(ctx,2,X((vil+vih)/2),Y(.9),20,0);
+  marker(ctx,3,X((vih+VDD)/2),Y(.4));
 });
 
 /* ================= CH2 — power ================= */
@@ -533,12 +487,16 @@ const pwFig = fig('pwCan', 0.4, function(o){
   }
   ctx.stroke();
   text(ctx, 'clock', 14, midV - o.h * 0.14, COL.v, 11.5, 'left', true);
-  text(ctx, 'supply current — spikes only at edges', 14, midI - o.h * 0.2, COL.i, 11.5, 'left', true);
+  text(ctx, 'current · edge spikes', 14, midI - o.h * 0.2, COL.i, 11.5, 'left', true);
+  const mx=o.w*.6, mph=((mx+t0*80)%period)/period;
+  marker(ctx,1,mx,midV+(mph<.5?-1:1)*o.h*.09*(V/1.8),0,-26);
+  const half=period/2, edge=Math.ceil((o.w*.58+t0*80)/half)*half-t0*80;
+  if(edge>8 && edge<o.w-8) marker(ctx,2,edge,midI-o.h*.16*(V/1.8),0,28);
   const C = 2e-15;                                // 2 fF per gate
   const Pgate = C * V * V * f * 1e9;              // W
   const Pchip = Pgate * 1e7;                       // ~10M gates actually toggling (≈1% activity)
   $('pRead').innerHTML = 'per switching gate: P = CV²f = 2 fF × ' + fmt(V, 2) + '² × ' + fmt(f, 1) + ' GHz = <b>' +
-    fmt(Pgate * 1e6, 2) + ' µW</b> · × ~10 million gates toggling at once (≈1% of the chip) = <b>' +
+    fmt(Pgate * 1e6, 2) + ' µW</b> · × ~10 million gates toggling at once (≈1% activity in this example) = <b>' +
     fmt(Pchip, 0) + ' W</b> — your laptop, explained';
 });
 const pwAnim = mkAnim(pwFig, 'pPlay');
@@ -552,45 +510,48 @@ function ttUpdate(){
   $('tt00').textContent = nand(0, 0); $('tt01').textContent = nand(0, 1);
   $('tt10').textContent = nand(1, 0); $('tt11').textContent = nand(1, 1);
 }
+function transistorBox(ctx,x, y, w2, h2, on, col, lbl){
+    ctx.fillStyle = on ? (col === COL.p ? 'rgba(255,160,110,.45)' : 'rgba(143,163,200,.5)') : 'rgba(255,255,255,.04)';
+    ctx.fillRect(x - w2 / 2, y - h2 / 2, w2, h2);
+    ctx.strokeStyle = col; ctx.strokeRect(x - w2 / 2, y - h2 / 2, w2, h2);
+    text(ctx, lbl, x, y, on ? COL.text : col, 10.5, 'center', true);
+  }
 const ndFig = fig('ndCan', 0.56, function(o){
   const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
   const A = ndAv, B = ndBv;
   const out = (A && B) ? 0 : 1;
   const cx = o.w * 0.5;
   // rails
-  lineAt(ctx, cx - 130, o.h * 0.07, cx + 130, o.h * 0.07, COL.v, 2);
-  text(ctx, 'V_DD', cx + 140, o.h * 0.07, COL.v, 11, 'left');
+  lineAt(ctx, o.w*.15, o.h * 0.07, o.w*.85, o.h * 0.07, COL.v, 2);
+  text(ctx, 'V_DD',cx,10,COL.v,11,'center');
   lineAt(ctx, cx - 60, o.h * 0.93, cx + 60, o.h * 0.93, COL.axis, 2);
-  text(ctx, 'GND', cx + 70, o.h * 0.93, COL.dim, 11, 'left');
-  function box(x, y, w2, h2, on, col, lbl){
-    ctx.fillStyle = on ? (col === COL.p ? 'rgba(255,160,110,.45)' : 'rgba(143,163,200,.5)') : 'rgba(255,255,255,.04)';
-    ctx.fillRect(x - w2 / 2, y - h2 / 2, w2, h2);
-    ctx.strokeStyle = col; ctx.strokeRect(x - w2 / 2, y - h2 / 2, w2, h2);
-    text(ctx, lbl, x, y, on ? '#0c1322' : col, 10.5, 'center', true);
-  }
+  text(ctx, 'GND',cx,o.h-8,COL.dim,11,'center');
   // parallel PMOS: A and B
   const pOnA = !A, pOnB = !B;
-  box(cx - 70, o.h * 0.2, 64, o.h * 0.12, pOnA, COL.p, 'P_A ' + (pOnA ? 'ON' : 'off'));
-  box(cx + 70, o.h * 0.2, 64, o.h * 0.12, pOnB, COL.p, 'P_B ' + (pOnB ? 'ON' : 'off'));
-  lineAt(ctx, cx - 70, o.h * 0.07, cx - 70, o.h * 0.14, COL.text, 1.6);
-  lineAt(ctx, cx + 70, o.h * 0.07, cx + 70, o.h * 0.14, COL.text, 1.6);
-  lineAt(ctx, cx - 70, o.h * 0.26, cx - 70, o.h * 0.36, pOnA ? COL.w : COL.grid, pOnA ? 2.4 : 1.4);
-  lineAt(ctx, cx + 70, o.h * 0.26, cx + 70, o.h * 0.36, pOnB ? COL.w : COL.grid, pOnB ? 2.4 : 1.4);
-  lineAt(ctx, cx - 70, o.h * 0.36, cx + 70, o.h * 0.36, COL.text, 1.6);
+  transistorBox(ctx,o.w*.27, o.h * 0.2, 64, o.h * 0.12, pOnA, COL.p, 'P_A ' + (pOnA ? 'ON' : 'off'));
+  transistorBox(ctx,o.w*.73, o.h * 0.2, 64, o.h * 0.12, pOnB, COL.p, 'P_B ' + (pOnB ? 'ON' : 'off'));
+  lineAt(ctx, o.w*.27, o.h * 0.07, o.w*.27, o.h * 0.14, COL.text, 1.6);
+  lineAt(ctx, o.w*.73, o.h * 0.07, o.w*.73, o.h * 0.14, COL.text, 1.6);
+  lineAt(ctx, o.w*.27, o.h * 0.26, o.w*.27, o.h * 0.36, pOnA ? COL.w : COL.grid, pOnA ? 2.4 : 1.4);
+  lineAt(ctx, o.w*.73, o.h * 0.26, o.w*.73, o.h * 0.36, pOnB ? COL.w : COL.grid, pOnB ? 2.4 : 1.4);
+  lineAt(ctx, o.w*.27, o.h * 0.36, o.w*.73, o.h * 0.36, COL.text, 1.6);
   // output node
   dot(ctx, cx, o.h * 0.36, 5, out ? COL.w : COL.dim);
-  lineAt(ctx, cx, o.h * 0.36, cx + 150, o.h * 0.36, out ? COL.w : COL.grid, 2);
-  text(ctx, 'OUT = ' + out, cx + 158, o.h * 0.36, out ? COL.w : COL.dim, 13, 'left', true);
+  lineAt(ctx, cx, o.h * 0.36, o.w-15, o.h * 0.36, out ? COL.w : COL.grid, 2);
+  text(ctx, 'OUT = ' + out,o.w-12,o.h*.36+19,out?COL.w:COL.dim,12,'right',true);
   // series NMOS
   const nOnA = !!A, nOnB = !!B;
-  box(cx, o.h * 0.52, 64, o.h * 0.12, nOnA, COL.n, 'N_A ' + (nOnA ? 'ON' : 'off'));
-  box(cx, o.h * 0.74, 64, o.h * 0.12, nOnB, COL.n, 'N_B ' + (nOnB ? 'ON' : 'off'));
+  transistorBox(ctx,cx, o.h * 0.52, 64, o.h * 0.12, nOnA, COL.n, 'N_A ' + (nOnA ? 'ON' : 'off'));
+  transistorBox(ctx,cx, o.h * 0.74, 64, o.h * 0.12, nOnB, COL.n, 'N_B ' + (nOnB ? 'ON' : 'off'));
   const chain = nOnA && nOnB;
   lineAt(ctx, cx, o.h * 0.36, cx, o.h * 0.46, chain ? COL.w : COL.grid, chain ? 2.4 : 1.4);
   lineAt(ctx, cx, o.h * 0.58, cx, o.h * 0.68, chain ? COL.w : COL.grid, chain ? 2.4 : 1.4);
   lineAt(ctx, cx, o.h * 0.8, cx, o.h * 0.93, chain ? COL.w : COL.grid, chain ? 2.4 : 1.4);
-  text(ctx, 'parallel pull-up', cx - 150, o.h * 0.2, COL.p, 11, 'right');
-  text(ctx, 'series pull-down', cx - 60, o.h * 0.63, COL.n, 11, 'right');
+  marker(ctx,1,o.w*.27,o.h*.26,-22,18);
+  marker(ctx,2,cx,o.h*.63,-40,0);
+  marker(ctx,3,cx,o.h*.36,-25,0);
+  $('ndA').setAttribute('aria-pressed',String(!!A));
+  $('ndB').setAttribute('aria-pressed',String(!!B));
   $('ndOut').innerHTML = 'OUT = <span style="color:' + (out ? '#7ee0a3' : '#9aa7c4') + '">' + out + '</span>';
 });
 $('ndA').addEventListener('click', () => { ndAv = 1 - ndAv; $('ndA').textContent = ndAv; $('ndA').classList.toggle('on', !!ndAv); ndFig.draw(); });
@@ -598,7 +559,6 @@ $('ndB').addEventListener('click', () => { ndBv = 1 - ndBv; $('ndB').textContent
 ttUpdate();
 
 sizeAll();
-})();
-</script>
+}</script>
 </body>
 </html>

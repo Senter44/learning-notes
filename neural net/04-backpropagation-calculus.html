@@ -110,6 +110,85 @@
   .legend span::before{content:"●"; margin-right:6px}
   .lg-a::before{color:var(--act)} .lg-w::before{color:var(--wt)}
   .lg-g::before{color:var(--grad)} .lg-c::before{color:var(--cost)}
+  /* Series ribbon and teaching components copied from the page 07 pilot. */
+  .series-ribbon{position:static; background:var(--panel2); backdrop-filter:none;
+    border:1px solid var(--line); border-radius:12px; padding:10px; margin-top:18px}
+  .series-ribbon ol{list-style:none; display:flex; flex-wrap:wrap; gap:5px}
+  .series-ribbon a{display:inline-flex; align-items:center; justify-content:center;
+    min-width:44px; min-height:44px; padding:6px 10px; white-space:normal}
+  .series-ribbon [aria-current=page]{color:var(--act); border-color:var(--act); font-weight:600}
+  .series-ribbon .route-context{display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:5px;
+    border-top:1px solid var(--line); padding-top:5px}
+  .series-ribbon .route-context a{justify-content:flex-start; color:var(--dim); font-size:12.5px}
+  body{overflow-x:visible}
+  a{color:var(--act); text-underline-offset:3px}
+  a:focus-visible,button:focus-visible,input:focus-visible,canvas:focus-visible{
+    outline:3px solid var(--act); outline-offset:3px}
+  nav .wrap{flex-wrap:wrap; white-space:normal; overflow:visible}
+  nav a{min-height:44px; display:inline-flex; align-items:center}
+  section,[id]{scroll-margin-top:120px}
+  .figure{min-width:0}
+  .figure-body{display:grid; grid-template-columns:minmax(0,1fr) 255px; gap:18px; align-items:start}
+  .figure-body > *,.duo > *{min-width:0}
+  .callouts{list-style:none; display:grid; gap:12px; font-size:13.5px; color:var(--dim)}
+  .callouts li{border-left:2px solid var(--line); padding:2px 0 2px 12px}
+  .callouts b{color:var(--text)}
+  .stepno{color:var(--act); font-size:19px; margin-right:4px}
+  .callouts a,.fnote a,.lead a{display:inline-flex; align-items:center; min-width:44px; min-height:44px}
+  .controls{gap:8px 16px; padding:8px; align-items:center}
+  .ctl{flex-wrap:wrap; min-width:0; max-width:100%; gap:4px 9px}
+  .ctl label{display:inline-flex; align-items:center; min-width:44px; min-height:44px; gap:5px}
+  input[type=range]{height:44px; max-width:100%}
+  input[type=radio],input[type=checkbox]{width:20px; height:20px; margin:12px 0}
+  button.play{min-height:44px}
+  .hint{font-size:12px; color:var(--dim); flex-basis:100%}
+  .credit{color:var(--dim)}
+  .mini{display:grid; gap:8px; margin-top:12px; font-size:13px; color:var(--dim)}
+  .mini .node{border:1px solid var(--line); border-radius:8px; padding:8px; color:var(--text)}
+  .mini .arrow{color:var(--act); text-align:center; line-height:1}
+  .readout{overflow-wrap:anywhere; font-size:12.5px}
+  .tablewrap{overflow:visible}
+  table{table-layout:fixed}
+  th,td{padding:7px 3px; overflow-wrap:anywhere}
+  table caption{text-align:left; font-size:12px; color:var(--dim); padding:8px 0}
+  .decoder dl{display:grid; grid-template-columns:1fr 1fr; gap:12px 20px; margin-top:12px}
+  .decoder dl > div{border-left:2px solid var(--line); padding-left:10px; min-width:0}
+  .decoder dt{font-size:14px; font-weight:600}
+  .decoder dt a{display:inline-flex; align-items:center; min-width:44px; min-height:44px}
+  .decoder dd{font-size:13px; color:var(--dim)}
+  .mechanism{list-style:none; display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:14px}
+  .mechanism a{display:block; min-height:44px; height:100%; padding:12px 10px; background:var(--panel2);
+    border:1px solid var(--line); border-radius:9px; text-decoration:none; font-size:13px}
+  .mechanism b{display:block; color:var(--act); margin-bottom:4px}
+  .mechanism span{color:var(--dim)}
+  .boundaries{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:12px}
+  .boundaries > div{padding:12px; border-top:2px solid var(--line); background:var(--panel2)}
+  .boundaries h4{font-size:13px; color:var(--act); margin-bottom:8px}
+  .boundaries p{font-size:13px; color:var(--dim)}
+  .boundaries a,.footer a,.bridge a{display:inline-flex; min-width:44px; min-height:44px; align-items:center}
+  .count-table td:first-child{color:var(--wt)}
+  @media(max-width:900px){.figure-body{grid-template-columns:minmax(0,1fr) 220px}}
+  @media(max-width:740px){
+    body > nav{position:static}
+    section,[id]{scroll-margin-top:15px}
+    .figure-body,.decoder dl,.boundaries,.mechanism{grid-template-columns:1fr}
+    .callouts{margin-top:3px}
+    .mechanism a{display:flex; flex-wrap:wrap; gap:4px 10px}
+  }
+  @media(max-width:400px){
+    main{padding-left:10px; padding-right:10px}
+    .figure{padding:7px}
+    .hero-head{padding-top:30px}
+    nav .wrap{padding:8px; gap:2px}
+    nav a{padding:5px 8px}
+    .decoder{padding:12px}
+  }
+  .mini .stat{font:32px var(--serif); color:var(--grad)}
+  .formula{overflow-wrap:anywhere}
+  .formula .chainpart{display:inline-block}
+  .decoder dd{margin:0}
+  .figure-body .formula{font-size:18px}
+  @media(max-width:400px){.path-table{font-size:11px}.bridge{padding:16px 12px}}
 </style>
 </head>
 <body>
@@ -132,62 +211,65 @@
 <header class="hero-head" id="top">
   <div class="kicker">Neural nets series · page 4 of 10 · 3Blue1Brown deep learning ch. 4</div>
   <h1>Backpropagation, with the math:<br>three little slopes, multiplied</h1>
-  <p class="sub">Page 3 said every knob gets a "wish". This page shows the wish is just a number
-  you can <b>compute</b>: multiply three easy slopes along a chain. That product — the chain rule —
-  is the entire learning algorithm.</p>
-  <div class="legend" aria-hidden="true">
+  <p class="sub">Page 3’s knob “wish” = three slopes multiplied backward: the chain rule, the entire learning algorithm.</p>
+  <nav class="series-ribbon" aria-label="Neural nets series">
+    <ol>
+      <li><a href="index.html">0 · Index</a></li>
+      <li><a href="01-what-is-a-neural-network.html">1 · Neurons</a></li>
+      <li><a href="02-gradient-descent.html">2 · Descent</a></li>
+      <li><a href="03-backpropagation-intuition.html">3 · Backprop</a></li>
+      <li><a href="04-backpropagation-calculus.html" aria-current="page">4 · Calculus</a></li>
+      <li><a href="05-llms-explained.html">5 · LLMs</a></li>
+      <li><a href="06-transformers.html">6 · Transformers</a></li>
+      <li><a href="07-attention.html">7 · Attention</a></li>
+      <li><a href="08-how-llms-store-facts.html">8 · Facts</a></li>
+      <li><a href="09-cross-entropy.html">9 · Cross-entropy</a></li>
+      <li><a href="10-diffusion-image-generation.html">10 · Diffusion</a></li>
+    </ol>
+    <div class="route-context"><a href="03-backpropagation-intuition.html">you bring: knob wishes</a><a href="05-llms-explained.html">next: LLMs at scale</a></div>
+  </nav>
+  <div class="legend" aria-label="Shared color key">
     <span class="lg-a">activations (data flowing forward)</span><span class="lg-w">weights &amp; biases (knobs)</span>
     <span class="lg-g">gradients (learning signal)</span><span class="lg-c">cost (how wrong)</span>
   </div>
 </header>
 
-<div class="figure">
-  <div class="fighead"><h3>Play: watch the sensitivity flow backward</h3>
-    <span class="credit">every number below is computed live — nothing is typed in</span></div>
-  <canvas id="heroCan" aria-label="A chain of four nodes, w to z to a to C. A green pulse travels backward from the cost C to the weight w, multiplying one slope at each edge until it becomes the gradient of C with respect to w" role="img"></canvas>
+<div class="figure" role="group" aria-labelledby="heroCanTitle">
+  <div class="fighead"><h3 id="heroCanTitle">Play: sensitivity flows backward</h3>
+    <span class="credit">Live · static starting values</span></div>
+  <div class="figure-body"><div><canvas id="heroCan" aria-label="A chain of four nodes, w to z to a to C. A green pulse travels backward from the cost C to the weight w, multiplying one slope at each edge until it becomes the gradient of C with respect to w" aria-describedby="heroNotes" role="img"></canvas>
   <div class="controls">
-    <span class="ctl">weight w <input type="range" class="t-w" id="hw" min="-3" max="3" step="0.05" value="1.1"><output id="hwO">1.10</output></span>
-    <button class="play" id="hPlay" type="button">⏸ pause</button>
+    <label class="ctl">weight w <input type="range" class="t-w" id="hw" min="-3" max="3" step="0.05" value="1.1"><output id="hwO">1.10</output></label>
+    <button class="play" id="hPlay" type="button" aria-controls="heroCan" aria-pressed="true">⏸ pause</button>
   </div>
-  <div class="readout" id="hRead"></div>
-  <p class="caption">Forward (left→right): <b class="c-w">w</b> makes <b class="c-a">z</b>, squishing
-  makes <b class="c-a">a</b>, comparing to the target makes <b class="c-c">C</b>. Backward
-  (right→left): the <b class="c-g">green pulse</b> starts as 1 and gets multiplied by one local
-  slope per edge. What arrives at w <b>is</b> ∂C/∂w — the knob's wish, as an exact number. Slide w
-  and watch every slope recompute.</p>
+  <div class="readout" id="hRead" role="status" aria-live="polite">∂C/∂w = 0.660 × 0.239 × −0.790 = −0.125 → nudge w up.</div>
+  </div><ol class="callouts" id="heroNotes"><li><span class="stepno">1</span> <b>Forward:</b> w → z → a → C: weigh + shift, squish, compare to target.</li><li><span class="stepno">2</span> <b>Backward:</b> green pulse starts at 1; multiply one local slope per edge.</li><li><span class="stepno">3</span> At w: <b>∂C/∂w</b>, exact knob wish. Slide w: slopes recompute.</li></ol></div>
 </div>
 
 <section id="why">
   <div class="kicker">Why this is everywhere</div>
   <h2>Four things that are secretly this page</h2>
   <div class="cards">
-    <div class="card"><div class="big">🔥</div><h3>Every <code>.backward()</code></h3>
-      <p>PyTorch / TensorFlow "autograd" is literally this page's arithmetic — local slopes multiplied backward, billions of times a second.</p></div>
-    <div class="card"><div class="big">🎛️</div><h3>13,002 knobs, one recipe</h3>
-      <p>Page 1's digit network: every single weight and bias gets its nudge from the same three-factor product. No knob needs its own theory.</p></div>
-    <div class="card"><div class="big">🌫️</div><h3>Why deep nets once stalled</h3>
-      <p>One factor here, σ′(z), is never above 0.25. Multiply 20 layers of it and the signal vanishes — the historic "vanishing gradient", and why ReLU took over.</p></div>
-    <div class="card"><div class="big">💸</div><h3>The training bill</h3>
-      <p>A backward pass costs about 2× a forward pass. Million-dollar training runs are this chain rule, on repeat, on GPUs.</p></div>
+    <div class="card"><h3>🔥 Every <code>.backward()</code></h3><div class="mini"><div class="node">PyTorch / TensorFlow autograd</div><div class="arrow">↓ local slopes × backward</div><div class="node">Billions of times/second</div></div></div>
+    <div class="card"><h3>🎛️ One recipe</h3><div class="mini"><div class="stat">13,002 knobs</div><div class="arrow">↓ same three-factor product</div><div class="node">Page 1: every weight + bias</div><span>No separate theory per knob.</span></div></div>
+    <div class="card"><h3>🌫️ Deep nets once stalled</h3><div class="mini"><div class="node">σ′(z) ≤ 0.25</div><div class="arrow">↓ multiply across 20 layers</div><div class="node">Signal vanishes → ReLU took over</div><span>Historic “vanishing gradient”.</span></div></div>
+    <div class="card"><h3>💸 Training bill</h3><div class="mini"><div class="stat">~2×</div><div class="node">Backward / forward pass cost</div><div class="arrow">↓ chain rule on repeat, GPUs</div><span>Million-dollar training runs.</span></div></div>
   </div>
 </section>
 
 <section id="warmup">
   <div class="kicker"><span class="swatch" style="background:var(--grad)"></span>Warm-up · the one tool this page needs</div>
   <h2>Chain rule: slopes on a path multiply</h2>
-  <p class="lead">Two machines in a row. The first triples its input; the second squares.
-  How much does the <b>final</b> output move when you nudge x? Multiply the two local slopes —
-  that's the whole chain rule.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Nudge x, watch the nudge grow through both machines</h3><span class="credit">slopes measured live vs predicted</span></div>
-    <canvas id="wuCan" aria-label="Two machines in a row: y equals three x, then out equals y squared. A nudge to x becomes a three times bigger nudge to y, then a two-y-times bigger nudge to the output" role="img"></canvas>
+  <p class="lead">Nudge x: how much does the final output move?</p>
+  <div class="figure" role="group" aria-labelledby="wuCanTitle">
+    <div class="fighead"><h3 id="wuCanTitle">Triple → square: follow the nudge</h3><span class="credit">slopes measured live vs predicted</span></div>
+    <div class="figure-body"><div><canvas id="wuCan" aria-label="Two machines in a row: y equals three x, then out equals y squared. A nudge to x becomes a three times bigger nudge to y, then a two-y-times bigger nudge to the output" aria-describedby="wuNotes" role="img"></canvas>
     <div class="controls">
-      <span class="ctl">x <input type="range" class="t-a" id="wx" min="-2" max="2" step="0.05" value="0.8"><output id="wxO">0.80</output></span>
+      <label class="ctl">x <input type="range" class="t-a" id="wx" min="-2" max="2" step="0.05" value="0.8"><output id="wxO">0.80</output></label>
     </div>
-    <div class="readout" id="wuRead"></div>
-    <p class="caption">Machine A always has slope <b>3</b>. Machine B's slope is <b>2y</b> — it
-    depends on where you are. Total slope = <b>3 × 2y</b>. The readout also <b>measures</b> the slope
-    by actually nudging x a tiny bit — prediction and measurement agree. That check returns in chapter 2.</p>
+    <div class="readout" id="wuRead" role="status" aria-live="polite">Predicted 14.40; measured 15.30. Gap: finite nudge.</div>
+<table><caption>Fixed example: x = 0.8; ε = 0.1</caption><thead><tr><th scope="col">x → y → out</th><th scope="col">slopes multiply</th></tr></thead><tbody><tr><td>0.80 → 2.40 → 5.76</td><td>3 × 4.80 = 14.40</td></tr></tbody></table>
+    </div><ol class="callouts" id="wuNotes"><li><span class="stepno">1</span> Machine A: <b>y = 3x</b>, always slope 3.</li><li><span class="stepno">2</span> Machine B: <b>out = y²</b>, slope 2y depends on position. Total: <b>3 × 2y</b>.</li><li><span class="stepno">3</span> Actual nudge checks prediction; they agree. The finite-nudge gap shrinks in chapter 2.</li></ol></div>
   </div>
 </section>
 
@@ -195,25 +277,21 @@
   <div class="chapnum" aria-hidden="true">1</div>
   <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Chapter 1 · the simplest network</div>
   <h2>One neuron per layer — four numbers, one chain</h2>
-  <p class="lead">Strip the network to one neuron feeding one neuron. Then only four numbers matter:
-  the incoming activation <b class="c-a">a⁰</b>, the knobs <b class="c-w">w</b> and <b class="c-w">b</b>,
-  and the target <b class="c-c">y</b>. Everything else is computed from them.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The computational graph, live</h3><span class="credit">same numbers flow through every figure on this page</span></div>
-    <canvas id="g1Can" aria-label="Computational graph: w, a zero and b feed into z; z is squished into a; a and the target y produce the cost C. Every node shows its current value" role="img"></canvas>
+  <p class="lead">Four inputs: activation a⁰, weight w, bias b, target y; everything else computed.</p>
+  <div class="figure" role="group" aria-labelledby="g1CanTitle">
+    <div class="fighead"><h3 id="g1CanTitle">The computational graph, live</h3><span class="credit">shared numbers across figures</span></div>
+    <div class="figure-body"><div><canvas id="g1Can" aria-label="Computational graph: w, a zero and b feed into z; z is squished into a; a and the target y produce the cost C. Every node shows its current value" aria-describedby="g1Notes" role="img"></canvas>
     <div class="controls">
-      <span class="ctl">w <input type="range" class="t-w" id="c1w" min="-3" max="3" step="0.05" value="1.1"><output id="c1wO">1.10</output></span>
-      <span class="ctl">b <input type="range" class="t-w" id="c1b" min="-3" max="3" step="0.05" value="-0.3"><output id="c1bO">−0.30</output></span>
-      <span class="ctl">a⁰ <input type="range" class="t-a" id="c1a0" min="0" max="1" step="0.01" value="0.66"><output id="c1a0O">0.66</output></span>
-      <span class="ctl">target y <input type="range" class="t-c" id="c1y" min="0" max="1" step="0.01" value="1"><output id="c1yO">1.00</output></span>
+      <label class="ctl">w <input type="range" class="t-w" id="c1w" min="-3" max="3" step="0.05" value="1.1"><output id="c1wO">1.10</output></label>
+      <label class="ctl">b <input type="range" class="t-w" id="c1b" min="-3" max="3" step="0.05" value="-0.3"><output id="c1bO">−0.30</output></label>
+      <label class="ctl">a⁰ <input type="range" class="t-a" id="c1a0" min="0" max="1" step="0.01" value="0.66"><output id="c1a0O">0.66</output></label>
+      <label class="ctl">target y <input type="range" class="t-c" id="c1y" min="0" max="1" step="0.01" value="1"><output id="c1yO">1.00</output></label>
     </div>
-    <div class="readout" id="g1Read"></div>
+    <div class="readout" id="g1Read" role="status" aria-live="polite">z = 0.426 · a = 0.605 · cost C = 0.1561</div>
     <div class="formula">z = <span class="c-w">w</span>·<span class="c-a">a⁰</span> + <span class="c-w">b</span>
       &nbsp;&nbsp;→&nbsp;&nbsp; <span class="c-a">a</span> = σ(z)
       &nbsp;&nbsp;→&nbsp;&nbsp; <span class="c-c">C</span> = (<span class="c-a">a</span> − <span class="c-c">y</span>)²</div>
-    <p class="caption">Read it left to right: weigh, shift, squish, compare. <b>w can only reach C
-    through this one corridor</b> — first through z, then through a. That is exactly why the chain
-    rule applies: to know how C feels about w, walk the corridor and multiply the slopes.</p>
+    </div><ol class="callouts" id="g1Notes"><li><span class="stepno">1</span> <b>w, a⁰, b:</b> weigh + shift.</li><li><span class="stepno">2</span> <b>a:</b> squish z.</li><li><span class="stepno">3</span> <b>C:</b> compare a with y. w reaches C only through z then a: multiply corridor slopes.</li></ol></div>
   </div>
 </section>
 
@@ -221,9 +299,7 @@
   <div class="chapnum" aria-hidden="true">2</div>
   <div class="kicker"><span class="swatch" style="background:var(--grad)"></span>Chapter 2 · the heart of it</div>
   <h2>∂C/∂w is three slopes multiplied</h2>
-  <p class="lead">Each factor answers one plain question. <b>How much does z feel w?</b> (that's a⁰) ·
-  <b>how much does a feel z?</b> (that's σ′(z)) · <b>how much does C feel a?</b> (that's 2(a−y)).
-  Multiply. Done.</p>
+  <p class="lead"><b>Three questions → one product.</b></p>
   <div class="formula">
     <span class="frac"><span class="top c-c">∂C</span><span class="bot c-w">∂w</span></span> =
     <span class="frac"><span class="top c-a">∂z</span><span class="bot c-w">∂w</span></span> ·
@@ -231,30 +307,24 @@
     <span class="frac"><span class="top c-c">∂C</span><span class="bot c-a">∂a</span></span>
     &nbsp;=&nbsp; <span class="c-a">a⁰</span> · <span class="c-g">σ′(z)</span> · <span class="c-c">2(a−y)</span>
   </div>
-  <div class="figure">
-    <div class="fighead"><h3>Same idea twice: picture and numbers</h3><span class="credit">dual view · factors recomputed on every input</span></div>
-    <div class="duo">
-      <div><canvas id="g2Can" aria-label="The corridor from w through z and a to C. Each of the three edges is labeled with its local slope; the edge thickness shows the slope's size" role="img"></canvas></div>
-      <div class="tablewrap"><table aria-label="Live table of the three chain rule factors and their product">
-        <thead><tr><th style="text-align:left">factor</th><th>formula</th><th>value now</th></tr></thead>
-        <tbody>
-          <tr><td class="name">how z feels w</td><td>∂z/∂w = a⁰</td><td id="t_f1">—</td></tr>
-          <tr><td class="name">how a feels z</td><td>∂a/∂z = σ′(z)</td><td id="t_f2">—</td></tr>
-          <tr><td class="name">how C feels a</td><td>∂C/∂a = 2(a−y)</td><td id="t_f3">—</td></tr>
-          <tr class="hot"><td class="name"><b>product = ∂C/∂w</b></td><td>multiply ↑</td><td id="t_prod">—</td></tr>
-          <tr><td class="name">wiggle test (measured)</td><td>[C(w+ε)−C(w)] / ε</td><td id="t_fd">—</td></tr>
-        </tbody>
-      </table></div>
-    </div>
+  <div class="figure" role="group" aria-labelledby="g2CanTitle">
+    <div class="fighead"><h3 id="g2CanTitle">Picture + numbers</h3><span class="credit">input changes → recompute factors</span></div>
+<div class="figure-body"><div><canvas id="g2Can" aria-label="The corridor from w through z and a to C. Each of the three edges is labeled with its local slope; the edge thickness shows the slope's size" aria-describedby="g2Notes" role="img"></canvas>
     <div class="controls">
-      <span class="ctl">w <input type="range" class="t-w" id="c2w" min="-3" max="3" step="0.05" value="1.1"><output id="c2wO">1.10</output></span>
-      <span class="ctl">test nudge ε <input type="range" id="epsS" min="0.001" max="0.5" step="0.001" value="0.1"><output id="epsO">0.100</output></span>
+      <label class="ctl">w <input type="range" class="t-w" id="c2w" min="-3" max="3" step="0.05" value="1.1"><output id="c2wO">1.10</output></label>
+      <label class="ctl">test nudge ε <input type="range" id="epsS" min="0.001" max="0.5" step="0.001" value="0.1"><output id="epsO">0.100</output></label>
     </div>
-    <div class="readout" id="g2Read"></div>
-    <p class="caption"><b>Don't take the formula's word for it.</b> The last row really nudges w by ε
-    and measures how much C moves, per unit of nudge. Shrink ε toward 0.001 and the measurement
-    locks onto the product — a derivative is just the wiggle test taken to the limit. Note σ′(z)
-    never exceeds <b>0.25</b> (it peaks at z = 0): every sigmoid in a chain shrinks the signal.</p>
+    <div class="readout" id="g2Read" role="status" aria-live="polite">Product −0.1246; measured −0.1213; gap 0.0034 at ε = 0.100.</div>
+    </div><ol class="callouts" id="g2Notes"><li><span class="stepno">1</span> <b>How z feels w.</b> Arrow thickness = slope size.</li><li><span class="stepno">2</span> <b>How a feels z.</b> σ′(z) ≤ 0.25, peaking at z = 0; every sigmoid shrinks signals.</li><li><span class="stepno">3</span> <b>How C feels a.</b> Multiply three; check numerically below.</li></ol></div><div class="tablewrap"><table aria-label="Live table of the three chain rule factors and their product">
+        <caption>Starting values; sliders update.</caption><thead><tr><th scope="col" style="text-align:left">factor</th><th scope="col">formula</th><th scope="col">value now</th></tr></thead>
+        <tbody>
+          <tr><td class="name">how z feels w</td><td>∂z/∂w = a⁰</td><td id="t_f1">0.6600</td></tr>
+          <tr><td class="name">how a feels z</td><td>∂a/∂z = σ′(z)</td><td id="t_f2">0.2390</td></tr>
+          <tr><td class="name">how C feels a</td><td>∂C/∂a = 2(a−y)</td><td id="t_f3">−0.7902</td></tr>
+          <tr class="hot"><td class="name"><b>product = ∂C/∂w</b></td><td>multiply ↑</td><td id="t_prod">−0.1246</td></tr>
+          <tr><td class="name">wiggle test (measured)</td><td>[C(w+ε)−C(w)] / ε</td><td id="t_fd">−0.1213</td></tr>
+        </tbody>
+      </table></div><p class="caption">Nudge w by ε → cost change per unit. Shrink ε toward <b>0.001</b>: measurement locks onto product. Derivative = wiggle-test limit.</p>
   </div>
 </section>
 
@@ -262,30 +332,25 @@
   <div class="chapnum" aria-hidden="true">3</div>
   <div class="kicker"><span class="swatch" style="background:var(--wt)"></span>Chapter 3 · same chain, different first link</div>
   <h2>The bias, and the message sent backward</h2>
-  <p class="lead">Only the <b>first</b> slope changes. z feels the bias with slope <b>1</b>
-  (∂z/∂b = 1). z feels the previous activation with slope <b class="c-w">w</b> (∂z/∂a⁰ = w) —
-  and that last one is how the wishes of page 3 flow backward.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Pick the first link — the rest of the chain is reused</h3><span class="credit">one tail, three heads</span></div>
-    <canvas id="g3Can" aria-label="The same computational graph. A radio choice highlights the first link of the chain: from w, from b, or from the previous activation a zero. The shared tail through z, a and C stays highlighted" role="img"></canvas>
+  <p class="lead"><b>Swap first slope; reuse tail.</b></p>
+  <div class="figure" role="group" aria-labelledby="g3CanTitle">
+    <div class="fighead"><h3 id="g3CanTitle">Pick the first link</h3><span class="credit">one tail, three heads</span></div>
+    <div class="figure-body"><div><canvas id="g3Can" aria-label="The same computational graph. A radio choice highlights the first link of the chain: from w, from b, or from the previous activation a zero. The shared tail through z, a and C stays highlighted" aria-describedby="g3Notes" role="img"></canvas>
     <div class="controls">
-      <span class="ctl">ask: how does C feel about…
+      <span class="ctl">C’s sensitivity to:
         <label style="cursor:pointer"><input type="radio" name="lnk" value="w" checked> w</label>
         <label style="cursor:pointer"><input type="radio" name="lnk" value="b"> b</label>
         <label style="cursor:pointer"><input type="radio" name="lnk" value="a0"> a⁰</label></span>
     </div>
     <div class="tablewrap"><table aria-label="The three sensitivities: with respect to w, b and the previous activation">
-      <thead><tr><th style="text-align:left">knob</th><th>first slope</th><th>× shared tail σ′(z)·2(a−y)</th><th>= sensitivity</th></tr></thead>
+      <thead><tr><th scope="col" style="text-align:left">knob</th><th scope="col">first slope</th><th scope="col">× shared tail σ′(z)·2(a−y)</th><th scope="col">= sensitivity</th></tr></thead>
       <tbody>
-        <tr id="r_w"><td class="name">∂C/∂w</td><td>a⁰ = <span id="s_w">—</span></td><td id="tail_w">—</td><td id="v_w">—</td></tr>
-        <tr id="r_b"><td class="name">∂C/∂b</td><td>1</td><td id="tail_b">—</td><td id="v_b">—</td></tr>
-        <tr id="r_a0"><td class="name">∂C/∂a⁰</td><td>w = <span id="s_a0">—</span></td><td id="tail_a0">—</td><td id="v_a0">—</td></tr>
+        <tr id="r_w"><td class="name">∂C/∂w</td><td>a⁰ = <span id="s_w">0.6600</span></td><td id="tail_w">−0.1888</td><td id="v_w">−0.1246</td></tr>
+        <tr id="r_b"><td class="name">∂C/∂b</td><td>1</td><td id="tail_b">−0.1888</td><td id="v_b">−0.1888</td></tr>
+        <tr id="r_a0"><td class="name">∂C/∂a⁰</td><td>w = <span id="s_a0">1.1000</span></td><td id="tail_a0">−0.1888</td><td id="v_a0">−0.2077</td></tr>
       </tbody>
     </table></div>
-    <p class="caption">∂C/∂w and ∂C/∂b feed gradient descent directly — they are knob wishes.
-    <b>∂C/∂a⁰ is different</b>: a⁰ isn't a knob, it's the <b>previous neuron's output</b>. Its
-    sensitivity becomes the "how C feels about you" message for the layer before — attach that
-    layer's own three slopes and recurse. That recursion <b>is</b> backpropagation.</p>
+    </div><ol class="callouts" id="g3Notes"><li><span class="stepno">1</span> <b>First slope:</b> ∂z/∂w = a⁰; ∂z/∂b = 1; ∂z/∂a⁰ = w.</li><li><span class="stepno">2</span> <b>Shared tail.</b> ∂C/∂w and ∂C/∂b feed gradient descent directly.</li><li><span class="stepno">3</span> <b>a⁰: previous output, not a knob.</b> Send ∂C/∂a⁰ back; attach previous layer’s three slopes; recurse = backpropagation.</li></ol></div>
   </div>
 </section>
 
@@ -293,80 +358,68 @@
   <div class="chapnum" aria-hidden="true">4</div>
   <div class="kicker"><span class="swatch" style="background:var(--emb)"></span>Chapter 4 · real layers</div>
   <h2>More neurons = add indices, sum over paths</h2>
-  <p class="lead">With full layers, one previous activation <b class="c-a">a<sub>k</sub></b> reaches
-  the cost through <b>every</b> neuron of the next layer. One chain per path — then <b>add the
-  chains up</b>. Nothing else is new.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Every path out of one neuron, summed</h3><span class="credit">2 → 3 network · targets y = (1, 0, 0)</span></div>
-    <div class="duo">
-      <div><canvas id="g4Can" aria-label="A small network: two neurons feed three output neurons which feed the cost. Selecting one input neuron highlights its three paths to the cost" role="img"></canvas></div>
-      <div class="tablewrap"><table aria-label="Per-path chain rule terms for the selected neuron, and their sum">
-        <thead><tr><th style="text-align:left">path via</th><th>w<sub>jk</sub></th><th>σ′(z<sub>j</sub>)</th><th>2(a<sub>j</sub>−y<sub>j</sub>)</th><th>term</th></tr></thead>
-        <tbody id="ch4tb"></tbody>
-      </table></div>
-    </div>
+  <p class="lead"><b>Full layers:</b> indices + summed chains; nothing else new.</p>
+  <div class="figure" role="group" aria-labelledby="g4CanTitle">
+    <div class="fighead"><h3 id="g4CanTitle">One neuron → all paths</h3><span class="credit">2 → 3 network · targets y = (1, 0, 0)</span></div>
+<div class="figure-body"><div><canvas id="g4Can" aria-label="A small network: two neurons feed three output neurons which feed the cost. Selecting one input neuron highlights its three paths to the cost" aria-describedby="g4Notes" role="img"></canvas>
     <div class="controls">
       <span class="ctl">follow neuron:
         <label style="cursor:pointer"><input type="radio" name="pk" value="0" checked> a₁</label>
         <label style="cursor:pointer"><input type="radio" name="pk" value="1"> a₂</label></span>
-      <span class="ctl">its activation <input type="range" class="t-a" id="pkA" min="0" max="1" step="0.01" value="0.7"><output id="pkAO">0.70</output></span>
+      <label class="ctl">its activation <input type="range" class="t-a" id="pkA" min="0" max="1" step="0.01" value="0.7"><output id="pkAO">0.70</output></label>
     </div>
-    <div class="readout" id="g4Read"></div>
+    <div class="readout" id="g4Read" role="status" aria-live="polite">Cost C = 0.699 · whole wish ∂C/∂a₁ = −0.3298 → cost wants a₁ bigger.</div>
     <div class="formula">
       <span class="frac"><span class="top c-c">∂C</span><span class="bot c-a">∂a<sub>k</sub></span></span> =
       <span style="font-size:1.15em">Σ</span><sub>j</sub>&nbsp;
       <span class="c-w">w<sub>jk</sub></span> · <span class="c-g">σ′(z<sub>j</sub>)</span> · <span class="c-c">2(a<sub>j</sub>−y<sub>j</sub>)</span>
     </div>
-    <p class="caption">Each row of the table is one green path — exactly chapter 2's product with
-    subscripts on. The <b>sum</b> row is this neuron's whole wish. Notice terms can <b>disagree in
-    sign</b> and partly cancel: that is page 3's "output neurons vote", now as arithmetic.</p>
+    </div><ol class="callouts" id="g4Notes"><li><span class="stepno">1</span> <b>Select previous neuron:</b> activation reaches C through every next-layer neuron.</li><li><span class="stepno">2</span> <b>Row = green path:</b> chapter 2’s product + subscripts.</li><li><span class="stepno">3</span> <b>Sum = wish.</b> Opposite signs partly cancel: page 3’s output-neuron votes.</li></ol></div><div class="tablewrap"><table class="path-table" aria-label="Per-path chain rule terms for the selected neuron, and their sum">
+        <caption>Initial a₁ = 0.70, a₂ = 0.40.</caption><thead><tr><th scope="col" style="text-align:left">path via</th><th scope="col">w<sub>jk</sub></th><th scope="col">σ′(z<sub>j</sub>)</th><th scope="col">2(a<sub>j</sub>−y<sub>j</sub>)</th><th scope="col">term</th></tr></thead>
+        <tbody id="ch4tb"><tr><td class="name">output 1</td><td>1.40</td><td>0.237</td><td>−0.774</td><td>−0.2571</td></tr><tr><td class="name">output 2</td><td>−0.60</td><td>0.250</td><td>1.020</td><td>−0.1529</td></tr><tr><td class="name">output 3</td><td>0.30</td><td>0.249</td><td>1.075</td><td>0.0802</td></tr><tr class="hot"><td class="name"><b>sum = ∂C/∂a₁</b></td><td colspan="3">add the paths ↑</td><td><b>−0.3298</b></td></tr></tbody>
+      </table></div>
   </div>
 
-  <div class="decoder">
-    <h3>Jargon decoder — different costumes, one idea</h3>
-    <div class="grid">
-      <div class="row"><b>∂ ("del" / "partial")</b> — a derivative taken while pretending everything else holds still. ∂C/∂w reads "how sensitive is C to w".</div>
-      <div class="row"><b>Chain rule</b> — slopes along a path multiply. The one calculus fact this whole page uses.</div>
-      <div class="row"><b>∇C ("nabla", the gradient)</b> — all the ∂C/∂knob numbers stacked into one long vector: 13,002 entries for page 1's network.</div>
-      <div class="row"><b>σ′(z)</b> — the sigmoid's slope, σ(z)(1−σ(z)). Peaks at 0.25. For ReLU it's just 1 (input positive) or 0 (negative).</div>
-      <div class="row"><b>w<sub>jk</sub></b> — the weight <b>into</b> neuron j <b>from</b> neuron k. Destination first — backwards-feeling, but it makes the matrix algebra tidy.</div>
-      <div class="row"><b>δ ("the error")</b> — textbook shorthand for the shared tail σ′(z)·∂C/∂a. Backprop = pass δ backward, layer by layer.</div>
-      <div class="row"><b>a⁰, a¹ … aᴸ</b> — superscripts are layer numbers, not powers. aᴸ is the output layer's activation.</div>
-      <div class="row"><b>Reverse-mode autodiff</b> — the software name for computing all sensitivities in one backward sweep. <code>loss.backward()</code> is this page.</div>
-    </div>
-  </div>
+  <div class="decoder" id="decoder"><h3>Jargon decoder</h3><dl>
+<div><dt><a href="#ch2">∂ — “del” / “partial”</a></dt><dd>Derivative holding everything else still. ∂C/∂w: “how sensitive is C to w”.</dd></div>
+<div><dt><a href="#warmup">Chain rule</a></dt><dd>Slopes along a path multiply; this page’s one calculus fact.</dd></div>
+<div><dt><a href="#ch2">∇C — “nabla”, gradient</a></dt><dd>∂C/∂knob vector: 13,002 entries for page 1.</dd></div>
+<div><dt><a href="#ch2">σ′(z) — sigmoid slope</a></dt><dd>σ(z)(1−σ(z)); peaks at 0.25. ReLU: 1 for positive input, 0 for negative.</dd></div>
+<div><dt><a href="#ch4">w<sub>jk</sub> — weight</a></dt><dd>Into j, from k. Destination first: backwards-feeling, tidy matrix algebra.</dd></div>
+<div><dt><a href="#ch3">δ — “the error”</a></dt><dd>Textbook shared tail σ′(z)·∂C/∂a; pass δ backward, layer by layer.</dd></div>
+<div><dt><a href="#ch1">a⁰, a¹ … aᴸ</a></dt><dd>Superscripts: layer numbers, not powers; aᴸ = output activation.</dd></div>
+<div><dt><a href="#top">Reverse-mode autodiff</a></dt><dd>Software: all sensitivities in one backward sweep. <code>loss.backward()</code>.</dd></div>
+</dl></div>
 
   <div class="bridge">
-    <p class="big">Four small formulas — and the machine can teach itself.
-    <b>Nothing in them is smarter than multiply and add.</b></p>
+    <p class="big">Four formulas → the machine teaches itself.<br><b>Only multiply and add.</b></p>
     <div class="four" aria-label="The four sensitivity formulas">
       <div><span class="c-c">∂C/∂w</span> = <span class="c-a">a⁰</span> · <span class="c-g">σ′(z)</span> · <span class="c-c">2(a−y)</span></div>
       <div><span class="c-c">∂C/∂b</span> = 1 · <span class="c-g">σ′(z)</span> · <span class="c-c">2(a−y)</span></div>
       <div><span class="c-c">∂C/∂a⁰</span> = <span class="c-w">w</span> · <span class="c-g">σ′(z)</span> · <span class="c-c">2(a−y)</span> → recurse ↩</div>
       <div>full layers: same, plus <b>Σ over paths</b></div>
     </div>
-    <p class="caption" style="margin-top:16px; text-align:center; max-width:none">Average these over training data (page 3), step downhill (page 2), repeat.
-    Scale the same recipe to billions of knobs and you get…</p>
+    <p class="caption" style="margin-top:16px; text-align:center; max-width:none">Average training data (page 3) → downhill (page 2) → repeat. Billions of knobs:</p>
     <p style="margin-top:10px"><a href="05-llms-explained.html" style="color:var(--grad)">Page 5: large language models →</a></p>
   </div>
 </section>
 
 <section class="chapter" id="recap">
   <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>Chain rule</b>: slopes along a path multiply — nudges grow or shrink through each machine. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
-    <li><b>The corridor</b>: w reaches C only through z then a — so its sensitivity is a product of local slopes. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>∂C/∂w = a⁰ · σ′(z) · 2(a−y)</b> — three answerable questions, and the wiggle test confirms the product. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>Swap the first link</b>: bias gets slope 1; the previous activation gets slope w — the message that recurses backward. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-    <li><b>Full layers</b>: add subscripts, sum one chain per path — votes that can cancel. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
-  </ul>
+  <h2>One backward recipe</h2>
+  <ol class="mechanism" aria-label="Backpropagation recap map">
+<li><a href="#warmup"><b>1 · Chain rule</b><span>Nudges grow/shrink; multiply slopes</span></a></li>
+<li><a href="#ch1"><b>2 · Corridor</b><span>w → z → a → C</span></a></li>
+<li><a href="#ch2"><b>3 · Product</b><span>Three questions; wiggle-test check</span></a></li>
+<li><a href="#ch3"><b>4 · First link</b><span>Bias: 1; activation: w; recurse</span></a></li>
+<li><a href="#ch4"><b>5 · Full layers</b><span>Sum paths; votes can cancel</span></a></li>
+  </ol>
   <h3 style="margin-top:26px">What this page left out</h3>
-  <p class="caption">Averaging the gradient over many training examples and mini-batches — that was
-  <b>page 3</b>'s job. The tidy <b>matrix form</b> of these formulas (one line per layer) — any
-  textbook shows it once you own this page. Other costs and squishers (cross-entropy loss meets you
-  on <b>page 9</b>; ReLU's derivative is in the decoder). Next stop: what happens when this recipe
-  is run at planetary scale — <a href="05-llms-explained.html" style="color:var(--grad)">page 5, LLMs</a>.</p>
+  <div class="boundaries">
+    <div><h4>Simplified here</h4><p>Squared cost + sigmoid; <a href="#decoder">ReLU derivative</a> locally.</p></div>
+    <div><h4>Covered elsewhere</h4><p><a href="03-backpropagation-intuition.html">Page 3: averaging / mini-batches</a><br><a href="09-cross-entropy.html">Page 9: cross-entropy loss</a><br><a href="05-llms-explained.html">Page 5: LLMs, planetary scale</a></p></div>
+    <div><h4>Outside this suite</h4><p>Tidy matrix form: one line/layer in textbooks. Other costs and squishers.</p></div>
+  </div>
   <div class="footer">
     <span class="pill"><a href="index.html" style="color:var(--dim)">neural nets hub</a></span>
     <span class="pill"><a href="03-backpropagation-intuition.html" style="color:var(--dim)">← page 3</a> · <a href="05-llms-explained.html" style="color:var(--dim)">page 5 →</a></span>
@@ -383,6 +436,7 @@ const TAU = Math.PI * 2;
 const COL = {act:'#5bc8f5', wt:'#ffc94d', grad:'#7ee0a3', cost:'#ff7fb2', emb:'#c39bff',
   line:'rgba(200,215,255,.18)', text:'#e9edf6', dim:'#9aa7c4', panel:'#0f1626'};
 const $ = id => document.getElementById(id);
+function readout(id, html){ if($(id).innerHTML !== html) $(id).innerHTML = html; }
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const figs = [];
 function fig(id, aspect, drawFn){
@@ -477,7 +531,7 @@ function syncAll(){
 }
 
 /* ================= HERO — backward pulse on the chain ================= */
-const HP = {t: 0};
+const HP = {t: 0, step: 2};
 function heroNodes(o){
   const y = o.h * 0.55;
   return [
@@ -502,7 +556,7 @@ const heroFig = fig('heroCan', w => w < 560 ? 0.42 : 0.30, function(o){
   }
   const vals = [fmt(ST.w, 2), fmt(z, 2), fmt(a, 2), fmt(C, 3)];
   const cols = [COL.wt, COL.act, COL.act, COL.cost];
-  const names = small ? ['w', 'z', 'a', 'C'] : ['w  (knob)', 'z = wa⁰+b', 'a = σ(z)', 'C = (a−y)²'];
+  const names = small ? ['① w', 'z', 'a', 'C'] : ['① w  (knob)', 'z = wa⁰+b', 'a = σ(z)', 'C = (a−y)²'];
   N.forEach((n, i) => gnode(ctx, n.x, n.y, names[i], vals[i], cols[i], false, small ? 56 : 74));
   text(ctx, small ? 'z = wa⁰+b · a = σ(z) · C = (a−y)² · a⁰ = ' + fmt(ST.a0, 2) + ', b = ' + fmt(ST.b, 2) + ', y = ' + fmt(ST.y, 2)
     : 'a⁰ = ' + fmt(ST.a0, 2) + ' · b = ' + fmt(ST.b, 2) + ' · target y = ' + fmt(ST.y, 2),
@@ -510,7 +564,7 @@ const heroFig = fig('heroCan', w => w < 560 ? 0.42 : 0.30, function(o){
   // backward pulse: C → a → z → w carrying the running product
   const facBack = [F.dCda, F.dadz, F.dzdw];
   const grad = F.dzdw * F.dadz * F.dCda;
-  const T = reduced ? 2.999 : HP.t % 4;          // reduced motion: rest at the end
+  const T = reduced ? HP.step + 0.999 : HP.t % 4; // reduced motion: discrete, user-selected pulse stage
   const seg = Math.min(2, Math.floor(T)), fr = Math.min(1, T - seg);
   const from = N[3 - seg], to = N[2 - seg];
   const px = from.x + (to.x - from.x) * fr, py = o.h * 0.20;
@@ -519,16 +573,26 @@ const heroFig = fig('heroCan', w => w < 560 ? 0.42 : 0.30, function(o){
   arrowHead(ctx, N[3].x, py, px, py, COL.grad, 9);
   dot(ctx, px, py, 5, COL.grad);
   const tx = Math.max(44, Math.min(o.w - 44, px));
-  text(ctx, 'carrying ' + fmt(run, 3), tx, py - 13, COL.grad, small ? 10 : 11.5, 'center', true);
-  if(!small) text(ctx, '← backward sweep', N[3].x, py + 15, COL.grad, 10, 'right');
-  $('hRead').innerHTML = '∂C/∂w = ' + fmt(F.dzdw, 3) + ' × ' + fmt(F.dadz, 3) + ' × ' +
+  text(ctx, '② carrying ' + fmt(run, 3), tx, py - 13, COL.grad, small ? 10 : 11.5, 'center', true);
+  if(!small) text(ctx, '③ ← backward sweep', N[3].x, py + 15, COL.grad, 10, 'right');
+  readout('hRead', '∂C/∂w = ' + fmt(F.dzdw, 3) + ' × ' + fmt(F.dadz, 3) + ' × ' +
     fmt(F.dCda, 3) + ' = <b>' + fmt(grad, 3) + '</b> → gradient descent says: nudge w ' +
-    (Math.abs(grad) < 1e-4 ? 'nowhere — it’s at a flat spot' : (grad < 0 ? '<b>up</b>' : '<b>down</b>')) + '.';
+    (Math.abs(grad) < 1e-4 ? 'nowhere — it’s at a flat spot' : (grad < 0 ? '<b>up</b>' : '<b>down</b>')) + '.');
 });
 anims.push({o: heroFig, playing: !reduced, t: 0, step: dt => { HP.t += dt * 0.85; }});
+$('hPlay').textContent = reduced ? 'Pulse step 3/3 · next' : '⏸ pause';
+if(reduced) $('hPlay').removeAttribute('aria-pressed');
+else $('hPlay').setAttribute('aria-pressed', 'true');
 $('hPlay').addEventListener('click', function(){
+  if(reduced){
+    HP.step = (HP.step + 1) % 3;
+    this.textContent = 'Pulse step ' + (HP.step + 1) + '/3 · next';
+    heroFig.draw();
+    return;
+  }
   const a = anims[0]; a.playing = !a.playing;
   this.textContent = a.playing ? '⏸ pause' : '▶ play';
+  this.setAttribute('aria-pressed', String(a.playing));
   if(!a.playing) heroFig.draw();
 });
 
@@ -549,15 +613,15 @@ const wuFig = fig('wuCan', w => w < 560 ? 0.44 : 0.30, function(o){
     text(ctx, 'machine A: ×3', (P[0] + P[1]) / 2, yy - 26, COL.dim, 11, 'center');
     text(ctx, 'machine B: square it', (P[1] + P[2]) / 2, yy - 26, COL.dim, 11, 'center');
   }
-  text(ctx, small ? '×3 → slope 3' : 'slope 3', (P[0] + P[1]) / 2, yy + 28, COL.grad, small ? 9.5 : 11.5, 'center', true);
-  text(ctx, small ? '(·)² → slope ' + fmt(slopeB, 2) : 'slope 2y = ' + fmt(slopeB, 2), (P[1] + P[2]) / 2, yy + 28, COL.grad, small ? 9.5 : 11.5, 'center', true);
+  text(ctx, small ? '① slope 3' : '① slope 3', (P[0] + P[1]) / 2, yy + 28, COL.grad, small ? 9.5 : 11.5, 'center', true);
+  text(ctx, small ? '② slope ' + fmt(slopeB, 2) : '② slope 2y = ' + fmt(slopeB, 2), (P[1] + P[2]) / 2, yy + 28, COL.grad, small ? 9.5 : 11.5, 'center', true);
   gnode(ctx, P[0], yy, 'x', fmt(x, 2), COL.act, false, small ? 54 : 66);
   gnode(ctx, P[1], yy, 'y = 3x', fmt(y, 2), COL.act, false, small ? 54 : 66);
   gnode(ctx, P[2], yy, 'out = y²', fmt(out, 2), COL.cost, false, small ? 54 : 66);
   // the nudge story, drawn as growing brackets
   const nY = o.h * 0.74;
   const widths = [eps, eps * slopeA, Math.abs(eps * total)];
-  const lbl = ['nudge x by 0.1', 'y moves 0.30', 'out moves ' + fmt(eps * total, 2)];
+  const lbl = ['③ nudge x by 0.1', 'y moves 0.30', 'out moves ' + fmt(eps * total, 2)];
   for(let i = 0; i < 3; i++){
     const half = Math.max(2, widths[i] * o.w * 0.05);
     lineAt(ctx, P[i] - half, nY, P[i] + half, nY, COL.grad, 4);
@@ -592,12 +656,12 @@ function drawGraph(o, hi){    // hi: set of edge names to highlight green
     edge(ctx, P[u], P[v], hot ? COL.grad : COL.line, hot ? 3 : 1.6);
   }
   const wd = small ? 52 : 64;
-  gnode(ctx, P.w.x, P.w.y, 'w', fmt(ST.w, 2), COL.wt, false, wd);
-  gnode(ctx, P.a0.x, P.a0.y, 'a⁰', fmt(ST.a0, 2), COL.act, false, wd);
+  gnode(ctx, P.w.x, P.w.y, hi ? 'w' : '① w', fmt(ST.w, 2), COL.wt, false, wd);
+  gnode(ctx, P.a0.x, P.a0.y, hi ? '③ a⁰' : 'a⁰', fmt(ST.a0, 2), COL.act, false, wd);
   gnode(ctx, P.b.x, P.b.y, 'b', fmt(ST.b, 2), COL.wt, true, wd);
   gnode(ctx, P.z.x, P.z.y, 'z = wa⁰+b', fmt(z, 2), COL.act, false, wd + 8);
-  gnode(ctx, P.a.x, P.a.y, 'a = σ(z)', fmt(a, 3), COL.act, false, wd + 4);
-  gnode(ctx, P.C.x, P.C.y, 'C = (a−y)²', fmt(C, 3), COL.cost, false, wd + 8);
+  gnode(ctx, P.a.x, P.a.y, hi ? 'a = σ(z)' : '② a = σ(z)', fmt(a, 3), COL.act, false, wd + 4);
+  gnode(ctx, P.C.x, P.C.y, hi ? 'C = (a−y)²' : '③ C = (a−y)²', fmt(C, 3), COL.cost, false, wd + 8);
   gnode(ctx, P.y.x, P.y.y, 'target y', fmt(ST.y, 2), COL.cost, true, wd);
   return P;
 }
@@ -621,7 +685,7 @@ const g2Fig = fig('g2Can', w => w < 520 ? 0.52 : 0.42, function(o){
   const yy = o.h * 0.36;
   const X = [o.w * 0.12, o.w * 0.38, o.w * 0.63, o.w * 0.88];
   const fac = [F.dzdw, F.dadz, F.dCda];
-  const lbl = ['∂z/∂w = a⁰', '∂a/∂z = σ′(z)', '∂C/∂a = 2(a−y)'];
+  const lbl = ['① ∂z/∂w = a⁰', '② ∂a/∂z = σ′(z)', '③ ∂C/∂a = 2(a−y)'];
   for(let i = 0; i < 3; i++){
     const wdt = 1 + Math.min(7, Math.abs(fac[i]) * 7);
     lineAt(ctx, X[i] + 30, yy, X[i + 1] - 30, yy, COL.grad, wdt);
@@ -651,8 +715,8 @@ const g3Fig = fig('g3Can', w => w < 520 ? 0.80 : 0.50, function(o){
   const firstSlope = sel === 'w' ? 'first slope: ∂z/∂w = a⁰ = ' + fmt(F.dzdw, 2) :
     sel === 'b' ? 'first slope: ∂z/∂b = 1 (b shifts z one-for-one)' :
     'first slope: ∂z/∂a⁰ = w = ' + fmt(F.dzda0, 2) + ' — the backward message';
-  text(o.ctx, firstSlope, o.w * 0.5, o.h * 0.08, COL.grad, o.w < 520 ? 10 : 12, 'center', true);
-  text(o.ctx, 'shared tail', (P.z.x + P.C.x) / 2, P.z.y + 30, COL.grad, 10.5, 'center');
+  text(o.ctx, '① ' + firstSlope, o.w * 0.5, o.h * 0.08, COL.grad, o.w < 520 ? 10 : 12, 'center', true);
+  text(o.ctx, '② shared tail', (P.z.x + P.C.x) / 2, P.z.y + 30, COL.grad, 10.5, 'center');
 });
 for(const el of document.querySelectorAll('input[name=lnk]'))
   el.addEventListener('change', () => { g3Fig.draw(); updateTables(); });
@@ -725,7 +789,7 @@ const g4Fig = fig('g4Can', 0.62, function(o){
     ctx.strokeStyle = kk === k ? COL.grad : COL.act; ctx.lineWidth = kk === k ? 2.4 : 1.6;
     ctx.beginPath(); ctx.arc(aX, aY[kk], small ? 15 : 18, 0, TAU); ctx.stroke();
     text(ctx, fmt(L4.A0[kk], 2), aX, aY[kk] + 0.5, COL.text, small ? 9.5 : 11, 'center', true);
-    text(ctx, 'a' + '₁₂'[kk], aX, aY[kk] - (small ? 24 : 28), COL.act, 11, 'center', true);
+    text(ctx, (kk === k ? '① ' : '') + 'a' + '₁₂'[kk], aX, aY[kk] - (small ? 24 : 28), COL.act, 11, 'center', true);
   }
   for(let j = 0; j < 3; j++){
     dot(ctx, jX, jY[j], small ? 15 : 18, COL.panel);
@@ -735,10 +799,10 @@ const g4Fig = fig('g4Can', 0.62, function(o){
     text(ctx, 'a' + '₁₂₃'[j] + "'" , jX + (small ? 20 : 24), jY[j] - (small ? 14 : 16), COL.act, 10.5, 'left', true);
     text(ctx, 'y=' + L4.Y[j], jX + (small ? 20 : 24), jY[j] + (small ? 14 : 16), COL.cost, 9.5, 'left');
   }
-  gnode(ctx, cX, o.h * 0.48, 'C', fmt(C, 3), COL.cost, false, small ? 50 : 60);
+  gnode(ctx, cX, o.h * 0.48, '③ C', fmt(C, 3), COL.cost, false, small ? 50 : 60);
   text(ctx, 'previous layer', aX, o.h * 0.94, COL.dim, small ? 9 : 10.5, 'center');
   text(ctx, 'output layer', jX, o.h * 0.94, COL.dim, small ? 9 : 10.5, 'center');
-  text(ctx, (k === 0 ? 'a₁' : 'a₂') + ' reaches C along 3 paths', o.w * 0.5, o.h * 0.06, COL.grad, small ? 10 : 12, 'center', true);
+  text(ctx, '② ' + (k === 0 ? 'a₁' : 'a₂') + ' reaches C along 3 paths', o.w * 0.5, o.h * 0.06, COL.grad, small ? 10 : 12, 'center', true);
 });
 function updateCh4(){
   const k = L4.sel, T = l4terms(k);

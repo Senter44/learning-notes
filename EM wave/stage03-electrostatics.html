@@ -1,8 +1,9 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Stage 3 · Electrostatics — charges at rest</title>
 <style>
   :root{
@@ -105,257 +106,116 @@
   .lg-e::before{color:var(--efield)} .lg-b::before{color:var(--bfield)} .lg-plus::before{color:var(--plus)}
   .lg-minus::before{color:var(--minus)} .lg-flow::before{color:var(--flow)} .lg-med::before{color:var(--med)}
   .lg-force::before{color:var(--force)}
+
+/* Pilot: figure-led chapters, readable without script. */
+:root{--faint:#9aa7c4}body{overflow-x:visible}a{color:var(--flow);text-underline-offset:3px}nav{position:static}nav .wrap{flex-wrap:wrap;white-space:normal;overflow:visible;padding:10px 16px}nav a{font-size:.8rem;padding:6px 9px}section,[id]{scroll-margin-top:18px}h1{max-width:15ch}h4{font-size:.85rem;color:var(--dim);margin:16px 0 7px}main{padding-bottom:50px}button,input,a{touch-action:manipulation}:focus-visible{outline:3px solid var(--flow);outline-offset:4px}.skip{position:absolute;left:12px;top:-100px;padding:10px;background:var(--panel);z-index:100}.skip:focus{top:10px}.figure-title{font-size:1.55rem}.figure h3{font-size:1rem}.figure{padding:clamp(12px,2.4vw,24px)}.plot{min-width:0;position:relative}.plot canvas{display:none}.plot.live canvas{display:block}.plot.live>.static{display:none}.static{display:block;width:100%;height:auto;min-height:120px;background:var(--panel2);border-radius:9px}.controls,.presets{min-width:0}.controls legend,.presets legend{font-size:.78rem;color:var(--dim);padding:0 6px}.controls{gap:12px 20px}.ctl{flex-wrap:wrap;min-width:0;max-width:100%;font-size:.84rem}.ctl input{max-width:100%;height:28px}.ctl output{font-size:.84rem}button.play{font-size:.84rem;min-height:36px}button:disabled,fieldset:disabled{opacity:1}.notes{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.notes li{border-top:2px solid var(--line);padding-top:10px;font-size:.86rem;color:var(--dim)}.notes b{display:block;color:var(--text);margin-bottom:3px}.caption,.readout{font-size:.86rem}.key{font-size:.8rem;color:var(--dim);text-align:center;padding:8px 12px 14px}.equation{background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin:12px 0}.equation .formula{padding:12px 8px 4px}.formula{overflow-wrap:anywhere;font-size:1.5rem}.formula.small{font-size:1.2rem}.derivation{list-style:none}.derivation li{padding:8px 0}.operation{text-align:center;color:var(--dim);font-size:.84rem;margin:12px 0 4px}.values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}.values.three{grid-template-columns:repeat(3,minmax(0,1fr))}.values>div{padding:14px;background:var(--panel2);border-radius:9px;font-size:.85rem}.values b,.values span{display:block}.values span{color:var(--dim);margin-top:5px}.card .big{font-size:1.65rem;line-height:1.2;overflow-wrap:anywhere}.card p{font-size:.84rem}.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border:0;margin-top:16px}.preset{font:inherit;text-align:left;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);cursor:pointer}.preset svg{width:100%;height:56px}.preset b,.preset span{display:block;font-size:.85rem}.preset span{color:var(--dim);margin-top:4px}.preset:hover{border-color:var(--med)}.constants{table-layout:fixed}.constants caption{font-size:.85rem;text-align:left;margin:16px 0 8px}.constants th,.constants td{overflow-wrap:anywhere;font-size:.86rem;padding:10px}.symbols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;margin-top:16px}.symbols>div{border-top:1px solid var(--line);padding-top:10px}.symbols dt{font-family:var(--serif);font-size:1.1rem}.symbols dd{font-size:.85rem;color:var(--dim);margin-top:3px}.reference{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}.reference a{display:flex;flex-direction:column;gap:8px;padding:18px;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text)}.reference b{font-size:.86rem;color:var(--dim)}.reference span{font-family:var(--serif);font-size:1.2rem}.reference small{color:var(--dim);font-size:.82rem}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips a{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:7px 12px;font-size:.85rem;text-decoration:none}.footer{font-size:.8rem;line-height:1.8}.offline{padding:12px;border:1px solid var(--med);margin-top:12px}.credit{font-size:.76rem}main *{min-width:0}p,span,dd,dt,b,a{overflow-wrap:anywhere}
+
+@media(max-width:740px){.notes,.reference,.symbols,.values,.values.three{grid-template-columns:1fr}.presets{grid-template-columns:1fr}.chapter{margin-top:40px}.notes{gap:10px}.hero-head{padding-top:32px}.constants th,.constants td{padding:8px 6px}.chapnum{display:none}}
+@media(max-width:400px){main{padding-left:12px;padding-right:12px}.controls{padding:10px}.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%}.ctl input{grid-column:1;width:100%}.ctl output{grid-column:2}.figure{padding:12px}.decoder{padding:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+.preset svg{height:88px}.figure-title{font-size:1.55rem}.tablewrap{overflow:visible}table{table-layout:fixed}th,td{overflow-wrap:anywhere;padding:8px 6px}.symbols dd span{display:block}.mechanism{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:.9rem}.figure-marker{font-size:.82rem;color:var(--dim);margin:8px 0}.static text{font:16px system-ui,sans-serif;fill:var(--text)}.static .note{font-size:13px}.presets{margin-bottom:12px}fieldset{min-inline-size:0}.controls>legend{float:none}.ctl{font-size:.84rem}.s-modes{gap:10px}.s-modes label{white-space:normal}@media(max-width:400px){table{font-size:.75rem}.ctl{grid-template-columns:minmax(0,1fr) auto}.s-modes{display:flex}.s-modes label{display:block}}
+.notes li>b:not(:first-child){display:inline}
+h1,h2,h3{overflow-wrap:anywhere}
 </style>
 </head>
-<body>
-
-<nav aria-label="Chapters"><div class="wrap">
-  <a href="index.html"><b>EM</b>&nbsp;hub</a>
-  <a href="#top">Stage 3</a>
-  <a href="#why">Why care</a>
-  <a href="#warmup">Warm-up</a>
-  <a href="#ch1"><b>1</b>&nbsp;Coulomb</a>
-  <a href="#ch2"><b>2</b>&nbsp;Superpose</a>
-  <a href="#ch3"><b>3</b>&nbsp;Potential</a>
-  <a href="#ch4"><b>4</b>&nbsp;Gauss</a>
-  <a href="#ch5"><b>5</b>&nbsp;Capacitors</a>
-  <a href="#recap">Recap</a>
-  <a href="stage04-magnetostatics.html">Stage&nbsp;4&nbsp;→</a>
-</div></nav>
-
-<main>
-
-<header class="hero-head" id="top">
-  <div class="kicker">EM wave path · stage 3 of 13</div>
-  <h1>Electrostatics:<br>charges at rest, fields everywhere</h1>
-  <p class="sub">Before waves can travel, something has to fill space. That something is the
-  <b class="c-e">electric field E</b> — an arrow at every point saying which way a charge would be
-  pushed. This page: where E comes from, how to add it, and the counting trick (Gauss) that runs
-  all of electromagnetism.</p>
-  <div class="legend" aria-hidden="true">
-    <span class="lg-e">electric field E</span><span class="lg-plus">+ charge</span>
-    <span class="lg-minus">− charge</span><span class="lg-med">potential V</span>
-    <span class="lg-flow">flux (field counting)</span><span class="lg-force">force</span>
-  </div>
-</header>
-
-<div class="figure">
-  <div class="fighead"><h3>Play: two charges own all of space</h3>
-    <span class="credit">field lines, computed live</span></div>
-  <canvas id="heroCan" aria-label="Field lines and field arrows around two point charges whose strength you can change" role="img"></canvas>
-  <div class="controls">
-    <span class="ctl">right charge q₂ <input type="range" class="t-plus" id="hQ" min="-3" max="3" step="0.25" value="-1"><output id="hQO">−1.0</output></span>
-    <span class="ctl">separation <input type="range" class="t-med" id="hD" min="0.8" max="2.4" step="0.05" value="1.6"><output id="hDO">1.6</output></span>
-  </div>
-  <p class="caption">The left charge is fixed at <b class="c-plus">+1</b>. Slide q₂ through zero and watch
-  the geometry reorganize: opposite charges → lines pour from + into − (a <b>dipole</b>); like charges →
-  lines flee each other. <b>Lines never cross</b>, and where they crowd, the field is strong. Every figure
-  in stages 3–13 lives inside pictures like this one.</p>
+<body><a class="skip" href="#top">Skip to lesson</a><nav aria-label="Chapters"><div class="wrap">
+<a href="index.html"><b>EM</b> hub</a>
+<a href="#top">Stage 3</a>
+<a href="#why">Why care</a>
+<a href="#warmup">Warm-up</a>
+<a href="#ch1"><b>1</b> Coulomb</a>
+<a href="#ch2"><b>2</b> Superpose</a>
+<a href="#ch3"><b>3</b> Potential</a>
+<a href="#ch4"><b>4</b> Gauss</a>
+<a href="#ch5"><b>5</b> Capacitors</a>
+<a href="#recap">Reference</a>
+<a href="stage04-magnetostatics.html">Stage 4 →</a>
+</div></nav><main>
+<header class="hero-head" id="top"><div class="kicker">EM wave path · stage 3 of 13</div>
+<h1>Electrostatics:<br/>charges at rest, fields everywhere</h1>
+<p class="sub">Before waves, <b class="c-e">electric field E</b> fills space: sources, addition, Gauss's counting trick for electromagnetism.</p>
+<div class="legend"><span class="lg-e">electric field E</span><span class="lg-plus">+ charge</span><span class="lg-minus">− charge</span><span class="lg-med">potential V</span><span class="lg-flow">flux (field counting)</span><span class="lg-force">force</span></div></header>
+<div class="figure" id="hero"><div class="fighead"><h2 class="figure-title">Two charges own all of space</h2><span class="credit">field lines, computed live</span></div>
+<div class="plot"><span aria-hidden="true" class="figure-marker">②</span><canvas aria-describedby="heroNotes" aria-label="Field lines and field arrows around two point charges whose strength you can change" id="heroCan" role="img"></canvas><svg aria-describedby="heroNotes" class="static" role="img" viewbox="0 0 600 200"><path d="M180 100C235 20 365 20 420 100 M180 100C235 180 365 180 420 100 M195 100H405" fill="none" stroke="#ffc94d" stroke-width="3"></path><path d="M295 100l-12 -7m12 7l-12 7" fill="none" stroke="#ffc94d"></path><circle cx="180" cy="100" fill="#ffa06e" r="18"></circle><circle cx="420" cy="100" fill="#8fa3c8" r="18"></circle><text style="fill:#0c1322" text-anchor="middle" x="180" y="106">+</text><text style="fill:#0c1322" text-anchor="middle" x="420" y="106">−</text></svg></div><fieldset class="controls" disabled=""><legend>① Change</legend>
+<label class="ctl" for="hQ">right charge q₂ <input aria-describedby="hQO" class="t-plus" id="hQ" max="3" min="-3" step="0.25" type="range" value="-1"/><output for="hQ" id="hQO">−1.0</output></label>
+<label class="ctl" for="hD">separation <input aria-describedby="hDO" class="t-med" id="hD" max="2.4" min="0.8" step="0.05" type="range" value="1.6"/><output for="hD" id="hDO">1.6</output></label>
+</fieldset>
+<fieldset class="presets" disabled=""><legend>Charge presets</legend>
+<button class="preset" id="oppositePreset" type="button"><svg aria-hidden="true" viewbox="0 0 240 90"><path d="M55 45Q120 -15 185 45 M55 45Q120 105 185 45 M55 45H185" fill="none" stroke="#ffc94d"></path><circle cx="55" cy="45" fill="#ffa06e" r="12"></circle><circle cx="185" cy="45" fill="#8fa3c8" r="12"></circle><text text-anchor="middle" x="55" y="50">+</text><text text-anchor="middle" x="185" y="50">−</text></svg><b>Opposite (+,−): dipole</b><span>Lines pour + → −.</span></button>
+<button class="preset" id="likePreset" type="button"><svg aria-hidden="true" viewbox="0 0 240 90"><path d="M55 45Q100 40 110 5 M55 45Q100 50 110 85 M185 45Q140 40 130 5 M185 45Q140 50 130 85 M45 45H10 M195 45H230" fill="none" stroke="#ffc94d"></path><circle cx="55" cy="45" fill="#ffa06e" r="12"></circle><circle cx="185" cy="45" fill="#ffa06e" r="12"></circle><text text-anchor="middle" x="55" y="50">+</text><text text-anchor="middle" x="185" y="50">+</text></svg><b>Like (+,+): twins</b><span>Lines flee each other.</span></button></fieldset>
+<ol class="notes" id="heroNotes"><li><b>① Change</b>Left q₁ = <b>+1</b>; slide q₂ through zero.</li><li><b>② Observe</b>Lines never cross; crowded lines mean stronger E.</li><li><b>③ Reason</b>Stages 3–13 live inside these field pictures.</li></ol>
 </div>
+<section id="why"><div class="kicker">Why this is everywhere</div><h2>Familiar mechanisms</h2><div class="cards">
+<div class="card"><div class="big c-plus">~1000</div><h3>Phone capacitors</h3><p><a href="#ch5">Shrunk parallel plates</a>: decoupling, tuning, memory cells. DRAM stores bits as charge.</p></div>
+<div class="card"><div class="big c-e">~3 MV/m</div><h3>Lightning &amp; shielding</h3><p>Cloud charging → E exceeds air's breakdown. Your car protects you: <a href="#ch5">conductors push fields outside</a>.</p></div>
+<div class="card"><div class="mechanism"><span>Finger → C</span><span>· E → toner</span></div><h3>Touchscreens &amp; laser printers</h3><p>Capacitive screens sense changing C; printers steer toner electrostatically. Coulomb's law as a business model.</p></div>
+</div></section>
+<section id="warmup"><div class="kicker">Warm-up · the field concept</div><h2>A field is an arrow at every point</h2><p class="lead">Charge modifies space: E = force a +1 test charge feels. Fields add pointwise.</p><div class="figure"><div class="fighead"><h3>One charge, one rule</h3></div>
+<div class="plot"><span aria-hidden="true" class="figure-marker">②</span><canvas aria-describedby="warmNotes" aria-label="A grid of arrows around a single positive charge, all pointing radially outward and shrinking with distance" id="wCan" role="img"></canvas><svg aria-describedby="warmNotes" class="static" role="img" viewbox="0 0 600 200"><g fill="none" stroke="#ffc94d" stroke-width="3"><path d="M300 78V25l-7 12m7 -12l7 12 M300 122V175l-7 -12m7 12l7 -12 M278 100H150l14 -7m-14 7l14 7 M322 100H450l-14 -7m14 7l-14 7 M284 84L235 35 M316 84L365 35 M284 116L235 165 M316 116L365 165"></path></g><circle cx="300" cy="100" fill="#ffa06e" r="18"></circle><text style="fill:#0c1322" text-anchor="middle" x="300" y="106">+</text></svg></div><fieldset class="controls" disabled=""><legend>① Change</legend>
+<label class="ctl" for="wQ">charge q <input aria-describedby="wQO" class="t-plus" id="wQ" max="2" min="-2" step="0.25" type="range" value="1"/><output for="wQ" id="wQO">+1.0</output></label>
+</fieldset><ol class="notes" id="warmNotes"><li><b>① Change</b>Slide q positive → negative; q = 0 → no arrows.</li><li><b>② Observe</b>Arrows flip away → toward; length = strength.</li><li><b>③ Reason</b>With distance, arrows weaken.</li></ol></div></section>
+<section class="chapter" id="ch1"><div aria-hidden="true" class="chapnum">1</div><div class="kicker">Chapter 1 · Coulomb's law</div><h2>The inverse square: double the distance, quarter the force</h2>
+<div class="figure"><div class="fighead"><h3>Force vs distance</h3><span class="credit">Coulomb (1785)</span></div>
+<div class="plot"><span aria-hidden="true" class="figure-marker">②</span><canvas aria-describedby="cNotes" aria-label="Two charges with force arrows that shrink rapidly as the separation slider grows" id="cCan" role="img"></canvas><svg aria-describedby="cNotes" class="static" role="img" viewbox="0 0 600 200"><g fill="none" stroke="#c39bff" stroke-dasharray="6 5"><circle cx="250" cy="100" r="55"></circle><circle cx="250" cy="100" r="110"></circle><circle cx="250" cy="100" r="165"></circle></g><path d="M230 100H145l14 -8m-14 8l14 8 M370 100H455l-14 -8m14 8l-14 8" fill="none" stroke="#ff7fb2" stroke-width="3"></path><circle cx="250" cy="100" fill="#ffa06e" r="17"></circle><circle cx="350" cy="100" fill="#ffa06e" r="17"></circle><text style="fill:#0c1322" text-anchor="middle" x="250" y="106">+</text><text style="fill:#0c1322" text-anchor="middle" x="350" y="106">+</text></svg></div><fieldset class="controls" disabled=""><legend>① Change</legend>
+<label class="ctl" for="cR">distance r <input aria-describedby="cRO" class="t-med" id="cR" max="0.3" min="0.05" step="0.005" type="range" value="0.1"/><output for="cR" id="cRO">0.10 m</output></label>
+</fieldset><div aria-atomic="true" aria-live="polite" class="readout" id="cRead">two 1 µC charges at r = <b>10 cm</b> → F = k·q²/r² = <b>0.90 N</b> — the weight of a 92 g apple</div>
+<ol class="notes" id="cNotes"><li><b>① Change</b>Increase r; mutual force arrows shrink.</li><li><b>② Observe</b>Equal/opposite forces: Newton’s third law. Like signs push, opposites pull along their joining line.</li><li><b>③ Reason</b>Influence spreads over spheres, area ∝ r²: “paint spread thin,” like sound/gravity. Dashed r, 2r, 3r circles: 4×, 9× area.</li></ol>
+<div class="equation"><div class="formula">F = k q₁q₂ / r² · k = 1/(4πε₀) ≈ 8.99×10⁹</div><p class="key">F force · q charge · r distance · k Coulomb constant · ε₀ vacuum permittivity</p></div>
+<div class="tablewrap"><table aria-label="Force at multiples of the distance"><tr><th scope="row">distance</th><td>r</td><td>2r</td><td>3r</td><td>4r</td></tr><tr><th scope="row">force</th><td>F</td><td>F/4</td><td>F/9</td><td>F/16</td></tr></table></div></div></section>
+<section class="chapter" id="ch2"><div aria-hidden="true" class="chapnum">2</div><div class="kicker">Chapter 2 · superposition</div><h2>Fields just add — that's a superpower</h2>
+<p class="lead">Many charges → vector sum of fields at each point. No interference, no negotiation.</p><div class="figure"><div class="fighead"><h3>Build a field from parts</h3><span class="credit">classic textbook portraits</span></div>
+<div class="plot"><span aria-hidden="true" class="figure-marker">②</span><canvas aria-describedby="sNotes" aria-label="Field line portraits for a dipole, two like charges, and a row of charges forming a plate" id="sCan" role="img"></canvas><svg aria-describedby="sNotes" class="static" role="img" viewbox="0 0 600 200"><path d="M180 100C235 20 365 20 420 100 M180 100C235 180 365 180 420 100 M195 100H405" fill="none" stroke="#ffc94d" stroke-width="3"></path><path d="M295 100l-12 -7m12 7l-12 7" fill="none" stroke="#ffc94d"></path><circle cx="180" cy="100" fill="#ffa06e" r="18"></circle><circle cx="420" cy="100" fill="#8fa3c8" r="18"></circle><text style="fill:#0c1322" text-anchor="middle" x="180" y="106">+</text><text style="fill:#0c1322" text-anchor="middle" x="420" y="106">−</text></svg></div><fieldset class="controls" disabled=""><legend>① Change</legend>
+<span class="ctl s-modes">arrangement:
+        <label style="cursor:pointer"><input checked="" name="sMode" type="radio" value="dipole"/> dipole (+,−)</label>
+<label style="cursor:pointer"><input name="sMode" type="radio" value="twin"/> twins (+,+)</label>
+<label style="cursor:pointer"><input name="sMode" type="radio" value="plate"/> charged plate</label></span>
+</fieldset><ol class="notes" id="sNotes"><li><b>① Change</b>Select dipole, twins, or charged plate.</li><li><b>② Observe</b>Plate = <b>9 charges</b> in a row. Near the middle: nearly uniform field. Twins: no-man’s land between.</li><li><b>③ Reason</b>Sideways parts cancel; outward parts reinforce → chapter 5's perfectly straight capacitor field.</li></ol></div></section>
+<section class="chapter" id="ch3"><div aria-hidden="true" class="chapnum">3</div><div class="kicker">Chapter 3 · potential</div><h2>V is the height map; E is the downhill arrow</h2>
+<p class="lead">Potential V = energy per charge, like hiking-map altitude: one number replaces an arrow's 3 numbers.</p><div class="figure"><div class="fighead"><h3>Walk the dipole landscape</h3><span class="credit">V and E: one object</span></div><div class="duo"><div><div class="plot"><span aria-hidden="true" class="figure-marker">②</span><canvas aria-describedby="pNotes" aria-label="Color map of the potential around a dipole with equipotential rings and a movable probe" id="pMap" role="img"></canvas><svg aria-describedby="pNotes" class="static" role="img" viewbox="0 0 600 200"><g fill="none" stroke="#e9edf6"><ellipse cx="180" cy="110" rx="60" ry="70"></ellipse><ellipse cx="180" cy="110" rx="35" ry="42"></ellipse><ellipse cx="420" cy="110" rx="60" ry="70"></ellipse><ellipse cx="420" cy="110" rx="35" ry="42"></ellipse></g><path d="M70 65H530" stroke="#7ee0a3" stroke-dasharray="6 4"></path><circle cx="230" cy="65" fill="#7ee0a3" r="6"></circle><circle cx="180" cy="110" fill="#ffa06e" r="17"></circle><circle cx="420" cy="110" fill="#8fa3c8" r="17"></circle><text style="fill:#0c1322" text-anchor="middle" x="180" y="116">+</text><text style="fill:#0c1322" text-anchor="middle" x="420" y="116">−</text></svg></div></div><div><div class="plot"><span aria-hidden="true" class="figure-marker">②</span><canvas aria-describedby="pNotes" aria-label="Potential along the probe line with the field shown as the slope" id="pPlot" role="img"></canvas><svg aria-describedby="pNotes" class="static" role="img" viewbox="0 0 600 200"><path d="M50 100H560 M50 25V180" fill="none" stroke="#9aa7c4"></path><path d="M55 70Q140 -15 220 45Q300 100 380 155Q460 220 555 130" fill="none" stroke="#c39bff" stroke-width="3"></path><circle cx="220" cy="45" fill="#7ee0a3" r="6"></circle><path d="M220 45H290l-14 -7m14 7l-14 7" fill="none" stroke="#ffc94d" stroke-width="3"></path></svg></div></div></div><fieldset class="controls" disabled=""><legend>① Change</legend>
+<label class="ctl" for="pX">probe position x <input aria-describedby="pXO" class="t-med" id="pX" max="1.8" min="-1.8" step="0.02" type="range" value="-0.5"/><output for="pX" id="pXO">−0.50</output></label>
+</fieldset>
+<div aria-atomic="true" aria-live="polite" class="readout" id="pRead">probe at x = <b>−0.50</b> · V = <b>1.00</b> (arb. units) · slope dV/dx = <b>-1.99</b> → E_x = <b>1.99</b></div>
+<ol class="notes" id="pNotes"><li><b>① Change</b>Walk the probe line. Left: + orange hill, − slate pit; white rings = equipotential contours.</li><li><b>② Observe</b>Right: V along that line; steep curve → big E (yellow arrow).</li><li><b>③ Reason</b>E crosses contours at right angles, downhill. Walking along a ring costs zero work.</li></ol>
+<div class="equation"><div class="formula">E = −dV/dx · V = k q/r (per charge, then add)</div><p class="key">V potential · x position · E negative slope · q charge · r distance · k Coulomb constant</p></div></div></section>
+<section class="chapter" id="ch4"><div aria-hidden="true" class="chapnum">4</div><div class="kicker">Chapter 4 · Gauss's law</div><h2>Count arrows through a bag — you've counted the charge inside</h2>
+<p class="lead">Flux through any closed surface: always Q<sub>inside</sub>/ε₀, regardless of size/shape.</p><div class="figure"><div class="fighead"><h3>The flux meter</h3><span class="credit">E·dA integrated over the sphere</span></div>
+<div class="plot"><span aria-hidden="true" class="figure-marker">②</span><canvas aria-describedby="gNotes" aria-label="A charge and a spherical surface whose radius and position you control, with a live flux meter" id="gCan" role="img"></canvas><svg aria-describedby="gNotes" class="static" role="img" viewbox="0 0 600 200"><g fill="none" stroke="#ffc94d" stroke-width="3"><path d="M300 78V25l-7 12m7 -12l7 12 M300 122V175l-7 -12m7 12l7 -12 M278 100H150l14 -7m-14 7l14 7 M322 100H450l-14 -7m14 7l-14 7 M284 84L235 35 M316 84L365 35 M284 116L235 165 M316 116L365 165"></path></g><circle cx="320" cy="100" fill="#ffa06e" r="18"></circle><text style="fill:#0c1322" text-anchor="middle" x="300" y="106">+</text><circle cx="300" cy="100" fill="none" r="75" stroke="#7ee0a3" stroke-width="3"></circle></svg></div><fieldset class="controls" disabled=""><legend>① Change</legend>
+<label class="ctl" for="gR">sphere radius R <input aria-describedby="gRO" class="t-flow" id="gR" max="1.4" min="0.3" step="0.02" type="range" value="0.7"/><output for="gR" id="gRO">0.70</output></label>
+<label class="ctl" for="gX">charge position <input aria-describedby="gXO" class="t-plus" id="gX" max="2" min="0" step="0.02" type="range" value="0.2"/><output for="gX" id="gXO">0.20</output></label>
+</fieldset><div aria-atomic="true" aria-live="polite" class="readout" id="gRead">numerical flux = <b>113.0 V·m</b> · Gauss predicts Q/ε₀ = <b>112.9 V·m</b> (charge inside) · charge is <b>inside</b> the sphere</div>
+<ol class="notes" id="gNotes"><li><b>① Change</b>Grow R, then move charge outside.</li><li><b>② Observe</b>Inside: flux unchanged (table verifies 3 digits). Outside: flux → 0.</li><li><b>③ Reason</b>Weaker 1/r² field × more sphere area cancels. Outside: each entering line leaves.</li></ol>
+<div class="tablewrap"><table aria-label="Numerically integrated flux for several sphere radii"><tr><th scope="row">sphere radius R</th><td>0.4</td><td>0.7</td><td>1.0</td><td>1.3</td></tr><tr><th scope="row">flux ∮E·dA (numerical)</th><td id="gT1">112.9</td><td id="gT2">113.0</td><td id="gT3">113.0</td><td id="gT4">113.0</td></tr><tr><th scope="row">Q/ε₀ says</th><td colspan="4" id="gT5">charge inside → 112.9 V·m · charge outside → 0</td></tr></table></div>
+<div class="equation"><div class="formula">∮ <span class="c-e">E</span>·dA = Q<sub>enc</sub> / ε₀</div><p class="key">E field · dA surface area element · Q_enc enclosed charge · ε₀ vacuum permittivity</p></div>
+<p class="caption">Field bookkeeping → Maxwell equation #1, stage 5.</p></div></section>
+<section class="chapter" id="ch5"><div aria-hidden="true" class="chapnum">5</div><div class="kicker">Chapter 5 · conductors, dielectrics, capacitance</div><h2>Trap a field between two plates — now you own it</h2>
+<p class="lead">Conductor charges move until E = 0 inside: shielding. Facing plates → uniform field: a capacitor.</p><div class="figure"><div class="fighead"><h3>The parallel-plate capacitor</h3><span class="credit">recomputed live</span></div>
+<div class="plot"><span aria-hidden="true" class="figure-marker">②</span><canvas aria-describedby="capNotes" aria-label="Cross-section of two charged plates with a uniform field between them and an optional dielectric slab" id="capCan" role="img"></canvas><svg aria-describedby="capNotes" class="static" role="img" viewbox="0 0 600 200"><rect fill="#ffa06e" height="15" width="360" x="120" y="45"></rect><rect fill="#8fa3c8" height="15" width="360" x="120" y="145"></rect><g fill="none" stroke="#ffc94d" stroke-width="3"><path d="M180 70V135l-7 -12m7 12l7 -12 M260 70V135l-7 -12m7 12l7 -12 M340 70V135l-7 -12m7 12l7 -12 M420 70V135l-7 -12m7 12l7 -12"></path></g><text x="80" y="60">+Q</text><text x="80" y="160">−Q</text></svg></div><fieldset class="controls" disabled=""><legend>① Change</legend>
+<label class="ctl" for="capD">gap d <input aria-describedby="capDO" class="t-med" id="capD" max="3" min="0.5" step="0.05" type="range" value="1"/><output for="capD" id="capDO">1.0 mm</output></label>
+<label class="ctl" for="capE">dielectric ε_r <input aria-describedby="capEO" class="t-med" id="capE" max="8" min="1" step="0.1" type="range" value="1"/><output for="capE" id="capEO">1.0</output></label>
+</fieldset><div aria-atomic="true" aria-live="polite" class="readout" id="capRead">A = 10 cm × 10 cm · d = <b>1.0 mm</b> · ε_r = <b>1.0</b> → C = ε₀ε_rA/d = <b>88.5 pF</b> · field inside dielectric: E/1.0</div>
+<ol class="notes" id="capNotes"><li><b>① Change</b>Raise ε_r or narrow the gap.</li><li><b>② Observe</b>Purple dielectric: yellow E arrows thin (E÷ε_r); C grows. Closer plates → more C. Inside each plate: E = 0.</li><li><b>③ Reason</b>Molecules stretch into tiny dipoles, polarizing against E; weaker field lets plates hold more charge.</li></ol>
+<div class="equation"><div class="formula">C = ε₀ <span class="c-med">ε_r</span> A / d · C = Q/V</div><p class="key">C capacitance · A plate area · d gap · Q charge · V voltage · ε_r dielectric multiplier</p></div>
+<div class="values"><div><b>10 cm × 10 cm</b><span>A = 0.01 m²</span></div><div><b>ε_r: thousands</b><span>Ceramic caps in your phone</span></div></div></div>
+<div class="bridge"><p class="big">Resting charges: E starts/ends on charge. Moving: a new field.</p><p><a href="stage04-magnetostatics.html">Stage 4: magnetostatics →</a></p></div>
+<div class="decoder" id="decoder"><h3>Jargon decoder</h3><dl class="symbols">
+<div><dt>E</dt><dd>Force per unit charge.<span>N/C = V/m (volts per meter)</span></dd></div>
+<div><dt>k = 1/4πε₀</dt><dd>8.99×10⁹; 4π makes Gauss tidy. N·m²/C²</dd></div>
+<div><dt>V · potential / voltage</dt><dd>Potential: height map. Voltage: height <b>difference between two points</b>.<span>V</span></dd></div>
+<div><dt>Field arrow / field line</dt><dd>Arrows sample E at points; lines follow head-to-tail. Same field, two drawings.</dd></div>
+<div><dt>ε₀ · ε_r · ε</dt><dd>Vacuum constant · material multiplier · product: ε = ε₀ε_r. ε₀, ε: F/m; ε_r: unitless.</dd></div>
+<div><dt>Flux Φ</dt><dd>Field × area poked through; Gauss counts it.<span>V·m</span></dd></div></dl></div></section>
+<section class="chapter" id="recap"><div class="kicker">Reference</div><h2>Chapter reference</h2><div class="reference">
 
-<section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Three things that are secretly this page</h2>
-  <div class="cards">
-    <div class="card"><div class="big">📱</div><h3>Every capacitor</h3>
-      <p>Your phone has ~1000 of them — chapter 5's parallel plates, shrunk. Decoupling, tuning, memory cells (DRAM stores bits as charge).</p></div>
-    <div class="card"><div class="big">⚡</div><h3>Lightning &amp; shielding</h3>
-      <p>Clouds charge up until the field exceeds air's breakdown (~3 MV/m). Your car protects you because conductors push fields outside (ch. 5).</p></div>
-    <div class="card"><div class="big">🖨️</div><h3>Touchscreens &amp; laser printers</h3>
-      <p>Capacitive screens sense your finger changing C. Printers steer toner with electrostatic fields — Coulomb's law as a business model.</p></div>
-  </div>
-</section>
-
-<section id="warmup">
-  <div class="kicker"><span class="swatch" style="background:var(--efield)"></span>Warm-up · the one thing to know first</div>
-  <h2>A field is an arrow at every point</h2>
-  <p class="lead">Forget action at a distance. A charge modifies <b>space itself</b>: at every point there
-  is an arrow <b class="c-e">E</b> = the force a +1 test charge would feel there. Fields add, point by point.</p>
-  <div class="figure">
-    <div class="fighead"><h3>One charge, one rule: arrows point away, weaken with distance</h3><span class="credit">the field concept</span></div>
-    <canvas id="wCan" aria-label="A grid of arrows around a single positive charge, all pointing radially outward and shrinking with distance" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">charge q <input type="range" class="t-plus" id="wQ" min="-2" max="2" step="0.25" value="1"><output id="wQO">+1.0</output></span>
-    </div>
-    <p class="caption">Positive q: arrows point <b>away</b>. Slide q negative: every arrow flips
-    <b>toward</b> it. Arrow length = field strength. That's the whole vocabulary.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--force)"></span>Chapter 1 · Coulomb's law</div>
-  <h2>The inverse square: double the distance, quarter the force</h2>
-  <p class="lead">Why 1/r²? Because the influence spreads over a sphere, and a sphere's area grows as r².
-  Same "paint spread thin" logic as sound and gravity.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Force vs distance, measured live</h3><span class="credit">Coulomb (1785)</span></div>
-    <canvas id="cCan" aria-label="Two charges with force arrows that shrink rapidly as the separation slider grows" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">distance r <input type="range" class="t-med" id="cR" min="0.05" max="0.3" step="0.005" value="0.1"><output id="cRO">0.10 m</output></span>
-    </div>
-    <div class="readout" id="cRead"></div>
-    <div class="formula">F = k&thinsp;q₁q₂ / r² &nbsp;&nbsp;·&nbsp;&nbsp; k = 1/(4πε₀) ≈ 8.99×10⁹</div>
-    <div class="fnote"><span>two 1 µC charges, 10 cm apart → 0.90 N (a heavy apple!)</span>
-      <span>like signs push, opposite signs pull — along the line between them</span></div>
-    <div class="tablewrap"><table aria-label="Force at multiples of the distance">
-      <tr><th>distance</th><td>r</td><td>2r</td><td>3r</td><td>4r</td></tr>
-      <tr><th>force</th><td>F</td><td>F/4</td><td>F/9</td><td>F/16</td></tr>
-    </table></div>
-    <p class="caption">The <b class="c-force">pink</b> arrows are the mutual force (equal and opposite —
-    Newton's third law is built in). The dashed circles mark r, 2r, 3r: same influence, spread over
-    4×, 9× the sphere area.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--efield)"></span>Chapter 2 · superposition</div>
-  <h2>Fields just add — that's a superpower</h2>
-  <p class="lead">The field of many charges = the vector sum of each one's field, point by point.
-  No interference, no negotiation. Every complicated field is a sum of boring ones.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Build a field from parts</h3><span class="credit">presets → the classic textbook portraits</span></div>
-    <canvas id="sCan" aria-label="Field line portraits for a dipole, two like charges, and a row of charges forming a plate" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">arrangement:
-        <label style="cursor:pointer"><input type="radio" name="sMode" value="dipole" checked> dipole (+,−)</label>
-        <label style="cursor:pointer"><input type="radio" name="sMode" value="twin"> twins (+,+)</label>
-        <label style="cursor:pointer"><input type="radio" name="sMode" value="plate"> charged plate</label></span>
-    </div>
-    <p class="caption">The <b>plate</b> preset is 9 charges in a row: near the middle their sums cancel
-    sideways and reinforce straight out — a nearly <b>uniform field</b>. That's how chapter 5's capacitor
-    gets its perfectly straight field from nothing but point charges.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--med)"></span>Chapter 3 · potential</div>
-  <h2>V is the height map; E is the downhill arrow</h2>
-  <p class="lead">Instead of an arrow at every point (3 numbers), store one number: the
-  <b class="c-med">potential V</b> — energy per charge, like altitude on a hiking map.
-  The field is its downhill slope: <b>E = −dV/dx</b>.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Walk the landscape of a dipole</h3><span class="credit">V and E are one object</span></div>
-    <div class="duo">
-      <div><canvas id="pMap" aria-label="Color map of the potential around a dipole with equipotential rings and a movable probe" role="img"></canvas></div>
-      <div><canvas id="pPlot" aria-label="Potential along the probe line with the field shown as the slope" role="img"></canvas></div>
-    </div>
-    <div class="controls">
-      <span class="ctl">probe position x <input type="range" class="t-med" id="pX" min="-1.8" max="1.8" step="0.02" value="-0.5"><output id="pXO">−0.50</output></span>
-    </div>
-    <div class="readout" id="pRead"></div>
-    <div class="formula">E = −dV/dx &nbsp;&nbsp;·&nbsp;&nbsp; V = k&thinsp;q/r &nbsp;(per charge, then add)</div>
-    <div class="fnote"><span>rings = equipotentials: contour lines of the map</span>
-      <span><b class="c-e">E</b> crosses them at right angles, pointing downhill</span>
-      <span>walking along a ring costs zero work</span></div>
-    <p class="caption">Left: the dipole as terrain — <b class="c-plus">orange</b> hill at +, <b class="c-minus">slate</b>
-    pit at −, white rings are equipotentials. Right: V along the probe's line. Where the curve is steep,
-    E is big — the <b class="c-e">yellow</b> arrow is literally the slope, flipped.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch4">
-  <div class="chapnum" aria-hidden="true">4</div>
-  <div class="kicker"><span class="swatch" style="background:var(--flow)"></span>Chapter 4 · Gauss's law</div>
-  <h2>Count arrows through a bag — you've counted the charge inside</h2>
-  <p class="lead">Draw any closed surface. Add up the field poking through it (<b class="c-flow">flux</b>).
-  Gauss's law: the total is <b>always Q<sub>inside</sub>/ε₀</b> — no matter the bag's size or shape.
-  The hardest idea on this page, so here it is twice: as a picture and as numbers.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The flux meter</h3><span class="credit">computed by actually integrating E·dA over the sphere</span></div>
-    <canvas id="gCan" aria-label="A charge and a spherical surface whose radius and position you control, with a live flux meter" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">sphere radius R <input type="range" class="t-flow" id="gR" min="0.3" max="1.4" step="0.02" value="0.7"><output id="gRO">0.70</output></span>
-      <span class="ctl">charge position <input type="range" class="t-plus" id="gX" min="0" max="2" step="0.02" value="0.2"><output id="gXO">0.20</output></span>
-    </div>
-    <div class="readout" id="gRead"></div>
-    <div class="tablewrap"><table aria-label="Numerically integrated flux for several sphere radii">
-      <tr><th>sphere radius R</th><td>0.4</td><td>0.7</td><td>1.0</td><td>1.3</td></tr>
-      <tr><th>flux ∮E·dA (numerical)</th><td id="gT1">·</td><td id="gT2">·</td><td id="gT3">·</td><td id="gT4">·</td></tr>
-      <tr><th>Q/ε₀ says</th><td colspan="4" id="gT5">·</td></tr>
-    </table></div>
-    <div class="formula">∮ <span class="c-e">E</span>·dA = Q<sub>enc</sub> / ε₀</div>
-    <div class="fnote"><span>bigger sphere: weaker field × more area — exactly cancels</span>
-      <span>slide the charge <b>outside</b>: in-one-side-out-the-other, flux → 0</span></div>
-    <p class="caption">The meter integrates the real 1/r² field over the sphere, live. Grow R: flux doesn't
-    budge (the table proves it to 3 digits). Push the charge out of the sphere: every line that enters also
-    leaves — flux collapses to zero. <b>Fields are honest bookkeepers</b>; this law becomes Maxwell equation #1
-    in stage 5.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch5">
-  <div class="chapnum" aria-hidden="true">5</div>
-  <div class="kicker"><span class="swatch" style="background:var(--plus)"></span>Chapter 5 · conductors, dielectrics, capacitance</div>
-  <h2>Trap a field between two plates — now you own it</h2>
-  <p class="lead">A <b>conductor</b> lets charge move until E = 0 inside (that's the shield). Put two
-  conductor plates face to face and the escaped fields make one clean uniform field: a <b>capacitor</b>.
-  A <b class="c-med">dielectric</b> filling weakens E inside, so the plates can hold more charge.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The parallel-plate capacitor, adjustable</h3><span class="credit">C = ε₀ε_r A/d — recomputed live</span></div>
-    <canvas id="capCan" aria-label="Cross-section of two charged plates with a uniform field between them and an optional dielectric slab" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">gap d <input type="range" class="t-med" id="capD" min="0.5" max="3" step="0.05" value="1"><output id="capDO">1.0 mm</output></span>
-      <span class="ctl">dielectric ε_r <input type="range" class="t-med" id="capE" min="1" max="8" step="0.1" value="1"><output id="capEO">1.0</output></span>
-    </div>
-    <div class="readout" id="capRead"></div>
-    <div class="formula">C = ε₀ <span class="c-med">ε_r</span> A / d &nbsp;&nbsp;·&nbsp;&nbsp; C = Q/V</div>
-    <div class="fnote"><span>plates 10 cm × 10 cm here (A = 0.01 m²)</span>
-      <span>dielectric molecules stretch into tiny dipoles that fight the field → E drops, C grows</span></div>
-    <p class="caption">Slide ε_r up: the <b class="c-med">purple</b> slab's molecules polarize, the
-    <b class="c-e">yellow</b> arrows inside thin out (E÷ε_r), and capacitance climbs. Slide the gap: closer
-    plates → more C. Ceramic caps in your phone push ε_r into the thousands. And note the conductor rule at
-    work: inside each plate, E = 0.</p>
-  </div>
-
-  <div class="bridge">
-    <p class="big">Charges at rest make E fields that <b>start and end on charge</b>.
-    Next: set the charges <b>moving</b> — and a completely new field appears.</p>
-    <p style="margin-top:14px"><a href="stage04-magnetostatics.html" style="color:var(--bfield)">Stage 4: magnetostatics →</a></p>
-  </div>
-
-  <div class="decoder">
-    <h3>Jargon decoder — different costumes, one idea</h3>
-    <div class="grid">
-      <div class="row"><b>E</b> — force per unit charge (N/C), same thing as volts per meter (V/m).</div>
-      <div class="row"><b>k vs 1/4πε₀</b> — the same constant, 8.99×10⁹; the 4π version makes Gauss's law tidy.</div>
-      <div class="row"><b>V, potential vs voltage</b> — potential is the height map; voltage is a height <i>difference</i> between two points.</div>
-      <div class="row"><b>Field line vs field arrow</b> — arrows sample E at points; lines follow arrows head-to-tail. Same field, two drawings.</div>
-      <div class="row"><b>ε₀, ε_r, ε</b> — vacuum's constant, the material's multiplier, and their product ε = ε₀ε_r.</div>
-      <div class="row"><b>Flux Φ</b> — "field × area poked through", the thing Gauss counts. Units V·m.</div>
-    </div>
-  </div>
-</section>
-
-<section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>A field is an arrow at every point</b> — force per unit charge; positive sources point away. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
-    <li><b>Coulomb is inverse-square</b> because influence spreads over spheres: 2× distance = ¼ force. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Fields add point by point</b> — a "uniform field" is just many point charges summed. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>V is the height map, E its downhill slope</b>; equipotentials are contour lines, crossed at right angles. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-    <li><b>Gauss: flux through any closed bag = Q inside/ε₀</b> — verified numerically to 3 digits above. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
-    <li><b>Conductors zero their insides; capacitors bottle a field</b>; dielectrics fight E and multiply C. (<a href="#ch5" style="color:var(--dim)">ch. 5</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 3 topics)</span></h3>
-  <p class="caption">Covered: <b>Coulomb's law</b> (ch. 1) · <b>electric field</b> + <b>field lines</b> (warm-up, hero) ·
-  <b>superposition</b> (ch. 2) · <b>electric potential</b> (ch. 3) · <b>Gauss's law</b> (ch. 4) ·
-  <b>conductors</b>, <b>dielectrics</b>, <b>capacitance</b> (ch. 5). Left for the books: boundary-value
-  problems (image charges, Laplace's equation), energy stored in fields (u = ½ε₀E²), and polarization
-  vectors P and D done properly.</p>
-  <div class="footer">
-    <span class="pill"><a href="index.html" style="color:var(--dim)">EM wave hub</a></span>
-    <span class="pill">next: <a href="stage04-magnetostatics.html" style="color:var(--dim)">stage 4 · magnetostatics</a></span>
-    <span class="pill">self-contained · works offline</span>
-    <p style="margin-top:10px">EM wave path · stage 3 · built 2026-07-11 · all displayed numbers computed live.</p>
-  </div>
-</section>
-
-</main>
-<script>
+<a href="#ch1"><b>1 · Coulomb</b><span>F ∝ 1/r²</span><small>2× distance → ¼ force.</small></a>
+<a href="#ch2"><b>2 · Superposition</b><span>Vector sum</span><small>Point charges → uniform field.</small></a>
+<a href="#ch3"><b>3 · Potential</b><span>E = −dV/dx</span><small>Downhill.</small></a>
+<a href="#ch4"><b>4 · Gauss</b><span>∮E·dA = Q<sub>enc</sub>/ε₀</span><small>Count enclosed charge.</small></a>
+<a href="#ch5"><b>5 · Capacitors</b><span>C = ε₀ε_rA/d</span><small>Dielectrics multiply C.</small></a></div>
+<h3 style="margin-top:26px">Roadmap check</h3><p class="caption">ChatGPT stage 3 topics</p><h4>Covered</h4><div class="chips"><a href="#ch1">Coulomb's law</a><a href="#warmup">Electric field</a><a href="#hero">Field lines</a><a href="#ch2">Superposition</a><a href="#ch3">Electric potential</a><a href="#ch4">Gauss's law</a><a href="#ch5">Conductors</a><a href="#ch5">Dielectrics</a><a href="#ch5">Capacitance</a></div>
+<h4>Further study</h4><div class="chips"><a href="#ch3">Boundary-value problems: image charges, Laplace's equation</a><a href="#ch5">Field energy: u = ½ε₀E²</a><a href="#ch5">Polarization vectors P and D, properly</a></div>
+<div class="footer"><span class="pill"><a href="index.html">EM wave hub</a></span><span class="pill">next: <a href="stage04-magnetostatics.html">stage 4 · magnetostatics</a></span><span class="pill">self-contained · works offline</span><p>EM wave path · stage 3 · built 2026-07-11 · all displayed numbers computed live.</p></div></section></main><script>
 'use strict';
 (function(){
 const TAU = Math.PI * 2;
@@ -365,13 +225,13 @@ const COL = {e:'#ffc94d', b:'#5bc8f5', plus:'#ffa06e', minus:'#8fa3c8', flow:'#7
 const $ = id => document.getElementById(id);
 const figs = [];
 function fig(id, aspect, drawFn){
-  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  const c = $(id); c.parentElement.classList.add('live'); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
   o.draw = () => drawFn(o); figs.push(o); return o;
 }
 function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
-    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    const w = o.c.clientWidth || 300, h = Math.max(220, Math.round(w * o.aspect));
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
     o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
@@ -679,7 +539,7 @@ const gFig = fig('gCan', 0.5, function(o){
   ctx.fillStyle = COL.flow; ctx.fillRect(mx, my, mw * Math.max(0, Math.min(1, F / target)), 12);
   ctx.strokeStyle = COL.axis; ctx.strokeRect(mx, my, mw, 12);
   text(ctx, 'flux meter', mx - 8, my + 6, COL.dim, 11, 'right');
-  text(ctx, 'Q/ε₀', mx + mw + 4, my + 6, COL.dim, 10.5, 'left');
+  text(ctx, 'Q/ε₀', mx + mw, my + 26, COL.dim, 10.5, 'right');
   $('gRead').innerHTML = 'numerical flux = <b>' + fmt(F, 1) + ' V·m</b> · Gauss predicts ' +
     (insideNow ? 'Q/ε₀ = <b>' + fmt(target, 1) + ' V·m</b> (charge inside)' : '<b>0</b> (charge outside)') +
     ' · charge is ' + (insideNow ? '<b>inside</b>' : '<b>outside</b>') + ' the sphere';
@@ -691,7 +551,7 @@ $('gX').addEventListener('input', () => { $('gXO').value = fmt(+$('gX').value, 2
 const capFig = fig('capCan', 0.44, function(o){
   const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
   const dmm = +$('capD').value, er = +$('capE').value;
-  const gap = 40 + dmm * 40;                    // px
+  const gap = Math.min(o.h - 70, 40 + dmm * 40);                    // px
   const pw = Math.min(o.w * 0.62, 420), ph = 14;
   const cx = o.w / 2, cy = o.h / 2;
   const topY = cy - gap / 2 - ph, botY = cy + gap / 2;
@@ -729,9 +589,12 @@ const capFig = fig('capCan', 0.44, function(o){
 $('capD').addEventListener('input', () => { $('capDO').value = fmt(+$('capD').value, 1) + ' mm'; capFig.draw(); });
 $('capE').addEventListener('input', () => { $('capEO').value = fmt(+$('capE').value, 1); capFig.draw(); });
 
+for(const [id, value] of [['oppositePreset', -1], ['likePreset', 1]]){
+  $(id).addEventListener('click', () => { $('hQ').value = value; $('hQ').dispatchEvent(new Event('input')); });
+}
+for(const fieldset of document.querySelectorAll('fieldset[disabled]')) fieldset.disabled = false;
 gTable();
 sizeAll();
 })();
-</script>
-</body>
+</script></body>
 </html>

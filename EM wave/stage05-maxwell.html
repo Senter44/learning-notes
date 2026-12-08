@@ -100,200 +100,178 @@
   .legend span::before{content:"●"; margin-right:6px}
   .lg-e::before{color:var(--efield)} .lg-b::before{color:var(--bfield)} .lg-plus::before{color:var(--plus)}
   .lg-minus::before{color:var(--minus)} .lg-flow::before{color:var(--flow)} .lg-med::before{color:var(--med)}
+/* Pilot: figure-led chapters, readable without script. */
+:root{--faint:#9aa7c4}body{overflow-x:visible}a{color:var(--flow);text-underline-offset:3px}nav{position:static}nav .wrap{flex-wrap:wrap;white-space:normal;overflow:visible;padding:10px 16px}nav a{font-size:.8rem;padding:6px 9px}section,[id]{scroll-margin-top:18px}h1{max-width:15ch}h4{font-size:.85rem;color:var(--dim);margin:16px 0 7px}main{padding-bottom:50px}button,input,a{touch-action:manipulation}:focus-visible{outline:3px solid var(--flow);outline-offset:4px}.skip{position:absolute;left:12px;top:-100px;padding:10px;background:var(--panel);z-index:100}.skip:focus{top:10px}.figure-title{font-size:1.55rem}.figure h3{font-size:1rem}.figure{padding:clamp(12px,2.4vw,24px)}.plot{min-width:0;position:relative}.plot canvas{display:none}.plot.live canvas{display:block}.plot.live>.static{display:none}.static{display:block;width:100%;height:auto;min-height:120px;background:var(--panel2);border-radius:9px}.controls,.presets{min-width:0}.controls legend,.presets legend{font-size:.78rem;color:var(--dim);padding:0 6px}.controls{gap:12px 20px}.ctl{flex-wrap:wrap;min-width:0;max-width:100%;font-size:.84rem}.ctl input{max-width:100%;height:28px}.ctl output{font-size:.84rem}button.play{font-size:.84rem;min-height:36px}button:disabled,fieldset:disabled{opacity:1}.notes{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.notes li{border-top:2px solid var(--line);padding-top:10px;font-size:.86rem;color:var(--dim)}.notes b{display:block;color:var(--text);margin-bottom:3px}.caption,.readout{font-size:.86rem}.key{font-size:.8rem;color:var(--dim);text-align:center;padding:8px 12px 14px}.equation{background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin:12px 0}.equation .formula{padding:12px 8px 4px}.formula{overflow-wrap:anywhere;font-size:1.5rem}.formula.small{font-size:1.2rem}.derivation{list-style:none}.derivation li{padding:8px 0}.operation{text-align:center;color:var(--dim);font-size:.84rem;margin:12px 0 4px}.values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}.values.three{grid-template-columns:repeat(3,minmax(0,1fr))}.values>div{padding:14px;background:var(--panel2);border-radius:9px;font-size:.85rem}.values b,.values span{display:block}.values span{color:var(--dim);margin-top:5px}.card .big{font-size:1.65rem;line-height:1.2;overflow-wrap:anywhere}.card p{font-size:.84rem}.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border:0;margin-top:16px}.preset{font:inherit;text-align:left;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);cursor:pointer}.preset svg{width:100%;height:56px}.preset b,.preset span{display:block;font-size:.85rem}.preset span{color:var(--dim);margin-top:4px}.preset:hover{border-color:var(--med)}.constants{table-layout:fixed}.constants caption{font-size:.85rem;text-align:left;margin:16px 0 8px}.constants th,.constants td{overflow-wrap:anywhere;font-size:.86rem;padding:10px}.symbols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;margin-top:16px}.symbols>div{border-top:1px solid var(--line);padding-top:10px}.symbols dt{font-family:var(--serif);font-size:1.1rem}.symbols dd{font-size:.85rem;color:var(--dim);margin-top:3px}.reference{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}.reference a{display:flex;flex-direction:column;gap:8px;padding:18px;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text)}.reference b{font-size:.86rem;color:var(--dim)}.reference span{font-family:var(--serif);font-size:1.2rem}.reference small{color:var(--dim);font-size:.82rem}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips a{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:7px 12px;font-size:.85rem;text-decoration:none}.footer{font-size:.8rem;line-height:1.8}.offline{padding:12px;border:1px solid var(--med);margin-top:12px}.credit{font-size:.76rem}main *{min-width:0}p,span,dd,dt,b,a{overflow-wrap:anywhere}
+
+@media(max-width:740px){.notes,.reference,.symbols,.values,.values.three{grid-template-columns:1fr}.presets{grid-template-columns:1fr}.chapter{margin-top:40px}.notes{gap:10px}.hero-head{padding-top:32px}.constants th,.constants td{padding:8px 6px}.chapnum{display:none}}
+@media(max-width:400px){main{padding-left:12px;padding-right:12px}.controls{padding:10px}.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%}.ctl input{grid-column:1;width:100%}.ctl output{grid-column:2}.figure{padding:12px}.decoder{padding:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+.lawpairs{display:grid;gap:14px;margin-top:20px}.lawpair{padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.lawpair h3{font-size:.95rem}.lawpair .pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}.lawpair .formula{padding:12px 4px;font-size:1.25rem}.lawpair .operation{margin:0;max-width:13ch}.lawpair .caption{margin:0}.hero-notes{grid-template-columns:repeat(4,minmax(0,1fr))}.mechanism{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:12px 0;font-size:1rem}.static text{font-family:system-ui,sans-serif;fill:var(--text)}.static{max-height:300px}.key{line-height:1.65}.figure canvas{min-height:150px}.reference{grid-template-columns:repeat(2,minmax(0,1fr))}button:disabled{cursor:default}
+@media(max-width:740px){.lawpair .pair{grid-template-columns:1fr}.lawpair .operation{max-width:none}.hero-notes,.reference{grid-template-columns:1fr}.lawpair .formula{padding:8px 0}.lawpair .operation{padding:3px 0}.figure .duo{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-
+<a class="skip" href="#top">Skip to lesson</a>
 <nav aria-label="Chapters"><div class="wrap">
-  <a href="index.html"><b>EM</b>&nbsp;hub</a>
-  <a href="stage04-magnetostatics.html">←&nbsp;Stage&nbsp;4</a>
-  <a href="#why">Why care</a>
-  <a href="#warmup">Warm-up</a>
-  <a href="#ch1"><b>1</b>&nbsp;Gauss ×2</a>
-  <a href="#ch2"><b>2</b>&nbsp;Faraday</a>
-  <a href="#ch3"><b>3</b>&nbsp;Ampère–Maxwell</a>
-  <a href="#ch4"><b>4</b>&nbsp;Two costumes</a>
-  <a href="#recap">Recap</a>
-  <a href="stage06-em-waves.html">Stage&nbsp;6&nbsp;→</a>
+  <a href="index.html"><b>EM</b> hub</a><a href="stage04-magnetostatics.html">← Stage 4</a>
+  <a href="#why">Why care</a><a href="#warmup">Warm-up</a>
+  <a href="#ch1">1 Gauss ×2</a><a href="#ch2">2 Faraday</a><a href="#ch3">3 Ampère–Maxwell</a>
+  <a href="#ch4">4 Two costumes</a><a href="#recap">Reference</a><a href="stage06-em-waves.html">Stage 6 →</a>
 </div></nav>
-
 <main>
-
 <header class="hero-head" id="top">
   <div class="kicker">EM wave path · stage 5 of 13 · ⭐ the heart</div>
   <h1>Maxwell's equations:<br>four rules run the universe</h1>
-  <p class="sub">Stages 3–4 gave four separate facts. Maxwell welded them into one machine — and noticed
-  the machine had a loose wire. Fixing it (one extra term) predicted <b>light itself</b>. This page:
-  each equation as a picture, then both notations side by side.</p>
-  <div class="legend" aria-hidden="true">
-    <span class="lg-e">electric field E</span><span class="lg-b">magnetic field B</span>
-    <span class="lg-plus">charge / current</span><span class="lg-flow">loop / surface being counted</span>
-  </div>
+  <p class="sub">Stages 3–4: four separate facts → one machine. Maxwell's extra term predicted <b>light itself</b>.</p>
+  <div class="legend"><span class="lg-e">electric field E</span><span class="lg-b">magnetic field B</span>
+    <span class="lg-plus">charge / current</span><span class="lg-flow">loop / surface being counted</span></div>
 </header>
-
-<div class="figure">
-  <div class="fighead"><h3>The four, at a glance</h3><span class="credit">Maxwell (1865) — each panel is one law</span></div>
-  <canvas id="heroCan" aria-label="Four panels: charges radiating E, magnetic loops closing, a changing B circled by E, and a current with changing E circled by B" role="img"></canvas>
-  <p class="caption">Read it as two questions asked of two fields. <b>Where do lines start?</b>
-  E: on <b class="c-plus">charge</b> (1). B: <b>nowhere</b> — loops only (2). <b>What makes them swirl?</b>
-  E: a <b>changing B</b> (3). B: <b>current — and a changing E</b> (4). That last italic clause is Maxwell's
-  one addition. It's why radio exists.</p>
+<div class="figure" id="hero">
+  <div class="fighead"><h2 class="figure-title">The four, at a glance</h2><span class="credit">Maxwell (1865) · one law/panel</span></div>
+  <div class="plot"><canvas id="heroCan" role="img" aria-label="Four laws: electric sources, magnetic loops, and the two coupled swirls" aria-describedby="heroNotes"></canvas>
+  <svg class="static" viewBox="0 0 600 260" role="img" aria-label="Four numbered field diagrams">
+    <path d="M300 8V252M8 130H592" stroke="#9aa7c4"/>
+    <g fill="none" stroke="#ffc94d" stroke-width="3"><path d="M150 60V20M150 60V110M150 60H95M150 60H205M150 20l-5 9m5-9 5 9M150 110l-5-9m5 9 5-9M95 60l9-5m-9 5 9 5M205 60l-9-5m9 5-9 5"/><circle cx="150" cy="195" r="36"/><path d="M186 195l-7-8m7 8 5-10"/></g>
+    <circle cx="150" cy="60" r="12" fill="#ffa06e"/><text x="150" y="65" text-anchor="middle" fill="#0c1322">+</text>
+    <g fill="none" stroke="#5bc8f5" stroke-width="3"><ellipse cx="450" cy="65" rx="56" ry="32"/><ellipse cx="450" cy="65" rx="32" ry="18"/><path d="M450 33h12l-8-6M450 97h-12l8 6"/><circle cx="450" cy="195" r="36"/><path d="M486 195l-7-8m7 8 5-10"/></g>
+    <text x="20" y="24">1</text><text x="320" y="24">2</text><text x="20" y="154">3</text><text x="320" y="154">4</text><text x="150" y="201" text-anchor="middle">B↑</text><text x="450" y="201" text-anchor="middle">I / E↑</text>
+  </svg></div>
+  <ol class="notes hero-notes" id="heroNotes">
+    <li><b>1 · E starts</b>On charge.</li><li><b>2 · B starts</b>Nowhere: loops only.</li>
+    <li><b>3 · E swirls</b>Changing B.</li><li><b>4 · B swirls</b>Current + changing E: Maxwell's addition; why radio exists.</li>
+  </ol>
 </div>
-
 <section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Four things that are secretly this page</h2>
+  <div class="kicker">Why this is everywhere</div><h2>Four familiar mechanisms</h2>
   <div class="cards">
-    <div class="card"><div class="big">🔌</div><h3>The power grid</h3>
-      <p>Every generator is Faraday's law: spin a coil in B, harvest ∮E·dl. Every transformer is Faraday twice.</p></div>
-    <div class="card"><div class="big">🍳</div><h3>Induction cooktops</h3>
-      <p>A 25 kHz B field induces swirling E → eddy currents in the pan. The pan is the circuit.</p></div>
-    <div class="card"><div class="big">📻</div><h3>All wireless</h3>
-      <p>Radio, Wi-Fi, 5G, starlight: eq. 3 + eq. 4 chasing each other through vacuum (stage 6 derives it).</p></div>
-    <div class="card"><div class="big">🧭</div><h3>No magnetic monopoles</h3>
-      <p>Eq. 2 is why breaking a magnet gives two smaller magnets, never a lone north. Still true in every experiment ever run.</p></div>
+    <div class="card"><h3>The power grid</h3><div class="mechanism"><span>coil spins in B</span><span>→</span><span class="c-e">∮E·dl</span></div><p>Generators: Faraday. Transformers: Faraday twice.</p></div>
+    <div class="card"><div class="big c-b">25 kHz</div><h3>Induction cooktops</h3><p>B → swirling E → pan's eddy currents. The pan is the circuit.</p></div>
+    <div class="card"><h3>All wireless</h3><div class="mechanism"><span class="c-b">B</span><span>⇄</span><span class="c-e">E</span></div><p>Radio, Wi-Fi, 5G, starlight: eq. 3 + eq. 4 through vacuum. <a href="stage06-em-waves.html">Derivation →</a></p></div>
+    <div class="card"><h3>No magnetic monopoles</h3><div class="mechanism"><span>N–S</span><span>→</span><span>N–S + N–S</span></div><p>Never a lone north: true in every experiment ever run.</p></div>
   </div>
 </section>
-
 <section id="warmup">
-  <div class="kicker"><span class="swatch" style="background:var(--flow)"></span>Warm-up · the one thing to know first</div>
-  <h2>Two questions you can ask any field: does it pour, does it swirl?</h2>
-  <p class="lead">Maxwell's whole language is two local measurements. <b>Divergence</b>: is this point a
-  source (net outflow)? <b>Curl</b>: does a tiny paddle wheel spin here? Every equation is one of these.</p>
+  <div class="kicker">Warm-up</div><h2>Does the field pour or swirl?</h2>
+  <p class="lead">Two local measurements; every Maxwell equation uses one.</p>
   <div class="figure">
-    <div class="fighead"><h3>Divergence vs curl, side by side</h3><span class="credit">the vocabulary of stage 5</span></div>
+    <div class="fighead"><h3>Divergence vs curl</h3><span class="credit">stage 5 vocabulary</span></div>
     <div class="duo">
-      <div><canvas id="divCan" aria-label="A field pouring out of a source point: positive divergence, zero curl" role="img"></canvas></div>
-      <div><canvas id="curlCan" aria-label="A field swirling around a center: zero divergence, positive curl" role="img"></canvas></div>
+      <div class="plot"><canvas id="divCan" aria-label="Positive divergence at the source; zero curl" role="img" aria-describedby="warmNotes"></canvas>
+      <svg class="static" viewBox="0 0 300 170" role="img" aria-label="Arrows pour outward from a point">
+        <g stroke="#ffc94d" stroke-width="3" fill="none"><path d="M150 85V20M150 85V150M150 85H60M150 85H240M150 20l-6 10m6-10 6 10M150 150l-6-10m6 10 6-10M60 85l10-6m-10 6 10 6M240 85l-10-6m10 6-10 6"/></g><circle cx="150" cy="85" r="10" fill="#ffa06e"/><text x="12" y="23">①</text>
+      </svg></div>
+      <div class="plot"><canvas id="curlCan" aria-label="Zero divergence; positive curl" role="img" aria-describedby="warmNotes"></canvas>
+      <svg class="static" viewBox="0 0 300 170" role="img" aria-label="Circling arrows swirl with no net outflow"><g fill="none" stroke="#5bc8f5" stroke-width="3"><circle cx="150" cy="85" r="30"/><circle cx="150" cy="85" r="60"/><path d="M210 85l-7-9m7 9 6-10M180 85l-7-9m7 9 6-10"/></g><text x="12" y="23">②</text></svg></div>
     </div>
-    <p class="caption">Left: pure <b>pour</b> — div &gt; 0 at the center, no spin anywhere. Right: pure
-    <b>swirl</b> — a paddle wheel dropped anywhere rotates, but nothing accumulates. Stage 3's charges made
-    the left picture; stage 4's currents made the right. ∮·dA counts pour through a bag; ∮·dl counts swirl
-    around a loop.</p>
+    <ol class="notes" id="warmNotes">
+      <li><b>① Pour · divergence</b>Source = net outflow. Here: div &gt; 0 at center, curl = 0 everywhere; stage 3's charges.</li>
+      <li><b>② Swirl · curl</b>Tiny paddle wheel spins anywhere; nothing accumulates. Here: curl &gt; 0, div = 0; stage 4's currents.</li>
+      <li><b>③ Count</b>∮·dA: pour through a bag. ∮·dl: swirl around a loop.</li>
+    </ol>
   </div>
 </section>
-
 <section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--efield)"></span>Equations 1 &amp; 2 · the Gauss pair</div>
+  <div class="chapnum" aria-hidden="true">1</div><div class="kicker">Equations 1–2 · the Gauss pair</div>
   <h2>E lines have ends; B lines never do</h2>
-  <p class="lead">Same test, opposite verdicts. Bag up an electric dipole: flux counts the charge inside.
-  Bag up a magnet: <b>always zero</b> — every line that leaves loops back in. There is no magnetic charge.</p>
   <div class="figure">
-    <div class="fighead"><h3>Electric dipole vs bar magnet</h3><span class="credit">the deepest asymmetry in EM</span></div>
+    <div class="fighead"><h3>Electric dipole vs bar magnet</h3><span class="credit">EM's deepest asymmetry</span></div>
     <div class="duo">
-      <div><canvas id="edCan" aria-label="Electric dipole: field lines start on plus and end on minus" role="img"></canvas></div>
-      <div><canvas id="mdCan" aria-label="Bar magnet: field lines form closed loops passing through the magnet" role="img"></canvas></div>
+      <div class="plot"><canvas id="edCan" aria-label="Electric lines start at plus and stop at minus" role="img" aria-describedby="gaussNotes"></canvas>
+      <svg class="static" viewBox="0 0 300 170" role="img" aria-label="Electric dipole with field lines ending at charges"><g fill="none" stroke="#ffc94d" stroke-width="3"><path d="M85 85Q150-40 215 85Q150 210 85 85M85 85Q150 25 215 85Q150 145 85 85"/></g><circle cx="85" cy="85" r="12" fill="#ffa06e"/><circle cx="215" cy="85" r="12" fill="#8fa3c8"/><text x="85" y="90" text-anchor="middle">+</text><text x="215" y="90" text-anchor="middle">−</text><text x="12" y="23">①</text></svg></div>
+      <div class="plot"><canvas id="mdCan" aria-label="Magnetic loops close through the magnet body" role="img" aria-describedby="gaussNotes"></canvas>
+      <svg class="static" viewBox="0 0 300 170" role="img" aria-label="Bar magnet with a return path through its body"><g fill="none" stroke="#5bc8f5" stroke-width="3"><path d="M85 85Q150-40 215 85Q150 210 85 85M85 85Q150 25 215 85Q150 145 85 85"/><path d="M215 85H85l10-6m-10 6 10 6" stroke-dasharray="6 3"/></g><rect x="75" y="72" width="150" height="26" fill="#5bc8f5" fill-opacity=".2"/><text x="85" y="90" text-anchor="middle">N</text><text x="215" y="90" text-anchor="middle">S</text><text x="12" y="23">②</text></svg></div>
     </div>
-    <div class="formula">∮<span class="c-e">E</span>·dA = Q/ε₀ &nbsp;&nbsp;·&nbsp;&nbsp; ∮<span class="c-b">B</span>·dA = 0</div>
-    <div class="fnote"><span>E lines: born on +, die on −</span><span>B lines: no birth, no death — closed loops through the magnet's body</span></div>
-    <p class="caption">Outside, the two portraits look identical. The difference is <b>inside</b>: electric
-    lines stop on the charges; magnetic lines barrel straight through and close. Cut the magnet in half —
-    each half closes its own loops: two magnets, never a bare pole.</p>
+    <ol class="notes" id="gaussNotes">
+      <li><b>① Change</b>Bag a dipole or magnet; compare outside and inside.</li>
+      <li><b>② Observe</b>Outside: identical portraits. Inside: E lines born on +, die on −; B closes through the body.</li>
+      <li><b>③ Reason</b>Flux counts enclosed charge. No magnetic charge: each departing line returns; magnet flux always zero. Cut it: each half closes its loops.</li>
+    </ol>
+    <div class="equation"><div class="formula">∮<span class="c-e">E</span>·dA = Q/ε₀ · ∮<span class="c-b">B</span>·dA = 0</div>
+      <p class="key">Q enclosed charge · ε₀ vacuum permittivity · dA area vector</p></div>
   </div>
 </section>
-
 <section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--bfield)"></span>Equation 3 · Faraday</div>
-  <h2>Change the flux through a loop — an E field swirls into being</h2>
-  <p class="lead">Move a magnet through a coil. While the <b class="c-b">flux</b> through the coil is
-  <b>changing</b>, an electric field curls around it and pushes charge: an EMF. Stop moving — it vanishes.
-  Only <b>change</b> counts.</p>
+  <div class="chapnum" aria-hidden="true">2</div><div class="kicker">Equation 3 · Faraday</div>
+  <h2>Change the flux — an E field swirls into being</h2>
   <div class="figure">
-    <div class="fighead"><h3>The magnet-and-coil movie</h3><span class="credit">Faraday (1831) — EMF = −dΦ/dt, plotted live</span></div>
-    <canvas id="fdCan" aria-label="A magnet passing through a coil, with live plots of the flux and its negative slope, the EMF" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">magnet speed <input type="range" class="t-b" id="fdV" min="0.3" max="3" step="0.1" value="1"><output id="fdVO">1.0×</output></span>
+    <div class="fighead"><h3>The magnet-and-coil movie</h3><span class="credit">Faraday (1831)</span></div>
+    <div class="plot"><canvas id="fdCan" aria-label="Magnet crosses a coil above flux and EMF plots" role="img" aria-describedby="fdNotes"></canvas>
+      <svg class="static" viewBox="0 0 600 260" role="img" aria-label="Magnet moving through coil; flux peak and opposite-slope EMF double spike">
+      <rect x="130" y="28" width="80" height="28" fill="#5bc8f5"/><text x="142" y="48">N</text><text x="190" y="48">S</text><path d="M225 42H270l-10-6m10 6-10 6" stroke="#9aa7c4" stroke-width="2" fill="none"/><rect x="292" y="12" width="16" height="65" stroke="#7ee0a3" stroke-width="3" fill="none"/>
+      <path d="M30 145H570M30 215H570" stroke="#9aa7c4"/><path d="M30 145H130C220 145 240 95 300 95S380 145 470 145H570" stroke="#5bc8f5" stroke-width="3" fill="none"/><path d="M30 215H150C230 215 235 160 270 185S330 245 355 245S390 215 450 215H570" stroke="#ffc94d" stroke-width="3" fill="none"/>
+      <text x="15" y="30">①</text><text x="15" y="115">② Φ</text><text x="15" y="185">③ EMF</text>
+      </svg></div>
+    <fieldset class="controls" disabled><legend>① Magnet controls</legend>
+      <label class="ctl" for="fdV">Magnet speed <input type="range" class="t-b" id="fdV" min="0.3" max="3" step="0.1" value="1" aria-describedby="fdVO"><output id="fdVO" for="fdV">1.0×</output></label>
       <button class="play" id="fdPlay" type="button">⏸ pause</button>
-    </div>
-    <div class="readout" id="fdRead"></div>
-    <div class="formula">∮<span class="c-e">E</span>·dl = − dΦ<sub>B</sub>/dt</div>
-    <div class="fnote"><span>EMF is the slope of the flux curve, flipped</span>
-      <span>the minus sign (Lenz): the induced current fights the change</span>
-      <span>double the speed → double the spike</span></div>
-    <p class="caption">Top: the magnet sails through the coil. Bottom: <b class="c-b">flux Φ</b> swells and
-    fades; the <b class="c-e">EMF</b> is its slope, flipped — a positive-negative double spike, zero at the
-    exact middle where flux momentarily stops changing. Slide the speed: the spike grows with it. Every
-    generator, transformer, and induction cooktop is this figure.</p>
+    </fieldset>
+    <div class="readout" id="fdRead">Flux now = <b>0.00</b> (arb.) · EMF now = <b>0.00</b> · peak EMF grows with speed: <b>1.0×</b></div>
+    <ol class="notes" id="fdNotes">
+      <li><b>① Change</b>Move magnet through coil; double speed → double spike. Stop moving → EMF vanishes.</li>
+      <li><b>② Observe</b>Flux swells/fades; positive-negative EMF double spike. Exact middle: flux momentarily stops changing → zero EMF.</li>
+      <li><b>③ Reason</b>Changing flux curls E, pushes charge: EMF = −slope of flux. Lenz's minus: induced current fights the change.</li>
+    </ol>
+    <div class="equation"><div class="formula">∮<span class="c-e">E</span>·dl = − dΦ<sub>B</sub>/dt</div><p class="key">Φ<sub>B</sub> magnetic flux · dl path element · t time · EMF electromotive force</p></div>
   </div>
 </section>
-
 <section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--plus)"></span>Equation 4 · Ampère–Maxwell</div>
+  <div class="chapnum" aria-hidden="true">3</div><div class="kicker">Equation 4 · Ampère–Maxwell</div>
   <h2>Maxwell's fix: a changing E works like a current</h2>
-  <p class="lead">Charge a capacitor and run Ampère's loop test. Around the wire: fine, current inside.
-  Slide the same loop over the <b>gap</b>: no current crosses — yet B is obviously still there.
-  Contradiction. Maxwell: the <b>growing E field in the gap</b> counts as a current.</p>
   <div class="figure">
-    <div class="fighead"><h3>The capacitor that broke Ampère</h3><span class="credit">the displacement current (1861)</span></div>
-    <canvas id="dcCan" aria-label="A charging capacitor with two Ampere loops: one around the wire with real current, one around the gap where the growing electric field acts as the current" role="img"></canvas>
-    <div class="controls">
+    <div class="fighead"><h3>The capacitor that broke Ampère</h3><span class="credit">displacement current (1861)</span></div>
+    <div class="plot"><canvas id="dcCan" aria-label="Wire loop A and gap loop B around a charging capacitor give equal circulation" role="img" aria-describedby="dcNotes dcRead"></canvas>
+    <svg class="static" viewBox="0 0 600 200" role="img" aria-label="Solid wire loop A and dashed capacitor-gap loop B">
+      <path d="M20 90H270M330 90H580" stroke="#ffa06e" stroke-width="4"/><path d="M270 35V145M330 35V145" stroke="#ffa06e" stroke-width="8"/>
+      <g stroke="#ffc94d" stroke-width="3" fill="none"><path d="M280 60H320l-7-5m7 5-7 5M280 90H320l-7-5m7 5-7 5M280 120H320l-7-5m7 5-7 5"/></g>
+      <ellipse cx="150" cy="90" rx="28" ry="48" stroke="#5bc8f5" stroke-width="3" fill="none"/><ellipse cx="300" cy="90" rx="35" ry="60" stroke="#5bc8f5" stroke-width="3" fill="none" stroke-dasharray="6 4"/>
+      <text x="130" y="165">A · wire</text><text x="280" y="180">B · gap</text><text x="15" y="25">①</text><text x="350" y="25">②</text>
+    </svg></div>
+    <fieldset class="controls" disabled><legend>① Capacitor controls</legend>
       <button class="play" id="dcPlay" type="button">⏸ pause</button>
-      <span class="ctl">charging rate <input type="range" class="t-plus" id="dcR" min="0.3" max="2.5" step="0.1" value="1"><output id="dcRO">1.0×</output></span>
-    </div>
-    <div class="formula">∮<span class="c-b">B</span>·dl = μ₀I + μ₀ε₀&thinsp;dΦ<sub>E</sub>/dt</div>
-    <div class="fnote"><span>loop A (wire): the μ₀I term pays</span>
-      <span>loop B (gap): the <b>μ₀ε₀ dΦ_E/dt</b> term pays — same answer</span>
-      <span>a changing E makes B. Symmetry restored.</span></div>
-    <p class="caption">Watch charge pile onto the plates: E in the gap <b>grows</b>, and the meters on both
-    loops read the <b>same circulation</b> — one paid in real current, one paid in changing flux.
-    This term is tiny in circuits and was found by pure thought. It completes the loop: eq. 3 says
-    <b class="c-b">B</b>→<b class="c-e">E</b>, eq. 4 now says <b class="c-e">E</b>→<b class="c-b">B</b>…</p>
+      <label class="ctl" for="dcR">Charging rate <input type="range" class="t-plus" id="dcR" min="0.3" max="2.5" step="0.1" value="1" aria-describedby="dcRO"><output id="dcRO" for="dcR">1.0×</output></label>
+    </fieldset>
+    <div class="readout" id="dcRead">∮B·dl: loop A = <b>0.00</b> · loop B = <b>0.00</b></div>
+    <ol class="notes" id="dcNotes">
+      <li><b>① Change</b>Charge capacitor; slide Ampère's loop from wire to gap.</li>
+      <li><b>② Observe</b>A: current crosses. B: none crosses, yet B remains. Plates gain charge → gap E grows; both meters agree.</li>
+      <li><b>③ Reason</b>Growing E counts as current, resolving the contradiction. Tiny in circuits; found by pure thought.</li>
+    </ol>
+    <div class="equation"><div class="formula">∮<span class="c-b">B</span>·dl = μ₀I + μ₀ε₀&thinsp;dΦ<sub>E</sub>/dt</div>
+      <p class="key">A: μ₀I · B: μ₀ε₀ dΦ_E/dt · I current · Φ<sub>E</sub> electric flux · μ₀ vacuum permeability</p></div>
   </div>
-
-  <div class="bridge">
-    <p class="big">Changing <span class="c-b">B</span> makes <span class="c-e">E</span> (eq. 3).
-    Changing <span class="c-e">E</span> makes <span class="c-b">B</span> (eq. 4).
-    So a wiggle can <b>chase its own tail through empty space</b> — forever.</p>
-    <p style="margin-top:14px"><a href="stage06-em-waves.html" style="color:var(--flow)">Stage 6: derive the wave →</a></p>
-  </div>
+  <div class="bridge"><p class="big">Changing B → E (eq. 3) ⇄ changing E → B (eq. 4). Symmetry restored: a wiggle propagates through empty space — forever.</p>
+    <p><a href="stage06-em-waves.html">Stage 6: derive the wave →</a></p></div>
 </section>
-
 <section class="chapter" id="ch4">
-  <div class="chapnum" aria-hidden="true">4</div>
-  <div class="kicker"><span class="swatch" style="background:var(--med)"></span>Chapter 4 · two costumes</div>
+  <div class="chapnum" aria-hidden="true">4</div><div class="kicker">Chapter 4 · two costumes</div>
   <h2>Integral form ⟷ differential form: one physics, two grammars</h2>
-  <p class="lead">Integral form talks about <b>whole bags and loops</b> (what a lab measures). Differential
-  form talks about <b>one point</b> (what a theorist derives with). The dictionary between them is the
-  warm-up: flux ↔ divergence, circulation ↔ curl.</p>
-  <div class="tablewrap"><table aria-label="Maxwell's equations in integral and differential form with plain-English readings">
-    <tr><th></th><th>integral (bags &amp; loops)</th><th>differential (at a point)</th><th style="text-align:left">plain English</th></tr>
-    <tr><th>1 · Gauss E</th><td class="eq">∮E·dA = Q/ε₀</td><td class="eq">∇·E = ρ/ε₀</td><td class="plain">charge makes E pour outward</td></tr>
-    <tr><th>2 · Gauss B</th><td class="eq">∮B·dA = 0</td><td class="eq">∇·B = 0</td><td class="plain">B never pours — loops only</td></tr>
-    <tr><th>3 · Faraday</th><td class="eq">∮E·dl = −dΦ<sub>B</sub>/dt</td><td class="eq">∇×E = −∂B/∂t</td><td class="plain">changing B makes E swirl</td></tr>
-    <tr><th>4 · Ampère–Maxwell</th><td class="eq">∮B·dl = μ₀I + μ₀ε₀dΦ<sub>E</sub>/dt</td><td class="eq">∇×B = μ₀J + μ₀ε₀∂E/∂t</td><td class="plain">current <i>or</i> changing E makes B swirl</td></tr>
-  </table></div>
-  <p class="caption">Same law per row — the divergence theorem and Stokes' theorem are the translators.
-  The differential column is what stage 6 will grind together to produce the wave equation. Notice the
-  vacuum case (ρ = 0, J = 0): rows 3 and 4 become a perfectly symmetric pair of swirls.</p>
-</section>
-
-<section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>Two questions, two fields:</b> does it pour (divergence), does it swirl (curl)? Four answers = Maxwell. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
-    <li><b>E lines end on charge; B lines never end</b> — bag a magnet and the flux is always zero. (<a href="#ch1" style="color:var(--dim)">eq. 1–2</a>)</li>
-    <li><b>Faraday: EMF = −slope of flux</b> — the double spike, growing with speed; Lenz's minus sign fights the change. (<a href="#ch2" style="color:var(--dim)">eq. 3</a>)</li>
-    <li><b>Maxwell's term: a changing E is a current</b> — the capacitor gap pays Ampère's bill in dΦ_E/dt. (<a href="#ch3" style="color:var(--dim)">eq. 4</a>)</li>
-    <li><b>Integral ↔ differential are the same law</b> — bags/loops for labs, points for derivations. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
-    <li><b>The loop is closed:</b> E→B and B→E. Something can now propagate. (<a href="stage06-em-waves.html" style="color:var(--dim)">stage 6</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 5 topics ⭐⭐⭐⭐⭐)</span></h3>
-  <p class="caption">Covered: all four equations <b>physically</b> (one figure each) and <b>mathematically</b>
-  in both <b>integral and differential form</b> (ch. 4 table). Left for the books: deriving the
-  divergence/Stokes translators, boundary conditions between materials, and the potential formulation
-  (V, A) that stage 13 needs.</p>
-  <div class="footer">
-    <span class="pill"><a href="index.html" style="color:var(--dim)">EM wave hub</a></span>
-    <span class="pill"><a href="stage04-magnetostatics.html" style="color:var(--dim)">← stage 4</a> · <a href="stage06-em-waves.html" style="color:var(--dim)">stage 6 →</a></span>
-    <span class="pill">self-contained · works offline</span>
-    <p style="margin-top:10px">EM wave path · stage 5 · built 2026-07-11.</p>
+  <p class="lead">Whole bags/loops (lab measurements) ⟷ one point (theorist's derivations). Flux ↔ divergence; circulation ↔ curl.</p>
+  <div class="lawpairs">
+    <article class="lawpair"><h3>1 · Gauss E</h3><div class="pair"><div class="formula">∮E·dA = Q/ε₀</div><div class="operation">divergence theorem<br>⟷</div><div class="formula">∇·E = ρ/ε₀</div></div><p class="caption">Charge makes E pour outward.</p></article>
+    <article class="lawpair"><h3>2 · Gauss B</h3><div class="pair"><div class="formula">∮B·dA = 0</div><div class="operation">divergence theorem<br>⟷</div><div class="formula">∇·B = 0</div></div><p class="caption">B never pours — loops only.</p></article>
+    <article class="lawpair"><h3>3 · Faraday</h3><div class="pair"><div class="formula">∮E·dl = −dΦ<sub>B</sub>/dt</div><div class="operation">Stokes' theorem<br>⟷</div><div class="formula">∇×E = −∂B/∂t</div></div><p class="caption">Changing B makes E swirl.</p></article>
+    <article class="lawpair"><h3>4 · Ampère–Maxwell</h3><div class="pair"><div class="formula">∮B·dl = μ₀I + μ₀ε₀dΦ<sub>E</sub>/dt</div><div class="operation">Stokes' theorem<br>⟷</div><div class="formula">∇×B = μ₀J + μ₀ε₀∂E/∂t</div></div><p class="caption">Current <i>or</i> changing E makes B swirl.</p></article>
   </div>
+  <p class="key">ρ charge density · J current density · ∇· divergence · ∇× curl</p>
+  <p class="caption">Vacuum: ρ = 0, J = 0 → rows 3–4 are perfectly symmetric swirls. Stage 6 combines differential forms into the wave equation.</p>
 </section>
-
+<section class="chapter" id="recap">
+  <div class="kicker">Reference</div><h2>Four chapters, one machine</h2>
+  <div class="reference">
+    <a href="#ch1"><b>1 · Ends or loops</b><span>∮B·dA = 0</span><small>E ends on charge; B never ends.</small></a>
+    <a href="#ch2"><b>2 · Faraday</b><span>EMF = −dΦ/dt</span><small>EMF is flux’s negative slope.</small></a>
+    <a href="#ch3"><b>3 · Maxwell's fix</b><span>μ₀ε₀ dΦ_E/dt</span><small>Changing E pays the gap's bill.</small></a>
+    <a href="#ch4"><b>4 · Two costumes</b><span>∮E·dA = Q/ε₀ ⟷ ∇·E = ρ/ε₀</span><small>Same law: integral ↔ differential.</small></a>
+  </div>
+  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--dim);font-weight:400">(ChatGPT stage 5 topics ⭐⭐⭐⭐⭐)</span></h3>
+  <h4>Covered</h4><div class="chips"><a href="#hero">Four equations physically</a><a href="#ch4">Mathematically: integral + differential</a></div>
+  <h4>Introduced</h4><div class="chips"><a href="#warmup">Divergence / curl</a></div>
+  <h4>Further study</h4><div class="chips"><a href="#ch4">Derive divergence / Stokes translators</a><a href="#ch4">Material boundary conditions</a><a href="stage13-qed.html">Potential formulation (V, A): needed in stage 13</a></div>
+  <div class="footer"><span class="pill"><a href="index.html">EM wave hub</a></span><span class="pill"><a href="stage04-magnetostatics.html">← stage 4</a> · <a href="stage06-em-waves.html">stage 6 →</a></span>
+    <span class="pill">self-contained · works offline</span><p>EM wave path · stage 5 · built 2026-07-11.</p></div>
+</section>
 </main>
 <script>
 'use strict';
@@ -306,16 +284,24 @@ const $ = id => document.getElementById(id);
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const figs = [];
 function fig(id, aspect, drawFn){
-  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
-  o.draw = () => drawFn(o); figs.push(o); return o;
+  const c = $(id); const ctx = c.getContext('2d');
+  if(ctx) c.parentElement.classList.add('live');
+  const o = {c, ctx, aspect, w:0, h:0};
+  o.draw = () => {
+    if(!o.ctx) return;
+    drawFn(o);
+    const marks = {divCan:'1',curlCan:'2',edCan:'1',mdCan:'2',fdCan:'2',dcCan:'2'};
+    if(marks[id]){const x=o.w-16,y=16;dot(o.ctx,x,y,10,'#0c1322');text(o.ctx,marks[id],x,y,COL.text,12,'center',true);}
+  }; figs.push(o); return o;
 }
 function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
-    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    const w = o.c.clientWidth || 300;
+    const h = o.c.id === 'heroCan' && w < 660 ? 880 : Math.max(o.c.id === 'dcCan' ? 320 : 150, Math.round(w * o.aspect));
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
-    o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
+    if(o.ctx) o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
   }
 }
 let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
@@ -363,7 +349,8 @@ requestAnimationFrame(loop);
 function mkAnim(o, btnId){
   const a = {o, playing: !reduced, t: reduced ? 1.1 : 0};
   const b = $(btnId);
-  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  const upd = () => { b.textContent = a.playing ? '⏸ pause' : '▶ play'; b.setAttribute('aria-pressed',String(a.playing)); };
+  a.button=b;
   b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
   upd(); anims.push(a); return a;
 }
@@ -371,12 +358,24 @@ function mkAnim(o, btnId){
 /* ================= HERO — four panels ================= */
 const heroFig = fig('heroCan', 0.62, function(o){
   const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  const pw = o.w / 2, ph = o.h / 2;
-  lineAt(ctx, pw, 8, pw, o.h - 8, COL.grid, 1);
-  lineAt(ctx, 8, ph, o.w - 8, ph, COL.grid, 1);
+  const stacked = o.w < 660, pw = stacked ? o.w : o.w / 2, ph = stacked ? o.h / 4 : o.h / 2;
+  if(stacked){
+    for(let row=1;row<4;row++) lineAt(ctx,8,ph*row,o.w-8,ph*row,COL.grid,1);
+  }else{
+    lineAt(ctx,pw,8,pw,o.h-8,COL.grid,1);
+    lineAt(ctx,8,ph,o.w-8,ph,COL.grid,1);
+  }
   function panelLabel(n, title, x, y, col){
     text(ctx, n, x + 10, y + 16, col, 13, 'left', true);
-    text(ctx, title, x + 30, y + 16, COL.text, 12.5, 'left', true);
+    const words = title.split(' '); let row = '', line = 0;
+    ctx.font = '600 12.5px system-ui, sans-serif';
+    for(const word of words){
+      const candidate = row ? row + ' ' + word : word;
+      if(row && ctx.measureText(candidate).width > pw - 42){
+        text(ctx,row,x+30,y+16+line*16,COL.text,12.5,'left',true); row=word; line++;
+      }else row=candidate;
+    }
+    text(ctx,row,x+30,y+16+line*16,COL.text,12.5,'left',true);
   }
   /* P1: Gauss E */
   {
@@ -391,37 +390,37 @@ const heroFig = fig('heroCan', 0.62, function(o){
   }
   /* P2: Gauss B */
   {
-    const cx = pw * 1.5, cy = ph * 0.55, R = Math.min(pw, ph) * 0.3;
+    const cx = stacked ? pw * 0.5 : pw * 1.5, cy = ph * (stacked ? 1.55 : 0.55), R = Math.min(pw, ph) * 0.3;
     for(const rr of [R * 0.45, R * 0.75, R]){
       ctx.strokeStyle = COL.b; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.ellipse(cx, cy, rr, rr * 0.55, 0, 0, TAU); ctx.stroke();
     }
     arrow(ctx, cx - 1, cy - R * 0.55, cx + 8, cy - R * 0.55, COL.b, 1.6);
     text(ctx, 'no ends', cx, cy + 1, COL.b, 11.5, 'center');
-    panelLabel('2', 'B loops — never pours', pw, 0, COL.b);
+    panelLabel('2', 'B loops — never pours', stacked ? 0 : pw, stacked ? ph : 0, COL.b);
     text(ctx, '∇·B = 0', cx, cy + R * 0.55 + 18, COL.dim, 12, 'center');
   }
   /* P3: Faraday */
   {
-    const cx = pw * 0.5, cy = ph * 1.55, R = Math.min(pw, ph) * 0.28;
+    const cx = pw * 0.5, cy = ph * (stacked ? 2.55 : 1.55), R = Math.min(pw, ph) * 0.28;
     // changing B out of page in center
     ctx.strokeStyle = COL.b; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.arc(cx, cy, 10, 0, TAU); ctx.stroke();
     dot(ctx, cx, cy, 3.4, COL.b);
     text(ctx, 'B↑', cx + 20, cy - 8, COL.b, 12, 'left', true);
     ringArrows(ctx, cx, cy, R, COL.e, 4, false, 1.8);
-    panelLabel('3', 'changing B → E swirls', 0, ph, COL.e);
+    panelLabel('3', 'changing B → E swirls', 0, stacked ? ph*2 : ph, COL.e);
     text(ctx, '∇×E = −∂B/∂t', cx, cy + R + 16, COL.dim, 12, 'center');
   }
   /* P4: Ampère–Maxwell */
   {
-    const cx = pw * 1.5, cy = ph * 1.55, R = Math.min(pw, ph) * 0.28;
+    const cx = stacked ? pw * 0.5 : pw * 1.5, cy = ph * (stacked ? 3.55 : 1.55), R = Math.min(pw, ph) * 0.28;
     ctx.strokeStyle = COL.plus; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.arc(cx, cy, 10, 0, TAU); ctx.stroke();
     dot(ctx, cx, cy, 3.4, COL.plus);
     text(ctx, 'I or E↑', cx + 20, cy - 8, COL.plus, 12, 'left', true);
     ringArrows(ctx, cx, cy, R, COL.b, 4, true, 1.8);
-    panelLabel('4', 'current or changing E → B swirls', pw, ph, COL.b);
+    panelLabel('4', 'current or changing E → B swirls', stacked ? 0 : pw, stacked ? ph*3 : ph, COL.b);
     text(ctx, '∇×B = μ₀J + μ₀ε₀∂E/∂t', cx, cy + R + 16, COL.dim, 12, 'center');
   }
 });
@@ -564,7 +563,7 @@ const fdFig = fig('fdCan', 0.62, function(o){
     '</b> · peak EMF grows with speed: <b>' + fmt(v, 1) + '×</b>';
 });
 const fdAnim = mkAnim(fdFig, 'fdPlay');
-$('fdV').addEventListener('input', () => { $('fdVO').value = fmt(+$('fdV').value, 1) + '×'; });
+$('fdV').addEventListener('input', () => { $('fdVO').value = fmt(+$('fdV').value, 1) + '×'; fdFig.draw(); });
 
 /* ================= CH3 — displacement current ================= */
 const dcFig = fig('dcCan', 0.52, function(o){
@@ -604,17 +603,22 @@ const dcFig = fig('dcCan', 0.52, function(o){
   ctx.strokeStyle = COL.b; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.ellipse(o.w * 0.24, wireY, 26, 44, 0, 0, TAU); ctx.stroke();
   ctx.beginPath(); ctx.ellipse(px, wireY, 34, 52, 0, 0, TAU); ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
-  text(ctx, 'loop A: pays with μ₀I', o.w * 0.24, wireY - 56, COL.b, 11.5, 'center', true);
-  text(ctx, 'loop B: pays with μ₀ε₀dΦE/dt', px, wireY - 64, COL.b, 11.5, 'center', true);
+  const compact = o.w < 660;
+  text(ctx,'loop A: pays with μ₀I',compact ? px : o.w*0.24,compact ? 20 : wireY-56,COL.b,11.5,'center',true);
+  text(ctx,'loop B: pays with μ₀ε₀dΦE/dt',px,compact ? 40 : wireY-64,COL.b,11.5,'center',true);
+  if(compact){ text(ctx,'A',o.w*0.24,wireY-54,COL.b,12,'center',true); text(ctx,'B',px,wireY-64,COL.b,12,'center',true); }
   // meters
   const circ = Math.abs(dq);
+  $('dcRead').innerHTML='∮B·dl: loop A = <b>'+fmt(circ,2)+'</b> · loop B = <b>'+fmt(circ,2)+'</b>';
   text(ctx, '∮B·dl: ' + fmt(circ, 2), o.w * 0.24, wireY + 58, COL.b, 12, 'center', true);
   text(ctx, '∮B·dl: ' + fmt(circ, 2), px, wireY + ph2 + 36, COL.b, 12, 'center', true);
-  text(ctx, 'same answer — Maxwell’s term at work', o.w * 0.75, o.h - 16, COL.dim, 11.5, 'center');
+  text(ctx, 'same answer — Maxwell’s term at work', compact ? px : o.w * 0.75, o.h - 16, COL.dim, 11.5, 'center');
 });
 const dcAnim = mkAnim(dcFig, 'dcPlay');
-$('dcR').addEventListener('input', () => { $('dcRO').value = fmt(+$('dcR').value, 1) + '×'; });
+$('dcR').addEventListener('input', () => { $('dcRO').value = fmt(+$('dcR').value, 1) + '×'; dcFig.draw(); });
 
+window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e=>{if(e.matches) for(const a of anims) if(a.playing) a.button.click();});
+document.querySelectorAll('fieldset[disabled]').forEach(f=>f.disabled=false);
 sizeAll();
 })();
 </script>

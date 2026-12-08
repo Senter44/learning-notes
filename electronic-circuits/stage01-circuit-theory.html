@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stage 1 · Circuit theory — the grammar of electronics</title>
@@ -103,7 +102,70 @@
   .legend span::before{content:"●"; margin-right:6px}
   .lg-v::before{color:var(--volt)} .lg-i::before{color:var(--curr)} .lg-s::before{color:var(--sig)}
   .lg-z::before{color:var(--imp)} .lg-w::before{color:var(--pwr)}
-</style>
+
+/* Accepted stage 04 suite pattern. */
+
+  :focus-visible{outline:3px solid var(--volt);outline-offset:4px}
+  [id]{scroll-margin-top:82px}
+  nav a{min-height:44px;display:inline-flex;align-items:center}
+  .figure-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(240px,1fr);gap:20px;align-items:start}
+  .figure-grid>*{min-width:0}
+  .callouts{counter-reset:note;list-style:none;padding:0;display:grid;gap:12px}
+  .callouts li{counter-increment:note;position:relative;padding-left:34px;color:var(--dim);font-size:14px}
+  .callouts li::before{content:counter(note);position:absolute;left:0;top:0;width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--dim);border-radius:50%;color:var(--text);font:600 12px var(--sans)}
+  .callouts b{color:var(--text)}
+  .try{border-left:3px solid var(--sig);padding:10px 12px;margin-top:14px;font-size:14px;color:var(--dim)}
+  .try b{color:var(--sig);margin-right:8px}
+  .settings{font-size:12px;color:var(--dim);margin:8px 0}
+  .ctl{flex-wrap:wrap;min-width:0;max-width:100%;gap:4px 9px}
+  .ctl label{color:var(--text)}
+  input[type=range]{min-height:44px;max-width:100%;margin:0}
+  button.play{min-height:44px;min-width:74px}
+  .formula{overflow-wrap:anywhere;padding-bottom:14px}
+  .tablewrap{max-width:100%;border-radius:9px}
+  .tablewrap table{min-width:620px}
+  th[scope=row]{text-align:left}
+  .mini{display:block;width:100%;max-width:240px;height:auto;margin:8px auto;color:var(--text)}
+  .mini text{font-family:var(--sans);fill:var(--text);font-size:12px}
+  .mini .wire{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .mini .signal{fill:none;stroke:var(--sig);stroke-width:2}
+  .mini .current{fill:none;stroke:var(--curr);stroke-width:2}
+  .mini .voltage{fill:none;stroke:var(--volt);stroke-width:2}
+  .region-sketch{width:118px;height:48px;margin:5px 0}
+  .badge,.chip{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px;color:var(--dim)}
+  .chain{display:grid;gap:5px;margin-top:10px;font-size:14px;color:var(--dim)}
+  .chain .step{border-top:1px solid var(--line);padding-top:7px}
+  .card{display:block;color:var(--text);text-decoration:none}
+  .card:hover,.recall-tile:hover{border-color:var(--dim)}
+  .card .badge{margin-bottom:10px;color:var(--volt)}
+  .filmstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+  .frame,.definition{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
+  .frame strong{display:block;font-size:13px;color:var(--dim)}
+  .frame p{font-size:13px;color:var(--dim)}
+  .definition dt{font-weight:600;color:var(--text);margin-bottom:6px}
+  .definition dd{color:var(--dim)}
+  .warning{border:1px solid var(--ptype);border-left:4px solid var(--ptype);border-radius:10px;padding:14px;margin-top:14px;font-size:14px}
+  .warning strong{color:var(--ptype)}
+  .recall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+  .recall-tile{display:block;min-width:0;padding:16px;border:1px solid var(--line);background:var(--panel);border-radius:12px;color:var(--text);text-decoration:none}
+  .recall-tile h3{font-size:14px;color:var(--dim)}
+  .recall-tile .equation{font-family:var(--serif);font-size:19px;overflow-wrap:anywhere}
+  .recall-tile p{font-size:13px;color:var(--dim)}
+  .coverage{margin-top:18px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .bridge-pair{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:14px 0}
+  .bridge-pair p{font-size:14px;color:var(--dim)}
+  .stage-strip{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:18px;flex-wrap:wrap}
+  .stage-strip a,.bridge>a,.footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--pwr)}
+  .stage-strip strong{border:1px solid var(--curr);padding:8px 12px;border-radius:9px}
+  .noscript{padding:12px;border:1px solid var(--line);color:var(--dim);font-size:14px}
+  .legend{color:var(--dim)}
+  .credit,.footer{color:var(--dim)}
+  .tablewrap th .mini{min-width:170px}
+  #warmup .mini{width:118px;min-width:118px}
+  @media(max-width:760px){.figure-grid{grid-template-columns:1fr}.recall-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:480px){main{padding-inline:14px}.figure{padding:12px}.filmstrip,.recall-grid{grid-template-columns:1fr}.bridge{padding:18px 12px}.bridge-pair{grid-template-columns:1fr}.bridge-pair>.direction{transform:rotate(90deg)}.credit{border-radius:8px;overflow-wrap:anywhere}.controls{padding:8px;gap:8px}.ctl{width:100%}.ctl label{flex-basis:100%}.ctl input{flex:1;min-width:0}.chapnum{font-size:64px}.footer .pill{border-radius:9px}}
+
+.duo>*{min-width:0}.callouts{margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.callouts{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.figure-grid .callouts{grid-template-columns:1fr}.decoder .definition{min-width:0}.definition dd{font-size:13.5px}.readout{overflow-wrap:anywhere}.tablewrap:focus-visible{outline-offset:2px}.mini{overflow:visible}.definition .chip{margin:3px 0}.static-key{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.static-key .mini{max-width:210px;margin:8px 0}.static-key p{font-size:13px;color:var(--dim)}</style>
 </head>
 <body>
 
@@ -125,224 +187,192 @@
 <header class="hero-head" id="top">
   <div class="kicker">Electronic circuits path · stage 1 of 15</div>
   <h1>Circuit theory:<br>the grammar of electronics</h1>
-  <p class="sub">Every circuit in the next 14 stages obeys the rules on this page: Ohm's law,
-  Kirchhoff's two bookkeeping laws, and the art of replacing a messy network with a simple
-  equivalent. Learn the grammar once — then everything else is vocabulary.</p>
-  <div class="legend" aria-hidden="true">
+  <p class="sub">Ohm, Kirchhoff and equivalent networks: the grammar obeyed by the next <b>14 stages</b>.</p>
+  <div class="legend">
     <span class="lg-v">voltage V</span><span class="lg-i">current I</span>
     <span class="lg-w">power P</span><span class="lg-z">impedance / frequency</span>
     <span class="lg-s">AC signal</span>
   </div>
-</header>
+</header><noscript><style>canvas{display:none}</style><p class="noscript">Live figures need JavaScript. Sketches, equations, tables and defaults work without it. Readouts use the displayed control settings.</p></noscript>
 
 <div class="figure">
   <div class="fighead"><h3>Play: the voltage divider — the most-built circuit on Earth</h3>
     <span class="credit">Ohm + KVL in one picture, computed live</span></div>
-  <canvas id="heroCan" aria-label="A battery driving two resistors in series, with animated current dots and live voltmeter readings across each resistor" role="img"></canvas>
+  <canvas id="heroCan" aria-label="A battery driving two resistors in series, with animated current dots and live voltmeter readings across each resistor" role="img" aria-describedby="notes0"></canvas><ol class="callouts" id="notes0"><li><b>Series path:</b> one current everywhere; moving dots speed together.</li>
+<li><b>R₁/R₂:</b> voltage shares follow resistance ratio.</li>
+<li><b>V_out tap:</b> R₂’s share; both shares sum exactly to V_in.</li></ol>
   <div class="controls">
-    <span class="ctl">V_in <input type="range" class="t-v" id="hV" min="1" max="15" step="0.5" value="9"><output id="hVO">9.0 V</output></span>
-    <span class="ctl">R₁ <input type="range" class="t-z" id="hR1" min="1" max="20" step="0.5" value="6"><output id="hR1O">6.0 kΩ</output></span>
-    <span class="ctl">R₂ <input type="range" class="t-z" id="hR2" min="1" max="20" step="0.5" value="3"><output id="hR2O">3.0 kΩ</output></span>
+    <span class="ctl"><label for="hV">V_in </label><input type="range" class="t-v" id="hV" min="1" max="15" step="0.5" value="9"><output id="hVO" for="hV">9.0 V</output></span>
+    <span class="ctl"><label for="hR1">R₁ </label><input type="range" class="t-z" id="hR1" min="1" max="20" step="0.5" value="6"><output id="hR1O" for="hR1">6.0 kΩ</output></span>
+    <span class="ctl"><label for="hR2">R₂ </label><input type="range" class="t-z" id="hR2" min="1" max="20" step="0.5" value="3"><output id="hR2O" for="hR2">3.0 kΩ</output></span>
     <button class="play" id="hPlay" type="button">⏸ pause</button>
   </div>
-  <div class="readout" id="hRead"></div>
+  <div class="readout" id="hRead">V_out = 9.0 × 3.0/(6.0+3.0) = <b>3.00 V</b> · KVL check: 6.00 + 3.00 = <b>9.00 V</b> = V_in ✓</div>
   <div class="formula">V<sub>out</sub> = V<sub>in</sub> · R₂/(R₁+R₂)</div>
-  <div class="fnote"><span>one current everywhere (series) — count the moving dots</span>
-    <span>each resistor takes a voltage share proportional to its size</span>
-    <span>the two shares add back to V_in exactly: that's KVL</span></div>
-  <p class="caption">Slide anything: the <b class="c-v">yellow</b> voltmeters re-split V_in in the ratio
-  R₁:R₂, and the <b class="c-i">cyan</b> current dots speed up or slow down together — series current is
-  the <b>same everywhere</b>. Volume knobs, sensor interfaces, and the biasing of every transistor in
-  stages 4–5 are this circuit.</p>
-</div>
+  
+  
+<p class="try"><b>Try</b>R₂: 3→20 kΩ; watch V_out’s share grow and series current slow.</p><p class="caption">Volume knobs, sensor interfaces, transistor bias (stages 4–5): the same divider.</p></div>
 
 <section id="why">
   <div class="kicker">Why this is everywhere</div>
   <h2>Four things that are secretly this page</h2>
-  <div class="cards">
-    <div class="card"><div class="big">🔊</div><h3>Volume knobs</h3>
-      <p>A potentiometer is a voltage divider with a wiper. Twist = change the ratio = quieter. The hero figure, in your hand.</p></div>
-    <div class="card"><div class="big">🔋</div><h3>Battery % on your phone</h3>
-      <p>A divider scales the battery voltage down for the chip to read. Thévenin thinking tells the designer how much the reading sags.</p></div>
-    <div class="card"><div class="big">🎚️</div><h3>Speaker crossovers</h3>
-      <p>Chapter 4's RC/RL filters, boxed: highs to the tweeter, lows to the woofer — impedance vs frequency doing the sorting.</p></div>
-    <div class="card"><div class="big">📻</div><h3>Radio tuning</h3>
-      <p>An RLC circuit resonates at one f₀ and ignores the rest. Turning an old radio dial literally changes C in chapter 4's figure.</p></div>
-  </div>
+  <div class="cards"><a class="card" href="#top"><h3>Volume knobs</h3><div class="chain"><span class="">Potentiometer + wiper</span>
+<span class="step">↓ divider ratio changes</span>
+<span class="step">↓ twist → quieter</span></div></a>
+<a class="card" href="#ch2"><h3>Battery % on your phone</h3><div class="chain"><span class="">Battery → divider</span>
+<span class="step">↓ voltage scaled for chip</span>
+<span class="step">↓ Thévenin predicts reading sag</span></div></a>
+<a class="card" href="#ch4"><h3>Speaker crossovers</h3><div class="chain"><span class="">Boxed RC/RL filters</span>
+<span class="step">↓ frequency-dependent impedance sorts</span>
+<span class="step">↓ highs → tweeter; lows → woofer</span></div></a>
+<a class="card" href="#ch4"><h3>Radio tuning</h3><div class="chain"><span class="">Old dial changes C</span>
+<span class="step">↓ RLC selects f₀</span>
+<span class="step">↓ resonates there; ignores other frequencies</span></div></a></div>
 </section>
 
 <section id="warmup">
   <div class="kicker"><span class="swatch" style="background:var(--volt)"></span>Warm-up · the one thing to know first</div>
   <h2>Ohm's law: current is pushed voltage, resisted</h2>
-  <p class="lead">V = I·R. Push (volts) across a pipe (ohms) → flow (amps). It's a straight line
-  through the origin, and its slope is the whole personality of a resistor.</p>
+  <p class="lead">Voltage pushes current through resistance; the I–V slope is 1/R.</p><div class="formula">V = I·R &nbsp; · &nbsp; P = V·I</div>
   <div class="figure">
     <div class="fighead"><h3>One resistor, one line</h3><span class="credit">Ohm (1827)</span></div>
     <div class="duo">
-      <div><canvas id="wCir" aria-label="A battery across a single resistor with a current meter" role="img"></canvas></div>
-      <div><canvas id="wPlot" aria-label="The current versus voltage line whose slope is one over R" role="img"></canvas></div>
-    </div>
+      <div><canvas id="wCir" aria-label="A battery across a single resistor with a current meter" role="img" aria-describedby="notes1"></canvas></div>
+      <div><canvas id="wPlot" aria-label="The current versus voltage line whose slope is one over R" role="img" aria-describedby="notes1"></canvas></div>
+    </div><ol class="callouts" id="notes1"><li><b>Resistor:</b> volts push, ohms resist, amps flow.</li>
+<li><b>I–V line:</b> origin-crossing; negative V reverses flow into third quadrant.</li></ol>
     <div class="controls">
-      <span class="ctl">V <input type="range" class="t-v" id="wV" min="-10" max="10" step="0.5" value="5"><output id="wVO">5.0 V</output></span>
-      <span class="ctl">R <input type="range" class="t-z" id="wR" min="0.5" max="10" step="0.5" value="1"><output id="wRO">1.0 kΩ</output></span>
+      <span class="ctl"><label for="wV">V </label><input type="range" class="t-v" id="wV" min="-10" max="10" step="0.5" value="5"><output id="wVO" for="wV">5.0 V</output></span>
+      <span class="ctl"><label for="wR">R </label><input type="range" class="t-z" id="wR" min="0.5" max="10" step="0.5" value="1"><output id="wRO" for="wR">1.0 kΩ</output></span>
     </div>
-    <div class="readout" id="wRead"></div>
-    <p class="caption">Negative V just flips the flow — the line continues into the third quadrant.
-    Remember this straight line: stage 3's diode will <b>refuse</b> to draw it, and that refusal is
-    where electronics begins.</p>
-  </div>
+    <div class="readout" id="wRead">I = V/R = 5.0/1.0 = <b>5.00 mA</b> · P = V·I = <b>25.0 mW</b> heating the resistor</div>
+    
+  <p class="try"><b>Try</b>Keep R=1 kΩ; sweep V from −10 to +10 V.</p><p class="caption">Stage 3’s diode breaks this straight line: electronics begins there.</p></div>
 </section>
 
 <section class="chapter" id="ch1">
   <div class="chapnum" aria-hidden="true">1</div>
   <div class="kicker"><span class="swatch" style="background:var(--curr)"></span>Chapter 1 · Kirchhoff's laws</div>
   <h2>Two bookkeeping rules run every circuit ever built</h2>
-  <p class="lead"><b>KCL:</b> current into a node = current out (charge doesn't pile up).
-  <b>KVL:</b> voltage gains and drops around any loop sum to zero (you come back to the same height).
-  That's it. That's the whole legal system.</p>
+  <p class="lead">KCL conserves charge; KVL balances voltage around each loop.</p><div class="formula">I<sub>in</sub> = I<sub>out</sub> &nbsp; · &nbsp; ΣV<sub>loop</sub> = 0</div>
   <div class="figure">
     <div class="fighead"><h3>The node and the loop, audited live</h3><span class="credit">Kirchhoff (1845)</span></div>
     <div class="duo">
-      <div><canvas id="kclCan" aria-label="A node where one current splits into two branches, with the sums shown balancing" role="img"></canvas></div>
-      <div><canvas id="kvlCan" aria-label="A loop with a source and two resistors, with the voltage steps adding to zero" role="img"></canvas></div>
-    </div>
+      <div><canvas id="kclCan" aria-label="A node where one current splits into two branches, with the sums shown balancing" role="img" aria-describedby="notes2"></canvas></div>
+      <div><canvas id="kvlCan" aria-label="A loop with a source and two resistors, with the voltage steps adding to zero" role="img" aria-describedby="notes2"></canvas></div>
+    </div><ol class="callouts" id="notes2"><li><b>6 V fork:</b> I = I_a + I_b; charge never piles up.</li>
+<li><b>Branches:</b> smaller resistance takes more current; meters balance every microamp.</li>
+<li><b>Series loop:</b> +V − IR₁ − IR₂ = 0; net climb zero.</li></ol>
     <div class="controls">
-      <span class="ctl">branch R_a <input type="range" class="t-z" id="kRa" min="1" max="10" step="0.5" value="2"><output id="kRaO">2.0 kΩ</output></span>
-      <span class="ctl">branch R_b <input type="range" class="t-z" id="kRb" min="1" max="10" step="0.5" value="4"><output id="kRbO">4.0 kΩ</output></span>
+      <span class="ctl"><label for="kRa">branch R_a </label><input type="range" class="t-z" id="kRa" min="1" max="10" step="0.5" value="2"><output id="kRaO" for="kRa">2.0 kΩ</output></span>
+      <span class="ctl"><label for="kRb">branch R_b </label><input type="range" class="t-z" id="kRb" min="1" max="10" step="0.5" value="4"><output id="kRbO" for="kRb">4.0 kΩ</output></span>
     </div>
-    <div class="readout" id="kRead"></div>
-    <div class="fnote"><span>KCL at the split: I = I_a + I_b, always, to the last microamp</span>
-      <span>current divider: the <b>smaller</b> R takes the <b>bigger</b> share</span>
-      <span>KVL walk: +V, −IR₁, −IR₂ … arrive back at 0</span></div>
-    <p class="caption">Left: 6 V pushes current into a fork; the meters prove I_a + I_b equals the total
-    no matter how you slide the branches. Right: walk the loop like a staircase — up the battery, down
-    each resistor — the <b>net climb is always zero</b>. Every circuit simulator (stage 14's SPICE) is
-    just these two rules solved very fast.</p>
-  </div>
+    <div class="readout" id="kRead">6 V across both branches · I_a = 6/2.0 = <b>3.00 mA</b>, I_b = 6/4.0 = <b>1.50 mA</b> · smaller R hogs the current</div>
+    
+    
+  <p class="try"><b>Try</b>Sweep R_a 1→10 kΩ; compare branch currents and loop steps.</p><p class="caption">Stage 14’s SPICE solves these two rules very fast.</p></div>
 </section>
 
 <section class="chapter" id="ch2">
   <div class="chapnum" aria-hidden="true">2</div>
   <div class="kicker"><span class="swatch" style="background:var(--pwr)"></span>Chapter 2 · Thévenin &amp; maximum power</div>
   <h2>Any mess of sources and resistors = one battery + one resistor</h2>
-  <p class="lead">Thévenin's gift: from the load's point of view, <b>any</b> linear network is just
-  V_th in series with R_th. Measure two points and you know everything the box can ever do.</p>
+  <p class="lead">From the load, any linear network becomes one source and one resistor.</p>
   <div class="figure">
     <div class="fighead"><h3>Probe the black box</h3><span class="credit">Thévenin (1883) · Norton is the same box, current-flavored</span></div>
     <div class="duo">
-      <div><canvas id="thCan" aria-label="A black box network driving an adjustable load resistor with meters" role="img"></canvas></div>
-      <div><canvas id="thPlot" aria-label="Power delivered to the load versus load resistance, peaking where the load matches the Thevenin resistance" role="img"></canvas></div>
-    </div>
+      <div><canvas id="thCan" aria-label="A black box network driving an adjustable load resistor with meters" role="img" aria-describedby="notes3"></canvas></div>
+      <div><canvas id="thPlot" aria-label="Power delivered to the load versus load resistance, peaking where the load matches the Thevenin resistance" role="img" aria-describedby="notes3"></canvas></div>
+    </div><ol class="callouts" id="notes3"><li><b>Box:</b> 10 V through 4 kΩ / 6 kΩ divider.</li>
+<li><b>Load power peak:</b> R_L = R_th = 2.4 kΩ.</li></ol>
     <div class="controls">
-      <span class="ctl">load R_L <input type="range" class="t-p" id="tRL" min="0.2" max="10" step="0.1" value="1"><output id="tRLO">1.0 kΩ</output></span>
-      <button class="play" id="tReveal" type="button">👁 reveal the box</button>
+      <span class="ctl"><label for="tRL">load R_L </label><input type="range" class="t-p" id="tRL" min="0.2" max="10" step="0.1" value="1"><output id="tRLO" for="tRL">1.0 kΩ</output></span>
+      <button class="play" id="tReveal" type="button" aria-pressed="false">👁 reveal the box</button>
     </div>
-    <div class="readout" id="tRead"></div>
-    <div class="formula">P<sub>max</sub> when R_L = R_th &nbsp;·&nbsp; P<sub>max</sub> = V<sub>th</sub>²/4R<sub>th</sub></div>
-    <p class="caption">Inside the box (press reveal): 10 V through a 4 kΩ / 6 kΩ divider — but you never
-    needed to know. Slide R_L and watch the <b class="c-w">power curve</b>: it peaks <b>exactly</b> at
-    R_L = R_th = 2.4 kΩ. That "matching" idea is the same one your EM page used for antennas and
-    cables — impedance matching starts here.</p>
-  </div>
+    <div class="readout" id="tRead">from outside, the box ≡ V_th = <b>6.0 V</b> + R_th = <b>2.4 kΩ</b> · load power P = <b>3.11 mW</b></div>
+    <div class="formula">P<sub>max</sub> when R<sub>L</sub> = R<sub>th</sub> &nbsp;·&nbsp; P<sub>max</sub> = V<sub>th</sub>²/4R<sub>th</sub></div>
+    
+  <p class="try"><b>Try</b>Reveal the box; sweep R_L through 2.4 kΩ to find maximum power.</p><p class="caption">Two measurements characterize the linear box. Matching also serves EM antennas and cables.</p></div>
 </section>
 
 <section class="chapter" id="ch3">
   <div class="chapnum" aria-hidden="true">3</div>
   <div class="kicker"><span class="swatch" style="background:var(--sig)"></span>Chapter 3 · AC &amp; phasors</div>
   <h2>AC: the same laws, with spinning arrows for numbers</h2>
-  <p class="lead">Sinusoids turn algebra into trigonometry — unless you use <b>phasors</b>: represent
-  the sine by a spinning arrow (your Fourier page!), and Ohm's law comes back as V = I·<b class="c-z">Z</b>,
-  with Z a complex "resistance" that depends on frequency.</p>
+  <p class="lead">Phasors turn sinusoidal trigonometry back into algebra: V = IZ.</p><div class="formula">V = I·Z &nbsp; · &nbsp; Z: complex, frequency-dependent resistance</div>
   <div class="figure">
     <div class="fighead"><h3>The three personalities of impedance</h3><span class="credit">R flat · L rises · C falls — computed live</span></div>
     <div class="duo">
-      <div><canvas id="phCan" aria-label="A rotating phasor arrow and the sinusoid it traces" role="img"></canvas></div>
-      <div><canvas id="zCan" aria-label="Log plot of the impedance magnitudes of a resistor, inductor and capacitor versus frequency" role="img"></canvas></div>
-    </div>
+      <div><canvas id="phCan" aria-label="A rotating phasor arrow and the sinusoid it traces" role="img" aria-describedby="notes4"></canvas></div>
+      <div><canvas id="zCan" aria-label="Log plot of the impedance magnitudes of a resistor, inductor and capacitor versus frequency" role="img" aria-describedby="notes4"></canvas></div>
+    </div><ol class="callouts" id="notes4"><li><b>Spinning arrow:</b> traces a sinusoid; your Fourier page’s phasor.</li>
+<li><b>R:</b> frequency-independent; L stiffens, C eases as frequency rises.</li>
+<li><b>L/C crossing:</b> chapter 4’s resonance.</li></ol>
     <div class="controls">
-      <span class="ctl">frequency f <input type="range" class="t-z" id="pF" min="1.7" max="4" step="0.02" value="3"><output id="pFO">1.0 kHz</output></span>
+      <span class="ctl"><label for="pF">frequency f </label><input type="range" class="t-z" id="pF" min="1.7" max="4" step="0.02" value="3" aria-valuetext="1.0 kHz"><output id="pFO" for="pF">1.0 kHz</output></span>
       <button class="play" id="pPlay" type="button">⏸ pause</button>
     </div>
-    <div class="readout" id="pRead"></div>
-    <div class="tablewrap"><table aria-label="Impedance of each element and its phase behavior">
-      <tr><th></th><th>resistor R</th><th>inductor L</th><th>capacitor C</th></tr>
-      <tr><th>Z</th><td>R</td><td>jωL</td><td>1/jωC</td></tr>
-      <tr><th>vs frequency</th><td>flat</td><td>∝ f — passes lows, blocks highs</td><td>∝ 1/f — blocks lows, passes highs</td></tr>
-      <tr><th>current vs voltage</th><td>in phase</td><td>I lags 90°</td><td>I leads 90°</td></tr>
-    </table></div>
-    <p class="caption">Slide f across the log axis: R doesn't care, <b class="c-z">L</b> gets stiffer
-    (2πfL), <b class="c-z">C</b> gets easier (1/2πfC). Where the L and C lines <b>cross</b> is where
-    chapter 4's resonance will live. RMS footnote: "230 V" mains is the RMS value — the peaks are
-    ±325 V. RMS is the DC-equivalent for heating power.</p>
-  </div>
+    <div class="readout" id="pRead">at f = <b>1.00 kHz</b>: |Z_L| = 2πfL = <b>628 Ω</b> · |Z_C| = 1/2πfC = <b>159 Ω</b> · R stays <b>1000 Ω</b></div>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Impedance of each element and its phase behavior; scroll horizontally"><table aria-label="Impedance of each element and its phase behavior">
+      <tbody><tr><th scope="col">element</th><th scope="col">resistor R<svg class="mini" viewBox="0 0 240 100" role="img" aria-label="R · flat"><path class="wire" d="M20 10V80H225"></path><path class="voltage" d="M20 48H220"></path><text x="70" y="96">R · flat</text></svg></th><th scope="col">inductor L<svg class="mini" viewBox="0 0 240 100" role="img" aria-label="L · rises"><path class="wire" d="M20 10V80H225"></path><path class="current" d="M20 76L220 16"></path><text x="70" y="96">L · rises</text></svg></th><th scope="col">capacitor C<svg class="mini" viewBox="0 0 240 100" role="img" aria-label="C · falls"><path class="wire" d="M20 10V80H225"></path><path class="signal" d="M20 16L220 76"></path><text x="70" y="96">C · falls</text></svg></th></tr>
+      <tr><th scope="row">Z</th><td>R</td><td>jωL</td><td>1/jωC</td></tr>
+      <tr><th scope="row">vs frequency</th><td>flat</td><td>∝ f — passes lows, blocks highs</td><td>∝ 1/f — blocks lows, passes highs</td></tr>
+      <tr><th scope="row">current vs voltage</th><td>in phase</td><td>I lags 90°</td><td>I leads 90°</td></tr>
+    </tbody></table></div>
+    
+  <p class="try"><b>Try</b>Sweep f from 50 Hz to 10 kHz; compare R, L, C.</p><p class="caption">RMS = DC-equivalent heating power; “230 V” mains peaks at ±325 V.</p></div>
 </section>
 
 <section class="chapter" id="ch4">
   <div class="chapnum" aria-hidden="true">4</div>
   <div class="kicker"><span class="swatch" style="background:var(--imp)"></span>Chapter 4 · transients &amp; resonance</div>
   <h2>RC charges on a clock; RLC rings a bell</h2>
-  <p class="lead">Give a capacitor a resistor and it charges on a schedule set by <b>τ = RC</b> —
-  63% per time-constant. Add an inductor and the circuit gains a favorite frequency: resonance.</p>
+  <p class="lead">RC sets charging time; adding L introduces resonance.</p>
   <div class="figure">
     <div class="fighead"><h3>The RC clock and the RLC bell</h3><span class="credit">τ = RC · f₀ = 1/2π√(LC), computed live</span></div>
     <div class="duo">
-      <div><canvas id="rcCan" aria-label="Capacitor charging curve reaching 63 percent at one time constant" role="img"></canvas></div>
-      <div><canvas id="resCan" aria-label="Resonance curve of a series RLC circuit with adjustable damping" role="img"></canvas></div>
-    </div>
+      <div><canvas id="rcCan" aria-label="Capacitor charging curve reaching 63 percent at one time constant" role="img" aria-describedby="notes5"></canvas></div>
+      <div><canvas id="resCan" aria-label="Resonance curve of a series RLC circuit with adjustable damping" role="img" aria-describedby="notes5"></canvas></div>
+    </div><ol class="callouts" id="notes5"><li><b>RC clock:</b> 1τ → 63%; 3τ → 95%; 5τ → 99%.</li>
+<li><b>RLC bell:</b> L/C cancel exactly at f₀; current peaks.</li>
+<li><b>Q:</b> selectivity; lower damping R sharpens resonance.</li></ol>
     <div class="controls">
-      <span class="ctl">R (RC clock) <input type="range" class="t-z" id="rR" min="1" max="20" step="0.5" value="10"><output id="rRO">10 kΩ</output></span>
-      <span class="ctl">C <input type="range" class="t-z" id="rC" min="1" max="22" step="1" value="10"><output id="rCO">10 µF</output></span>
-      <span class="ctl">damping R (bell) <input type="range" class="t-s" id="rQ" min="30" max="1000" step="10" value="100"><output id="rQO">100 Ω</output></span>
+      <span class="ctl"><label for="rR">R (RC clock) </label><input type="range" class="t-z" id="rR" min="1" max="20" step="0.5" value="10"><output id="rRO" for="rR">10 kΩ</output></span>
+      <span class="ctl"><label for="rC">C </label><input type="range" class="t-z" id="rC" min="1" max="22" step="1" value="10"><output id="rCO" for="rC">10 µF</output></span>
+      <span class="ctl"><label for="rQ">damping R (bell) </label><input type="range" class="t-s" id="rQ" min="30" max="1000" step="10" value="100"><output id="rQO" for="rQ">100 Ω</output></span>
     </div>
-    <div class="readout" id="rRead"></div>
-    <div class="fnote"><span>1τ → 63% · 3τ → 95% · 5τ → 99% charged</span>
-      <span>every timer, debounce and camera flash runs on τ</span>
-      <span>lower damping R → taller, sharper bell (higher Q)</span></div>
-    <p class="caption">Left: the universal charging curve — same shape for microseconds or minutes,
-    only τ changes. Right: a series RLC driven across frequency — at f₀ the L and C impedances
-    <b>cancel exactly</b> and current peaks. Q = how picky the bell is. Your Laplace page's poles are
-    the professional language for both of these curves — this chapter is s = −1/τ and s = −α ± jω₀
-    wearing lab clothes.</p>
-  </div>
+    <div class="readout" id="rRead">RC clock: τ = <b>100 ms</b> · RLC bell (L = 100 mH, C = 1 µF): f₀ = 1/2π√(LC) = <b>503 Hz</b>, Q = <b>3.2</b></div>
+    
+    
+  <p class="try"><b>Try</b>Raise RC’s R 10→20 kΩ; lower bell damping 100→30 Ω.</p><p class="caption">Same RC shape, microseconds to minutes; only τ changes. Lower damping raises actual peak current; the plot normalizes its height.</p><div class="chips"><span class="chip">τ: timers, debounce, camera flash</span><span class="chip">Laplace poles: s = −1/τ; s = −α ± jω₀</span></div></div>
 
-  <div class="bridge">
-    <p class="big">Resistors obey the straight line, always. To go further, electronics needs a part
-    that <b>breaks the line on purpose</b> — a material that conducts only when asked.</p>
-    <p style="margin-top:14px"><a href="stage02-semiconductors.html" style="color:var(--pwr)">Stage 2: semiconductors →</a></p>
-  </div>
+  <div class="bridge"><h3>Next: a material that conducts when asked</h3><div class="bridge-pair"><div><b>Resistor</b><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Current versus voltage is a straight line through zero"><path class="wire" d="M15 50H225M120 8V90"></path><path class="current" d="M30 84L210 16"></path><text x="160" y="88">slope 1/R</text></svg><p>Always the straight line</p></div><span class="direction" aria-hidden="true">→</span><div><b>Semiconductor</b><p>Breaks that line on purpose</p></div></div><a href="stage02-semiconductors.html">Stage 2: semiconductors →</a><div class="stage-strip" aria-label="Your place in the circuits path"><a href="index.html">Circuits hub</a><span aria-hidden="true">→</span><strong aria-current="page">01 · Circuit theory</strong><span aria-hidden="true">→</span><a href="stage02-semiconductors.html">02 · Semiconductors</a></div></div>
 
   <div class="decoder">
     <h3>Jargon decoder — different costumes, one idea</h3>
-    <div class="grid">
-      <div class="row"><b>Ground</b> — the agreed 0 V reference. Not magic, just "measure from here". All node voltages are relative to it.</div>
-      <div class="row"><b>Conventional current vs electron flow</b> — current arrows point + → −; electrons actually drift the other way. Everyone uses the arrows; nobody is confused but beginners.</div>
-      <div class="row"><b>RMS vs peak</b> — V_rms = V_peak/√2 for sines. Mains "230 V" swings ±325 V. RMS = the DC value with equal heating power.</div>
-      <div class="row"><b>Impedance Z vs resistance R</b> — Z is R generalized to AC: magnitude + phase (a complex number). R is the f-independent special case.</div>
-      <div class="row"><b>j vs i</b> — engineers write j for √−1 because i was taken by current. Same imaginary unit as your Fourier/Laplace pages.</div>
-      <div class="row"><b>ω vs f</b> — ω = 2πf, radians per second vs cycles per second. Formulas prefer ω; instruments read f.</div>
-      <div class="row"><b>Thévenin vs Norton</b> — same box: V_th in series with R_th ⟷ I_n = V_th/R_th in parallel with R_th. Pick whichever makes the algebra shorter.</div>
-      <div class="row"><b>Superposition</b> — with several sources: solve one source at a time (others zeroed), add the results. Works because everything here is linear.</div>
-    </div>
+    <dl class="grid"><div class="definition"><dt><b>Ground</b></dt><dd>Agreed <b>0 V reference</b>; measure every node voltage relative to it.</dd></div>
+<div class="definition"><dt><b>Conventional current vs electron flow</b></dt><dd><span class="chip">Conventional arrows: + → −</span> <span class="chip">Electrons drift oppositely</span> Standard convention.</dd></div>
+<div class="definition"><dt><b>RMS vs peak</b></dt><dd>For sines: <b>V_rms = V_peak/√2</b>. 230 V ↔ ±325 V; equal DC heating power.</dd></div>
+<div class="definition"><dt><b>Impedance Z vs resistance R</b></dt><dd>Complex magnitude + phase. <b>R:</b> frequency-independent special case.</dd></div>
+<div class="definition"><dt><b>j vs i</b></dt><dd><b>j = √−1</b>; i already means current. Fourier/Laplace’s same imaginary unit.</dd></div>
+<div class="definition"><dt><b>ω vs f</b></dt><dd><b>ω = 2πf</b><br>ω: rad/s, formulas · f: cycles/s, instruments.</dd></div>
+<div class="definition"><dt><b>Thévenin vs Norton</b></dt><dd><span class="chip">V_th series R_th</span> ↔ <span class="chip">I_n = V_th/R_th parallel R_th</span> Same box; choose simpler algebra.<svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Equivalent source in series with resistance drives the load"><circle class="wire" cx="35" cy="40" r="18"></circle><path class="wire" d="M53 40H90V32H135V48H90V40M135 40H190V45H182V60H198V45H190M190 60V75H35V58"></path><text x="10" y="15">V_th</text><text x="88" y="22">R_th</text><text x="176" y="90">load</text></svg></dd></div>
+<div class="definition"><dt><b>Superposition</b></dt><dd>Linear network: solve one source; zero others; add results.</dd></div></dl>
   </div>
 </section>
 
 <section class="chapter" id="recap">
   <div class="kicker">Recap</div>
   <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>V = IR is a straight line</b> through the origin; slope 1/R is the resistor's whole personality. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
-    <li><b>Dividers split voltage by ratio</b> — V_out = V_in·R₂/(R₁+R₂); series current is one number. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
-    <li><b>KCL: nothing piles up. KVL: loops sum to zero.</b> Two rules, every circuit, audited live above. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Any linear box = V_th + R_th</b>; power peaks when R_L = R_th — matching is born here. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>AC = phasors; Z_L = jωL up, Z_C = 1/jωC down</b>; where they cross, resonance waits. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-    <li><b>τ = RC sets every timer; f₀ = 1/2π√(LC) rings every radio.</b> (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
-  </ul>
+  <div class="recall-grid"><a class="recall-tile" href="#warmup"><h3>1 · Ohm</h3><div class="equation">V = IR</div><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Current versus voltage is a straight line through zero"><path class="wire" d="M15 50H225M120 8V90"></path><path class="current" d="M30 84L210 16"></path><text x="160" y="88">slope 1/R</text></svg><p>Origin-crossing line; slope 1/R.</p></a>
+<a class="recall-tile" href="#top"><h3>2 · Divider</h3><div class="equation">V_out = V_in·R₂/(R₁+R₂)</div><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Series resistors divide the input voltage; output is across R2"><path class="wire" d="M20 20H80M80 12H130V28H80ZM130 20H160V45M152 45H168V70H152ZM160 70V88H20"></path><text x="90" y="48">R₁</text><text x="180" y="60">R₂</text><text x="174" y="38">V_out</text><text x="8" y="60">V_in</text></svg><p>Ratio sets voltage; series current is one number.</p></a>
+<a class="recall-tile" href="#ch1"><h3>3 · Kirchhoff</h3><div class="equation">I = I_a + I_b<br>ΣV_loop = 0</div><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Incoming current splits; voltage steps return to zero"><path class="current" d="M10 35H70L115 10M70 35L115 65"></path><text x="15" y="83">I = I_a + I_b</text><path class="voltage" d="M150 70V15H175V40H205V70H225"></path></svg><p>No charge pileup; no net loop climb.</p></a>
+<a class="recall-tile" href="#ch2"><h3>4 · Thévenin</h3><div class="equation">V_th + R_th<br>P_max: R_L = R_th</div><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Equivalent source in series with resistance drives the load"><circle class="wire" cx="35" cy="40" r="18"></circle><path class="wire" d="M53 40H90V32H135V48H90V40M135 40H190V45H182V60H198V45H190M190 60V75H35V58"></path><text x="10" y="15">V_th</text><text x="88" y="22">R_th</text><text x="176" y="90">load</text></svg><p>Any linear box; matching maximizes power.</p></a>
+<a class="recall-tile" href="#ch3"><h3>5 · Phasors</h3><div class="equation">Z_L = jωL<br>Z_C = 1/jωC</div><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Impedance versus frequency: resistor flat, inductor up, capacitor down"><path class="wire" d="M20 10V80H225"></path><path class="voltage" d="M20 45H220"></path><path class="current" d="M20 70L220 15"></path><path class="signal" d="M20 15L220 70"></path><text x="204" y="13">L</text><text x="204" y="42">R</text><text x="204" y="92">C</text></svg><p>L rises, C falls; crossing marks resonance.</p></a>
+<a class="recall-tile" href="#ch4"><h3>6 · Clock and bell</h3><div class="equation">τ = RC<br>f₀ = 1/2π√(LC)</div><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="RC rises toward a limit; RLC peaks at its resonance"><path class="voltage" d="M10 80Q35 18 105 18"></path><path class="signal" d="M125 80Q165 80 172 20Q179 80 230 80"></path><text x="15" y="95">τ</text><text x="165" y="95">f₀</text></svg><p>Every timer; every radio.</p></a></div>
   <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 1 topics)</span></h3>
-  <p class="caption">Covered: <b>Ohm</b> · <b>KVL/KCL</b> · <b>voltage &amp; current dividers</b> ·
-  <b>Thévenin</b> (+ Norton &amp; superposition in the decoder) · <b>maximum power transfer</b> ·
-  <b>sinusoids, phasors, complex impedance, RMS</b> · <b>RC/RL/RLC, resonance, transients, filters</b>
-  (crossover card + ch. 3–4). Left for the books: mesh/nodal analysis drills, power factor correction,
-  and three-phase — none block the road ahead.</p>
+  <div class="coverage"><h3>Covered</h3><div class="chips"><span class="chip">Ohm</span> <span class="chip">KVL/KCL</span> <span class="chip">voltage &amp; current dividers</span> <span class="chip">Thévenin (+ Norton &amp; superposition in decoder)</span> <span class="chip">maximum power transfer</span> <span class="chip">sinusoids, phasors, complex impedance, RMS</span> <span class="chip">RC/RL/RLC, resonance, transients, filters (crossover card + ch. 3–4)</span></div></div>
+<div class="coverage"><h3>Left for the books</h3><div class="chips"><span class="chip">mesh/nodal analysis drills</span> <span class="chip">power factor correction</span> <span class="chip">three-phase — none block the road ahead</span></div></div>
   <div class="footer">
     <span class="pill"><a href="index.html" style="color:var(--dim)">circuits hub</a></span>
     <span class="pill">next: <a href="stage02-semiconductors.html" style="color:var(--dim)">stage 2 · semiconductors</a></span>
@@ -362,14 +392,48 @@ const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
 const $ = id => document.getElementById(id);
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const figs = [];
+const markerPositions = new WeakMap();
+function markerSpot(ctx, x, y){
+  const w=ctx.canvas.clientWidth, h=parseFloat(ctx.canvas.style.height);
+  const used=markerPositions.get(ctx), clamp=(v,max)=>Math.max(13,Math.min(max-13,v));
+  const offsets=[[0,0]];
+  for(const r of [26,39,52]) offsets.push([0,-r],[-r,0],[r,0],[0,r],[-r,-r],[r,-r],[-r,r],[r,r]);
+  for(const [dx,dy] of offsets){
+    const p={x:clamp(x+dx,w),y:clamp(y+dy,h)};
+    if(used.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>=25)){ used.push(p); return p; }
+  }
+  const p={x:clamp(x,w),y:clamp(y,h)}; used.push(p); return p;
+}
+function marker(ctx, n, x, y, dx=0, dy=0){
+  const p=markerSpot(ctx,x+dx,y+dy);
+  if(Math.hypot(p.x-x,p.y-y)>2) lineAt(ctx,x,y,p.x,p.y,COL.dim,1);
+  dot(ctx,p.x,p.y,11,'#0c1322');
+  ctx.strokeStyle=COL.text;ctx.lineWidth=1;ctx.stroke();
+  text(ctx,String(n),p.x,p.y,COL.text,11,'center',true);
+}
+
+function figureMarkers(o){
+ const {ctx,w,h}=o, id=o.c.id;
+ if(id==='heroCan'){marker(ctx,1,w*.46,h*.16,0,-20);marker(ctx,2,w*.66,h*.33,-25,0);marker(ctx,3,w*.66,h*.5,-25,0);}
+ if(id==='wCir') marker(ctx,1,w*.7,h*.5,-24,0);
+ if(id==='wPlot') marker(ctx,2,44+(w-56)*.5,12+(h-40)*.5,-22,22);
+ if(id==='kclCan'){marker(ctx,1,w*.42,h*.5,0,-34);marker(ctx,2,w*.67,h*.32,-18,-14);}
+ if(id==='kvlCan') marker(ctx,3,46+2*(w-66)/3,h*.78,0,-24);
+ if(id==='thCan') marker(ctx,1,w*.28,h*.47,0,-22);
+ if(id==='thPlot'){const x=46+2.4/10*(w-60),y=14+(1-1/1.15)*(h-44);marker(ctx,2,x,y,0,26);}
+ if(id==='phCan') marker(ctx,1,w*.24,h*.5,0,-30);
+ if(id==='zCan'){marker(ctx,2,48+(3-1.7)/2.3*(w-62),14+(4-3)/4.7*(h-44),0,25);const lf=Math.log10(1/(TAU*Math.sqrt(.1e-6))),lz=Math.log10(Math.sqrt(.1/1e-6));marker(ctx,3,48+(lf-1.7)/2.3*(w-62),14+(4-lz)/4.7*(h-44),-24,12);}
+ if(id==='rcCan') marker(ctx,1,46+(w-58)/5,14+(1.08-.632)*(h-44)/1.16,-22,15);
+ if(id==='resCan'){const x=46+(Math.log10(1/(TAU*Math.sqrt(.1e-6)))-2)/1.4*(w-58);marker(ctx,2,x,14+.05*(h-44)/1.1,0,26);const lf=Math.log10(650),rd=+$('rQ').value,g=rd/Math.hypot(rd,TAU*650*.1-1/(TAU*650*1e-6));marker(ctx,3,46+(lf-2)/1.4*(w-58),14+(1.05-g)*(h-44)/1.1,24,0);}
+}
 function fig(id, aspect, drawFn){
   const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
-  o.draw = () => drawFn(o); figs.push(o); return o;
+  o.draw = () => { markerPositions.set(o.ctx, []); drawFn(o); figureMarkers(o); }; figs.push(o); return o;
 }
 function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
-    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    const w = o.c.clientWidth || 300, h = Math.max(230, Math.round(w * o.aspect));
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
     o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
@@ -379,7 +443,11 @@ let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setT
 function text(ctx, s, x, y, color, size, align, bold){
   ctx.fillStyle = color || COL.dim;
   ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
-  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
+  const width=ctx.measureText(String(s)).width, w=ctx.canvas.clientWidth;
+  const offset=ctx.textAlign==='center'?width/2:ctx.textAlign==='right'?width:0;
+  x=Math.max(4+offset,Math.min(w-4-width+offset,x));
+  ctx.fillText(s, x, y);
 }
 function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
   ctx.strokeStyle = color; ctx.lineWidth = width || 1; ctx.setLineDash(dash || []);
@@ -431,7 +499,7 @@ requestAnimationFrame(loop);
 function mkAnim(o, btnId){
   const a = {o, playing: !reduced, t: 0};
   const b = $(btnId);
-  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  const upd = () => { b.textContent = a.playing ? '⏸ pause' : '▶ play'; b.setAttribute('aria-pressed', String(a.playing)); b.setAttribute('aria-label', (a.playing ? 'Pause ' : 'Play ') + o.c.getAttribute('aria-label')); };
   b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
   upd(); anims.push(a); return a;
 }
@@ -468,12 +536,12 @@ const heroFig = fig('heroCan', 0.5, function(o){
   resistor(ctx, Rx, Ty, Rx, My, COL.z);
   resistor(ctx, Rx, My, Rx, By, COL.z);
   lineAt(ctx, Rx, By, Lx, By, COL.text, 2);
-  text(ctx, 'R₁ = ' + fmt(R1, 1) + ' kΩ', Rx + 14, (Ty + My) / 2, COL.z, 12, 'left');
-  text(ctx, 'R₂ = ' + fmt(R2, 1) + ' kΩ', Rx + 14, (My + By) / 2, COL.z, 12, 'left');
-  text(ctx, 'V_in = ' + fmt(V, 1) + ' V', Lx - 22, (Ty + By) / 2 + 28, COL.v, 12, 'right');
+  text(ctx, 'R₁ = ' + fmt(R1, 1) + ' kΩ', o.w-10, (Ty + My) / 2, COL.z, 12, 'right');
+  text(ctx, 'R₂ = ' + fmt(R2, 1) + ' kΩ', o.w-10, (My + By) / 2, COL.z, 12, 'right');
+  text(ctx, 'V_in = ' + fmt(V, 1) + ' V', 10, (Ty + By) / 2 + 28, COL.v, 12, 'left');
   // voltmeter arcs
-  text(ctx, fmt(V1, 2) + ' V', Rx + 96, (Ty + My) / 2, COL.v, 13, 'left', true);
-  text(ctx, fmt(V2, 2) + ' V  ← V_out', Rx + 96, (My + By) / 2, COL.v, 13, 'left', true);
+  text(ctx, fmt(V1, 2) + ' V', o.w-10, (Ty + My) / 2+20, COL.v, 12, 'right', true);
+  text(ctx, fmt(V2, 2) + ' V ← V_out', o.w-10, (My + By) / 2+20, COL.v, 12, 'right', true);
   dot(ctx, Rx, My, 4, COL.text);
   text(ctx, 'tap', Rx - 12, My, COL.dim, 11, 'right');
   // current dots
@@ -509,7 +577,8 @@ const wPlotFig = fig('wPlot', 0.62, function(o){
   const V = +$('wV').value, R = +$('wR').value;
   const pl = 44, pr = 12, pt = 12, pb = 28;
   const X = v => pl + (v + 10) / 20 * (o.w - pl - pr);
-  const Y = i => pt + (10 - i) / 20 * (o.h - pt - pb);
+  const imax=Math.max(10,10/R);
+  const Y = i => pt + (imax - i) / (2*imax) * (o.h - pt - pb);
   lineAt(ctx, X(-10), Y(0), X(10), Y(0), COL.axis, 1);
   lineAt(ctx, X(0), pt, X(0), o.h - pb, COL.axis, 1);
   text(ctx, 'V →', o.w - pr, Y(0) + 14, COL.dim, 11, 'right');
@@ -543,8 +612,8 @@ const kclFig = fig('kclCan', 0.62, function(o){
   // branches
   arrow(ctx, nx, ny, o.w * 0.78, ny - o.h * 0.26, COL.i, 2);
   arrow(ctx, nx, ny, o.w * 0.78, ny + o.h * 0.26, COL.i, 2);
-  text(ctx, 'I_a = ' + fmt(Ia, 2) + ' mA  (R_a)', o.w * 0.8, ny - o.h * 0.26, COL.i, 12, 'left');
-  text(ctx, 'I_b = ' + fmt(Ib, 2) + ' mA  (R_b)', o.w * 0.8, ny + o.h * 0.26, COL.i, 12, 'left');
+  text(ctx, 'I_a = ' + fmt(Ia, 2) + ' mA  (R_a)', o.w-10, ny-o.h*.26-20, COL.i, 11, 'right');
+  text(ctx, 'I_b = ' + fmt(Ib, 2) + ' mA  (R_b)', o.w-10, ny+o.h*.26+20, COL.i, 11, 'right');
   text(ctx, 'in = out: ' + fmt(Ia, 2) + ' + ' + fmt(Ib, 2) + ' = ' + fmt(Ia + Ib, 2) + ' ✓', o.w / 2, o.h - 16, COL.w, 12, 'center', true);
   $('kRead').innerHTML = '6 V across both branches · I_a = 6/' + fmt(Ra, 1) + ' = <b>' + fmt(Ia, 2) +
     ' mA</b>, I_b = 6/' + fmt(Rb, 1) + ' = <b>' + fmt(Ib, 2) + ' mA</b> · smaller R hogs the current';
@@ -564,14 +633,14 @@ const kvlFig = fig('kvlCan', 0.62, function(o){
   lineAt(ctx, pl, base - V_K * scale, pl + w3, base - V_K * scale, COL.ghost, 1, [3, 3]);
   // down Va
   arrow(ctx, pl + w3, base - V_K * scale, pl + w3, base - Vb * scale, COL.z, 2.6);
-  text(ctx, '−' + fmt(Va, 2) + ' V (R_a… in series version)', pl + w3 + 6, base - (Vb + Va / 2) * scale, COL.z, 11);
+  text(ctx, 'R_a: −' + fmt(Va, 2) + ' V', pl + w3 + 6, base - (Vb + Va / 2) * scale, COL.z, 11);
   lineAt(ctx, pl + w3, base - Vb * scale, pl + 2 * w3, base - Vb * scale, COL.ghost, 1, [3, 3]);
   // down Vb
   arrow(ctx, pl + 2 * w3, base - Vb * scale, pl + 2 * w3, base, COL.z, 2.6);
   text(ctx, '−' + fmt(Vb, 2) + ' V', pl + 2 * w3 + 6, base - Vb * scale / 2, COL.z, 11);
   dot(ctx, pl + 2 * w3, base, 4, COL.w);
   text(ctx, 'back to 0 — KVL ✓', pl + 2 * w3, base + 16, COL.w, 12, 'center', true);
-  text(ctx, 'walk the loop like stairs (series R_a + R_b here)', o.w / 2, 16, COL.dim, 11.5, 'center');
+  text(ctx, 'series R_a + R_b · loop stairs', o.w / 2, 16, COL.dim, 11.5, 'center');
 });
 for(const id of ['kRa', 'kRb']) $(id).addEventListener('input', () => {
   $('kRaO').value = fmt(+$('kRa').value, 1) + ' kΩ'; $('kRbO').value = fmt(+$('kRb').value, 1) + ' kΩ';
@@ -610,8 +679,8 @@ const thFig = fig('thCan', 0.62, function(o){
   lineAt(ctx, tx, ty1, lx, ty1, COL.text, 2);
   resistor(ctx, lx, ty1, lx, ty2, COL.w);
   lineAt(ctx, lx, ty2, tx, ty2, COL.text, 2);
-  text(ctx, 'R_L = ' + fmt(RL, 1) + ' kΩ', lx + 14, (ty1 + ty2) / 2, COL.w, 12, 'left');
-  text(ctx, 'V_L = ' + fmt(VL, 2) + ' V', lx + 14, (ty1 + ty2) / 2 + 20, COL.v, 12, 'left');
+  text(ctx, 'R_L = ' + fmt(RL, 1) + ' kΩ', o.w-8, (ty1 + ty2) / 2+38, COL.w, 11, 'right');
+  text(ctx, 'V_L = ' + fmt(VL, 2) + ' V', o.w-8, (ty1 + ty2) / 2+56, COL.v, 11, 'right');
   text(ctx, 'I = ' + fmt(I, 2) + ' mA', (tx + lx) / 2, ty1 - 12, COL.i, 12, 'center');
   $('tRead').innerHTML = 'from outside, the box ≡ V_th = <b>' + fmt(TH_VTH, 1) + ' V</b> + R_th = <b>' +
     fmt(TH_RTH, 1) + ' kΩ</b> · load power P = <b>' + fmt(I * I * RL, 2) + ' mW</b>' +
@@ -639,10 +708,10 @@ const thPlotFig = fig('thPlot', 0.62, function(o){
   text(ctx, 'R_L = R_th = 2.4 kΩ', X(TH_RTH) + 6, Y(Pmax) - 10, COL.ghost, 11);
   const i0 = TH_VTH / (TH_RTH + RL);
   dot(ctx, X(RL), Y(i0 * i0 * RL), 6, COL.v);
-  text(ctx, 'power into the load', pl + 8, pt + 8, COL.w, 11.5, 'left', true);
+  text(ctx, 'power into the load', pl + 8, o.h-12, COL.w, 11.5, 'left', true);
 });
 $('tRL').addEventListener('input', () => { $('tRLO').value = fmt(+$('tRL').value, 1) + ' kΩ'; thFig.draw(); thPlotFig.draw(); });
-$('tReveal').addEventListener('click', () => { thRevealed = !thRevealed; $('tReveal').textContent = thRevealed ? '🙈 hide the box' : '👁 reveal the box'; thFig.draw(); });
+$('tReveal').addEventListener('click', () => { thRevealed = !thRevealed; $('tReveal').setAttribute('aria-pressed',String(thRevealed)); $('tReveal').textContent = thRevealed ? '🙈 hide the box' : '👁 reveal the box'; thFig.draw(); });
 
 /* ================= CH3 — phasors & impedance ================= */
 const phFig = fig('phCan', 0.62, function(o){
@@ -663,8 +732,8 @@ const phFig = fig('phCan', 0.62, function(o){
   }
   ctx.stroke();
   lineAt(ctx, px, py, x0, cy - R * Math.sin(th), 'rgba(255,127,178,.3)', 1, [3, 3]);
-  text(ctx, 'the phasor (spinning arrow)', cx, cy + R + 14, COL.s, 11, 'center');
-  text(ctx, 'the sine it traces — your Fourier page!', (x0 + o.w) / 2, 16, COL.dim, 11, 'center');
+  text(ctx, 'phasor', cx, cy + R + 14, COL.s, 11, 'center');
+  text(ctx, 'sine trace', (x0 + o.w) / 2, 16, COL.dim, 11, 'center');
 });
 const phAnim = mkAnim(phFig, 'pPlay');
 const zFig = fig('zCan', 0.62, function(o){
@@ -697,6 +766,7 @@ const zFig = fig('zCan', 0.62, function(o){
     '</b>: |Z_L| = 2πfL = <b>' + fmt(zl, 0) + ' Ω</b> · |Z_C| = 1/2πfC = <b>' + fmt(zc, 0) +
     ' Ω</b> · R stays <b>1000 Ω</b>';
   $('pFO').value = f >= 1000 ? fmt(f / 1000, 1) + ' kHz' : fmt(f, 0) + ' Hz';
+  $('pF').setAttribute('aria-valuetext',$('pFO').value);
 });
 $('pF').addEventListener('input', () => zFig.draw());
 
@@ -722,7 +792,7 @@ const rcFig = fig('rcCan', 0.62, function(o){
   lineAt(ctx, X(tau), Y(0), X(tau), Y(0.632), COL.ghost, 1.2, [4, 4]);
   dot(ctx, X(tau), Y(0.632), 5, COL.w);
   text(ctx, '63% at 1τ', X(tau) + 8, Y(0.632) - 10, COL.w, 11.5, 'left', true);
-  text(ctx, 'capacitor voltage while charging', pl + 8, pt + 8, COL.v, 11.5, 'left', true);
+  text(ctx, 'charging V_C', pl + 8, pt + 8, COL.v, 11.5, 'left', true);
   text(ctx, 'τ = RC = ' + fmt(tau, 0) + ' ms', o.w - pr - 4, Y(0.2), COL.text, 12, 'right', true);
 });
 const resFig = fig('resCan', 0.62, function(o){
@@ -746,7 +816,7 @@ const resFig = fig('resCan', 0.62, function(o){
   ctx.stroke();
   lineAt(ctx, X(Math.log10(f0)), pt, X(Math.log10(f0)), Y(0), COL.ghost, 1.2, [4, 4]);
   text(ctx, 'f₀ = ' + fmt(f0, 0) + ' Hz', X(Math.log10(f0)), pt + 8, COL.text, 11.5, 'center', true);
-  text(ctx, 'current through series RLC', pl + 8, pt + 8, COL.s, 11.5, 'left', true);
+  text(ctx, 'normalized RLC current', pl + 8, o.h-12, COL.s, 11.5, 'left', true);
   text(ctx, 'Q = ' + fmt(Q, 1), o.w - pr - 4, Y(0.8), COL.z, 12, 'right', true);
   for(const l of [2, 2.7, 3.4]) text(ctx, Math.round(Math.pow(10, l)) + ' Hz', X(l), o.h - pb + 12, COL.dim, 10.5, 'center');
   $('rRead').innerHTML = 'RC clock: τ = <b>' + fmt(+$('rR').value * +$('rC').value, 0) +
@@ -762,5 +832,6 @@ for(const id of ['rR', 'rC', 'rQ']) $(id).addEventListener('input', () => {
 sizeAll();
 })();
 </script>
-</body>
-</html>
+
+
+</body></html>

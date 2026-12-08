@@ -103,6 +103,67 @@
   .legend span::before{content:"●"; margin-right:6px}
   .lg-v::before{color:var(--volt)} .lg-i::before{color:var(--curr)} .lg-s::before{color:var(--sig)}
   .lg-w::before{color:var(--pwr)} .lg-z::before{color:var(--imp)}
+
+  /* Pilot pattern: figure + numbered key, Try row, recall board. */
+  :focus-visible{outline:3px solid var(--volt);outline-offset:4px}
+  [id]{scroll-margin-top:82px}
+  nav a{min-height:44px;display:inline-flex;align-items:center}
+  .figure-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(240px,1fr);gap:20px;align-items:start}
+  .figure-grid>*{min-width:0}
+  .callouts{counter-reset:note;list-style:none;padding:0;display:grid;gap:12px}
+  .callouts li{counter-increment:note;position:relative;padding-left:34px;color:var(--dim);font-size:14px}
+  .callouts li::before{content:counter(note);position:absolute;left:0;top:0;width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--dim);border-radius:50%;color:var(--text);font:600 12px var(--sans)}
+  .callouts b{color:var(--text)}
+  .try{border-left:3px solid var(--sig);padding:10px 12px;margin-top:14px;font-size:14px;color:var(--dim)}
+  .try b{color:var(--sig);margin-right:8px}
+  .settings{font-size:12px;color:var(--dim);margin:8px 0}
+  .ctl{flex-wrap:wrap;min-width:0;max-width:100%;gap:4px 9px}
+  .ctl label{color:var(--text)}
+  input[type=range]{min-height:44px;max-width:100%;margin:0}
+  button.play{min-height:44px;min-width:74px}
+  .formula{overflow-wrap:anywhere;padding-bottom:14px}
+  .tablewrap{max-width:100%;border-radius:9px}
+  .tablewrap table{min-width:620px}
+  th[scope=row]{text-align:left}
+  .mini{display:block;width:100%;max-width:240px;height:auto;margin:8px auto;color:var(--text)}
+  .mini text{font-family:var(--sans);fill:var(--text);font-size:12px}
+  .mini .wire{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .mini .signal{fill:none;stroke:var(--sig);stroke-width:2}
+  .mini .current{fill:none;stroke:var(--curr);stroke-width:2}
+  .mini .voltage{fill:none;stroke:var(--volt);stroke-width:2}
+  .region-sketch{width:118px;height:48px;margin:5px 0}
+  .badge,.chip{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px;color:var(--dim)}
+  .chain{display:grid;gap:5px;margin-top:10px;font-size:14px;color:var(--dim)}
+  .chain .step{border-top:1px solid var(--line);padding-top:7px}
+  .card{display:block;color:var(--text);text-decoration:none}
+  .card:hover,.recall-tile:hover{border-color:var(--dim)}
+  .card .badge{margin-bottom:10px;color:var(--volt)}
+  .filmstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+  .frame,.definition{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
+  .frame strong{display:block;font-size:13px;color:var(--dim)}
+  .frame p{font-size:13px;color:var(--dim)}
+  .definition dt{font-weight:600;color:var(--text);margin-bottom:6px}
+  .definition dd{color:var(--dim)}
+  .warning{border:1px solid var(--ptype);border-left:4px solid var(--ptype);border-radius:10px;padding:14px;margin-top:14px;font-size:14px}
+  .warning strong{color:var(--ptype)}
+  .recall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+  .recall-tile{display:block;min-width:0;padding:16px;border:1px solid var(--line);background:var(--panel);border-radius:12px;color:var(--text);text-decoration:none}
+  .recall-tile h3{font-size:14px;color:var(--dim)}
+  .recall-tile .equation{font-family:var(--serif);font-size:19px;overflow-wrap:anywhere}
+  .recall-tile p{font-size:13px;color:var(--dim)}
+  .coverage{margin-top:18px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .bridge-pair{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:14px 0}
+  .bridge-pair p{font-size:14px;color:var(--dim)}
+  .stage-strip{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:18px;flex-wrap:wrap}
+  .stage-strip a,.bridge>a,.footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--pwr)}
+  .stage-strip strong{border:1px solid var(--curr);padding:8px 12px;border-radius:9px}
+  .noscript{padding:12px;border:1px solid var(--line);color:var(--dim);font-size:14px}
+  .legend{color:var(--dim)}
+  .credit,.footer{color:var(--dim)}
+  .tablewrap th .mini{min-width:170px}
+  #warmup .mini{width:118px;min-width:118px}
+  @media(max-width:760px){.figure-grid{grid-template-columns:1fr}.recall-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:480px){main{padding-inline:14px}.figure{padding:12px}.filmstrip,.recall-grid{grid-template-columns:1fr}.bridge{padding:18px 12px}.bridge-pair{grid-template-columns:1fr}.bridge-pair>.direction{transform:rotate(90deg)}.credit{border-radius:8px;overflow-wrap:anywhere}.controls{padding:8px;gap:8px}.ctl{width:100%}.ctl label{flex-basis:100%}.ctl input{flex:1;min-width:0}.chapnum{font-size:64px}.footer .pill{border-radius:9px}}
 </style>
 </head>
 <body>
@@ -125,220 +186,186 @@
 <header class="hero-head" id="top">
   <div class="kicker">Electronic circuits path · stage 4 of 15 · 📚 in your course syllabus</div>
   <h1>The BJT:<br>a current-operated tap</h1>
-  <p class="sub">Two of stage 3's junctions back-to-back, with a trick: a whisper of current into the
-  thin middle layer opens a flood between the outer two — <b>×100 or more</b>. Amplification. This one
-  device turned electronics from valves-in-cabinets into everything since 1947.</p>
-  <div class="legend" aria-hidden="true">
-    <span class="lg-i">collector current I_C</span><span class="lg-p" style="color:var(--dim)"><span style="color:var(--ptype)">●</span> base current I_B (the whisper)</span>
-    <span class="lg-v">voltages</span><span class="lg-s">small signal</span><span class="lg-w">output</span>
-  </div>
+  <p class="sub">Two back-to-back stage-3 junctions + thin base → <b>×100 or more</b> amplification.</p>
+  <p class="settings"><span class="badge">1947</span> Valves-in-cabinets → modern electronics.</p>
+  <div class="legend"><span class="lg-i">collector current I_C</span><span style="color:var(--ptype)">● base current I_B</span><span class="lg-v">voltages</span><span class="lg-s">small signal</span><span class="lg-w">output</span></div>
 </header>
-
+<noscript><style>canvas{display:none}</style><p class="noscript">Live figures need JavaScript. Sketches, equations, tables and defaults work without it.</p></noscript>
 <div class="figure">
-  <div class="fighead"><h3>Play: the whisper and the flood</h3>
-    <span class="credit">NPN · I_C = β·I_B, live</span></div>
-  <canvas id="heroCan" aria-label="An NPN transistor drawn as three layers: a small base current opens a large collector-to-emitter current, amplified beta times" role="img"></canvas>
+  <div class="fighead"><h3>Play: the whisper and the flood</h3><span class="credit">NPN · current controls current</span></div>
+  <div class="formula">I<sub>C</sub> = β·I<sub>B</sub> &nbsp;·&nbsp; I<sub>E</sub> = I<sub>C</sub> + I<sub>B</sub></div>
+  <div class="figure-grid">
+    <div><canvas id="heroCan" role="img" aria-label="NPN layers: a small base current controls a large collector-to-emitter current; electron motion is emitter to collector" aria-describedby="heroNotes"></canvas>
+    <noscript><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="NPN: electrons travel from emitter through the thin base into collector"><path class="current" d="M30 95V15M24 22L30 15L36 22"/><text x="45" y="24">N · collector</text><text x="45" y="57">P · thin base ← I_B</text><text x="45" y="90">N · emitter</text></svg></noscript></div>
+    <ol class="callouts" id="heroNotes">
+      <li><b>Base · P:</b> thin gate-keeper; I_B trickle controls the outer-terminal flood.</li>
+      <li><b>Emitter · N:</b> emits electrons through forward B–E (~0.7 V).</li>
+      <li><b>Collector · N:</b> collects β/(β+1) of carriers; the thin base catches few. Electrons overshoot E → C.</li>
+    </ol>
+  </div>
+  <p class="caption"><b>PNP:</b> same mechanism, everything flipped.</p>
   <div class="controls">
-    <span class="ctl">base current I_B <input type="range" class="t-p" id="hIB" min="0" max="30" step="1" value="10"><output id="hIBO">10 µA</output></span>
-    <span class="ctl">β <input type="range" class="t-i" id="hB" min="50" max="300" step="10" value="100"><output id="hBO">100</output></span>
+    <span class="ctl"><label for="hIB">base current I_B</label><input type="range" class="t-p" id="hIB" min="0" max="30" step="1" value="10"><output id="hIBO" for="hIB">10 µA</output></span>
+    <span class="ctl"><label for="hB">β</label><input type="range" class="t-i" id="hB" min="50" max="300" step="10" value="100"><output id="hBO" for="hB">100</output></span>
     <button class="play" id="hPlay" type="button">⏸ pause</button>
   </div>
-  <div class="readout" id="hRead"></div>
-  <div class="formula">I<sub>C</sub> = β·I<sub>B</sub> &nbsp;·&nbsp; I<sub>E</sub> = I<sub>C</sub> + I<sub>B</sub></div>
-  <div class="fnote"><span>base-emitter = a forward diode: costs the usual ~0.7 V</span>
-    <span>the base layer is so thin that carriers rushing in mostly <b>overshoot</b> into the collector</span></div>
-  <p class="caption">Watch the dot streams: a trickle into the <b class="c-p">base</b> (P layer, middle),
-  a torrent through the <b class="c-i">collector</b>. Why: the emitter floods electrons at the ~0.7 V
-  open junction; the base is too thin to catch them, so β-out-of-β+1 sail through to the collector.
-  <b>Current controls current</b> — that's the whole device. (PNP: same story, everything flipped.)</p>
+  <div class="readout" id="hRead">I_C: <b>1.00 mA</b> · <b>100×</b> current gain · I_E: <b>1.01 mA</b></div>
+  <p class="settings">Default: I_B=10 µA, β=100.</p>
+  <p class="try"><b>Try</b> β=100: sweep I_B 0→30 µA; collector flow grows.</p>
 </div>
-
 <section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Four things that are secretly this page</h2>
+  <div class="kicker">Why this is everywhere</div><h2>Four applications</h2>
   <div class="cards">
-    <div class="card"><div class="big">🦻</div><h3>Hearing aids, 1953</h3>
-      <p>The first consumer transistor product: this page's CE amplifier making whispers louder, on a battery, in an ear.</p></div>
-    <div class="card"><div class="big">🎸</div><h3>Guitar pedals &amp; hi-fi</h3>
-      <p>Classic fuzz and preamps are one or two CE stages; their "warmth" is this page's curves bending at the edges.</p></div>
-    <div class="card"><div class="big">📶</div><h3>RF front ends</h3>
-      <p>BJTs still rule fast analog: the common-base stage (ch. 4) receives GHz signals in your phone's radio.</p></div>
-    <div class="card"><div class="big">⚡</div><h3>Power switching</h3>
-      <p>Motor drivers and ignition coils use big BJTs slammed between cutoff and saturation — the load line's two ends used as a switch (stage 6 does this with MOSFETs).</p></div>
+    <a class="card" href="#ch3"><span class="badge">1953 · first consumer transistor product</span><h3>Hearing aids</h3><div class="chain"><span>Battery-powered, in-ear device</span><span class="step">↓ CE amplifier</span><span class="step">↓ whispers made louder</span></div></a>
+    <a class="card" href="#ch3"><span class="badge">1–2 CE stages</span><h3>Guitar pedals &amp; hi-fi</h3><div class="chain"><span>Classic fuzz / preamps</span><span class="step">↓ curves bend at their edges</span><span class="step">↓ “warmth”</span></div></a>
+    <a class="card" href="#ch4"><span class="badge">GHz · fast analog</span><h3>RF front ends</h3><div class="chain"><span>Phone radio</span><span class="step">↓ common-base stage</span><span class="step">↓ receives high-frequency signals</span></div></a>
+    <a class="card" href="#ch1"><span class="badge">Power switching</span><h3>Motor drivers &amp; ignition coils</h3><div class="chain"><span>Big BJTs</span><span class="step">↓ cutoff ↔ saturation</span><span class="step">↓ load-line ends as switch</span></div><p>Stage 6: same job, MOSFETs.</p></a>
   </div>
 </section>
-
 <section id="warmup">
-  <div class="kicker"><span class="swatch" style="background:var(--curr)"></span>Warm-up · the one thing to know first</div>
+  <div class="kicker"><span class="swatch" style="background:var(--curr)"></span>Warm-up</div>
   <h2>Three terminals, three regions</h2>
-  <p class="lead">Emitter (emits carriers), Base (the gate-keeper), Collector (collects). Depending on
-  the two junction states, the transistor is a <b>wall</b> (cutoff), a <b>tap</b> (active), or a
-  <b>closed switch</b> (saturation).</p>
-  <div class="tablewrap"><table aria-label="The three regions of BJT operation">
-    <tr><th>region</th><th>B–E junction</th><th>B–C junction</th><th>behaves like</th><th>used for</th></tr>
-    <tr><th>cutoff</th><td>off (&lt;0.6 V)</td><td>off</td><td>open switch — no current</td><td>logic "0", idle</td></tr>
-    <tr><th style="color:var(--pwr)">active</th><td>on (~0.7 V)</td><td>reverse</td><td><b>tap: I_C = βI_B</b></td><td><b>amplifiers — this page</b></td></tr>
-    <tr><th>saturation</th><td>on</td><td>forward too</td><td>closed switch (~0.2 V across)</td><td>logic "1", drivers</td></tr>
+  <p class="lead">Junction states select <b>wall → tap → closed switch</b>.</p>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="The three regions of BJT operation; scroll horizontally"><table aria-label="The three regions of BJT operation">
+    <tr><th scope="col">region</th><th scope="col">B–E junction</th><th scope="col">B–C junction</th><th scope="col">behaves like</th><th scope="col">used for</th></tr>
+    <tr><th scope="row">cutoff <svg class="mini" viewBox="0 0 120 50" role="img" aria-label="Cutoff: open switch, no collector current"><path class="wire" d="M8 28H35M35 28L65 10M70 28H110"/><circle cx="35" cy="28" r="3" fill="currentColor"/><circle cx="70" cy="28" r="3" fill="currentColor"/><text x="12" y="46">I_C = 0</text></svg></th><td>off (&lt;0.6 V)</td><td>off</td><td>open switch — no current</td><td>logic “0”, idle</td></tr>
+    <tr><th scope="row" class="c-w">active <svg class="mini" viewBox="0 0 120 50" role="img" aria-label="Active: base current controls collector current"><path class="current" d="M8 18H100M94 12L100 18L94 24"/><path class="signal" d="M45 43V22"/><text x="8" y="12">I_C</text><text x="50" y="43">I_B</text></svg></th><td>on (~0.7 V)</td><td>reverse</td><td><b>tap: I_C = βI_B</b></td><td><b>amplifiers — this page</b></td></tr>
+    <tr><th scope="row">saturation <svg class="mini" viewBox="0 0 120 50" role="img" aria-label="Saturation: closed switch with about 0.2 volts across it"><path class="wire" d="M8 20H110"/><circle cx="35" cy="20" r="3" fill="currentColor"/><circle cx="70" cy="20" r="3" fill="currentColor"/><text x="12" y="43">V_CE ≈ 0.2 V</text></svg></th><td>on</td><td>forward too</td><td>closed switch (~0.2 V across)</td><td>logic “1”, drivers</td></tr>
   </table></div>
-  <p class="caption">Keep the middle row highlighted in your head: amplification lives <b>only</b> in the
-  active region — the whole art of "biasing" (ch. 2) is parking the transistor there and keeping it there.</p>
+  <p class="caption"><b>Amplify only in active.</b> Biasing keeps Q there (ch. 2).</p>
 </section>
-
 <section class="chapter" id="ch1">
   <div class="chapnum" aria-hidden="true">1</div>
   <div class="kicker"><span class="swatch" style="background:var(--volt)"></span>Chapter 1 · characteristics &amp; the load line</div>
   <h2>The map and the leash</h2>
-  <p class="lead">The transistor offers a <b>family of curves</b> (one per I_B). The resistor and supply
-  add a <b>leash</b>: V_CE = V_CC − I_C·R_C, a straight line. The circuit must live where curve meets
-  leash: the <b>operating point Q</b>.</p>
+  <p class="lead"><b>Q: transistor curve ∩ resistor load line.</b></p>
+  <div class="formula">V<sub>CE</sub> = V<sub>CC</sub> − I<sub>C</sub>·R<sub>C</sub></div>
   <div class="figure">
-    <div class="fighead"><h3>Output curves + load line, live</h3><span class="credit">V_CC = 10 V · Q = curve ∩ line</span></div>
-    <canvas id="llCan" aria-label="The transistor's collector current versus collector voltage curve family, crossed by the resistor load line, with the operating point at their intersection" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">I_B <input type="range" class="t-p" id="lIB" min="2" max="20" step="1" value="10"><output id="lIBO">10 µA</output></span>
-      <span class="ctl">R_C <input type="range" class="t-z" id="lRC" min="2" max="10" step="0.5" value="4.7"><output id="lRCO">4.7 kΩ</output></span>
+    <div class="fighead"><h3>Output curves + load line, live</h3><span class="credit">V_CC = 10 V · β = 100 · V_A = 80 V</span></div>
+    <div class="figure-grid">
+      <div><canvas id="llCan" aria-label="Collector current versus collector voltage: numbered curve family, load line, Q intersection, cutoff, saturation and Early tilt" aria-describedby="llNotes" role="img"></canvas>
+      <noscript><svg class="mini" viewBox="0 0 240 150" role="img" aria-label="A rising transistor curve crosses a falling load line at Q; saturation is left, cutoff at bottom right"><path class="wire" d="M25 10V125H225"/><path class="current" d="M25 125L35 73L222 65"/><path class="voltage" d="M30 20L220 125"/><circle cx="115" cy="70" r="5" fill="var(--pwr)"/><text x="125" y="62">Q</text><text x="28" y="145">saturation</text><text x="169" y="145">cutoff</text><text x="40" y="20">I_C ↑</text><text x="165" y="112">V_CE →</text></svg></noscript></div>
+      <ol class="callouts" id="llNotes">
+        <li><b>Curves:</b> one per I_B; more I_B climbs the family.</li>
+        <li><b>Load line:</b> supply + resistor; slope −1/R_C.</li>
+        <li><b>Q:</b> mid-line leaves amplifier swing both ways.</li>
+        <li><b>Cutoff:</b> I_B=0; no current; bottom right.</li>
+        <li><b>Saturation:</b> fully open tap, V_CE≈0.2 V; left wall. Switches use both ends.</li>
+        <li><b>Early effect:</b> upward tilt; imperfectly constant current.</li>
+      </ol>
     </div>
-    <div class="readout" id="lRead"></div>
-    <p class="caption">Slide I_B: the Q point <b>climbs the ladder</b> of curves along the fixed leash.
-    Push far enough and it slams into the left wall — <b>saturation</b>, the tap fully open, V_CE ≈ 0.2 V.
-    Drop I_B to zero — <b>cutoff</b>, bottom right. Amplifiers park Q mid-line so wiggles have room both
-    ways; switches sprint between the two ends. (The slight upward tilt of each curve is the
-    <b>Early effect</b> — the tap isn't perfectly stiff.)</p>
+    <div class="controls">
+      <span class="ctl"><label for="lIB">I_B</label><input type="range" class="t-p" id="lIB" min="0" max="20" step="1" value="10"><output id="lIBO" for="lIB">10 µA</output></span>
+      <span class="ctl"><label for="lRC">R_C</label><input type="range" class="t-z" id="lRC" min="2" max="10" step="0.1" value="4.7"><output id="lRCO" for="lRC">4.7 kΩ</output></span>
+    </div>
+    <div class="readout" id="lRead">Q: I_C = <b>1.06 mA</b>, V_CE = <b>5.01 V</b> · state: <b>active — amplifying</b> · headroom to swing: ±4.7 V</div>
+    <p class="settings">Default: I_B=10 µA, R_C=4.7 kΩ.</p>
+    <p class="try"><b>Try</b> Cutoff: I_B→0. Saturation: R_C=10 kΩ, I_B=20 µA.</p>
   </div>
 </section>
-
 <section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--imp)"></span>Chapter 2 · biasing</div>
-  <h2>Parking the Q point so it stays parked</h2>
-  <p class="lead">β varies wildly — 2:1 between two "identical" transistors, more over temperature.
-  Good bias circuits make the Q point <b>insensitive to β</b>. The classic: a stiff voltage divider
-  plus an emitter resistor that pushes back.</p>
+  <div class="chapnum" aria-hidden="true">2</div><div class="kicker"><span class="swatch" style="background:var(--imp)"></span>Chapter 2 · biasing</div>
+  <h2>Keep Q stable</h2>
+  <p class="lead"><b>β: 2:1</b> between “identical” parts; more over temperature. Stiff divider + R_E stabilizes Q.</p>
+  <div class="formula">Fixed: I<sub>C</sub> = β·I<sub>B</sub><br>Divider: I<sub>C</sub> ≈ (V<sub>B</sub> − 0.7)/R<sub>E</sub></div>
   <div class="figure">
-    <div class="fighead"><h3>Fixed bias vs divider bias: the β lottery</h3><span class="credit">same target Q, wildly different stability</span></div>
-    <canvas id="biCan" aria-label="Two bias circuits compared: as beta varies, the fixed-bias operating point swings wildly while the voltage-divider bias barely moves" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">this transistor's β <input type="range" class="t-i" id="bB" min="50" max="300" step="5" value="100"><output id="bBO">100</output></span>
+    <div class="fighead"><h3>Fixed bias vs divider bias: the β lottery</h3><span class="credit">Target: 1 mA at β=100</span></div>
+    <div class="figure-grid"><canvas id="biCan" role="img" aria-label="Fixed-bias current varies strongly with beta; divider-bias current stays near the 1 milliamp target" aria-describedby="biasNotes"></canvas>
+      <ol class="callouts" id="biasNotes"><li><b>Fixed · R_B only:</b> full β variation; starvation → saturation.</li><li><b>Divider + R_E:</b> resistor-set behavior; barely β-dependent.</li><li><b>Target:</b> same Q, different stability.</li></ol>
     </div>
-    <div class="readout" id="bRead"></div>
-    <div class="fnote"><span>fixed bias: I_C = β·I_B — swallows the lottery whole</span>
-      <span>divider + R_E: I_C ≈ (V_B − 0.7)/R_E — β barely appears</span>
-      <span>R_E's push-back is <b>negative feedback</b>, stage 10's big idea, already at work</span></div>
-    <p class="caption">Slide β from 50 to 300 (a realistic parts-bin spread): the <b class="c-s">fixed-bias</b>
-    dot shoots from starvation into saturation, while the <b class="c-w">divider-bias</b> dot barely
-    breathes. This is why every textbook and every real design uses the divider: the circuit's behavior
-    should depend on <b>your resistors</b>, not the transistor's mood.</p>
+    <div class="controls"><span class="ctl"><label for="bB">transistor β</label><input type="range" class="t-i" id="bB" min="50" max="300" step="5" value="100"><output id="bBO" for="bB">100</output></span></div>
+    <div class="readout" id="bRead">β = <b>100</b> → fixed <b>1.00 mA</b> (0% off), divider <b>0.99 mA</b> (1.0% off)</div>
+    <p class="settings">Default: β=100. V_CC=10 V; R_B=930 kΩ; divider V_B=2 V, R_E=1.3 kΩ.</p>
+    <p class="try"><b>Try</b> Sweep realistic parts-bin β: 50→300. Compare bars.</p>
+  </div>
+  <div class="filmstrip" aria-label="Emitter resistor negative feedback">
+    <div class="frame"><strong>1 · Current rises</strong><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="A fixed base voltage and emitter resistor oppose a rise in collector current: emitter voltage rises, base-emitter voltage falls"><path class="wire" d="M15 30H80M80 15V55M80 25L115 8M80 44L115 68V76M110 60L115 68L105 65M115 76h-7v16h14V76h-7M115 92v9M100 101h30"/><text x="12" y="20">fixed V_B</text><text x="25" y="52">B</text><text x="124" y="66">E</text><text x="132" y="89">R_E</text><text x="129" y="18">I_C ↑</text></svg></div>
+    <div class="frame"><strong>2 · Resistor pushes back</strong><div class="formula">I<sub>E</sub> ↑ → V<sub>E</sub> ↑<br>V<sub>BE</sub> = V<sub>B</sub> − V<sub>E</sub><br>→ V<sub>BE</sub> ↓</div></div>
+    <div class="frame"><strong>3 · Rise opposed</strong><div class="formula">V<sub>BE</sub> ↓ → I<sub>C</sub> ↓</div><p>R_E negative feedback · stage 10.</p></div>
   </div>
 </section>
-
 <section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--sig)"></span>Chapter 3 · small-signal analysis</div>
-  <h2>Wiggle around Q, and the beast becomes linear</h2>
-  <p class="lead">Stage 3's trick, promoted: for small wiggles around the bias point, replace the
-  transistor with a linear stand-in — the <b>hybrid-π model</b>. Its two numbers come straight from
-  the bias current.</p>
+  <div class="chapnum" aria-hidden="true">3</div><div class="kicker"><span class="swatch" style="background:var(--sig)"></span>Chapter 3 · small-signal analysis</div>
+  <h2>Small wiggles, linear model</h2>
+  <p class="lead">Stage 3’s trick: small wiggles around Q → <b>linear hybrid-π model</b>.</p>
+  <div class="formula">g<sub>m</sub> = I<sub>C</sub>/V<sub>T</sub> &nbsp;·&nbsp; r<sub>π</sub> = β/g<sub>m</sub> &nbsp;·&nbsp; A<sub>v</sub> = −g<sub>m</sub>R<sub>C</sub></div>
   <div class="figure">
-    <div class="fighead"><h3>The common-emitter amplifier, live</h3><span class="credit">g_m = I_C/V_T · r_π = β/g_m · A_v = −g_m·R_C — all computed</span></div>
-    <canvas id="ssCan" aria-label="A small input sine wave and the amplified inverted output of a common emitter amplifier, showing clipping when overdriven" role="img"></canvas>
+    <div class="fighead"><h3>The common-emitter amplifier, live</h3><span class="credit">Waveforms ↔ model values</span></div>
+    <div class="figure-grid"><canvas id="ssCan" role="img" aria-label="Small input and amplified inverted output; excessive input clips at supply rails" aria-describedby="ssNotes"></canvas>
+      <ol class="callouts" id="ssNotes"><li><b>Input:</b> small voltage wiggles.</li><li><b>Output:</b> amplified, inverted. Bias sets g_m: more mA → more gain.</li><li><b>Rails:</b> overdrive clips flat; linearity needs small wiggles.</li></ol>
+    </div>
     <div class="controls">
-      <span class="ctl">bias I_C <input type="range" class="t-i" id="sIC" min="0.2" max="3" step="0.1" value="1"><output id="sICO">1.0 mA</output></span>
-      <span class="ctl">input size <input type="range" class="t-s" id="sIN" min="1" max="40" step="1" value="8"><output id="sINO">8 mV</output></span>
+      <span class="ctl"><label for="sIC">bias I_C</label><input type="range" class="t-i" id="sIC" min="0.2" max="3" step="0.1" value="1"><output id="sICO" for="sIC">1.0 mA</output></span>
+      <span class="ctl"><label for="sIN">input size</label><input type="range" class="t-s" id="sIN" min="1" max="40" step="1" value="8"><output id="sINO" for="sIN">8 mV</output></span>
       <button class="play" id="sPlay" type="button">⏸ pause</button>
     </div>
-    <div class="readout" id="sRead"></div>
-    <div class="tablewrap"><table aria-label="The hybrid-pi model parameters computed from bias">
-      <tr><th>hybrid-π piece</th><th>formula</th><th>at your bias</th><th>meaning</th></tr>
-      <tr><th>g_m</th><td>I_C / V_T</td><td id="tGm">·</td><td>wiggle-in → current-out strength</td></tr>
-      <tr><th>r_π</th><td>β / g_m</td><td id="tRpi">·</td><td>what the input looks like (a resistor)</td></tr>
-      <tr><th>A_v</th><td>−g_m·R_C</td><td id="tAv">·</td><td>voltage gain (minus = inverted)</td></tr>
-    </table></div>
-    <p class="caption">The dual view — waveforms above, the model's numbers below, both moving together.
-    Crank the input size: the output grows until it <b>hits the supply rails and clips flat</b> — the
-    linear lie only holds for small wiggles; that's why it's called <i>small</i>-signal. Note the
-    beautiful economy: bias current alone sets g_m. More mA, more gain.</p>
+    <div class="readout" id="sRead">Linear output: <b>1455 mV</b> (before clipping)</div>
+    <p class="settings">Default: I_C=1 mA, input=8 mV. β=100, R_C=4.7 kΩ, V_T=25.85 mV; supply 10 V.</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="The hybrid-pi model parameters computed from bias; scroll horizontally"><table aria-label="The hybrid-pi model parameters computed from bias"><tr><th scope="col">hybrid-π piece</th><th scope="col">formula</th><th scope="col">at your bias</th><th scope="col">meaning</th></tr><tr><th scope="row">g_m</th><td>I_C / V_T</td><td id="tGm">38.7 mS</td><td>voltage-wiggle in → current out</td></tr><tr><th scope="row">r_π</th><td>β / g_m</td><td id="tRpi">2.58 kΩ</td><td>input resistance</td></tr><tr><th scope="row">A_v</th><td>−g_m·R_C</td><td id="tAv">−182×</td><td>voltage gain; minus = inverted</td></tr></table></div>
+    <p class="try"><b>Try</b> I_C=1 mA: raise input 8→40 mV; output clips.</p>
   </div>
+  <div class="filmstrip" aria-label="Input to inversion to clipping"><div class="frame"><strong>1 · Input</strong><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="Small input sine wave about Q"><path class="wire" d="M15 54H225"/><path class="signal" d="M15 54Q40 10 65 54T115 54T165 54T215 54"/><text x="15" y="100">v_in · small wiggle</text></svg></div><div class="frame"><strong>2 · Inverted output</strong><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="Larger inverted output: positive input makes negative output"><path class="wire" d="M15 54H225"/><path class="current" d="M15 54Q40 122 65 54T115 54T165 54T215 54"/><text x="15" y="100">v_out · minus sign</text></svg></div><div class="frame"><strong>3 · Overdrive → clipping</strong><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="Clipping flattens the amplified output at the supply rails"><path class="wire" d="M15 23H225M15 77H225"/><path class="signal" d="M15 50L30 77H50L80 23H100L130 77H150L180 23H200L215 50"/><text x="15" y="100">rails · flat peaks</text></svg></div></div>
 </section>
-
 <section class="chapter" id="ch4">
-  <div class="chapnum" aria-hidden="true">4</div>
-  <div class="kicker"><span class="swatch" style="background:var(--pwr)"></span>Chapter 4 · the three amplifiers</div>
+  <div class="chapnum" aria-hidden="true">4</div><div class="kicker"><span class="swatch" style="background:var(--pwr)"></span>Chapter 4 · the three amplifiers</div>
   <h2>One transistor, three personalities</h2>
-  <p class="lead">Ground a different terminal and the same device plays three different roles.
-  Learn them as a team — nearly every analog circuit is these three snapped together.</p>
-  <div class="tablewrap"><table aria-label="Common emitter, collector and base configurations compared">
-    <tr><th></th><th>common emitter</th><th>common collector (follower)</th><th>common base</th></tr>
-    <tr><th>voltage gain</th><td><b>large, inverted</b> (−g_mR_C)</td><td>≈ 1 (follows)</td><td>large, not inverted</td></tr>
-    <tr><th>input impedance</th><td>medium (r_π)</td><td><b>high</b></td><td>low (1/g_m)</td></tr>
-    <tr><th>output impedance</th><td>medium (R_C)</td><td><b>low</b></td><td>high</td></tr>
-    <tr><th>day job</th><td><b>THE gain stage</b></td><td>buffer / driver</td><td>RF, cascode top</td></tr>
-  </table></div>
-  <p class="caption">The follower has no voltage gain — its gift is <b>muscle</b>: high-Z in, low-Z out,
-  a Thévenin transformer (stage 1!). The common base hides until stage 13, where it rides on top of a CE
-  stage as the <b>cascode</b>. Two more team players you'll meet there: the <b>differential pair</b>
-  (amplify the difference of two inputs) and the <b>current mirror</b> (copy a current) — both are just
-  matched pairs of this page's device.</p>
-
+  <p class="lead">Ground another terminal → another role. These three build nearly every analog circuit.</p>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Common emitter, collector and base configurations compared; scroll horizontally"><table aria-label="Common emitter, collector and base configurations compared"><tr><th scope="col">Common = AC ground</th><th scope="col">common emitter <svg class="mini" viewBox="0 0 230 130" role="img" aria-label="CE small-signal schematic: input base, output collector, common emitter"><path class="wire" d="M75 40V76M75 49L116 28M75 67L116 94M106 82L116 94L101 89"/><path class="signal" d="M10 58H75"/><text x="8" y="48">in · B</text><path class="current" d="M116 28H213"/><text x="149" y="18">out · C</text><path class="wire" d="M116 94V112M103 112H129M107 117H125"/><text x="130" y="107">E common</text></svg></th><th scope="col">common collector (follower) <svg class="mini" viewBox="0 0 230 130" role="img" aria-label="CC small-signal schematic: input base, output emitter, common collector"><path class="wire" d="M75 40V76M75 49L116 28M75 67L116 94M106 82L116 94L101 89"/><path class="signal" d="M10 58H75"/><text x="8" y="48">in · B</text><path class="current" d="M116 94H213"/><text x="150" y="84">out · E</text><path class="wire" d="M116 28V10H180M180 10V20M168 20H192M172 25H188"/><text x="130" y="44">C common</text></svg></th><th scope="col">common base <svg class="mini" viewBox="0 0 230 130" role="img" aria-label="CB small-signal schematic: input emitter, output collector, common base"><path class="wire" d="M75 40V76M75 49L116 28M75 67L116 94M106 82L116 94L101 89"/><path class="signal" d="M10 110H116V94"/><text x="8" y="100">in · E</text><path class="current" d="M116 28H213"/><text x="149" y="18">out · C</text><path class="wire" d="M75 58H40V75M28 75H52M32 80H48"/><text x="4" y="45">B common</text></svg></th></tr>
+    <tr><th scope="row">voltage gain</th><td><b>large, inverted</b> (−g_mR_C)</td><td>≈ 1 (follows)</td><td>large, not inverted</td></tr>
+    <tr><th scope="row">input impedance</th><td>medium (r_π)</td><td><b>high</b></td><td>low (1/g_m)</td></tr>
+    <tr><th scope="row">output impedance</th><td>medium (R_C)</td><td><b>low</b></td><td>high</td></tr>
+    <tr><th scope="row">day job</th><td><b>THE gain stage</b></td><td>buffer / driver</td><td>RF, cascode top</td></tr></table></div>
+  <div class="chips"><span class="chip"><b>CC muscle:</b> no voltage gain; high-Z in → low-Z out. Thévenin transformer (stage 1).</span><span class="chip"><b>Cascode:</b> CE → CB on top (stage 13).</span><span class="chip"><b>Matched BJT pairs · stage 13:</b> differential pair → amplify two-input difference; current mirror → copy current.</span></div>
   <div class="figure">
-    <div class="fighead"><h3>Bonus: the gain-bandwidth handshake</h3><span class="credit">Miller effect preview · full story in stage 9</span></div>
-    <canvas id="gbCan" aria-label="Gain versus frequency: higher gain configurations roll off at proportionally lower frequency, sharing one gain-bandwidth product" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">designed gain <input type="range" class="t-s" id="gG" min="1" max="200" step="1" value="50"><output id="gGO">50×</output></span>
+    <div class="fighead"><h3>The gain-bandwidth tradeoff</h3><span class="credit">Miller preview · full story: stage 9</span></div>
+    <p class="lead">Internal capacitances impose a speed limit.</p>
+    <div class="formula">gain × bandwidth ≈ constant</div>
+    <div class="figure-grid"><div><canvas id="gbCan" role="img" aria-label="Gain versus frequency: more gain moves the bandwidth corner to lower frequency" aria-describedby="gbNotes"></canvas><noscript><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="Gain-bandwidth tradeoff: raising gain lowers bandwidth"><path class="wire" d="M15 10V85H225"/><path class="signal" d="M16 22H95L200 85"/><path class="current" d="M16 58H155L200 85"/><text x="26" y="16">gain ↑</text><text x="112" y="105">frequency →</text></svg></noscript></div>
+      <ol class="callouts" id="gbNotes"><li><b>Gain:</b> amplification plateau.</li><li><b>Bandwidth:</b> more gain → corner left; ×200 costs speed.</li></ol>
     </div>
-    <div class="readout" id="gRead"></div>
-    <p class="caption">The transistor's internal capacitances (multiplied by the <b>Miller effect</b> at
-    the input) give every stage a speed limit: <b>gain × bandwidth ≈ constant</b>. Want ×200? Pay in
-    bandwidth. This tradeoff shadows every amplifier from here to stage 15.</p>
+    <p class="caption"><b>Miller effect:</b> input capacitance multiplied. Amplifier tradeoff through stage 15.</p>
+    <div class="controls"><span class="ctl"><label for="gG">designed gain</label><input type="range" class="t-s" id="gG" min="1" max="200" step="1" value="50"><output id="gGO" for="gG">50×</output></span></div>
+    <div class="readout" id="gRead">gain <b>50×</b> → bandwidth = f_T/gain = 100 MHz/50 = <b>2.0 MHz</b></div>
+    <p class="settings">Default: gain=50×; f_T=100 MHz.</p>
+    <p class="try"><b>Try</b> Gain 50×→200×: bandwidth 2 MHz→500 kHz.</p>
   </div>
-
   <div class="bridge">
-    <p class="big">The BJT is a current-operated tap. Next: a tap operated by <b>pure voltage</b> —
-    no input current at all — the device that conquered the digital world.</p>
-    <p style="margin-top:14px"><a href="stage05-mosfet.html" style="color:var(--pwr)">Stage 5: the MOSFET →</a></p>
+    <h3>Next: a voltage-operated tap</h3>
+    <div class="bridge-pair"><div><b>BJT</b><p>current-operated<br>I_B → I_C</p></div><span class="direction" aria-hidden="true">→</span><div><b>MOSFET</b><p>pure voltage-operated<br>no input current</p></div></div>
+    <p class="caption" style="margin-inline:auto">MOSFETs conquered the digital world.</p>
+    <a href="stage05-mosfet.html">Stage 5: the MOSFET →</a>
+    <div class="stage-strip" aria-label="Your place in the circuits path"><a href="stage03-diodes.html">03 · Diodes</a><span aria-hidden="true">→</span><strong aria-current="page">04 · BJT</strong><span aria-hidden="true">→</span><a href="stage05-mosfet.html">05 · MOSFET</a></div>
   </div>
-
-  <div class="decoder">
-    <h3>Jargon decoder — different costumes, one idea</h3>
-    <div class="grid">
-      <div class="row"><b>NPN vs PNP</b> — mirror twins; the symbol's arrow is the B–E diode direction ("NPN: Not Pointing iN").</div>
-      <div class="row"><b>β, h_FE, h_fe</b> — all the current gain. Datasheets say h_FE (DC) and h_fe (small-signal); they're near-identical in the active region.</div>
-      <div class="row"><b>V_BE ≈ 0.7 V</b> — stage 3's diode drop, now the price of admission at the base.</div>
-      <div class="row"><b>"Saturation" warning</b> — BJT saturation = fully-ON switch. MOSFET "saturation" (stage 5) = the AMPLIFYING region. Same word, opposite meanings. Everyone gets burned once.</div>
-      <div class="row"><b>g_m, r_π, r_o</b> — the hybrid-π trio: transconductance, input resistance, output resistance (r_o = V_A/I_C, from the Early effect V_A).</div>
-      <div class="row"><b>Q point</b> — "quiescent": where the circuit rests with no signal. Biasing = choosing Q; amplifying = wiggling around it.</div>
-    </div>
+  <div class="decoder"><h3>Jargon decoder</h3>
+    <dl class="grid">
+      <div class="definition"><dt>NPN / PNP</dt><dd>Mirror twins. Arrow = B–E diode direction.<br><b>NPN: Not Pointing iN.</b></dd></div>
+      <div class="definition"><dt>β · current gain</dt><dd><span class="chip">h_FE · DC</span> <span class="chip">h_fe · small-signal</span><br>Datasheet gains: near-identical in the active region.</dd></div>
+      <div class="definition"><dt>V_BE ≈ 0.7 V</dt><dd>Stage 3’s diode drop.</dd></div>
+      <div class="definition"><dt>Hybrid-π trio</dt><dd>g_m · transconductance<br>r_π · input resistance<br>r_o · output resistance = V_A/I_C<br>V_A · Early effect.</dd></div>
+      <div class="definition"><dt>Q · quiescent</dt><dd>No-signal rest. Biasing chooses Q; amplification wiggles around Q.</dd></div>
+    </dl>
+    <div class="warning"><strong>“Saturation” warning · same word, opposite meanings</strong><br><b>BJT:</b> fully-ON switch. <b>MOSFET (stage 5):</b> AMPLIFYING region.</div>
   </div>
 </section>
-
 <section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>I_C = βI_B</b> — a whisper at the thin base opens a flood collector-to-emitter. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
-    <li><b>Three regions:</b> cutoff wall, active tap (amplify here), saturation switch. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
-    <li><b>Q = curve ∩ load line</b>; park it mid-line for amplifiers, sprint end-to-end for switches. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Divider + R_E bias beats the β lottery</b> — your first taste of negative feedback. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>Small wiggles are linear</b>: g_m = I_C/V_T, r_π = β/g_m, A_v = −g_mR_C — and clipping marks the lie's edge. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-    <li><b>CE gains, CC muscles, CB flies</b>; gain × bandwidth is a budget, not a wish. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 4 + your course's "BJT physics, single-stage amplifiers, small-signal modeling")</span></h3>
-  <p class="caption">Covered: <b>NPN/PNP</b> · <b>regions of operation</b> · <b>fixed vs divider bias +
-  stability</b> · <b>hybrid-π (g_m, r_π, r_o, Early)</b> · <b>CE/CC/CB</b> · <b>Miller &amp;
-  gain-bandwidth</b> (preview) · differential pair &amp; current mirror (named; built in stage 13).
-  Left for the books: collector-feedback bias math, exact frequency-response derivations (stage 9 gives
-  the tools), and thermal runaway.</p>
-  <div class="footer">
-    <span class="pill"><a href="index.html" style="color:var(--dim)">circuits hub</a></span>
-    <span class="pill"><a href="stage03-diodes.html" style="color:var(--dim)">← stage 3</a> · <a href="stage05-mosfet.html" style="color:var(--dim)">stage 5 →</a></span>
-    <span class="pill">self-contained · works offline</span>
-    <p style="margin-top:10px">Electronic circuits path · stage 4 · built 2026-07-12 · g_m, r_π and gains computed from bias, live.</p>
+  <div class="kicker">Recap</div><h2>Six things to remember</h2>
+  <div class="recall-grid">
+    <a class="recall-tile" href="#top"><h3>1 · Current controls current</h3><div class="equation">I_C = βI_B</div><svg class="mini" viewBox="0 0 240 85" role="img" aria-label="Small base current controls a larger collector current"><text x="8" y="25">I_B</text><path class="signal" d="M40 20H80"/><path class="wire" d="M80 5H140V40H80Z"/><text x="92" y="28">thin B</text><path class="current" d="M140 20H225M213 12L225 20L213 28"/><text x="165" y="45">I_C</text></svg><p>Thin-base whisper → collector–emitter flood.</p></a>
+    <a class="recall-tile" href="#warmup"><h3>2 · Three regions</h3><div class="equation">cutoff · active · saturation</div><svg class="mini" viewBox="0 0 240 85" role="img" aria-label="Open switch, controlled current, closed switch"><path class="wire" d="M10 25H25L45 10M50 25H65M93 25H145M175 25H228"/><path class="signal" d="M118 48V25"/><text x="8" y="70">wall</text><text x="94" y="70">tap</text><text x="176" y="70">switch</text></svg><p>Amplify only in active.</p></a>
+    <a class="recall-tile" href="#ch1"><h3>3 · Choose Q</h3><div class="equation">Q = curve ∩ load line</div><svg class="mini" viewBox="0 0 240 85" role="img" aria-label="A load line and transistor curve cross at Q"><path class="voltage" d="M25 5L215 75"/><path class="current" d="M25 75L35 48L215 32"/><circle cx="115" cy="38" r="5" fill="var(--pwr)"/><text x="126" y="28">Q</text></svg><p>Amplifier: mid-line; switch: end-to-end.</p></a>
+    <a class="recall-tile" href="#ch2"><h3>4 · Stable bias</h3><div class="equation">I_C ≈ (V_B − 0.7)/R_E</div><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="A fixed base voltage and emitter resistor oppose a rise in collector current: emitter voltage rises, base-emitter voltage falls"><path class="wire" d="M15 30H80M80 15V55M80 25L115 8M80 44L115 68V76M110 60L115 68L105 65M115 76h-7v16h14V76h-7M115 92v9M100 101h30"/><text x="12" y="20">fixed V_B</text><text x="25" y="52">B</text><text x="124" y="66">E</text><text x="132" y="89">R_E</text><text x="129" y="18">I_C ↑</text></svg><p>Divider + R_E feedback beats β spread.</p></a>
+    <a class="recall-tile" href="#ch3"><h3>5 · Small wiggles</h3><div class="equation">g_m = I_C/V_T<br>r_π = β/g_m<br>A_v = −g_mR_C</div><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="Clipping flattens the amplified output at the supply rails"><path class="wire" d="M15 23H225M15 77H225"/><path class="signal" d="M15 50L30 77H50L80 23H100L130 77H150L180 23H200L215 50"/><text x="15" y="100">rails · flat peaks</text></svg><p>Linear nearby; clipping marks the limit.</p></a>
+    <a class="recall-tile" href="#ch4"><h3>6 · Three roles; one budget</h3><div class="equation">gain × bandwidth ≈ constant</div><svg class="mini" viewBox="0 0 240 110" role="img" aria-label="Gain-bandwidth tradeoff: raising gain lowers bandwidth"><path class="wire" d="M15 10V85H225"/><path class="signal" d="M16 22H95L200 85"/><path class="current" d="M16 58H155L200 85"/><text x="26" y="16">gain ↑</text><text x="112" y="105">frequency →</text></svg><p>CE gains · CC muscles · CB flies.</p></a>
   </div>
+  <h3 style="margin-top:26px">Roadmap check</h3><p class="settings">ChatGPT stage 4 + your course’s “BJT physics, single-stage amplifiers, small-signal modeling”.</p>
+  <div class="coverage"><h3>Covered</h3><div class="chips"><span class="chip">NPN/PNP</span><span class="chip">regions of operation</span><span class="chip">fixed vs divider bias + stability</span><span class="chip">hybrid-π (g_m, r_π, r_o, Early)</span><span class="chip">CE/CC/CB</span><span class="chip">Miller &amp; gain-bandwidth (preview)</span><span class="chip">differential pair &amp; current mirror (named; built in stage 13)</span></div></div>
+  <div class="coverage"><h3>Left for the books</h3><div class="chips"><span class="chip">collector-feedback bias math</span><span class="chip">exact frequency-response derivations (stage 9 gives the tools)</span><span class="chip">thermal runaway</span></div></div>
+  <div class="footer"><span class="pill"><a href="index.html">circuits hub</a></span><span class="pill"><a href="stage03-diodes.html">← stage 3</a> · <a href="stage05-mosfet.html">stage 5 →</a></span><span class="pill">self-contained · works offline</span><p style="margin-top:10px">Electronic circuits path · stage 4 · built 2026-07-12 · g_m, r_π and gains computed from bias, live.</p></div>
 </section>
-
 </main>
 <script>
 'use strict';
-(function(){
+{
 const TAU = Math.PI * 2;
 const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
   z:'#c39bff', w:'#7ee0a3', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
@@ -346,14 +373,16 @@ const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
 const $ = id => document.getElementById(id);
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const figs = [];
+const markerPositions = new WeakMap();
 function fig(id, aspect, drawFn){
   const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
-  o.draw = () => drawFn(o); figs.push(o); return o;
+  o.draw = () => { markerPositions.set(o.ctx, []); drawFn(o); };
+  figs.push(o); return o;
 }
 function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
-    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    const w = o.c.clientWidth || 300, h = Math.max(o.c.id === 'llCan' ? 290 : 220, Math.round(w * o.aspect));
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
     o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
@@ -392,47 +421,53 @@ requestAnimationFrame(loop);
 function mkAnim(o, btnId){
   const a = {o, playing: !reduced, t: reduced ? 0.5 : 0};
   const b = $(btnId);
-  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  const upd = () => {
+    b.textContent = a.playing ? '⏸ pause' : '▶ play';
+    b.setAttribute('aria-pressed',String(a.playing));
+    b.setAttribute('aria-label',(a.playing?'Pause ':'Play ')+(o.c.id==='heroCan'?'carrier flow':'waveforms'));
+  };
   b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
   upd(); anims.push(a); return a;
 }
 const VT = 0.02585;
 
 /* ================= HERO — whisper & flood ================= */
-const heroFig = fig('heroCan', 0.48, function(o){
-  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  const IB = +$('hIB').value, B = +$('hB').value;
-  const IC = IB * B / 1000;                       // mA
-  // 3 layers: N (emitter, bottom) P (base, middle-thin) N (collector, top)
-  const lx = o.w * 0.3, lw = o.w * 0.4;
-  const eY = o.h * 0.66, eH = o.h * 0.2;
-  const bY = o.h * 0.55, bH = o.h * 0.11;
-  const cY = o.h * 0.14, cH = o.h * 0.41;
-  ctx.fillStyle = 'rgba(143,163,200,.14)'; ctx.fillRect(lx, cY, lw, cH);
-  ctx.fillStyle = 'rgba(255,160,110,.18)'; ctx.fillRect(lx, bY, lw, bH);
-  ctx.fillStyle = 'rgba(143,163,200,.14)'; ctx.fillRect(lx, eY, lw, eH);
-  text(ctx, 'C · collector (N)', lx + lw / 2, cY + 14, COL.n, 12, 'center', true);
-  text(ctx, 'B · base (P, thin!)', lx + lw + 10, bY + bH / 2, COL.p, 12, 'left', true);
-  text(ctx, 'E · emitter (N)', lx + lw / 2, eY + eH - 12, COL.n, 12, 'center', true);
-  // electron torrent E → C (upward)
-  const t = heroAnim.t;
-  const nStream = Math.max(1, Math.round(IC * 6));
+function heroStreams(o, ib, ic, lx, lw, cy, by, bh, ey, eh){
+  const {ctx} = o, t = heroAnim.t;
+  const nStream = ic === 0 ? 0 : Math.max(1, Math.round(ic * 6));
   for(let k = 0; k < nStream; k++){
     const x = lx + lw * (k + 0.5) / nStream;
-    const ph = ((t * 90 + k * 37) % (eY + eH - cY - 10));
-    dot(ctx, x, eY + eH - 10 - ph, 3, COL.i);
+    const ph = (t * 90 + k * 37) % (ey + eh - cy - 10);
+    dot(ctx, x, ey + eh - 10 - ph, 3, COL.n);
   }
-  // base trickle (from right)
-  const nB = Math.max(1, Math.round(IB / 6));
-  for(let k = 0; k < nB; k++){
+  const nBase = ib === 0 ? 0 : Math.max(1, Math.round(ib / 6));
+  for(let k = 0; k < nBase; k++){
     const ph = (t * 60 + k * 43) % (o.w * 0.24);
-    dot(ctx, o.w * 0.94 - ph, bY + bH / 2, 3, COL.p);
+    dot(ctx, o.w * 0.94 - ph, by + bh / 2, 3, COL.p);
   }
-  text(ctx, 'I_B = ' + IB + ' µA', o.w * 0.94, bY - 12, COL.p, 12, 'right', true);
-  text(ctx, 'I_C = ' + fmt(IC, 2) + ' mA', lx - 14, o.h * 0.35, COL.i, 13, 'right', true);
-  arrow(ctx, lx - 30, o.h * 0.48, lx - 30, o.h * 0.24, COL.i, 2);
-  $('hRead').innerHTML = 'I_C = β·I_B = ' + B + ' × ' + IB + ' µA = <b>' + fmt(IC, 2) +
-    ' mA</b> — a <b>' + B + '×</b> amplification of current · I_E = I_C + I_B = <b>' + fmt(IC + IB / 1000, 2) + ' mA</b>';
+}
+const heroFig = fig('heroCan', 0.54, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const IB = +$('hIB').value, B = +$('hB').value, IC = IB * B / 1000;
+  const lx = o.w * 0.30, lw = o.w * 0.40;
+  const eY = o.h * 0.66, eH = o.h * 0.20;
+  const bY = o.h * 0.55, bH = o.h * 0.11, cY = o.h * 0.14, cH = o.h * 0.41;
+  ctx.fillStyle = 'rgba(143,163,200,.14)'; ctx.fillRect(lx,cY,lw,cH);
+  ctx.fillStyle = 'rgba(255,160,110,.18)'; ctx.fillRect(lx,bY,lw,bH);
+  ctx.fillStyle = 'rgba(143,163,200,.14)'; ctx.fillRect(lx,eY,lw,eH);
+  heroStreams(o,IB,IC,lx,lw,cY,bY,bH,eY,eH);
+  text(ctx,'C · collector (N)',o.w/2,cY-15,COL.n,11,'center',true);
+  text(ctx,'B · thin (P)',o.w-9,bY+bH/2+22,COL.p,11,'right',true);
+  text(ctx,'E · emitter (N)',o.w/2,eY+eH+17,COL.n,11,'center',true);
+  text(ctx,'I_B: '+IB+' µA',o.w-9,bY-14,COL.p,11,'right');
+  text(ctx,'I_C',10,o.h*.30,COL.i,11); text(ctx,fmt(IC,2)+' mA',10,o.h*.30+16,COL.i,11);
+  arrow(ctx,lx-20,o.h*.51,lx-20,o.h*.38,COL.n,2);
+  text(ctx,'e−',lx-22,o.h*.56,COL.n,11,'center');
+  marker(ctx,1,lx+lw*.5,bY+bH/2);
+  marker(ctx,2,lx+lw*.5,eY+eH/2);
+  marker(ctx,3,lx+lw*.5,cY+cH*.4);
+  $('hRead').innerHTML = 'I_C: <b>'+fmt(IC,2)+' mA</b> · <b>'+B+
+    '×</b> current gain · I_E: <b>'+fmt(IC+IB/1000,2)+' mA</b>';
 });
 const heroAnim = mkAnim(heroFig, 'hPlay');
 $('hIB').addEventListener('input', () => { $('hIBO').value = $('hIB').value + ' µA'; heroFig.draw(); });
@@ -446,142 +481,156 @@ function icOf(ib_uA, vce){        // mA
   const act = ib_uA * 100 / 1000 * (1 + vce / VA); // β=100 nominal for the map
   return Math.min(act, sat * Math.max(0.2, act));
 }
-const llFig = fig('llCan', 0.52, function(o){
+function markerSpot(ctx, x, y){
+  const w=ctx.canvas.clientWidth, h=parseFloat(ctx.canvas.style.height);
+  const used=markerPositions.get(ctx), clamp=(v,max)=>Math.max(13,Math.min(max-13,v));
+  const offsets=[[0,0]];
+  for(const r of [26,39,52]) offsets.push([0,-r],[-r,0],[r,0],[0,r],[-r,-r],[r,-r],[-r,r],[r,r]);
+  for(const [dx,dy] of offsets){
+    const p={x:clamp(x+dx,w),y:clamp(y+dy,h)};
+    if(used.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>=25)){ used.push(p); return p; }
+  }
+  const p={x:clamp(x,w),y:clamp(y,h)}; used.push(p); return p;
+}
+function marker(ctx, n, x, y, dx=0, dy=0){
+  const p=markerSpot(ctx,x+dx,y+dy);
+  if(Math.hypot(p.x-x,p.y-y)>2) lineAt(ctx,x,y,p.x,p.y,COL.dim,1);
+  dot(ctx,p.x,p.y,11,'#0c1322');
+  ctx.strokeStyle=COL.text;ctx.lineWidth=1;ctx.stroke();
+  text(ctx,String(n),p.x,p.y,COL.text,11,'center',true);
+}
+function loadPoint(ib, rc){
+  // Solve the original curve/load-line intersection by bracketing, not fixed-point iteration.
+  let lo = 0.05, hi = VCC;
+  for(let it = 0; it < 60; it++){
+    const v = (lo + hi) / 2;
+    if(icOf(ib, v) > (VCC - v) / rc) hi = v; else lo = v;
+  }
+  const vce = (lo + hi) / 2;
+  return {vce, ic:icOf(ib, vce)};
+}
+function loadCurve(ctx, ib, X, Y, selected){
+  ctx.strokeStyle = selected ? COL.i : 'rgba(91,200,245,.35)';
+  ctx.lineWidth = selected ? 2.4 : 1.3; ctx.beginPath();
+  for(let j = 0; j <= 200; j++){
+    const v = j * VCC / 200;
+    if(j === 0) ctx.moveTo(X(v), Y(icOf(ib, v))); else ctx.lineTo(X(v), Y(icOf(ib, v)));
+  }
+  ctx.stroke();
+}
+function loadMarkers(ctx, X, Y, q, rc){
+  marker(ctx, 1, X(3.6), Y(icOf(12, 3.6)), 0, -20);
+  marker(ctx, 2, X(7), Y((VCC - 7) / rc), 0, -24);
+  marker(ctx, 3, X(q.vce), Y(q.ic), q.vce > 9 ? -40 : 22, q.vce > 9 ? -42 : 22);
+  marker(ctx, 4, X(VCC), Y(0), -8, -18);
+  marker(ctx, 5, X(0.23), Y(2.75), 20, 0);
+  marker(ctx, 6, X(7.8), Y(icOf(20, 7.8)), 0, -22);
+}
+const llFig = fig('llCan', 0.60, function(o){
   const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
   const IB = +$('lIB').value, RC = +$('lRC').value;
-  const pl = 52, pr = 14, pt = 14, pb = 30;
-  const Imax = 3.2;
+  const pl = 42, pr = 20, pt = 30, pb = 48, Imax = 3.2;
   const X = v => pl + v / VCC * (o.w - pl - pr);
   const Y = i => pt + (Imax - i) / Imax * (o.h - pt - pb);
-  lineAt(ctx, pl, Y(0), o.w - pr, Y(0), COL.axis, 1);
-  lineAt(ctx, pl, pt, pl, Y(0), COL.axis, 1);
-  for(const v of [2, 4, 6, 8, 10]) text(ctx, v + '', X(v), o.h - pb + 12, COL.dim, 10.5, 'center');
-  text(ctx, 'V_CE (V) →', o.w - pr, o.h - pb + 12, COL.dim, 10.5, 'right');
-  text(ctx, 'I_C (mA)', pl + 6, pt + 8, COL.dim, 10.5);
-  // saturation zone
-  ctx.fillStyle = 'rgba(255,127,178,.06)';
-  ctx.fillRect(pl, pt, X(0.4) - pl, Y(0) - pt);
-  text(ctx, 'saturation', X(0.22), pt + 20, COL.s, 10, 'center');
-  // curve family
+  lineAt(ctx, pl, Y(0), o.w - pr, Y(0), COL.axis);
+  lineAt(ctx, pl, pt, pl, Y(0), COL.axis);
+  for(const v of [2,4,6,8,10]) text(ctx, v, X(v), o.h - 33, COL.dim, 10, 'center');
+  for(const i of [0,1,2,3]) text(ctx, i, pl - 12, Y(i), COL.dim, 10, 'right');
+  text(ctx, 'V_CE (V) →', pl, o.h - 12, COL.dim, 11);
+  text(ctx, 'I_C (mA)', pl, 12, COL.dim, 11);
+  ctx.fillStyle = 'rgba(255,127,178,.10)'; ctx.fillRect(pl, pt, X(0.4)-pl, Y(0)-pt);
   for(let ib = 4; ib <= 24; ib += 4){
-    ctx.strokeStyle = ib === IB ? COL.i : 'rgba(91,200,245,.25)';
-    ctx.lineWidth = ib === IB ? 2.4 : 1.3;
-    ctx.beginPath();
-    let st = false;
-    for(let v = 0.02; v <= VCC; v += 0.05){
-      const i = icOf(ib, v);
-      if(i > Imax) continue;
-      if(!st){ ctx.moveTo(X(v), Y(i)); st = true; } else ctx.lineTo(X(v), Y(i));
-    }
-    ctx.stroke();
-    const iEnd = icOf(ib, VCC);
-    if(iEnd < Imax - 0.1) text(ctx, ib + ' µA', o.w - pr - 4, Y(iEnd) - 8, ib === IB ? COL.i : COL.dim, 10, 'right');
+    loadCurve(ctx, ib, X, Y, ib === IB);
+    text(ctx, ib + ' µA', X(10) - 3, Y(icOf(ib,10)) - 8, COL.dim, 10, 'right');
   }
-  // interpolate current IB curve if between family lines: draw explicit
-  if(IB % 4 !== 0){
-    ctx.strokeStyle = COL.i; ctx.lineWidth = 2.4; ctx.beginPath();
-    let st = false;
-    for(let v = 0.02; v <= VCC; v += 0.05){
-      const i = icOf(IB, v);
-      if(i > Imax) continue;
-      if(!st){ ctx.moveTo(X(v), Y(i)); st = true; } else ctx.lineTo(X(v), Y(i));
-    }
-    ctx.stroke();
-  }
-  // load line
-  lineAt(ctx, X(VCC), Y(0), X(0), Y(VCC / RC), COL.v, 2.2);
-  text(ctx, 'load line: slope −1/R_C', X(VCC * 0.6), Y(VCC / RC * 0.42) - 12, COL.v, 11, 'center', true);
-  // Q point: solve IC = icOf(IB, VCC - IC*RC) iteratively
-  let ic = 1;
-  for(let it = 0; it < 40; it++) ic = icOf(IB, Math.max(0.02, VCC - ic * RC));
-  const vce = Math.max(0.05, VCC - ic * RC);
-  dot(ctx, X(vce), Y(ic), 7, COL.w);
-  text(ctx, 'Q', X(vce) + 12, Y(ic) - 10, COL.w, 13, 'left', true);
-  const state = vce < 0.45 ? 'SATURATED (switch closed)' : ic < 0.05 ? 'CUTOFF' : 'active — amplifying';
-  $('lRead').innerHTML = 'Q: I_C = <b>' + fmt(ic, 2) + ' mA</b>, V_CE = <b>' + fmt(vce, 2) +
-    ' V</b> · state: <b>' + state + '</b>' + (vce < 0.45 ? '' : ' · headroom to swing: ±' + fmt(Math.min(vce - 0.3, VCC - vce), 1) + ' V');
+  if(IB === 0 || IB % 4 !== 0) loadCurve(ctx, IB, X, Y, true);
+  lineAt(ctx, X(VCC), Y(0), X(Math.max(0,VCC-Imax*RC)), Y(Math.min(Imax,VCC/RC)), COL.v, 2.2);
+  const q = loadPoint(IB, RC);
+  dot(ctx, X(q.vce), Y(q.ic), 6, COL.w);
+  text(ctx, 'Q', X(q.vce)+(q.vce>9?-44:12), Y(q.ic)-14, COL.w, 13, 'left', true);
+  loadMarkers(ctx, X, Y, q, RC);
+  const state = q.vce < 0.45 ? 'SATURATED (switch closed)' : q.ic < 0.05 ? 'CUTOFF' : 'active — amplifying';
+  $('lRead').innerHTML = 'Q: I_C = <b>' + fmt(q.ic,2) + ' mA</b>, V_CE = <b>' + fmt(q.vce,2) +
+    ' V</b> · state: <b>' + state + '</b>' + (q.vce < 0.45 ? '' : ' · headroom to swing: ±' + fmt(Math.min(q.vce-0.3,VCC-q.vce),1) + ' V');
 });
 $('lIB').addEventListener('input', () => { $('lIBO').value = $('lIB').value + ' µA'; llFig.draw(); });
 $('lRC').addEventListener('input', () => { $('lRCO').value = fmt(+$('lRC').value, 1) + ' kΩ'; llFig.draw(); });
 
 /* ================= CH2 — biasing ================= */
-const biFig = fig('biCan', 0.44, function(o){
-  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  const B = +$('bB').value;
-  // fixed bias: RB chosen so IC=1mA at β=100 → IB=10µA → RB=(10-0.7)/10µA=930k
-  const icFixed = Math.min(2.9, B * (10 - 0.7) / 930 / 1000 * 1000);   // mA = β·IB, IB=9.3/930k mA
-  // divider: VB=2V, RE=1.3k → IE=(2-0.7)/1.3=1mA, IC≈IE·β/(β+1)
-  const icDiv = 1.3 / 1.3 * B / (B + 1);
-  const pl = 60, pr = 20;
-  const barW = (o.w - pl - pr) / 2 - 40;
-  const base = o.h * 0.78, scale = (o.h * 0.58) / 3;
-  function bar(x, ic, col, lbl){
-    ctx.fillStyle = col.replace(')', ',.35)').replace('rgb', 'rgba').replace('#', '');
-    ctx.fillStyle = 'rgba(255,255,255,.06)';
-    ctx.fillRect(x, base - 3 * scale, barW, 3 * scale);
-    ctx.fillStyle = col === COL.s ? 'rgba(255,127,178,.5)' : 'rgba(126,224,163,.5)';
-    ctx.fillRect(x, base - ic * scale, barW, ic * scale);
-    ctx.strokeStyle = COL.axis; ctx.strokeRect(x, base - 3 * scale, barW, 3 * scale);
-    text(ctx, lbl, x + barW / 2, base + 16, COL.dim, 12, 'center');
-    text(ctx, fmt(ic, 2) + ' mA', x + barW / 2, base - ic * scale - 12, col, 13, 'center', true);
-  }
-  bar(pl, icFixed, COL.s, 'fixed bias (RB only)');
-  bar(pl + barW + 80, icDiv, COL.w, 'divider + R_E');
-  // target line
-  lineAt(ctx, pl - 8, base - 1 * scale, o.w - pr, base - 1 * scale, COL.ghost, 1.2, [5, 4]);
-  text(ctx, 'target 1 mA', o.w - pr, base - 1 * scale - 10, COL.ghost, 10.5, 'right');
-  text(ctx, 'both circuits designed for I_C = 1 mA assuming β = 100 — now the lottery draws β = ' + B,
-    o.w / 2, 18, COL.dim, 11.5, 'center');
-  $('bRead').innerHTML = 'β = <b>' + B + '</b> → fixed bias lands at <b>' + fmt(icFixed, 2) +
-    ' mA</b> (' + fmt(icFixed / 1 * 100 - 100, 0) + '% off), divider bias at <b>' + fmt(icDiv, 2) +
-    ' mA</b> (' + fmt(Math.abs(icDiv - 1) * 100, 1) + '% off)';
+function biasBar(ctx, x, width, base, scale, ic, color, label){
+  ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(x,base-3*scale,width,3*scale);
+  ctx.fillStyle = color === COL.s ? 'rgba(255,127,178,.5)' : 'rgba(126,224,163,.5)';
+  ctx.fillRect(x,base-ic*scale,width,ic*scale);
+  ctx.strokeStyle=COL.axis; ctx.lineWidth=1; ctx.strokeRect(x,base-3*scale,width,3*scale);
+  text(ctx,label,x+width/2,base+19,COL.dim,11,'center');
+  text(ctx,fmt(ic,2)+' mA',x+width/2,base-ic*scale-15,color,12,'center',true);
+}
+const biFig = fig('biCan', 0.52, function(o){
+  const {ctx}=o; ctx.clearRect(0,0,o.w,o.h);
+  const B=+$('bB').value;
+  // Original bias models: RB=930 kΩ; VB=2 V, RE=1.3 kΩ; fixed-bias clamp=2.9 mA.
+  const icFixed=Math.min(2.9,B*(10-0.7)/930/1000*1000);
+  const icDiv=1.3/1.3*B/(B+1);
+  const pl=30, pr=20, gap=46, width=(o.w-pl-pr-gap)/2;
+  const base=o.h*.79, scale=o.h*.56/3;
+  biasBar(ctx,pl,width,base,scale,icFixed,COL.s,'fixed · R_B');
+  biasBar(ctx,pl+width+gap,width,base,scale,icDiv,COL.w,'divider + R_E');
+  lineAt(ctx,pl-8,base-scale,o.w-pr,base-scale,COL.ghost,1.2,[5,4]);
+  text(ctx,'I_C (mA) · β = '+B,12,16,COL.dim,11);
+  marker(ctx,1,pl+width/2,base-icFixed*scale/2);
+  marker(ctx,2,pl+width+gap+width/2,base-icDiv*scale/2);
+  marker(ctx,3,pl+width+gap/2,base-scale,0,-20);
+  $('bRead').innerHTML='β = <b>'+B+'</b> → fixed <b>'+fmt(icFixed,2)+
+    ' mA</b> ('+fmt(icFixed*100-100,0)+'% off), divider <b>'+fmt(icDiv,2)+
+    ' mA</b> ('+fmt(Math.abs(icDiv-1)*100,1)+'% off)';
 });
 $('bB').addEventListener('input', () => { $('bBO').value = $('bB').value; biFig.draw(); });
 
 /* ================= CH3 — small signal CE ================= */
-const ssFig = fig('ssCan', 0.44, function(o){
-  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  const IC = +$('sIC').value, vin = +$('sIN').value;   // mA, mV
-  const RC = 4.7, B = 100;
-  const gm = IC / VT;                                  // mA/V → in mS: IC(mA)/VT(V) = mS
-  const av = -gm * RC;                                 // dimensionless
-  const t0 = ssAnim.t;
-  const mid1 = o.h * 0.3, mid2 = o.h * 0.72, ampIn = o.h * 0.1;
-  lineAt(ctx, 8, mid1, o.w - 8, mid1, COL.grid, 1);
-  lineAt(ctx, 8, mid2, o.w - 8, mid2, COL.grid, 1);
-  // input
-  ctx.strokeStyle = COL.s; ctx.lineWidth = 1.8; ctx.beginPath();
-  for(let px = 8; px < o.w - 8; px += 2){
-    const t = t0 + (px - 8) / 90;
-    const y = mid1 - Math.sin(TAU * t) * ampIn * Math.min(1, vin / 20);
-    if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+function signalPath(o, mid, amplitude, color, limit){
+  const {ctx}=o; ctx.strokeStyle=color; ctx.lineWidth=2; ctx.beginPath();
+  for(let px=12;px<o.w-12;px+=2){
+    const phase=ssAnim.t+(px-12)/90;
+    let v=Math.sin(TAU*phase)*amplitude;
+    if(limit) v=Math.max(-limit.bottom,Math.min(limit.top,v));
+    const y=mid-v;
+    if(px===12) ctx.moveTo(px,y); else ctx.lineTo(px,y);
   }
   ctx.stroke();
-  // output with clipping: Vout swing limited to ±(headroom) — VCE bias ≈ 10 - IC*RC
-  const vceQ = 10 - IC * RC;
-  const headTop = Math.max(0.1, 10 - vceQ - 0.2);    // how far up (toward VCC)... swing up = VCC-VCEq
-  const headBot = Math.max(0.1, vceQ - 0.2);
-  const outmV = Math.abs(av) * vin / 1000;           // volts
-  const ampScale = o.h * 0.16 / 3;                    // px per volt (3V full)
-  ctx.strokeStyle = COL.w; ctx.lineWidth = 2.2; ctx.beginPath();
-  for(let px = 8; px < o.w - 8; px += 2){
-    const t = t0 + (px - 8) / 90;
-    let v = -Math.sin(TAU * t) * outmV;               // inverted
-    v = Math.max(-headBot, Math.min(headTop, v));
-    const y = mid2 - v * ampScale;
-    if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
-  }
-  ctx.stroke();
-  const clipping = outmV > headTop + 0.05 || outmV > headBot + 0.05;
-  text(ctx, 'in: ' + vin + ' mV', 14, mid1 - ampIn - 8, COL.s, 11.5, 'left', true);
-  text(ctx, 'out: ×' + fmt(Math.abs(av), 0) + ', inverted' + (clipping ? ' — CLIPPING!' : ''), 14, mid2 - o.h * 0.16 - 8, clipping ? COL.s : COL.w, 11.5, 'left', true);
-  const rpi = B / gm;                                  // kΩ
-  $('tGm').textContent = fmt(gm, 1) + ' mS';
-  $('tRpi').textContent = fmt(rpi, 2) + ' kΩ';
-  $('tAv').textContent = fmt(av, 0) + '×';
-  $('sRead').innerHTML = 'bias I_C = <b>' + fmt(IC, 1) + ' mA</b> → g_m = <b>' + fmt(gm, 1) +
-    ' mS</b>, A_v = −g_m·R_C = <b>' + fmt(av, 0) + '</b> · output ' + fmt(outmV * 1000, 0) + ' mV' +
-    (clipping ? ' — <b style="color:#ff7fb2">rails hit, waveform flattened</b>' : '');
+}
+function signalReadout(ic,gm,av,vin,clipping){
+  $('tGm').textContent=fmt(gm,1)+' mS';
+  $('tRpi').textContent=fmt(100/gm,2)+' kΩ';
+  $('tAv').textContent=fmt(av,0)+'×';
+  $('sRead').innerHTML='Linear output: <b>'+fmt(Math.abs(av)*vin,0)+' mV</b> (before clipping)'+
+    (clipping?' — <b class="c-s">rails hit, waveform flattened</b>':'')+
+    (10-ic*4.7<=0.2?' — <b class="c-p">Q outside active region; linear gain is not valid here.</b>':'');
+}
+const ssFig=fig('ssCan',0.54,function(o){
+  const {ctx}=o; ctx.clearRect(0,0,o.w,o.h);
+  const IC=+$('sIC').value, vin=+$('sIN').value, RC=4.7;
+  const gm=IC/VT, av=-gm*RC, vceQ=10-IC*RC;
+  const headTop=Math.max(0.1,10-vceQ-0.2), headBot=Math.max(0.1,vceQ-0.2);
+  const output=Math.abs(av)*vin/1000, mid1=o.h*.27, mid2=o.h*.71;
+  const ampIn=o.h*.08, ampScale=o.h*.16/Math.max(3,headTop,headBot);
+  lineAt(ctx,12,mid1,o.w-12,mid1,COL.grid);
+  lineAt(ctx,12,mid2,o.w-12,mid2,COL.grid);
+  // Keep the original amplitude and clipping model; rail guides are presentation only.
+  signalPath(o,mid1,ampIn*Math.min(1,vin/20),COL.s);
+  signalPath(o,mid2,-output*ampScale,COL.w,{top:headTop*ampScale,bottom:headBot*ampScale});
+  const clipping=output>headTop+0.05||output>headBot+0.05;
+  const railY=mid2-headTop*ampScale;
+  lineAt(ctx,12,railY,o.w-12,railY,COL.ghost,1,[4,4]);
+  lineAt(ctx,12,mid2+headBot*ampScale,o.w-12,mid2+headBot*ampScale,COL.ghost,1,[4,4]);
+  text(ctx,'in: '+vin+' mV',12,18,COL.s,11.5,'left',true);
+  text(ctx,'out: ×'+fmt(Math.abs(av),0)+', inverted',12,o.h*.44,COL.w,11.5,'left',true);
+  if(clipping) text(ctx,'CLIPPING',12,o.h-14,COL.s,11.5,'left',true);
+  const mx=o.w*.7, wave=Math.sin(TAU*(ssAnim.t+(mx-12)/90));
+  marker(ctx,1,mx,mid1-wave*ampIn*Math.min(1,vin/20),0,-22);
+  const mv=Math.max(-headBot,Math.min(headTop,-wave*output));
+  marker(ctx,2,mx,mid2-mv*ampScale,0,24);
+  marker(ctx,3,o.w-28,railY);
+  signalReadout(IC,gm,av,vin,clipping);
 });
 const ssAnim = mkAnim(ssFig, 'sPlay');
 $('sIC').addEventListener('input', () => { $('sICO').value = fmt(+$('sIC').value, 1) + ' mA'; ssFig.draw(); });
@@ -589,43 +638,40 @@ $('sIN').addEventListener('input', () => { $('sINO').value = $('sIN').value + ' 
 
 /* ================= CH4 — gain-bandwidth ================= */
 const GBW = 100;                                       // MHz·gain units (fT=100MHz)
-const gbFig = fig('gbCan', 0.42, function(o){
-  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  const G = +$('gG').value;
-  const pl = 52, pr = 16, pt = 14, pb = 30;
-  const X = lf => pl + (lf - 4) / 4.3 * (o.w - pl - pr);   // log f 10kHz..100MHz+
-  const Y = lg => pt + (2.42 - lg) / 2.6 * (o.h - pt - pb); // log gain 0..~250
-  lineAt(ctx, pl, Y(0), o.w - pr, Y(0), COL.axis, 1);
-  lineAt(ctx, pl, pt, pl, Y(0), COL.axis, 1);
-  for(const [lf, lbl] of [[4, '10k'], [5, '100k'], [6, '1M'], [7, '10M'], [8, '100M']])
-    text(ctx, lbl, X(lf), o.h - pb + 12, COL.dim, 10, 'center');
-  text(ctx, 'f (Hz) →', o.w - pr, o.h - pb + 24 - 12, COL.dim, 10, 'right');
-  // family of curves for gains 10, 50, 200 (ghost) + selected
-  function curve(g, col, wdt){
-    const fc = GBW / g;                                 // MHz corner
-    ctx.strokeStyle = col; ctx.lineWidth = wdt; ctx.beginPath();
-    let st = false;
-    for(let lf = 4; lf <= 8.3; lf += 0.02){
-      const f = Math.pow(10, lf) / 1e6;                // MHz
-      const gain = g / Math.sqrt(1 + (f / fc) ** 2);
-      const y = Y(Math.log10(Math.max(1, gain)));
-      if(!st){ ctx.moveTo(X(lf), y); st = true; } else ctx.lineTo(X(lf), y);
-    }
-    ctx.stroke();
+function gainCurve(ctx,g,X,Y,color,width){
+  const fc=GBW/g; ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();
+  for(let j=0;j<=215;j++){
+    const lf=4+j*.02, f=10**lf/1e6;
+    const gain=g/Math.sqrt(1+(f/fc)**2), y=Y(Math.log10(Math.max(1,gain)));
+    if(j===0) ctx.moveTo(X(lf),y);else ctx.lineTo(X(lf),y);
   }
-  for(const g of [10, 200]) curve(g, 'rgba(154,167,196,.3)', 1.2);
-  curve(G, COL.s, 2.4);
-  const fc = GBW / G;
-  lineAt(ctx, X(Math.log10(fc * 1e6)), pt, X(Math.log10(fc * 1e6)), Y(0), COL.ghost, 1.1, [4, 4]);
-  text(ctx, 'bandwidth', X(Math.log10(fc * 1e6)), pt + 8, COL.ghost, 10.5, 'center');
-  text(ctx, 'every curve: gain × bandwidth = ' + GBW + ' MHz', o.w - pr - 4, pt + 10, COL.dim, 11, 'right');
-  $('gRead').innerHTML = 'gain <b>' + G + '×</b> → bandwidth = f_T/gain = 100 MHz/' + G + ' = <b>' +
-    (fc >= 1 ? fmt(fc, 1) + ' MHz' : fmt(fc * 1000, 0) + ' kHz') + '</b>';
+  ctx.stroke();
+}
+const gbFig=fig('gbCan',0.54,function(o){
+  const {ctx}=o;ctx.clearRect(0,0,o.w,o.h);
+  const G=+$('gG').value, pl=36, pr=28, pt=34, pb=48;
+  const X=lf=>pl+(lf-4)/4.3*(o.w-pl-pr);
+  const Y=lg=>pt+(2.42-lg)/2.6*(o.h-pt-pb);
+  lineAt(ctx,pl,Y(0),o.w-pr,Y(0),COL.axis);
+  lineAt(ctx,pl,pt,pl,Y(0),COL.axis);
+  for(const [lf,label] of [[4,'10k'],[5,'100k'],[6,'1M'],[7,'10M'],[8,'100M']])
+    text(ctx,label,X(lf),o.h-30,COL.dim,10,'center');
+  text(ctx,'f (Hz) →',pl,o.h-12,COL.dim,11);
+  text(ctx,'gain ×',12,15,COL.dim,11);
+  text(ctx,'f_T = 100 MHz',o.w-12,15,COL.dim,11,'right');
+  for(const g of [10,200]) gainCurve(ctx,g,X,Y,'rgba(154,167,196,.35)',1.2);
+  gainCurve(ctx,G,X,Y,COL.s,2.4);
+  const fc=GBW/G, cornerX=X(Math.log10(fc*1e6));
+  lineAt(ctx,cornerX,pt,cornerX,Y(0),COL.ghost,1.1,[4,4]);
+  marker(ctx,1,X(4.5),Y(Math.log10(G)),0,-16);
+  marker(ctx,2,cornerX,Y(Math.log10(Math.max(1,G/Math.sqrt(2)))),20,0);
+  $('gRead').innerHTML='gain <b>'+G+'×</b> → bandwidth = f_T/gain = 100 MHz/'+G+' = <b>'+
+    (fc>=1?fmt(fc,1)+' MHz':fmt(fc*1000,0)+' kHz')+'</b>';
 });
 $('gG').addEventListener('input', () => { $('gGO').value = $('gG').value + '×'; gbFig.draw(); });
 
 sizeAll();
-})();
+}
 </script>
 </body>
 </html>

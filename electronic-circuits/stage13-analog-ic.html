@@ -91,6 +91,72 @@
       padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
   .hero-head{padding:56px 0 8px}
   .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  /* Pilot pattern: figure + numbered key, Try row, recall board. */
+  :focus-visible{outline:3px solid var(--volt);outline-offset:4px}
+  [id]{scroll-margin-top:82px}
+  nav a{min-height:44px;display:inline-flex;align-items:center}
+  .figure-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(240px,1fr);gap:20px;align-items:start}
+  .figure-grid>*{min-width:0}
+  .callouts{counter-reset:note;list-style:none;padding:0;display:grid;gap:12px}
+  .callouts li{counter-increment:note;position:relative;padding-left:34px;color:var(--dim);font-size:14px}
+  .callouts li::before{content:counter(note);position:absolute;left:0;top:0;width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--dim);border-radius:50%;color:var(--text);font:600 12px var(--sans)}
+  .callouts b{color:var(--text)}
+  .try{border-left:3px solid var(--sig);padding:10px 12px;margin-top:14px;font-size:14px;color:var(--dim)}
+  .try b{color:var(--sig);margin-right:8px}
+  .settings{font-size:12px;color:var(--dim);margin:8px 0}
+  .ctl{flex-wrap:wrap;min-width:0;max-width:100%;gap:4px 9px}
+  .ctl label{color:var(--text)}
+  input[type=range]{min-height:44px;max-width:100%;margin:0}
+  button.play{min-height:44px;min-width:74px}
+  .formula{overflow-wrap:anywhere;padding-bottom:14px}
+  .tablewrap{max-width:100%;border-radius:9px}
+  .tablewrap table{min-width:620px}
+  th[scope=row]{text-align:left}
+  .mini{display:block;width:100%;max-width:240px;height:auto;margin:8px auto;color:var(--text)}
+  .mini text{font-family:var(--sans);fill:var(--text);font-size:12px}
+  .mini .wire{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .mini .signal{fill:none;stroke:var(--sig);stroke-width:2}
+  .mini .current{fill:none;stroke:var(--curr);stroke-width:2}
+  .mini .voltage{fill:none;stroke:var(--volt);stroke-width:2}
+  .region-sketch{width:118px;height:48px;margin:5px 0}
+  .badge,.chip{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px;color:var(--dim)}
+  .chain{display:grid;gap:5px;margin-top:10px;font-size:14px;color:var(--dim)}
+  .chain .step{border-top:1px solid var(--line);padding-top:7px}
+  .card{display:block;color:var(--text);text-decoration:none}
+  .card:hover,.recall-tile:hover{border-color:var(--dim)}
+  .card .badge{margin-bottom:10px;color:var(--volt)}
+  .filmstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+  .frame,.definition{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
+  .frame strong{display:block;font-size:13px;color:var(--dim)}
+  .frame p{font-size:13px;color:var(--dim)}
+  .definition dt{font-weight:600;color:var(--text);margin-bottom:6px}
+  .definition dd{color:var(--dim)}
+  .warning{border:1px solid var(--ptype);border-left:4px solid var(--ptype);border-radius:10px;padding:14px;margin-top:14px;font-size:14px}
+  .warning strong{color:var(--ptype)}
+  .recall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+  .recall-tile{display:block;min-width:0;padding:16px;border:1px solid var(--line);background:var(--panel);border-radius:12px;color:var(--text);text-decoration:none}
+  .recall-tile h3{font-size:14px;color:var(--dim)}
+  .recall-tile .equation{font-family:var(--serif);font-size:19px;overflow-wrap:anywhere}
+  .recall-tile p{font-size:13px;color:var(--dim)}
+  .coverage{margin-top:18px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .bridge-pair{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:14px 0}
+  .bridge-pair p{font-size:14px;color:var(--dim)}
+  .stage-strip{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:18px;flex-wrap:wrap}
+  .stage-strip a,.bridge>a,.footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--pwr)}
+  .stage-strip strong{border:1px solid var(--curr);padding:8px 12px;border-radius:9px}
+  .noscript{padding:12px;border:1px solid var(--line);color:var(--dim);font-size:14px}
+  .legend{color:var(--dim)}
+  .credit,.footer{color:var(--dim)}
+  .tablewrap th .mini{min-width:170px}
+  #warmup .mini{width:118px;min-width:118px}
+  @media(max-width:760px){.figure-grid{grid-template-columns:1fr}.recall-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:480px){main{padding-inline:14px}.figure{padding:12px}.filmstrip,.recall-grid{grid-template-columns:1fr}.bridge{padding:18px 12px}.bridge-pair{grid-template-columns:1fr}.bridge-pair>.direction{transform:rotate(90deg)}.credit{border-radius:8px;overflow-wrap:anywhere}.controls{padding:8px;gap:8px}.ctl{width:100%}.ctl label{flex-basis:100%}.ctl input{flex:1;min-width:0}.chapnum{font-size:64px}.footer .pill{border-radius:9px}}
+
+  .formula sub,.formula sup{font-size:.62em}
+  .comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+  .comparison>*{min-width:0}
+  .callouts{margin:12px 0}
+  .filmstrip .formula{font-size:20px}
 </style>
 </head>
 <body>
@@ -108,159 +174,78 @@
 
 <main>
 
-<header class="hero-head" id="top">
-  <div class="kicker">Electronic circuits path · stage 13 of 15</div>
-  <h1>Analog IC blocks:<br>the Lego inside every chip</h1>
-  <p class="sub">Crack open stage 8's op-amp and you find the same five bricks, over and over:
-  the differential pair, the current mirror, active loads, cascodes, and a bandgap reference.
-  Learn the bricks and every analog schematic becomes readable.</p>
-</header>
-
-<div class="figure">
-  <div class="fighead"><h3>Play: the differential pair — a current see-saw</h3>
-    <span class="credit">the front door of every op-amp</span></div>
-  <canvas id="heroCan" aria-label="Two transistors sharing a tail current: the difference between the two input voltages steers the current from one side to the other" role="img"></canvas>
-  <div class="controls">
-    <span class="ctl">V₊ <input type="range" class="t-v" id="hV1" min="-100" max="100" step="2" value="20"><output id="hV1O">+20 mV</output></span>
-    <span class="ctl">V₋ <input type="range" class="t-v" id="hV2" min="-100" max="100" step="2" value="0"><output id="hV2O">0 mV</output></span>
-    <button class="play" id="hCM" type="button">🌊 shove BOTH up 50 mV</button>
-  </div>
-  <div class="readout" id="hRead"></div>
-  <div class="formula">the pair answers only:&nbsp; V₊ − V₋</div>
-  <div class="fnote"><span>a fixed tail current splits between two matched transistors</span>
-    <span>difference steers the see-saw; common shifts… nothing</span></div>
-  <p class="caption">The see-saw: raise V₊ and its transistor takes a bigger share of the tail current —
-  at the expense of the other side. Press the <b>common-mode shove</b>: both inputs jump together, and
-  the split <b>doesn't move</b> — the pair is deaf to what the inputs share. That deafness is stage 8's
-  CMRR, and it's why an ECG can read millivolt heartbeats through volts of mains hum.</p>
-</div>
-
-<section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Four things that are secretly this page</h2>
-  <div class="cards">
-    <div class="card"><div class="big">🔺</div><h3>Inside every op-amp</h3>
-      <p>Diff pair in, mirror as load, gain stage, output buffer: stage 8's triangle is this page assembled.</p></div>
-    <div class="card"><div class="big">🎚️</div><h3>ADC/DAC guts</h3>
-      <p>Comparator arrays, current-steering DACs — mirrors and pairs by the thousand (stage 15's territory).</p></div>
-    <div class="card"><div class="big">🌡️</div><h3>The 1.2 V everywhere</h3>
-      <p>Every chip's internal reference is chapter 3's bandgap — the same 1.2 V on billions of dies, decade after decade.</p></div>
-    <div class="card"><div class="big">📶</div><h3>Radio IF strips</h3>
-      <p>Cascoded pairs (ch. 2) amplify microvolt radio signals — high gain, low Miller feedback, stage 9 approved.</p></div>
-  </div>
-</section>
-
-<section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--curr)"></span>Chapter 1 · the current mirror</div>
-  <h2>Set a current once, photocopy it everywhere</h2>
-  <p class="lead">Two matched transistors share one V_BE/V_GS: whatever current you force through the
-  first, the second <b>must</b> copy — same recipe, same result. Scale the copy by sizing the second
-  device W/L bigger.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The photocopier, live</h3><span class="credit">matched devices = matched currents</span></div>
-    <canvas id="mrCan" aria-label="A current mirror: the programmed reference current on the left is copied, and optionally multiplied, by the matched transistor on the right" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">program I_ref <input type="range" class="t-i" id="mI" min="10" max="200" step="5" value="100"><output id="mIO">100 µA</output></span>
-      <span class="ctl">copy ratio (W/L) <input type="range" class="t-z" id="mK" min="1" max="4" step="0.5" value="1"><output id="mKO">1×</output></span>
-    </div>
-    <div class="readout" id="mRead"></div>
-    <p class="caption">Why chips love it: resistors on silicon are big and sloppy, but <b>matching two
-    adjacent transistors is nearly free</b>. So designers set one good current and mirror it to bias
-    every stage on the die. Mirrors also serve as the diff pair's <b>active load</b> — turning its
-    current see-saw into serious voltage gain (next chapter).</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--imp)"></span>Chapter 2 · active loads &amp; cascodes</div>
-  <h2>Getting big gain without big resistors</h2>
-  <p class="lead">Gain = g_m × (load resistance). On-chip you can't afford megaohm resistors — but a
-  <b>transistor pretending to be a current source</b> has a huge effective resistance for free. Stack a
-  <b>cascode</b> on top and it gets absurd.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The gain ladder</h3><span class="credit">one stage, three loads — computed live</span></div>
-    <canvas id="clCan" aria-label="Bar chart of single-stage voltage gain with a resistor load, an active current source load, and a cascoded load" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">device quality g_m·r_o <input type="range" class="t-z" id="cQ" min="20" max="100" step="5" value="40"><output id="cQO">40</output></span>
-    </div>
-    <div class="readout" id="cRead"></div>
-    <div class="fnote"><span>resistor load: gain limited by the IR drop you can afford (~10×)</span>
-      <span>active load: gain ≈ g_m·(r_o∥r_o) — hundreds</span>
-      <span>cascode: the top device bootstraps r_o by another g_m·r_o — tens of thousands</span></div>
-    <p class="caption">The cascode (stage 4's common-base riding a common-emitter) also kills the
-    <b>Miller effect</b> (stage 9) — more gain AND more bandwidth, the rare free-ish lunch. This ladder
-    is how op-amps reach gains of 10⁵⁻⁷ using nothing but transistors.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--pwr)"></span>Chapter 3 · the bandgap reference</div>
-  <h2>Two wrong thermometers make one right voltage</h2>
-  <p class="lead">A V_BE falls ~2 mV/°C (CTAT). The <b>difference</b> of two V_BEs at different current
-  densities rises with temperature (PTAT). Weight and add: the slopes cancel at ~<b>1.22 V</b> —
-  flat across −40…+125 °C.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Mix the slopes to zero</h3><span class="credit">Widlar/Brokaw's trick · computed live</span></div>
-    <canvas id="bgCan" aria-label="Voltage versus temperature: a falling curve and a rising curve combine into a flat line at 1.22 volts when the weighting is right" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">PTAT weight <input type="range" class="t-w" id="bW" min="0" max="20" step="0.25" value="10"><output id="bWO">10.0</output></span>
-    </div>
-    <div class="readout" id="bRead"></div>
-    <p class="caption">Slide the weight: too little and the sum tilts down with V_BE; too much and PTAT
-    wins; at the sweet spot the curve goes <b>flat at ≈1.22 V</b> — not a coincidence: it's silicon's
-    band-gap voltage (stage 2's 1.12 eV, plus the curvature terms). Every ADC's "reference", every
-    regulator's setpoint, every chip's thermometer (the PTAT half alone!) starts here.</p>
-  </div>
-
-  <div class="bridge">
-    <p class="big">Diff pair + mirror + cascode + bandgap = stage 8's "magic triangle", demystified.
-    Two stages left: <b>touching real hardware</b>, and the view from the summit.</p>
-    <p style="margin-top:14px"><a href="stage14-lab-skills.html" style="color:var(--pwr)">Stage 14: the lab →</a></p>
-  </div>
-</section>
-
-<section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>The diff pair is a current see-saw</b> steered by V₊−V₋ and deaf to common mode — CMRR is born here. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
-    <li><b>Mirrors photocopy currents</b> (matched devices, scaled by W/L) — biasing and active loads for the whole die. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Active loads and cascodes buy gain without resistors</b> — g_m·r_o stacked into the tens of thousands, Miller tamed. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>Bandgap: CTAT + weighted PTAT = flat 1.22 V</b> — the reference under everything. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 13 topics)</span></h3>
-  <p class="caption">Covered: <b>differential amplifier</b> · <b>current mirrors</b> · <b>active loads</b> ·
-  <b>cascode stages</b> · <b>bandgap &amp; voltage references</b>. Left for the books: Widlar/Wilson
-  mirror refinements, the full two-stage op-amp walkthrough, and offset/mismatch statistics.</p>
+<header class="hero-head" id="top"><div class="kicker">Electronic circuits path · stage 13 of 15</div><h1>Analog IC blocks:<br>the Lego inside every chip</h1><p class="sub">Stage 8’s op-amp: five recurring bricks make analog schematics readable.</p><div class="chips"><span class="chip">differential pair</span><span class="chip">current mirror</span><span class="chip">active loads</span><span class="chip">cascodes</span><span class="chip">bandgap reference</span></div></header>
+<noscript><style>canvas{display:none}</style><p class="noscript">JavaScript off: sketches, equations and defaults remain visible.</p></noscript>
+<div class="figure"><div class="fighead"><h3>Play: differential pair current see-saw</h3><span class="credit">Every op-amp’s front door</span></div><div class="formula">V<sub>diff</sub> = V<sub>+</sub> − V<sub>−</sub><br>I<sub>left</sub> + I<sub>right</sub> = I<sub>tail</sub> = 200 µA</div>
+<canvas id="heroCan" role="img" aria-label="Matched transistors divide a fixed tail current according to differential input" aria-describedby="pairNotes"></canvas><noscript><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="A fixed tail current divides between matched transistors according to voltage difference"><path class="current" d="M120 80V52L50 30V10M120 52L190 30V10"/><text x="12" y="48">V+</text><text x="191" y="48">V−</text><text x="88" y="88">200 µA</text></svg></noscript>
+<ol class="callouts" id="pairNotes"><li><b>Left:</b> V₊ rises → current taken from right.</li><li><b>Right:</b> matched partner; shares the fixed tail.</li></ol>
+<div class="controls"><span class="ctl"><label for="hV1">V₊</label><input type="range" class="t-v" id="hV1" min="-100" max="100" step="2" value="20"><output id="hV1O" for="hV1">+20 mV</output></span><span class="ctl"><label for="hV2">V₋</label><input type="range" class="t-v" id="hV2" min="-100" max="100" step="2" value="0"><output id="hV2O" for="hV2">0 mV</output></span><button class="play" id="hCM" type="button" aria-pressed="false">🌊 shove BOTH up 50 mV</button></div>
+<div class="readout" id="hRead">20−0 = <b>20 mV</b> → <b>137 / 63 µA</b>; only the difference matters.</div>
+<p class="try"><b>Try</b> Shove both +50 mV: split unchanged; then raise V₊.</p>
+<p class="caption"><b>Common-mode rejection (CMRR, stage 8):</b> shared shifts cancel. ECG: millivolt heartbeats survive volts of mains hum.</p></div>
+<section id="why"><div class="kicker">Why this is everywhere</div><h2>Four applications</h2><div class="cards">
+<a class="card" href="#top"><span class="badge">Stage 8’s triangle</span><h3>Inside every op-amp</h3><div class="chain"><span>Diff pair → mirror load</span><span class="step">↓ Gain stage → output buffer</span><span class="step">↓ These bricks assembled</span></div></a>
+<a class="card" href="#ch1"><span class="badge">Thousands · stage 15</span><h3>ADC/DAC guts</h3><div class="chain"><span>Mirrors + pairs</span><span class="step">↓ Comparator arrays / current-steering DACs</span><span class="step">↓ Analog ↔ digital</span></div></a>
+<a class="card" href="#ch3"><span class="badge">Billions of dies · decades</span><h3>The 1.2 V everywhere</h3><div class="chain"><span>Bandgap</span><span class="step">↓ Same internal 1.2 V</span><span class="step">↓ Chip reference</span></div></a>
+<a class="card" href="#ch2"><span class="badge">Microvolt signals · stage 9</span><h3>Radio IF strips</h3><div class="chain"><span>Cascoded pairs</span><span class="step">↓ High gain, low Miller feedback</span><span class="step">↓ Radio signals amplified</span></div></a>
+</div></section>
+<section class="chapter" id="ch1"><div class="chapnum" aria-hidden="true">1</div><div class="kicker"><span class="swatch" style="background:var(--curr)"></span>Chapter 1 · the current mirror</div><h2>Set a current once, photocopy it everywhere</h2><p class="lead">Matched transistors share V<sub>BE</sub>/V<sub>GS</sub>; the second copies current, scaled by its W/L.</p>
+<div class="formula">I<sub>copy</sub> = K·I<sub>ref</sub> &nbsp;·&nbsp; K = (W/L)<sub>copy</sub>/(W/L)<sub>ref</sub></div>
+<div class="figure"><div class="fighead"><h3>The photocopier, live</h3><span class="credit">Matched devices = matched currents</span></div><canvas id="mrCan" role="img" aria-label="Programmed reference current copied at a selectable transistor size ratio" aria-describedby="mirrorNotes"></canvas><noscript><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="One reference current is copied using a shared control voltage"><path class="current" d="M50 10V70M190 10V70"/><path class="signal" d="M50 40H190"/><text x="15" y="88">reference</text><text x="164" y="88">copy ×K</text></svg></noscript>
+<ol class="callouts" id="mirrorNotes"><li><b>Reference:</b> program one good current.</li><li><b>Copy:</b> shared V<sub>BE</sub>/V<sub>GS</sub>, scaled W/L; no resistor in this branch.</li></ol>
+<div class="controls"><span class="ctl"><label for="mI">program I<sub>ref</sub></label><input type="range" class="t-i" id="mI" min="10" max="200" step="5" value="100"><output id="mIO" for="mI">100 µA</output></span><span class="ctl"><label for="mK">copy ratio (W/L)</label><input type="range" class="t-z" id="mK" min="1" max="4" step="0.5" value="1"><output id="mKO" for="mK">1×</output></span></div>
+<div class="readout" id="mRead">I<sub>ref</sub> = <b>100 µA</b>; 1× copy = <b>100 µA</b>.</div>
+<p class="try"><b>Try</b> I<sub>ref</sub>=100 µA; ratio 1→4: copy current 100→400 µA.</p>
+<p class="caption">Silicon resistors: big, sloppy; adjacent transistor matching: nearly free. Mirror one current for every stage’s bias; active loads turn pair-current differences into voltage gain.</p></div></section>
+<section class="chapter" id="ch2"><div class="chapnum" aria-hidden="true">2</div><div class="kicker"><span class="swatch" style="background:var(--imp)"></span>Chapter 2 · active loads &amp; cascodes</div><h2>Getting big gain without big resistors</h2><p class="lead">Transistor current sources provide huge effective resistance; cascodes multiply it without costly on-chip megaohm resistors.</p>
+<div class="formula">gain = g<sub>m</sub> × load resistance<br>A<sub>active</sub> ≈ g<sub>m</sub>(r<sub>o</sub>∥r<sub>o</sub>)<br>A<sub>cascode</sub> ≈ (g<sub>m</sub>r<sub>o</sub>)<sup>2</sup>/2</div>
+<div class="figure"><div class="fighead"><h3>The gain ladder</h3><span class="credit">One input transistor · three loads · logarithmic bars</span></div><canvas id="clCan" role="img" aria-label="Resistor, active and cascode load gains on a logarithmic scale" aria-describedby="gainNotes"></canvas><noscript><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Gain rises from resistor to active load to cascoded active load"><path class="wire" d="M10 70H230"/><path class="signal" d="M30 70V57H60V70M100 70V40H130V70M170 70V10H200V70"/><text x="20" y="87">10×</text><text x="95" y="87">20×</text><text x="165" y="87">800×</text></svg></noscript>
+<ol class="callouts" id="gainNotes"><li><b>Resistor:</b> affordable IR drop limits gain to ~10×.</li><li><b>Active load:</b> current-source transistor supplies high effective resistance.</li><li><b>Cascode:</b> top device bootstraps r<sub>o</sub> by another g<sub>m</sub>r<sub>o</sub>.</li></ol>
+<div class="controls"><span class="ctl"><label for="cQ">device quality g<sub>m</sub>·r<sub>o</sub></label><input type="range" class="t-z" id="cQ" min="20" max="100" step="5" value="40"><output id="cQO" for="cQ">40</output></span></div>
+<div class="readout" id="cRead">g<sub>m</sub>r<sub>o</sub>=40: resistor <b>×10</b>; active <b>×20</b>; cascode <b>×800</b>.</div>
+<p class="try"><b>Try</b> Quality 20→100: active ×10→50; cascode ×200→5000.</p>
+<p class="caption">Beyond slider: active hundreds; cascodes tens of thousands. Common-base atop common-emitter (stage 4) suppresses Miller (stage 9): gain <b>and</b> bandwidth improve. Transistor-only op-amps reach 10<sup>5</sup>–10<sup>7</sup>.</p></div></section>
+<section class="chapter" id="ch3"><div class="chapnum" aria-hidden="true">3</div><div class="kicker"><span class="swatch" style="background:var(--pwr)"></span>Chapter 3 · the bandgap reference</div><h2>Two wrong thermometers make one right voltage</h2><p class="lead">Mix falling V<sub>BE</sub> with rising ΔV<sub>BE</sub>: weighted temperature slopes cancel.</p>
+<div class="formula">V<sub>ref</sub> = V<sub>BE</sub> + k·ΔV<sub>BE</sub> ≈ 1.22 V</div>
+<div class="figure"><div class="fighead"><h3>Mix the slopes to zero</h3><span class="credit">Widlar/Brokaw’s trick · first-order model</span></div><canvas id="bgCan" role="img" aria-label="CTAT falls, weighted PTAT rises; balanced slopes add to a flat 1.22-volt reference" aria-describedby="bandgapNotes"></canvas><noscript><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="A falling CTAT voltage and weighted rising PTAT voltage add to a flat reference"><path class="voltage" d="M15 40L220 70"/><path class="current" d="M15 70L220 40"/><path d="M15 15H220" fill="none" stroke="var(--pwr)" stroke-width="2"/><text x="148" y="32">1.22 V</text><text x="15" y="88">CTAT ↓ + PTAT ↑</text></svg></noscript>
+<ol class="callouts" id="bandgapNotes"><li><b>CTAT:</b> V<sub>BE</sub> falls ~2 mV/°C.</li><li><b>PTAT:</b> ΔV<sub>BE</sub> at different current densities rises with temperature.</li><li><b>Sum:</b> balanced slopes → ~1.22 V across −40…+125 °C.</li></ol>
+<div class="controls"><span class="ctl"><label for="bW">PTAT weight</label><input type="range" class="t-w" id="bW" min="0" max="20" step="0.01" value="10"><output id="bWO" for="bW">10.00</output></span></div>
+<div class="readout" id="bRead">Weight 10: <b>1.158 V</b> at 25 °C; drift <b>34 mV</b> (−40…125 °C), falling.</div>
+<p class="try"><b>Try</b> Weight 10→11.16→20: falling → near-flat 1.22 V → rising.</p>
+<p class="caption">Silicon band-gap voltage: stage 2’s <b>1.12 eV</b> + curvature terms. ADC references · regulator setpoints · chip thermometers (PTAT alone).</p></div>
+<div class="bridge"><div class="bridge-pair"><div><h3>Stage 8, demystified</h3><p>Diff pair + mirror + cascode + bandgap → “magic triangle”</p></div><span class="direction" aria-hidden="true">→</span><div><h3>Two stages left</h3><p>Touch real hardware → summit view</p></div></div><a href="stage14-lab-skills.html">Stage 14: the lab →</a><div class="stage-strip" aria-label="Stage position"><a href="stage12-power-supplies.html">12 · Power</a><span aria-hidden="true">→</span><strong>13 · Analog ICs</strong><span aria-hidden="true">→</span><a href="stage14-lab-skills.html">14 · Lab</a></div></div></section>
+<section class="chapter" id="recap"><div class="kicker">Recap</div><h2>Four things to remember</h2><div class="recall-grid">
+<a class="recall-tile" href="#top"><h3>1 · Differential pair</h3><div class="equation">V<sub>diff</sub> = V<sub>+</sub> − V<sub>−</sub></div><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="A fixed tail current divides between matched transistors according to voltage difference"><path class="current" d="M120 80V52L50 30V10M120 52L190 30V10"/><text x="12" y="48">V+</text><text x="191" y="48">V−</text><text x="88" y="88">200 µA</text></svg><p>Current see-saw rejects common mode: CMRR.</p></a>
+<a class="recall-tile" href="#ch1"><h3>2 · Current mirror</h3><div class="equation">I<sub>copy</sub> = K·I<sub>ref</sub></div><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="One reference current is copied using a shared control voltage"><path class="current" d="M50 10V70M190 10V70"/><path class="signal" d="M50 40H190"/><text x="15" y="88">reference</text><text x="164" y="88">copy ×K</text></svg><p>W/L-scaled matched copies: die-wide bias, active loads.</p></a>
+<a class="recall-tile" href="#ch2"><h3>3 · Active loads + cascodes</h3><div class="equation">A ≈ (g<sub>m</sub>r<sub>o</sub>)<sup>2</sup>/2</div><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Gain rises from resistor to active load to cascoded active load"><path class="wire" d="M10 70H230"/><path class="signal" d="M30 70V57H60V70M100 70V40H130V70M170 70V10H200V70"/><text x="20" y="87">10×</text><text x="95" y="87">20×</text><text x="165" y="87">800×</text></svg><p>Gain without big resistors; Miller tamed.</p></a>
+<a class="recall-tile" href="#ch3"><h3>4 · Bandgap</h3><div class="equation">CTAT + weighted PTAT ≈ 1.22 V</div><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="A falling CTAT voltage and weighted rising PTAT voltage add to a flat reference"><path class="voltage" d="M15 40L220 70"/><path class="current" d="M15 70L220 40"/><path d="M15 15H220" fill="none" stroke="var(--pwr)" stroke-width="2"/><text x="148" y="32">1.22 V</text><text x="15" y="88">CTAT ↓ + PTAT ↑</text></svg><p>Temperature slopes cancel → stable reference.</p></a>
+</div><h3 style="margin-top:26px">Roadmap check</h3><p class="settings">ChatGPT stage 13 topics</p>
+<div class="coverage"><h3>Covered</h3><div class="chips"><span class="chip">differential amplifier</span><span class="chip">current mirrors</span><span class="chip">active loads</span><span class="chip">cascode stages</span><span class="chip">bandgap &amp; voltage references</span></div></div>
+<div class="coverage"><h3>Left for the books</h3><div class="chips"><span class="chip">Widlar/Wilson mirror refinements</span><span class="chip">full two-stage op-amp walkthrough</span><span class="chip">offset/mismatch statistics</span></div></div>
   <div class="footer">
     <span class="pill"><a href="index.html" style="color:var(--dim)">circuits hub</a></span>
     <span class="pill"><a href="stage12-power-supplies.html" style="color:var(--dim)">← stage 12</a> · <a href="stage14-lab-skills.html" style="color:var(--dim)">stage 14 →</a></span>
     <span class="pill">self-contained · works offline</span>
-    <p style="margin-top:10px">Electronic circuits path · stage 13 · built 2026-07-12 · the see-saw, mirror and bandgap are computed live.</p>
-  </div>
-</section>
-
-</main>
+    <p style="margin-top:10px">Electronic circuits path · stage 13 · built 2026-07-12 · live see-saw, mirror and bandgap.</p>
+  </div></section></main>
 <script>
 'use strict';
-(function(){
+{
 const TAU = Math.PI * 2;
 const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
   z:'#c39bff', w:'#7ee0a3', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
   text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
 const $ = id => document.getElementById(id);
 const figs = [];
+const markerPositions = new WeakMap();
 function fig(id, aspect, drawFn){
   const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
-  o.draw = () => drawFn(o); figs.push(o); return o;
+  o.draw = () => { markerPositions.set(o.ctx, []); drawFn(o); }; figs.push(o); return o;
 }
 function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
-    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    const w = o.c.clientWidth || 300, h = Math.max(300, Math.round(w * o.aspect));
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
     o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
@@ -277,8 +262,32 @@ function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
   ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
 }
 function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function markerSpot(ctx, x, y){
+  const w=ctx.canvas.clientWidth, h=parseFloat(ctx.canvas.style.height);
+  const used=markerPositions.get(ctx), clamp=(v,max)=>Math.max(13,Math.min(max-13,v));
+  const offsets=[[0,0]];
+  for(const r of [26,39,52]) offsets.push([0,-r],[-r,0],[r,0],[0,r],[-r,-r],[r,-r],[-r,r],[r,r]);
+  for(const [dx,dy] of offsets){
+    const p={x:clamp(x+dx,w),y:clamp(y+dy,h)};
+    if(used.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>=25)){ used.push(p); return p; }
+  }
+  const p={x:clamp(x,w),y:clamp(y,h)}; used.push(p); return p;
+}
+function marker(ctx, n, x, y, dx=0, dy=0){
+  const p=markerSpot(ctx,x+dx,y+dy);
+  if(Math.hypot(p.x-x,p.y-y)>2) lineAt(ctx,x,y,p.x,p.y,COL.dim,1);
+  dot(ctx,p.x,p.y,11,'#0c1322');
+  ctx.strokeStyle=COL.text;ctx.lineWidth=1;ctx.stroke();
+  text(ctx,String(n),p.x,p.y,COL.text,11,'center',true);
+}
+
 const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
 let cmShift = 0;
+function syncShove(){
+  $('hCM').textContent = cmShift ? '↩ release the shove' : '🌊 shove BOTH up 50 mV';
+  $('hCM').setAttribute('aria-pressed',String(cmShift !== 0));
+}
+
 
 /* ================= HERO — diff pair ================= */
 const heroFig = fig('heroCan', 0.44, function(o){
@@ -299,17 +308,20 @@ const heroFig = fig('heroCan', 0.44, function(o){
     text(ctx, fmt(I, 0) + ' µA', x + o.w * 0.08, base - h2 - 12, col, 13, 'center', true);
     text(ctx, vin, x + o.w * 0.08, base + 32, COL.v, 11, 'center');
   }
-  bar(o.w * 0.22, I1, COL.i, 'left transistor', 'V₊ = ' + fmt(V1, 0) + ' mV');
-  bar(o.w * 0.62, I2, COL.n, 'right transistor', 'V₋ = ' + fmt(V2, 0) + ' mV');
+  bar(o.w * 0.22, I1, COL.i, 'left', 'V₊ = ' + fmt(V1, 0) + ' mV');
+  bar(o.w * 0.62, I2, COL.n, 'right', 'V₋ = ' + fmt(V2, 0) + ' mV');
   // tail
-  text(ctx, 'tail current: 200 µA — a fixed pie, split by the difference', o.w / 2, o.h * 0.08, COL.dim, 12, 'center');
-  if(cmShift !== 0) text(ctx, 'common shove active: +' + cmShift + ' mV on both — split unchanged!', o.w / 2, o.h * 0.16, COL.w, 12, 'center', true);
+  text(ctx, 'fixed tail: 200 µA', o.w / 2, o.h * 0.08, COL.dim, 12, 'center');
+  if(cmShift !== 0) text(ctx, 'both +' + cmShift + ' mV: split unchanged', o.w / 2, o.h * 0.16, COL.w, 12, 'center', true);
+  marker(ctx,1,o.w*0.3,base-I1/IT*maxH,o.w*0.12,0);
+  marker(ctx,2,o.w*0.7,base-I2/IT*maxH,o.w*0.12,0);
+  syncShove();
   $('hRead').innerHTML = 'V₊ − V₋ = <b>' + fmt(V1 - V2, 0) + ' mV</b> → split: <b>' + fmt(I1, 0) +
     ' / ' + fmt(I2, 0) + ' µA</b> · only the difference matters';
 });
 $('hV1').addEventListener('input', () => { cmShift = 0; $('hV1O').value = (+$('hV1').value >= 0 ? '+' : '') + $('hV1').value + ' mV'; heroFig.draw(); });
 $('hV2').addEventListener('input', () => { cmShift = 0; $('hV2O').value = (+$('hV2').value >= 0 ? '+' : '') + $('hV2').value + ' mV'; heroFig.draw(); });
-$('hCM').addEventListener('click', () => { cmShift = cmShift === 0 ? 50 : 0; $('hCM').textContent = cmShift ? '↩ release the shove' : '🌊 shove BOTH up 50 mV'; heroFig.draw(); });
+$('hCM').addEventListener('click', () => { cmShift = cmShift === 0 ? 50 : 0; heroFig.draw(); });
 
 /* ================= CH1 — mirror ================= */
 const mrFig = fig('mrCan', 0.44, function(o){
@@ -325,11 +337,13 @@ const mrFig = fig('mrCan', 0.44, function(o){
     text(ctx, sub, x + o.w * 0.08, base + 32, COL.dim, 10.5, 'center');
     text(ctx, fmt(val, 0) + ' µA', x + o.w * 0.08, base - h2 - 12, col, 13, 'center', true);
   }
-  bar(o.w * 0.2, I, COL.i, 'reference branch', 'you program this');
-  bar(o.w * 0.6, I * K, COL.w, 'mirror branch', 'the photocopy (×' + fmt(K, 1) + ')');
+  bar(o.w * 0.2, I, COL.i, 'reference', 'programmed');
+  bar(o.w * 0.6, I * K, COL.w, 'copy', 'scaled ×' + fmt(K, 1));
   // shared VBE wire
   lineAt(ctx, o.w * 0.28, o.h * 0.14, o.w * 0.68, o.h * 0.14, COL.z, 2);
-  text(ctx, 'shared V_BE / V_GS — same recipe, same current', o.w * 0.48, o.h * 0.08, COL.z, 11.5, 'center');
+  text(ctx, 'shared V_BE / V_GS', o.w * 0.48, o.h * 0.08, COL.z, 11.5, 'center');
+  marker(ctx,1,o.w*0.28,base-I*scale,o.w*0.12,0);
+  marker(ctx,2,o.w*0.68,base-I*K*scale,o.w*0.12,0);
   $('mRead').innerHTML = 'I_ref = <b>' + I + ' µA</b> · copy = ' + fmt(K, 1) + ' × I_ref = <b>' +
     fmt(I * K, 0) + ' µA</b> — no resistor in the copy branch at all';
 });
@@ -341,7 +355,7 @@ const clFig = fig('clCan', 0.44, function(o){
   const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
   const Q = +$('cQ').value;                               // gm*ro
   const gains = [10, Q / 2, Q * Q / 2];
-  const names = ['resistor load', 'active load', 'cascode + active'];
+  const names = ['resistor', 'active', 'cascode'];
   const cols = [COL.z, COL.i, COL.w];
   const base = o.h * 0.74, maxH = o.h * 0.52;
   const lmax = Math.log10(Q * Q / 2 * 1.4);
@@ -352,9 +366,10 @@ const clFig = fig('clCan', 0.44, function(o){
     ctx.fillRect(x, base - h2, o.w * 0.18, h2); ctx.globalAlpha = 1;
     ctx.strokeStyle = cols[k]; ctx.strokeRect(x, base - maxH, o.w * 0.18, maxH);
     text(ctx, names[k], x + o.w * 0.09, base + 16, COL.dim, 11.5, 'center');
+    marker(ctx,k+1,x+o.w*0.09,base-h2,0,28);
     text(ctx, '×' + fmt(gains[k], 0), x + o.w * 0.09, base - h2 - 12, cols[k], 13, 'center', true);
   }
-  text(ctx, 'single-stage voltage gain (log scale bars)', o.w / 2, o.h * 0.08, COL.dim, 12, 'center');
+  text(ctx, 'single-stage gain · log scale', o.w / 2, o.h * 0.08, COL.dim, 12, 'center');
   $('cRead').innerHTML = 'with g_m·r_o = <b>' + Q + '</b>: active load ≈ <b>×' + fmt(Q / 2, 0) +
     '</b>, cascode ≈ (g_m·r_o)²/2 = <b>×' + fmt(Q * Q / 2, 0) + '</b> — from the same one input transistor';
 });
@@ -366,38 +381,43 @@ const bgFig = fig('bgCan', 0.48, function(o){
   const Wt = +$('bW').value;
   const pl = 52, pr = 14, pt = 14, pb = 30;
   const X = T => pl + (T + 40) / 165 * (o.w - pl - pr);
-  const Y = v => pt + (1.45 - v) / 1.0 * (o.h - pt - pb);
-  lineAt(ctx, pl, Y(0.45), o.w - pr, Y(0.45), COL.axis, 1);
-  for(const T of [-40, 25, 125]) text(ctx, T + ' °C', X(T), o.h - pb + 12, COL.dim, 10.5, 'center');
-  // VBE (CTAT): 0.72 at -40 falling 2mV/°C → at 25: 0.59, at 125: 0.39
-  function vbe(T){ return 0.72 - 0.002 * (T + 40); }
+  const Y = v => pt + (2 - v) / 2 * (o.h - pt - pb);
+  lineAt(ctx, pl, Y(0), o.w - pr, Y(0), COL.axis, 1);
+  for(const T of [-40, 25, 125]) text(ctx, T + ' °C', X(T), o.h - pb + 12, COL.dim, 10.5, T === 125 ? 'right' : 'center');
+  text(ctx,'0 V',pl-6,Y(0),COL.dim,10,'right');
+  text(ctx,'2 V',pl-6,Y(2),COL.dim,10,'right');
+  // First-order CTAT: -2 mV/°C; intercept calibrated so balanced sum is 1.22 V.
+  function vbe(T){ return 0.754 - 0.002 * (T + 40); }
   // PTAT: dVBE = (kT/q)ln(8): at 25°C (298K): 0.0257*2.079 = 53.4mV; ∝ absolute T
   function ptat(T){ return 0.0000862 * (T + 273) * Math.log(8); }
-  function curve(fn, col, wdt, lbl, lx){
+  function curve(fn, col, wdt, lbl, lx, dy=-12){
     ctx.strokeStyle = col; ctx.lineWidth = wdt; ctx.beginPath();
     let st = false;
     for(let T = -40; T <= 125; T += 2){
       const v = fn(T);
-      if(v < 0.45 || v > 1.45) { st = false; continue; }
+      if(v < 0 || v > 2) { st = false; continue; }
       if(!st){ ctx.moveTo(X(T), Y(v)); st = true; } else ctx.lineTo(X(T), Y(v));
     }
     ctx.stroke();
-    text(ctx, lbl, X(lx), Y(fn(lx)) - 12, col, 11, 'center', true);
+    text(ctx, lbl, X(lx), Math.max(pt+12, Math.min(o.h-pb-14,Y(fn(lx))+dy)), col, 11, 'center', true);
   }
-  curve(vbe, COL.p, 1.8, 'V_BE (falls: CTAT)', 60);
-  curve(T => ptat(T) * Wt, COL.i, 1.8, 'weight × ΔV_BE (rises: PTAT)', 40);
-  curve(T => vbe(T) + ptat(T) * Wt, COL.w, 2.6, 'the sum', 90);
+  curve(vbe, COL.p, 1.8, 'CTAT ↓', -20);
+  curve(T => ptat(T) * Wt, COL.i, 1.8, 'weighted PTAT ↑', 25, 20);
+  curve(T => vbe(T) + ptat(T) * Wt, COL.w, 2.6, 'the sum', 45);
   lineAt(ctx, pl, Y(1.22), o.w - pr, Y(1.22), COL.ghost, 1, [4, 4]);
   text(ctx, '1.22 V', pl - 6, Y(1.22), COL.ghost, 10, 'right');
+  marker(ctx,1,X(0),Y(vbe(0)),-16,18);
+  marker(ctx,2,X(75),Y(ptat(75)*Wt),18,-24);
+  marker(ctx,3,X(100),Y(vbe(100)+ptat(100)*Wt),0,-24);
   const spread = Math.abs((vbe(125) + ptat(125) * Wt) - (vbe(-40) + ptat(-40) * Wt)) * 1000;
-  $('bRead').innerHTML = 'sum drifts <b>' + fmt(spread, 0) + ' mV</b> across −40…125 °C · ' +
-    (spread < 6 ? '<b style="color:#7ee0a3">flat — you found the bandgap!</b> (sum ≈ 1.22 V)' :
+  $('bRead').innerHTML = 'sum at 25 °C = <b>' + fmt(vbe(25) + ptat(25) * Wt, 3) + ' V</b> · drifts <b>' + fmt(spread, spread < 1 ? 2 : 0) + ' mV</b> across −40…125 °C · ' +
+    (spread < 1 ? '<b style="color:#7ee0a3">near-flat ≈ 1.22 V — bandgap balance</b>' :
       Wt * 0.0000862 * Math.log(8) * 1000 < 2 ? 'too little PTAT — still falling' : spread < 60 ? 'close…' : 'way off');
 });
 $('bW').addEventListener('input', () => { $('bWO').value = fmt(+$('bW').value, 2); bgFig.draw(); });
 
 sizeAll();
-})();
+}
 </script>
 </body>
 </html>

@@ -98,199 +98,86 @@
   .legend span::before{content:"●"; margin-right:6px}
   .lg-e::before{color:var(--efield)} .lg-b::before{color:var(--bfield)} .lg-flow::before{color:var(--flow)}
   .lg-med::before{color:var(--med)}
+/* Pilot: figure-led chapters, readable without script. */
+:root{--faint:#9aa7c4}body{overflow-x:visible}a{color:var(--flow);text-underline-offset:3px}nav{position:static}nav .wrap{flex-wrap:wrap;white-space:normal;overflow:visible;padding:10px 16px}nav a{font-size:.8rem;padding:6px 9px}section,[id]{scroll-margin-top:18px}h1{max-width:15ch}h4{font-size:.85rem;color:var(--dim);margin:16px 0 7px}main{padding-bottom:50px}button,input,a{touch-action:manipulation}:focus-visible{outline:3px solid var(--flow);outline-offset:4px}.skip{position:absolute;left:12px;top:-100px;padding:10px;background:var(--panel);z-index:100}.skip:focus{top:10px}.figure-title{font-size:1.55rem}.figure h3{font-size:1rem}.figure{padding:clamp(12px,2.4vw,24px)}.plot{min-width:0;position:relative}.plot canvas{display:none}.plot.live canvas{display:block}.plot.live>.static{display:none}.static{display:block;width:100%;height:auto;min-height:120px;background:var(--panel2);border-radius:9px}.controls,.presets{min-width:0}.controls legend,.presets legend{font-size:.78rem;color:var(--dim);padding:0 6px}.controls{gap:12px 20px}.ctl{flex-wrap:wrap;min-width:0;max-width:100%;font-size:.84rem}.ctl input{max-width:100%;height:28px}.ctl output{font-size:.84rem}button.play{font-size:.84rem;min-height:36px}button:disabled,fieldset:disabled{opacity:1}.notes{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.notes li{border-top:2px solid var(--line);padding-top:10px;font-size:.86rem;color:var(--dim)}.notes b{display:block;color:var(--text);margin-bottom:3px}.caption,.readout{font-size:.86rem}.key{font-size:.8rem;color:var(--dim);text-align:center;padding:8px 12px 14px}.equation{background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin:12px 0}.equation .formula{padding:12px 8px 4px}.formula{overflow-wrap:anywhere;font-size:1.5rem}.formula.small{font-size:1.2rem}.derivation{list-style:none}.derivation li{padding:8px 0}.operation{text-align:center;color:var(--dim);font-size:.84rem;margin:12px 0 4px}.values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}.values.three{grid-template-columns:repeat(3,minmax(0,1fr))}.values>div{padding:14px;background:var(--panel2);border-radius:9px;font-size:.85rem}.values b,.values span{display:block}.values span{color:var(--dim);margin-top:5px}.card .big{font-size:1.65rem;line-height:1.2;overflow-wrap:anywhere}.card p{font-size:.84rem}.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border:0;margin-top:16px}.preset{font:inherit;text-align:left;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);cursor:pointer}.preset svg{width:100%;height:56px}.preset b,.preset span{display:block;font-size:.85rem}.preset span{color:var(--dim);margin-top:4px}.preset:hover{border-color:var(--med)}.constants{table-layout:fixed}.constants caption{font-size:.85rem;text-align:left;margin:16px 0 8px}.constants th,.constants td{overflow-wrap:anywhere;font-size:.86rem;padding:10px}.symbols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;margin-top:16px}.symbols>div{border-top:1px solid var(--line);padding-top:10px}.symbols dt{font-family:var(--serif);font-size:1.1rem}.symbols dd{font-size:.85rem;color:var(--dim);margin-top:3px}.reference{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}.reference a{display:flex;flex-direction:column;gap:8px;padding:18px;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text)}.reference b{font-size:.86rem;color:var(--dim)}.reference span{font-family:var(--serif);font-size:1.2rem}.reference small{color:var(--dim);font-size:.82rem}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips a{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:7px 12px;font-size:.85rem;text-decoration:none}.footer{font-size:.8rem;line-height:1.8}.offline{padding:12px;border:1px solid var(--med);margin-top:12px}.credit{font-size:.76rem}main *{min-width:0}p,span,dd,dt,b,a{overflow-wrap:anywhere}
+
+@media(max-width:740px){.notes,.reference,.symbols,.values,.values.three{grid-template-columns:1fr}.presets{grid-template-columns:1fr}.chapter{margin-top:40px}.notes{gap:10px}.hero-head{padding-top:32px}.constants th,.constants td{padding:8px 6px}.chapnum{display:none}}
+@media(max-width:400px){main{padding-left:12px;padding-right:12px}.controls{padding:10px}.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%}.ctl input{grid-column:1;width:100%}.ctl output{grid-column:2}.figure{padding:12px}.decoder{padding:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+
+.markers{position:absolute;inset:0;pointer-events:none}.markers span{position:absolute;border:1px solid var(--dim);border-radius:50%;background:var(--ink);color:var(--text);width:1.6em;height:1.6em;text-align:center;font-size:.8rem}.static text{fill:var(--text);font:16px system-ui,sans-serif}.static{max-height:300px}.preset svg{height:100px}.preset:disabled{cursor:default}.mechanism{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.9rem;margin:10px 0}.key{line-height:1.7}.readout:empty{display:none}.plot.lens:not(.live){display:none}.figure-title{font-size:1.5rem}.reference{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:740px){.reference{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-
+<a class="skip" href="#top">Skip to lesson</a>
 <nav aria-label="Chapters"><div class="wrap">
-  <a href="index.html"><b>EM</b>&nbsp;hub</a>
-  <a href="stage10-antennas.html">←&nbsp;Stage&nbsp;10</a>
-  <a href="#why">Why care</a>
-  <a href="#warmup">Warm-up</a>
-  <a href="#ch1"><b>1</b>&nbsp;Lenses</a>
-  <a href="#ch2"><b>2</b>&nbsp;Diffraction</a>
-  <a href="#ch3"><b>3</b>&nbsp;Gaussian beams</a>
-  <a href="#ch4"><b>4</b>&nbsp;Fiber</a>
-  <a href="#recap">Recap</a>
-  <a href="stage12-computational.html">Stage&nbsp;12&nbsp;→</a>
+<a href="index.html"><b>EM</b> hub</a><a href="stage10-antennas.html">← Stage 10</a><a href="#why">Why care</a><a href="#warmup">Warm-up</a><a href="#ch1">1 Lenses</a><a href="#ch2">2 Diffraction</a><a href="#ch3">3 Gaussian beams</a><a href="#ch4">4 Fiber</a><a href="#recap">Reference</a><a href="stage12-computational.html">Stage 12 →</a>
 </div></nav>
-
 <main>
-
 <header class="hero-head" id="top">
-  <div class="kicker">EM wave path · stage 11 of 13</div>
-  <h1>Optics:<br>the same wave, 10,000× faster</h1>
-  <p class="sub">Visible light is stage 6's wave at ~500 THz, λ ≈ half a micrometer. So small that rays
-  usually suffice (lenses) — until light meets slits and edges its own size, and the <b>wave</b> roars
-  back: interference, diffraction, lasers, fiber.</p>
-  <div class="legend" aria-hidden="true">
-    <span class="lg-e">light / rays</span><span class="lg-b">wavefronts</span>
-    <span class="lg-flow">intensity on a screen</span><span class="lg-med">glass</span>
-  </div>
+<div class="kicker">EM wave path · stage 11 of 13</div>
+<h1>Optics:<br>the same wave, 10,000× faster</h1>
+<p class="sub">Stage 6's wave at ~500 THz, λ ≈ half a micrometer: rays until slits and edges approach λ; then interference, diffraction, lasers, fiber.</p>
+<div class="legend"><span class="lg-e">light / rays</span><span class="lg-b">wavefronts</span><span class="lg-flow">screen intensity</span><span class="lg-med">glass</span></div>
 </header>
-
-<div class="figure">
-  <div class="fighead"><h3>Play: the double slit — light + light = darkness</h3>
-    <span class="credit">Young (1801), the experiment that settled it</span></div>
-  <canvas id="heroCan" aria-label="Two slits producing an interference pattern of bright and dark fringes on a screen, with adjustable slit separation and wavelength" role="img"></canvas>
-  <div class="controls">
-    <span class="ctl">slit spacing d <input type="range" class="t-med" id="hD" min="0.05" max="0.5" step="0.01" value="0.2"><output id="hDO">0.20 mm</output></span>
-    <span class="ctl">wavelength λ <input type="range" class="t-e" id="hL" min="400" max="700" step="5" value="550"><output id="hLO">550 nm</output></span>
-  </div>
-  <div class="readout" id="hRead"></div>
-  <div class="formula">bright fringes every &nbsp;Δy = λL/d</div>
-  <div class="fnote"><span>two paths differing by a whole λ → crests meet crests → bright</span>
-    <span>by half a λ → crest meets trough → <b>dark</b>. Light cancels light.</span></div>
-  <p class="caption">Slide λ: red fringes spread wider than blue — this pattern is a wavelength
-  <b>ruler</b>, good to nanometers. Slide d smaller: fringes widen (tighter slits, bigger spread — hold
-  that thought for chapter 2). The fringe color updates with the actual wavelength you chose.</p>
+<div class="figure" id="hero">
+<div class="fighead"><h2 class="figure-title">Double slit: light + light = darkness</h2><span class="credit">Young (1801): settled it</span></div>
+<div class="plot"><canvas id="heroCan" role="img" aria-label="Double-slit interference" aria-describedby="heroNotes"></canvas>
+<svg class="static" viewBox="0 0 600 240" role="img" aria-label="Two slit wavefronts reach bright and dark screen fringes"><path d="M105 15V86m0 15v38m0 15v71" stroke="#e9edf6" stroke-width="5"/><g fill="none" stroke="#5bc8f5"><path d="M140 62Q190 92 140 122M175 34Q290 92 175 150M210 15Q390 92 210 200M140 117Q190 147 140 177M175 89Q290 147 175 205M210 40Q390 147 210 225"/></g><path d="M108 92L470 120M108 147L470 120" stroke="#ffc94d" stroke-width="2"/><path d="M470 20V220" stroke="#7ee0a3" stroke-width="12" stroke-dasharray="15 15"/></svg>
+<div class="markers" aria-hidden="true"><span style="left:16%;top:40%">1</span><span style="left:80%;top:48%">2</span><span style="left:47%;top:28%">3</span></div></div>
+<div class="controls"><label class="ctl" for="hD">slit spacing d <input disabled type="range" class="t-med" id="hD" min="0.05" max="0.5" step="0.01" value="0.2"><output id="hDO" for="hD">0.20 mm</output></label><label class="ctl" for="hL">wavelength λ <input disabled type="range" class="t-e" id="hL" min="400" max="700" step="5" value="550"><output id="hLO" for="hL">550 nm</output></label></div>
+<div class="readout" id="hRead" aria-live="polite">Δy = <b>5.5 mm</b></div>
+<ol class="notes" id="heroNotes"><li><b>1 · Change</b>d smaller → wider fringes.</li><li><b>2 · Observe</b>Red wider than blue; fringe color follows λ. A nanometer wavelength ruler.</li><li><b>3 · Reason</b>Path difference: whole λ → crests meet → bright; half λ → crest meets trough → dark.</li></ol>
+<div class="equation"><div class="formula">Δy = λL/d</div><p class="key">Δy — bright-fringe spacing · λ — wavelength · L — screen distance, 2 m · d — slit spacing<br>Screen: ±2.5 cm.</p></div>
 </div>
-
-<section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Four things that are secretly this page</h2>
-  <div class="cards">
-    <div class="card"><div class="big">📷</div><h3>Every camera &amp; eyeball</h3>
-      <p>Chapter 1's thin-lens equation focuses your photos and your retina. Autofocus = solving 1/f = 1/d_o + 1/d_i fast.</p></div>
-    <div class="card"><div class="big">🫧</div><h3>Soap bubbles &amp; coatings</h3>
-      <p>Colors from films a few λ thick: interference. Anti-reflective lens coatings are engineered destructive interference.</p></div>
-    <div class="card"><div class="big">💿</div><h3>Blu-ray's blue laser</h3>
-      <p>Diffraction caps how small a spot any lens can make (~λ). Blu-ray went blue (405 nm) purely to focus smaller than DVD's red.</p></div>
-    <div class="card"><div class="big">🌐</div><h3>The internet is glass</h3>
-      <p>99% of intercontinental data rides chapter 4's fibers — total internal reflection, 10,000 km at a time.</p></div>
-  </div>
+<section id="why"><div class="kicker">Why this is everywhere</div><h2>Four optical mechanisms</h2>
+<div class="cards"><div class="card"><h3>Cameras &amp; eyeballs</h3><div class="mechanism">lens → photo / retina</div><p>Autofocus solves chapter 1's <a href="#ch1">1/f = 1/d_o + 1/d_i</a> fast.</p></div><div class="card"><div class="big c-e">few λ thick</div><h3>Soap bubbles &amp; coatings</h3><p>Film interference → colors; anti-reflective coatings → engineered destructive interference.</p></div><div class="card"><div class="big c-e">405 nm</div><h3>Blu-ray's blue laser</h3><p><a href="#ch2">Spot limit ~λ</a>: blue focuses smaller than DVD's red.</p></div><div class="card"><div class="big c-flow">99%</div><h3>Intercontinental data</h3><p><a href="#ch4">Chapter 4's glass fibers + TIR</a>: 10,000 km at a time.</p></div></div>
 </section>
-
-<section id="warmup">
-  <div class="kicker"><span class="swatch" style="background:var(--efield)"></span>Warm-up · the one thing to know first</div>
-  <h2>Where "light" sits on the dial</h2>
-  <p class="lead">One octave. Out of ~60 octaves of EM spectrum, eyes see <b>one</b> — 400 to 700 nm,
-  where the Sun is brightest and water is transparent. Everything on this page happens in that sliver.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The spectrum, with the visible sliver zoomed</h3><span class="credit">stage 6's v = fλ, end to end</span></div>
-    <canvas id="spCan" aria-label="The electromagnetic spectrum from radio to gamma rays with the narrow visible band expanded to show its colors" role="img"></canvas>
-    <p class="caption">Same equation everywhere on this strip. The zoom shows why λ is the natural unit
-    here: at 500 nm, a human hair (~70 µm) is 140 wavelengths wide — huge. Ray optics works until
-    something approaches ~1 λ. Then chapter 2 happens.</p>
-  </div>
+<section id="warmup"><div class="kicker">Warm-up</div><h2>Eyes see one octave of ~60</h2>
+<p class="lead">400 to 700 nm: the Sun is brightest; water is transparent. This page's sliver of the EM spectrum.</p>
+<div class="figure"><div class="fighead"><h3>The visible sliver, zoomed</h3><span class="credit">stage 6's v = fλ</span></div>
+<div class="plot"><canvas id="spCan" role="img" aria-label="EM spectrum and expanded visible band" aria-describedby="spectrumNote"></canvas><svg class="static" viewBox="0 0 600 180" role="img" aria-label="Narrow visible band between infrared and ultraviolet"><defs><linearGradient id="spectrum"><stop stop-color="#a060ff"/><stop offset=".25" stop-color="#5bc8f5"/><stop offset=".5" stop-color="#7ee0a3"/><stop offset=".75" stop-color="#ffc94d"/><stop offset="1" stop-color="#ff7055"/></linearGradient></defs><path d="M20 40H580" stroke="#334967" stroke-width="32"/><path d="M322 40H334" stroke="#ffc94d" stroke-width="32"/><path d="M322 56L110 110M334 56L490 110" stroke="#9aa7c4" stroke-dasharray="4 4"/><rect x="110" y="110" width="380" height="40" fill="url(#spectrum)"/></svg></div>
+<p class="key" id="spectrumNote">10⁴ Hz → radio · microwave · IR · visible · UV · X-ray · γ → 10²⁰ Hz</p>
+<div class="values three"><div><b>500 nm</b><span>λ example.</span></div><div><b>~70 µm = 140 wavelengths</b><span>Human hair: rays suffice.</span></div><div><b>~1 λ</b><span>Size where wave optics returns.</span></div></div></div>
 </section>
-
-<section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--med)"></span>Chapter 1 · geometrical optics</div>
-  <h2>Lenses: Snell's law, mass-produced</h2>
-  <p class="lead">A lens is a million tiny Snell refractions shaped so all rays from one point meet at
-  another point. Three special rays find the image without any math:</p>
-  <div class="figure">
-    <div class="fighead"><h3>The thin lens, playable</h3><span class="credit">1/f = 1/d_o + 1/d_i, live</span></div>
-    <canvas id="lnCan" aria-label="Thin lens ray diagram with a movable object showing the image forming where the principal rays cross" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">object distance <input type="range" class="t-e" id="lnO" min="0.55" max="4" step="0.05" value="2"><output id="lnOO">2.0 f</output></span>
-    </div>
-    <div class="readout" id="lnRead"></div>
-    <p class="caption">Drag the object toward the lens: the image recedes and grows. Cross inside the
-    focal length (&lt; 1f) and the rays <b>never meet</b> — they only <i>seem</i> to come from a bigger
-    upright image behind the object: a <b>virtual image</b>. You've built a magnifying glass. Camera,
-    projector, magnifier: one equation, three regimes.</p>
-  </div>
+<section class="chapter" id="ch1"><div class="chapnum" aria-hidden="true">1</div><div class="kicker">Chapter 1 · geometrical optics</div><h2>Lenses: Snell's law, mass-produced</h2>
+<p class="lead">A million tiny Snell refractions: rays from one point meet another. Three special rays locate the image without math.</p>
+<div class="figure"><div class="fighead"><h3>The thin lens, playable</h3></div><div class="plot lens"><canvas id="lnCan" role="img" aria-label="Thin-lens principal rays and image" aria-describedby="lensNotes"></canvas><div class="markers" aria-hidden="true"><span style="left:20%;top:55%">1</span><span style="left:78%;top:65%">2</span><span style="left:51%;top:20%">3</span></div></div>
+<div class="controls"><label class="ctl" for="lnO">object distance <input disabled type="range" class="t-e" id="lnO" min="0.55" max="4" step="0.05" value="2"><output id="lnOO" for="lnO">2.0 f</output></label></div><div class="readout" id="lnRead" aria-live="polite">d_i = <b>2.00 f</b> · m = <b>−1.00</b> (inverted)</div>
+<div class="presets" aria-label="Image regimes"><button class="preset" id="lensReal" disabled><svg viewBox="0 0 250 95" role="img" aria-label="Rays meet at a real image"><path d="M10 48H240" stroke="#9aa7c4"/><path d="M125 6V89" stroke="#c39bff" stroke-width="3"/><path d="M35 48V23" stroke="#ffa06e" stroke-width="3"/><path d="M35 23H125L215 73M35 23L215 73" stroke="#ffc94d" fill="none"/><path d="M215 48V73" stroke="#ffc94d" stroke-width="3"/></svg><b>Real · 2.0 f</b><span>Inverted image.</span></button><button class="preset" id="lensVirtual" disabled><svg viewBox="0 0 250 95" role="img" aria-label="Diverging rays extend backward to a virtual image"><path d="M10 76H240" stroke="#9aa7c4"/><path d="M150 6V89" stroke="#c39bff" stroke-width="3"/><path d="M120 76V61" stroke="#ffa06e" stroke-width="3"/><path d="M120 61H150L225 89M120 61L175 88.5" stroke="#ffc94d" fill="none"/><path d="M150 61L30 16M150 76L30 16" stroke="#ffc94d" stroke-dasharray="4 4"/><path d="M30 76V16" stroke="#ffc94d" stroke-width="3"/></svg><b>Virtual · 0.75 f</b><span>Upright, magnified; same side.</span></button></div>
+<ol class="notes" id="lensNotes"><li><b>1 · Change</b>Object approaches lens.</li><li><b>2 · Observe</b>Image recedes and grows.</li><li><b>3 · Reason</b>&lt; 1f: rays never meet; appear from a bigger upright image behind the object. Magnifying glass.</li></ol>
+<div class="equation"><div class="formula">1/f = 1/d_o + 1/d_i</div><p class="key">f — focal length · d_o / d_i — object / image distance<br>m = −d_i/d_o — magnification</p></div><p class="caption">Camera · projector · magnifier: three regimes, one equation.</p></div>
 </section>
-
-<section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--flow)"></span>Chapter 2 · diffraction</div>
-  <h2>Squeeze a wave, and it spreads — the resolution tax</h2>
-  <p class="lead">Even one slit makes a pattern: the wave exiting a width-a opening fans out by
-  θ ≈ λ/a. Smaller opening → wider fan. This one tradeoff caps every optical instrument.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Single slit: the sinc² fan</h3><span class="credit">I(θ) = [sin(x)/x]², x = πa·sinθ/λ</span></div>
-    <canvas id="dfCan" aria-label="Single slit diffraction pattern that widens as the slit narrows" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">slit width a <input type="range" class="t-flow" id="dfA" min="2" max="30" step="0.5" value="8"><output id="dfAO">8 λ</output></span>
-    </div>
-    <div class="readout" id="dfRead"></div>
-    <p class="caption">The central fan halts at sinθ = λ/a. Consequences: a telescope's mirror is a "slit"
-    (bigger mirror → sharper stars); a camera stopped to f/22 goes soft (tiny aperture diffracts);
-    microscopes can't resolve below ~λ/2 — which is why electron microscopes (tiny λ) exist. Nature
-    charges λ/a for every attempt to corner a wave.</p>
-  </div>
+<section class="chapter" id="ch2"><div class="chapnum" aria-hidden="true">2</div><div class="kicker">Chapter 2 · diffraction</div><h2>Squeeze a wave: it spreads</h2>
+<div class="figure"><div class="fighead"><h3>Single slit: the sinc² fan</h3></div><div class="plot"><canvas id="dfCan" role="img" aria-label="Single-slit diffraction fan" aria-describedby="diffractionNotes"></canvas><svg class="static" viewBox="0 0 600 220" role="img" aria-label="Narrow opening spreads light into a central fan"><path d="M120 10V96m0 28v86" stroke="#e9edf6" stroke-width="5"/><path d="M120 110L470 35M120 110L470 185" stroke="#7ee0a3" stroke-width="2" stroke-dasharray="5 5"/><path d="M470 15V205" stroke="#ffc94d" stroke-width="10"/><path d="M490 15Q510 40 490 65C490 85 575 87 575 110S490 135 490 155Q510 180 490 205" fill="none" stroke="#7ee0a3" stroke-width="3"/></svg><div class="markers" aria-hidden="true"><span style="left:18%;top:45%">1</span><span style="left:81%;top:45%">2</span><span style="left:45%;top:22%">3</span></div></div>
+<div class="controls"><label class="ctl" for="dfA">slit width a <input disabled type="range" class="t-flow" id="dfA" min="2" max="30" step="0.5" value="8"><output id="dfAO" for="dfA">8 λ</output></label></div><div class="readout" id="dfRead" aria-live="polite">First null: θ = <b>7.2°</b></div>
+<ol class="notes" id="diffractionNotes"><li><b>1 · Change</b>Smaller opening.</li><li><b>2 · Observe</b>Wider fan, even with one slit.</li><li><b>3 · Reason</b>Diffraction limits every optical instrument — and chips.</li></ol>
+<div class="equation"><div class="formula">θ ≈ λ/a<br>I(θ) = [sin(x)/x]², x = πa·sinθ/λ</div><p class="key">θ — angle · λ — wavelength · a — opening width · I — intensity<br>Central fan's first dark: sinθ = λ/a.</p></div>
+<div class="values three"><div><b>Telescope mirror = “slit”</b><span>Bigger → sharper stars.</span></div><div><b>f/22 camera</b><span>Tiny aperture → softness.</span></div><div><b>~λ/2 microscope limit</b><span>Electron microscopes use tiny λ.</span></div></div></div>
 </section>
-
-<section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--force)"></span>Chapter 3 · Gaussian beams &amp; lasers</div>
-  <h2>The laser beam: diffraction negotiated to a draw</h2>
-  <p class="lead">A laser's beam isn't a cylinder — it's a <b>Gaussian beam</b>: a waist w₀, a gentle
-  hourglass, and a far-field spread θ = λ/πw₀. Tight waist ⇒ fast spread. Diffraction again, wearing
-  a lab coat.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The beam waist hourglass</h3><span class="credit">w(z) = w₀√(1+(z/z_R)²), green laser pointer</span></div>
-    <canvas id="gbCan" aria-label="A Gaussian laser beam profile with adjustable waist, showing the Rayleigh range and far-field divergence" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">waist w₀ <input type="range" class="t-force" id="gbW" min="0.1" max="1.5" step="0.05" value="0.5"><output id="gbWO">0.50 mm</output></span>
-    </div>
-    <div class="readout" id="gbRead"></div>
-    <div class="fnote"><span>z_R = πw₀²/λ — the "stays-tight" range</span>
-      <span>laser eye surgery: tiny w₀ on purpose · laser ranging to the Moon: huge w₀ on purpose</span></div>
-    <p class="caption">Slide the waist tighter: the hourglass pinches but the cone opens — w₀·θ is a
-    conserved deal with diffraction. A pointer's 0.5 mm waist stays tight for the readout's z_R
-    (about a meter and a half) then spreads ~0.3 m per km. The "laser" part (stimulated emission,
-    one phase, one color) is what makes such a clean single-mode beam possible at all.</p>
-  </div>
+<section class="chapter" id="ch3"><div class="chapnum" aria-hidden="true">3</div><div class="kicker">Chapter 3 · Gaussian beams &amp; lasers</div><h2>A laser is an hourglass, not a cylinder</h2>
+<div class="figure"><div class="fighead"><h3>The beam waist</h3><span class="credit">green laser pointer</span></div><div class="plot"><canvas id="gbCan" role="img" aria-label="Gaussian beam waist and far-field spread" aria-describedby="beamNotes"></canvas><svg class="static" viewBox="0 0 600 200" role="img" aria-label="Hourglass beam narrows at its waist and widens outward"><path d="M20 20Q300 140 580 20V180Q300 60 20 180Z" fill="#ff7fb222" stroke="#ff7fb2" stroke-width="3"/><path d="M20 100H580M180 35V165M420 35V165" stroke="#9aa7c4" stroke-dasharray="5 5"/></svg><div class="markers" aria-hidden="true"><span style="left:49%;top:36%">1</span><span style="left:85%;top:18%">2</span><span style="left:69%;top:70%">3</span></div></div>
+<div class="controls"><label class="ctl" for="gbW">waist w₀ <input disabled type="range" class="t-force" id="gbW" min="0.1" max="1.5" step="0.05" value="0.5"><output id="gbWO" for="gbW">0.50 mm</output></label></div><div class="readout" id="gbRead" aria-live="polite">z_R = <b>1.48 m</b> · θ = <b>0.34 mrad</b></div>
+<ol class="notes" id="beamNotes"><li><b>1 · Change</b>Tighten waist w₀.</li><li><b>2 · Observe</b>Hourglass pinches; cone opens.</li><li><b>3 · Reason</b>w₀·θ conserved: diffraction.</li></ol>
+<div class="equation"><div class="formula">w(z) = w₀√(1+(z/z_R)²)<br>θ = λ/πw₀ · z_R = πw₀²/λ</div><p class="key">w(z) — beam width · w₀ — waist · z — distance · z_R — “stays-tight” range · θ — far-field spread · λ — wavelength<br>532 nm · view: −3 m to +3 m.</p></div>
+<div class="values three"><div><b>0.5 mm pointer waist</b><span>Tight about a meter and a half; then ~0.3 m per km.</span></div><div><b>Tiny w₀</b><span>Laser eye surgery.</span></div><div><b>Huge w₀</b><span>Laser ranging to the Moon.</span></div></div><p class="caption">Stimulated emission → one phase, one color → clean single-mode beam.</p></div>
 </section>
-
-<section class="chapter" id="ch4">
-  <div class="chapnum" aria-hidden="true">4</div>
-  <div class="kicker"><span class="swatch" style="background:var(--bfield)"></span>Chapter 4 · fiber optics</div>
-  <h2>Light in a glass hair, kept by total internal reflection</h2>
-  <p class="lead">A fiber is stage 7's TIR plus stage 9's waveguide, drawn out to kilometers: a core
-  (n₁) in a cladding (n₂ slightly less). Rays steeper than the acceptance cone leak; the rest are
-  trapped forever.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The acceptance cone</h3><span class="credit">NA = √(n₁² − n₂²), computed live</span></div>
-    <canvas id="fbCan" aria-label="A ray entering an optical fiber at an adjustable angle, either guided by total internal reflection or leaking into the cladding" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">entry angle <input type="range" class="t-e" id="fbA" min="0" max="30" step="0.5" value="8"><output id="fbAO">8°</output></span>
-    </div>
-    <div class="readout" id="fbRead"></div>
-    <p class="caption">Core n₁ = 1.48, cladding n₂ = 1.46 — a whisper of a difference, yet it traps
-    every ray within ±14° of the axis. Attenuation is ~0.2 dB/km at λ = 1550 nm: after 100 km, 1% of
-    the photons still arrive, which optical amplifiers happily fix. Undersea cables are this figure,
-    8000 km long.</p>
-  </div>
-
-  <div class="bridge">
-    <p class="big">Rays, fringes, beams, fibers — all stage 6's wave at half a micron.
-    Two stages remain: how engineers <b>compute</b> real EM problems, and what light does when you
-    look <b>too</b> closely.</p>
-    <p style="margin-top:14px"><a href="stage12-computational.html" style="color:var(--flow)">Stage 12: computational EM →</a></p>
-  </div>
+<section class="chapter" id="ch4"><div class="chapnum" aria-hidden="true">4</div><div class="kicker">Chapter 4 · fiber optics</div><h2>Glass keeps light by total internal reflection</h2>
+<p class="lead">Stage 7's TIR + stage 9's waveguide, stretched kilometers: core n₁; cladding n₂ slightly less.</p>
+<div class="figure"><div class="fighead"><h3>The acceptance cone</h3></div><div class="plot"><canvas id="fbCan" role="img" aria-label="Fiber entry ray: guided or leaking" aria-describedby="fiberNotes"></canvas><svg class="static" viewBox="0 0 600 200" role="img" aria-label="Ray zigzags inside the fiber core"><path d="M120 22H580V178H120Z" fill="#8fa3c822"/><path d="M120 65H580V135H120Z" fill="#c39bff33" stroke="#c39bff" stroke-width="2"/><path d="M20 70L120 100L210 65L390 135L570 65" fill="none" stroke="#ffc94d" stroke-width="3"/></svg><div class="markers" aria-hidden="true"><span style="left:12%;top:42%">1</span><span style="left:40%;top:40%">2</span><span style="left:75%;top:15%">3</span></div></div>
+<div class="controls"><label class="ctl" for="fbA">entry angle <input disabled type="range" class="t-e" id="fbA" min="0" max="30" step="0.5" value="8"><output id="fbAO" for="fbA">8°</output></label></div><div class="readout" id="fbRead" aria-live="polite">NA = <b>0.242</b> · half-angle = <b>14.0°</b> · guided ✓</div>
+<ol class="notes" id="fiberNotes"><li><b>1 · Change</b>Entry angle from axis.</li><li><b>2 · Observe</b>Within ±14°: trapped forever. Steeper: leaks.</li><li><b>3 · Reason</b>Core n₁ = 1.48; cladding n₂ = 1.46.</li></ol>
+<div class="equation"><div class="formula">NA = √(n₁² − n₂²) ≈ 0.24</div><p class="key">NA — numerical aperture · n₁ / n₂ — core / cladding refractive indices</p></div>
+<div class="values three"><div><b>~0.2 dB/km</b><span>Attenuation at λ = 1550 nm.</span></div><div><b>100 km → 1% photons</b><span>Optical amplifiers fix the loss.</span></div><div><b>8000 km</b><span>Undersea cables.</span></div></div></div>
+<div class="bridge"><p class="big">Rays, fringes, beams, fibers: stage 6's wave at half a micron. Two stages remain: compute real EM problems; look too closely at light.</p><p><a href="stage12-computational.html">Stage 12: computational EM →</a></p></div>
 </section>
-
-<section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>Visible light = one octave</b> of the EM dial, 400–700 nm; rays suffice until things shrink toward λ. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
-    <li><b>Two slits: light cancels light</b> — fringes every λL/d, a nanometer ruler you can compute by eye. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
-    <li><b>Lenses obey 1/f = 1/d_o + 1/d_i</b> — camera, projector and magnifier are three regimes of one line. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Squeezing a wave spreads it</b>: θ ≈ λ/a — the diffraction tax on telescopes, cameras and chips. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>A laser beam is a Gaussian hourglass</b>: w₀ and θ trade off, z_R = πw₀²/λ. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-    <li><b>Fiber = TIR + waveguide</b>: NA = √(n₁²−n₂²) ≈ 0.24 catches a ±14° cone and carries the internet. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 11 topics)</span></h3>
-  <p class="caption">Covered: <b>geometrical optics</b> (ch. 1) · <b>interference</b> (hero) ·
-  <b>diffraction</b> (ch. 2) · <b>Gaussian beams</b> (ch. 3) · <b>fiber optics</b> (ch. 4) ·
-  <b>lasers</b> (ch. 3, concept level) · <b>Fresnel equations</b> were done in
-  <a href="stage07-propagation.html" style="color:var(--dim)">stage 7 ch. 3</a>. Left for the books:
-  aberrations, coherence theory, thin-film math, holography, and how stimulated emission actually works.</p>
-  <div class="footer">
-    <span class="pill"><a href="index.html" style="color:var(--dim)">EM wave hub</a></span>
-    <span class="pill"><a href="stage10-antennas.html" style="color:var(--dim)">← stage 10</a> · <a href="stage12-computational.html" style="color:var(--dim)">stage 12 →</a></span>
-    <span class="pill">self-contained · works offline</span>
-    <p style="margin-top:10px">EM wave path · stage 11 · built 2026-07-11 · fringe spacings, beam ranges and NA computed live.</p>
-  </div>
-</section>
-
+<section class="chapter" id="recap"><div class="kicker">Reference</div><h2>One wave, six views</h2>
+<div class="reference"><a href="#warmup"><b>Spectrum</b><span>v = fλ</span><small>400–700 nm: one octave.</small></a><a href="#hero"><b>Interference</b><span>Δy = λL/d</span><small>Light cancels light.</small></a><a href="#ch1"><b>1 · Lenses</b><span>1/f = 1/d_o + 1/d_i</span><small>Three image regimes.</small></a><a href="#ch2"><b>2 · Diffraction</b><span>θ ≈ λ/a</span><small>Squeeze → spread.</small></a><a href="#ch3"><b>3 · Gaussian beam</b><span>z_R = πw₀²/λ</span><small>Waist trades with spread.</small></a><a href="#ch4"><b>4 · Fiber</b><span>NA = √(n₁²−n₂²)</span><small>TIR + waveguide.</small></a></div>
+<h3 style="margin-top:26px">Roadmap check · ChatGPT stage 11</h3><h4>Covered</h4><div class="chips"><a href="#ch1">Geometrical optics</a><a href="#hero">Interference</a><a href="#ch2">Diffraction</a><a href="#ch3">Gaussian beams</a><a href="#ch4">Fiber optics</a><a href="stage07-propagation.html#ch3">Fresnel equations: stage 7 ch. 3</a></div><h4>Introduced</h4><div class="chips"><a href="#ch3">Lasers: concept level</a></div><h4>Further study</h4><div class="chips"><a href="#ch1">Aberrations</a><a href="#hero">Coherence theory</a><a href="#why">Thin-film math</a><a href="#hero">Holography</a><a href="#ch3">How stimulated emission works</a></div>
+<div class="footer"><a href="index.html">EM wave hub</a> · <a href="stage10-antennas.html">← stage 10</a> · <a href="stage12-computational.html">stage 12 →</a><p>Self-contained · works offline · built 2026-07-11 · fringe spacings, beam ranges and NA computed live.</p></div></section>
 </main>
 <script>
 'use strict';
@@ -302,7 +189,9 @@ const COL = {e:'#ffc94d', b:'#5bc8f5', plus:'#ffa06e', minus:'#8fa3c8', flow:'#7
 const $ = id => document.getElementById(id);
 const figs = [];
 function fig(id, aspect, drawFn){
-  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
+  const c = $(id); const ctx = c.getContext('2d');
+  const o = {c, ctx, aspect, w:0, h:0};
+  if(ctx) c.parentElement.classList.add('live');
   o.draw = () => drawFn(o); figs.push(o); return o;
 }
 function sizeAll(){
@@ -668,7 +557,12 @@ const fbFig = fig('fbCan', 0.36, function(o){
 });
 $('fbA').addEventListener('input', () => { $('fbAO').value = fmt(+$('fbA').value, 1) + '°'; fbFig.draw(); });
 
+for(const [id, value] of [['lensReal', '2'], ['lensVirtual', '0.75']]){
+  const button = $(id); button.disabled = false;
+  button.addEventListener('click', () => { $('lnO').value = value; $('lnO').dispatchEvent(new Event('input')); });
+}
 sizeAll();
+for(const input of document.querySelectorAll('input[type=range]')) input.disabled = false;
 })();
 </script>
 </body>

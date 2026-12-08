@@ -1,770 +1,116 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KL Divergence &amp; the Big Picture — Compression is Intelligence (5/5)</title>
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#0d1420;--bg2:#111a29;--panel:#162132;--panel2:#1b2a42;
-  --line:#26375280;--text:#e8edf4;--muted:#9fb0c3;--faint:#6b7c92;
-  --c-prob:#58a6ff;--c-info:#f0b429;--c-p:#2dd4a7;--c-q:#b388ff;--c-bad:#ff6b6b;
-  --radius:14px;--maxw:960px;
-  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  --mono:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;
-}
-html{scroll-behavior:smooth}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55;font-size:16.5px}
-main{max-width:var(--maxw);margin:0 auto;padding:0 20px 80px}
-h1,h2,h3{line-height:1.15;letter-spacing:-.01em}
-p{color:var(--muted);max-width:64ch}
-strong{color:var(--text)}
-code{font-family:var(--mono);font-size:.92em;background:#ffffff12;padding:.1em .35em;border-radius:5px}
-a{color:var(--c-prob)}
-
-/* sticky series nav */
-.nav{position:sticky;top:0;z-index:50;background:#0d1420ee;backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--line)}
-.nav-inner{max-width:var(--maxw);margin:0 auto;padding:10px 20px;display:flex;
-  gap:6px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
-.nav-inner::-webkit-scrollbar{display:none}
-.nav-brand{font-weight:700;font-size:.86rem;color:var(--text);margin-right:8px;text-decoration:none}
-.nav a.pill{font-size:.8rem;color:var(--muted);text-decoration:none;padding:5px 11px;
-  border-radius:999px;border:1px solid transparent;flex:0 0 auto}
-.nav a.pill:hover{color:var(--text);border-color:var(--line)}
-.nav a.pill.here{color:var(--text);background:var(--panel2);border-color:var(--line)}
-
-/* hero */
-.hero{padding:56px 0 20px}
-.hero .kicker{font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--c-info)}
-.hero h1{font-size:clamp(1.9rem,5.5vw,3.1rem);margin:10px 0 12px}
-.hero .lede{font-size:1.06rem}
-
-/* chapters */
-.chapter{margin-top:64px}
-.ch-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
-.ch-num{font-family:var(--mono);font-weight:700;color:var(--c-info);font-size:.95rem;
-  border:1px solid var(--line);border-radius:8px;padding:2px 9px;background:var(--panel)}
-.chapter h2{font-size:clamp(1.35rem,3.4vw,1.8rem)}
-
-/* figure card — every diagram lives in one */
-.fig{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-  padding:18px;margin:18px 0}
-.fig .cap{font-size:.85rem;color:var(--faint);margin-top:10px}
-.fig svg{display:block;width:100%;height:auto}
-svg text{font-family:var(--font)}
-
-/* EXAMPLE callout — the series' signature element. Use often. */
-.example{background:linear-gradient(180deg,#f0b42912,transparent 65%),var(--panel);
-  border:1px solid #f0b42940;border-left:4px solid var(--c-info);
-  border-radius:var(--radius);padding:16px 18px;margin:18px 0}
-.example .tag{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--c-info)}
-.example p{margin-top:6px}
-
-/* PLAY (interactive) card */
-.playground{background:linear-gradient(180deg,#b388ff10,transparent 60%),var(--panel);
-  border:1px solid #b388ff40;border-left:4px solid var(--c-q);
-  border-radius:var(--radius);padding:16px 18px;margin:18px 0}
-.playground .tag{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--c-q)}
-
-/* jargon decoder */
-.decoder{background:var(--panel);border:1px dashed var(--line);border-radius:var(--radius);
-  padding:16px 18px;margin:18px 0}
-.decoder .tag{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--c-p)}
-
-/* tables */
-table.data{border-collapse:collapse;width:100%;font-size:.92rem;margin:10px 0}
-table.data th{color:var(--faint);font-weight:600;text-align:left;font-size:.8rem;
-  letter-spacing:.06em;text-transform:uppercase}
-table.data th,table.data td{padding:8px 10px;border-bottom:1px solid var(--line)}
-table.data td{color:var(--muted)}
-table.data td:first-child{color:var(--text)}
-.num{font-family:var(--mono)}
-
-/* controls */
-.btn{font:inherit;font-size:.88rem;font-weight:600;color:var(--text);background:var(--panel2);
-  border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
-.btn:hover{border-color:var(--c-prob)}
-.btn:focus-visible,input:focus-visible{outline:2px solid var(--c-prob);outline-offset:2px}
-input[type=range]{width:100%;accent-color:var(--c-q)}
-.readout{font-family:var(--mono);font-size:.95rem;color:var(--text)}
-/* prev/next footer */
-.pager{display:flex;gap:12px;justify-content:space-between;margin-top:80px;flex-wrap:wrap}
-.pager a{flex:1 1 220px;text-decoration:none;background:var(--panel);border:1px solid var(--line);
-  border-radius:var(--radius);padding:14px 16px;color:var(--text)}
-.pager a:hover{border-color:var(--c-prob)}
-.pager .dir{font-size:.72rem;letter-spacing:.12em;color:var(--faint);text-transform:uppercase}
-.pager .to{display:block;margin-top:4px;font-weight:700}
-.pager a.next{text-align:right}
-
-@media(max-width:520px){
-  body{font-size:15.5px}
-  .fig,.example,.playground,.decoder{padding:14px}
-  .hero{padding:40px 0 12px}
-}
-
-/* ——— page 5 specific ——— */
-.controls{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-top:14px}
-.ctrl{flex:1 1 230px;min-width:200px}
-.ctrl .lbl{display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px}
-.btnrow{display:flex;gap:8px;flex-wrap:wrap}
-.readouts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.readbox{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.88rem;color:var(--muted)}
-.readbox .big{font-family:var(--mono);font-size:1.02rem;display:block;color:var(--text)}
-.formula{font-family:var(--mono);color:var(--text);background:var(--panel2);border:1px solid var(--line);
-  border-radius:10px;padding:12px 16px;margin:14px 0;font-size:.98rem;overflow-x:auto;white-space:nowrap}
-.tP{color:var(--c-p)}.tQ{color:var(--c-q)}.tB{color:var(--c-bad)}.tI{color:var(--c-info)}.tPr{color:var(--c-prob)}
-.tbl-wrap{overflow-x:auto}
-.scrollwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.scrollwrap svg{min-width:820px}
-.hint-scroll{display:none;font-size:.75rem;color:var(--faint);margin-top:6px}
-@media(max-width:900px){.hint-scroll{display:block}}
-ol.steps{margin:12px 0 4px 1.2em;color:var(--muted);max-width:64ch}
-ol.steps li{margin:7px 0}
-ul.pointers{margin:10px 0 4px 1.2em;color:var(--muted);max-width:70ch}
-ul.pointers li{margin:7px 0}
-ul.series{list-style:none;margin:12px 0;padding:0;max-width:76ch}
-ul.series li{padding:9px 0;border-bottom:1px solid var(--line);color:var(--muted)}
-ul.series li:last-child{border-bottom:none}
-.note-left-out{font-size:.9rem;color:var(--faint)}
-</style>
-</head>
-<body>
-
-<nav class="nav"><div class="nav-inner">
-  <a class="nav-brand" href="index.html">Compression&nbsp;is&nbsp;Intelligence</a>
-  <a class="pill" href="01-the-compression-game.html">1 · Codes</a>
-  <a class="pill" href="02-information-and-entropy.html">2 · Entropy</a>
-  <a class="pill" href="03-cross-entropy.html">3 · Cross-Entropy</a>
-  <a class="pill" href="04-training-llms.html">4 · LLM Training</a>
-  <a class="pill here" href="05-kl-divergence-big-picture.html">5 · KL &amp; Big Picture</a>
-</div></nav>
-
-<main>
-
-<!-- ============================================================ HERO -->
-<header class="hero">
-  <div class="kicker">Compression is Intelligence · Part 5 of 5</div>
-  <h1>Every wrong belief has a price, measured in bits.</h1>
-  <p class="lede">Pages 1–4 built all the pieces. This page names the gap between
-  <strong>your bill</strong> and <strong>the floor</strong> — <span class="tB"><strong>KL divergence</strong></span> —
-  then cashes in the big idea: predicting well and compressing well are the same skill.</p>
-
-  <div class="fig">
-    <p style="margin-bottom:6px">Reality <span class="tP"><strong>P</strong></span> is fixed:
-    A happens <strong>70%</strong>, B happens <strong>30%</strong>.
-    You choose what the model <span class="tQ"><strong>Q</strong></span> believes.</p>
-
-    <svg viewBox="0 0 600 340" role="img" aria-label="Stacked bar: cross-entropy splits into a fixed teal entropy floor and a red KL waste section that shrinks to zero when the belief matches reality">
-      <!-- gridlines -->
-      <text x="70" y="20" font-size="11.5" fill="#6b7c92">bits/symbol</text>
-      <line x1="70" x2="258" y1="48"  y2="48"  stroke="#26375280"/>
-      <line x1="70" x2="258" y1="132" y2="132" stroke="#26375280"/>
-      <line x1="70" x2="258" y1="216" y2="216" stroke="#26375280"/>
-      <line x1="70" x2="258" y1="300" y2="300" stroke="#9fb0c3"/>
-      <text x="62" y="52"  text-anchor="end" font-size="11" fill="#6b7c92">3</text>
-      <text x="62" y="136" text-anchor="end" font-size="11" fill="#6b7c92">2</text>
-      <text x="62" y="220" text-anchor="end" font-size="11" fill="#6b7c92">1</text>
-      <text x="62" y="304" text-anchor="end" font-size="11" fill="#6b7c92">0</text>
-
-      <!-- bar: teal floor (fixed) + red waste (moves) -->
-      <rect x="150" y="226" width="100" height="74" fill="#2dd4a7"/>
-      <rect id="heroRectKL" x="150" y="185" width="100" height="41" fill="#ff6b6b"/>
-      <line id="heroTopTick" x1="142" x2="258" y1="185" y2="185" stroke="#f0b429" stroke-width="2" stroke-dasharray="5 4"/>
-      <text x="200" y="322" text-anchor="middle" font-size="12.5" fill="#6b7c92">your average bill</text>
-
-      <!-- leader lines to fixed label slots -->
-      <line id="heroLTot" x1="252" y1="185" x2="296" y2="36"  stroke="#f0b429" stroke-dasharray="3 3" opacity="0.7"/>
-      <line id="heroLKL"  x1="252" y1="205" x2="296" y2="112" stroke="#ff6b6b" stroke-dasharray="3 3" opacity="0.7"/>
-      <line x1="252" y1="263" x2="296" y2="216" stroke="#2dd4a7" stroke-dasharray="3 3" opacity="0.7"/>
-
-      <!-- label slots -->
-      <text x="305" y="40"  font-size="14.5" fill="#f0b429">cross-entropy H(P,Q) — total bill</text>
-      <text id="heroTot" x="305" y="63" font-size="17" fill="#e8edf4" style="font-family:var(--mono)">1.370 bits/symbol</text>
-
-      <text x="305" y="116" font-size="14.5" fill="#ff6b6b">KL divergence — pure waste</text>
-      <text id="heroKL" x="305" y="139" font-size="17" fill="#e8edf4" style="font-family:var(--mono)">0.489 bits</text>
-
-      <text x="305" y="220" font-size="14.5" fill="#2dd4a7">entropy H(P) — unavoidable floor</text>
-      <text x="305" y="243" font-size="17" fill="#e8edf4" style="font-family:var(--mono)">0.881 bits (fixed)</text>
-    </svg>
-
-    <div class="controls">
-      <div class="ctrl">
-        <span class="lbl">model belief q₁ = <span class="readout" id="heroQval">0.30</span>
-          &nbsp;·&nbsp;<span id="heroQread">Q believes: A 30% · B 70%</span></span>
-        <input type="range" id="heroQ" min="0.05" max="0.95" step="0.01" value="0.3"
-          aria-label="Model belief q1: probability the model gives to outcome A">
-      </div>
-      <div class="btnrow">
-        <button class="btn" type="button" id="heroBtn30">very wrong (q₁ = 0.30)</button>
-        <button class="btn" type="button" id="heroBtn70">match reality (q₁ = 0.70)</button>
-      </div>
-    </div>
-    <p class="cap">The teal floor never moves — it is the entropy of reality (0.881 bits).
-    Your belief only changes the red waste on top. At q₁ = 0.70 the waste is exactly zero.</p>
-  </div>
-</header>
-
-<!-- ============================================================ CH 1 -->
-<section class="chapter" id="ch1">
-  <div class="ch-head"><span class="ch-num">1</span><h2>The robot pays the bill</h2></div>
-  <p>From page 3: the mission rotated, but the code stayed tuned for the old world.
-  New world <span class="tP"><strong>P</strong></span>: right ½, left ¼, up ⅛, down ⅛.
-  Old code (built for <span class="tQ"><strong>Q</strong></span>): up→1 bit, down→2, left→3, right→3.</p>
-
-  <div class="fig">
-    <svg viewBox="0 0 600 230" role="img" aria-label="Horizontal bar of length 2.625 bits split into a teal part of 1.75 bits labeled floor and a red part of 0.875 bits labeled waste">
-      <!-- bracket over the whole bar -->
-      <text x="300" y="46" text-anchor="middle" font-size="14" fill="#f0b429">cross-entropy with the OLD code = 2.625 bits/symbol</text>
-      <line x1="50" x2="548.8" y1="62" y2="62" stroke="#f0b429"/>
-      <line x1="50" x2="50" y1="62" y2="72" stroke="#f0b429"/>
-      <line x1="548.8" x2="548.8" y1="62" y2="72" stroke="#f0b429"/>
-
-      <!-- stacked segments -->
-      <rect x="50" y="95" width="332.5" height="54" fill="#2dd4a7"/>
-      <rect x="382.5" y="95" width="166.3" height="54" fill="#ff6b6b"/>
-      <text x="216" y="127" text-anchor="middle" font-size="15" font-weight="700" fill="#052e22">floor: H(P) = 1.75</text>
-      <text x="465" y="127" text-anchor="middle" font-size="15" font-weight="700" fill="#3a0d0d">waste: 0.875</text>
-
-      <!-- axis ticks -->
-      <line x1="50"    x2="50"    y1="149" y2="157" stroke="#9fb0c3"/>
-      <line x1="382.5" x2="382.5" y1="149" y2="157" stroke="#9fb0c3"/>
-      <line x1="548.8" x2="548.8" y1="149" y2="157" stroke="#9fb0c3"/>
-      <text x="50"  y="172" text-anchor="middle" font-size="12" fill="#6b7c92">0</text>
-      <text x="382" y="172" text-anchor="middle" font-size="12" fill="#6b7c92">1.75</text>
-      <text x="546" y="172" text-anchor="middle" font-size="12" fill="#6b7c92">2.625 bits</text>
-
-      <!-- below labels -->
-      <text x="216" y="196" text-anchor="middle" font-size="13" fill="#2dd4a7">even a perfect re-optimized code pays this</text>
-      <text x="465" y="196" text-anchor="middle" font-size="13" fill="#ff6b6b">KL = 2.625 − 1.75 = 0.875</text>
-      <text x="465" y="214" text-anchor="middle" font-size="12" fill="#6b7c92">the price of old beliefs</text>
-    </svg>
-    <p class="cap">KL divergence is exactly this red piece: how many bits per symbol you waste
-    with a code optimized for the wrong distribution.</p>
-  </div>
-
-  <div class="example">
-    <span class="tag">EXAMPLE — THE EXACT BILL, LINE BY LINE</span>
-    <div class="tbl-wrap">
-    <table class="data">
-      <tr><th>symbol</th><th>new chance pᵢ</th><th>old code</th><th>pᵢ × old bits</th><th>best code −log₂ pᵢ</th><th>pᵢ × best bits</th></tr>
-      <tr><td>right</td><td class="num">1/2</td><td class="num">3 bits</td><td class="num">1.500</td><td class="num">1 bit</td><td class="num">0.500</td></tr>
-      <tr><td>left</td><td class="num">1/4</td><td class="num">3 bits</td><td class="num">0.750</td><td class="num">2 bits</td><td class="num">0.500</td></tr>
-      <tr><td>up</td><td class="num">1/8</td><td class="num">1 bit</td><td class="num">0.125</td><td class="num">3 bits</td><td class="num">0.375</td></tr>
-      <tr><td>down</td><td class="num">1/8</td><td class="num">2 bits</td><td class="num">0.250</td><td class="num">3 bits</td><td class="num">0.375</td></tr>
-      <tr><td><strong>total</strong></td><td></td><td></td><td class="num"><strong>2.625</strong></td><td></td><td class="num"><strong>1.750</strong></td></tr>
-    </table>
-    </div>
-    <p>Old code in the new world: <code>1.5 + 0.75 + 0.125 + 0.25 = 2.625</code> bits/symbol.
-    A code rebuilt for P would pay the floor: <code>1.75</code>.
-    <span class="tB"><strong>KL(P∥Q) = 2.625 − 1.75 = 0.875 bits/symbol — pure waste.</strong></span></p>
-  </div>
-</section>
-
-<!-- ============================================================ CH 2 -->
-<section class="chapter" id="ch2">
-  <div class="ch-head"><span class="ch-num">2</span><h2>The definition — and its two costumes</h2></div>
-  <p>The gap we kept meeting finally gets a name. Three names, actually — and two ways to write it.</p>
-
-  <div class="formula">
-    <span class="tB">KL(P∥Q)</span> = <span class="tI">H(P,Q)</span> − <span class="tP">H(P)</span><br>
-    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= Σ pᵢ·(−log₂ <span class="tQ">qᵢ</span>) − Σ pᵢ·(−log₂ <span class="tP">pᵢ</span>)
-  </div>
-  <p>Also called: <strong>Kullback–Leibler divergence</strong> · <strong>relative entropy</strong> · or just "the KL".</p>
-
-  <div class="decoder">
-    <span class="tag">JARGON DECODER — THE COMPACT COSTUME (PONDER 1)</span>
-    <p>Papers usually write it as <code>Σ pᵢ·log₂(pᵢ/qᵢ)</code>. That is the <strong>same thing</strong>, in three steps:</p>
-    <ol class="steps">
-      <li><code>log₂(pᵢ/qᵢ) = log₂ pᵢ − log₂ qᵢ</code> — the log of a ratio is a difference of logs.</li>
-      <li>So the sum splits: <code>Σ pᵢ·log₂ pᵢ − Σ pᵢ·log₂ qᵢ</code>. Flip both signs to see old friends:
-        <code>Σ pᵢ·(−log₂ qᵢ) − Σ pᵢ·(−log₂ pᵢ)</code>.</li>
-      <li>That is <code>H(P,Q) − H(P)</code>. Different costume, same gap.</li>
-    </ol>
-  </div>
-
-  <div class="fig">
-    <svg viewBox="0 0 600 340" role="img" aria-label="Bar diagram where bar width is probability and bar height is log2 of p over q; two bars rise above the axis and two dip below, with total signed area 0.875 bits">
-      <text x="60" y="26" font-size="13" fill="#58a6ff">bar width = pᵢ — its chance in the new world P</text>
-      <text x="60" y="46" font-size="13" fill="#9fb0c3">bar height = log₂(pᵢ&#8202;/&#8202;qᵢ) — negative when qᵢ &gt; pᵢ</text>
-
-      <!-- bars (robot numbers): right +2, left +1, up −2, down −1 -->
-      <rect x="60"  y="81"  width="220" height="84" fill="#ff6b6b"/>
-      <rect x="280" y="123" width="110" height="42" fill="#ff6b6b"/>
-      <rect x="390" y="165" width="55"  height="84" fill="#2dd4a7"/>
-      <rect x="445" y="165" width="55"  height="42" fill="#2dd4a7"/>
-
-      <!-- zero axis -->
-      <line x1="55" x2="520" y1="165" y2="165" stroke="#9fb0c3"/>
-      <text x="45" y="169" text-anchor="middle" font-size="12" fill="#6b7c92">0</text>
-
-      <!-- bar labels -->
-      <text x="170" y="115" text-anchor="middle" font-size="15" font-weight="700" fill="#3a0d0d">right</text>
-      <text x="170" y="136" text-anchor="middle" font-size="13.5" fill="#3a0d0d">+2 bits</text>
-      <text x="335" y="149" text-anchor="middle" font-size="13" font-weight="700" fill="#3a0d0d">left · +1</text>
-      <text x="417" y="200" text-anchor="middle" font-size="13" font-weight="700" fill="#052e22">up</text>
-      <text x="417" y="220" text-anchor="middle" font-size="12.5" fill="#052e22">−2</text>
-      <text x="472" y="182" text-anchor="middle" font-size="12" font-weight="700" fill="#052e22">down</text>
-      <text x="472" y="199" text-anchor="middle" font-size="12" fill="#052e22">−1</text>
-
-      <!-- width labels -->
-      <text x="170" y="184" text-anchor="middle" font-size="12.5" fill="#58a6ff">p = 0.50</text>
-      <text x="335" y="184" text-anchor="middle" font-size="12.5" fill="#58a6ff">p = 0.25</text>
-      <text x="417" y="267" text-anchor="middle" font-size="12.5" fill="#58a6ff">p = 0.125</text>
-      <text x="480" y="224" text-anchor="middle" font-size="12.5" fill="#58a6ff">p = 0.125</text>
-
-      <!-- signed-area annotation -->
-      <text x="300" y="303" text-anchor="middle" font-size="12.5" fill="#e8edf4" style="font-family:var(--mono)">signed area = 0.50×2 + 0.25×1 − 0.125×2 − 0.125×1 = +0.875 bits = KL(P∥Q)</text>
-      <text x="300" y="325" text-anchor="middle" font-size="12.5">
-        <tspan fill="#ff6b6b">red bars add waste</tspan><tspan fill="#6b7c92"> · </tspan><tspan fill="#2dd4a7">teal bars subtract</tspan><tspan fill="#6b7c92"> · the total never goes below zero</tspan>
-      </text>
-    </svg>
-    <p class="cap">The video's diagram, decoded (ponder 2): bars can dip below the axis where
-    the model over-believes (qᵢ &gt; pᵢ), but the total signed area is always ≥ 0 —
-    here it is exactly the robot's 0.875 bits.</p>
-  </div>
-
-  <div class="example">
-    <span class="tag">EXAMPLE — READING ONE DIPPING BAR</span>
-    <p>Symbol <strong>up</strong>: reality says p = ⅛, but the old code believed q = ½.
-    Height = log₂(⅛ ÷ ½) = log₂(¼) = <strong>−2</strong>.
-    Its area is ⅛ × (−2) = <strong>−0.25 bits</strong> — a small saving, because the code gave
-    "up" a luxuriously short word it no longer deserves. The big red areas outweigh it.</p>
-  </div>
-</section>
-
-<!-- ============================================================ CH 3 -->
-<section class="chapter" id="ch3">
-  <div class="ch-head"><span class="ch-num">3</span><h2>A distance that isn't a distance</h2></div>
-  <p>KL is never negative, and it is zero only when the model is exactly right.
-  But swap P and Q, and the number changes — so it is called a <strong>divergence</strong>, not a distance.</p>
-
-  <div class="example">
-    <span class="tag">EXAMPLE — WHY THE FLOOR IS ZERO</span>
-    <p>If Q = P, every ratio pᵢ/qᵢ = 1 and log₂ 1 = 0, so KL = 0.
-    And page 3 showed H(P,Q) can never dip below H(P) —
-    so <strong>KL ≥ 0, always</strong>. Zero waste means zero wrongness.</p>
-  </div>
-
-  <div class="example">
-    <span class="tag">EXAMPLE — SWAP THE ROLES, THE PRICE CHANGES</span>
-    <p>Reality <span class="tP"><strong>P</strong></span> = 50/50 coin, model
-    <span class="tQ"><strong>Q</strong></span> = 90/10:
-    <code>KL(P∥Q) = 1.737 − 1.000 = <strong>0.737 bits</strong></code>.<br>
-    Now swap: reality 90/10, model 50/50:
-    <code>KL = 1.000 − 0.469 = <strong>0.531 bits</strong></code>.<br>
-    <span class="tB"><strong>0.737 ≠ 0.531</strong></span> — the damage depends on which side is reality.</p>
-  </div>
-
-  <div class="playground">
-    <span class="tag">PLAY — SEE THE ASYMMETRY LIVE</span>
-    <p style="margin-top:6px">Move reality <span class="tP"><strong>p₁</strong></span> and belief
-    <span class="tQ"><strong>q₁</strong></span>. The two directions of KL only agree when q₁ = p₁ (both zero).</p>
-
-    <svg viewBox="0 0 600 360" role="img" aria-label="Plot of KL divergence versus belief q1: a red solid curve for KL of P from Q and a violet dashed curve for the swapped direction, with dots marking the current belief">
-      <!-- legend -->
-      <line x1="150" x2="175" y1="24" y2="24" stroke="#ff6b6b" stroke-width="3"/>
-      <text x="182" y="28" font-size="12.5" fill="#ff6b6b">KL(P∥Q) — reality is P</text>
-      <line x1="150" x2="175" y1="46" y2="46" stroke="#b388ff" stroke-width="3" stroke-dasharray="6 4"/>
-      <text x="182" y="50" font-size="12.5" fill="#b388ff">KL(Q∥P) — roles swapped</text>
-      <text x="62" y="52" text-anchor="end" font-size="11" fill="#6b7c92">bits</text>
-
-      <!-- dynamic gridlines -->
-      <g id="pgGrid"></g>
-
-      <!-- axes -->
-      <line x1="70" x2="570" y1="310" y2="310" stroke="#9fb0c3"/>
-      <line x1="70" x2="70"  y1="60"  y2="310" stroke="#9fb0c3"/>
-      <line x1="70"  x2="70"  y1="310" y2="316" stroke="#9fb0c3"/>
-      <line x1="195" x2="195" y1="310" y2="316" stroke="#9fb0c3"/>
-      <line x1="320" x2="320" y1="310" y2="316" stroke="#9fb0c3"/>
-      <line x1="445" x2="445" y1="310" y2="316" stroke="#9fb0c3"/>
-      <line x1="570" x2="570" y1="310" y2="316" stroke="#9fb0c3"/>
-      <text x="70"  y="330" text-anchor="middle" font-size="11" fill="#6b7c92">0</text>
-      <text x="195" y="330" text-anchor="middle" font-size="11" fill="#6b7c92">0.25</text>
-      <text x="320" y="330" text-anchor="middle" font-size="11" fill="#6b7c92">0.5</text>
-      <text x="445" y="330" text-anchor="middle" font-size="11" fill="#6b7c92">0.75</text>
-      <text x="570" y="330" text-anchor="middle" font-size="11" fill="#6b7c92">1</text>
-      <text x="320" y="352" text-anchor="middle" font-size="12.5" fill="#9fb0c3">your belief q₁ →</text>
-
-      <!-- q = p marker -->
-      <line id="pgEq" x1="320" x2="320" y1="60" y2="310" stroke="#2dd4a7" stroke-dasharray="4 5" opacity="0.7"/>
-      <text id="pgEqT" x="326" y="88" font-size="11.5" fill="#2dd4a7">q₁ = p₁</text>
-
-      <!-- curves + dots -->
-      <path id="pgCurveQP" d="" fill="none" stroke="#b388ff" stroke-width="2.5" stroke-dasharray="6 4"/>
-      <path id="pgCurvePQ" d="" fill="none" stroke="#ff6b6b" stroke-width="2.5"/>
-      <circle id="pgDotQP" cx="0" cy="0" r="6" fill="#b388ff" stroke="#0d1420" stroke-width="2"/>
-      <circle id="pgDotPQ" cx="0" cy="0" r="6" fill="#ff6b6b" stroke="#0d1420" stroke-width="2"/>
-    </svg>
-
-    <div class="controls">
-      <div class="ctrl">
-        <span class="lbl"><span class="tP">reality p₁</span> = <span class="readout" id="pgPval">0.50</span></span>
-        <input type="range" id="pgP" min="0.05" max="0.95" step="0.01" value="0.5"
-          style="accent-color:var(--c-p)" aria-label="Reality p1: true probability of outcome A">
-      </div>
-      <div class="ctrl">
-        <span class="lbl"><span class="tQ">belief q₁</span> = <span class="readout" id="pgQval">0.90</span></span>
-        <input type="range" id="pgQ" min="0.05" max="0.95" step="0.01" value="0.9"
-          aria-label="Belief q1: probability the model gives to outcome A">
-      </div>
-      <div class="btnrow">
-        <button class="btn" type="button" id="pgSwap">swap P ↔ Q</button>
-      </div>
-    </div>
-    <div class="readouts">
-      <div class="readbox"><span class="tB">KL(P∥Q)</span><span class="big" id="pgOutPQ">0.737 bits</span></div>
-      <div class="readbox"><span class="tQ">KL(Q∥P)</span><span class="big" id="pgOutQP">0.531 bits</span></div>
-      <div class="readbox" style="flex:1 1 240px" id="pgNote">0.737 ≠ 0.531 — swap the roles and the price changes. Asymmetric.</div>
-    </div>
-    <noscript><p class="cap">This figure is interactive — enable JavaScript to move the sliders.</p></noscript>
-  </div>
-</section>
-
-<!-- ============================================================ CH 4 -->
-<section class="chapter" id="ch4">
-  <div class="ch-head"><span class="ch-num">4</span><h2>Could distillation use KL instead?</h2></div>
-  <p>Page 4: a small <strong>student</strong> copies a big <strong>teacher</strong> using the loss
-  H(P<sub>teacher</sub>, Q<sub>student</sub>). The video's last puzzle: KL acts like a distance —
-  wouldn't <span class="tB">KL(P∥Q)</span> be the more natural loss?</p>
-
-  <ol class="steps">
-    <li><span class="tB">KL(P∥Q)</span> = <span class="tI">H(P,Q)</span> − <span class="tP">H(P)</span>.</li>
-    <li>During training the teacher never moves — so <span class="tP">H(P)</span> is a <strong>constant</strong>.
-      No student knob can change it.</li>
-    <li>Two losses that differ by a constant have <strong>identical gradients</strong>:
-      the student takes exactly the same steps. Only the floor of the loss moves —
-      H(P) for cross-entropy, 0 for KL.</li>
-  </ol>
-
-  <div class="fig">
-    <svg viewBox="0 0 600 380" role="img" aria-label="Two identical loss curves versus the student's belief: an amber cross-entropy curve with its minimum at the teal floor of 0.881 bits, and a red KL curve which is the same shape shifted down to touch zero">
-      <!-- legend -->
-      <line x1="150" x2="175" y1="24" y2="24" stroke="#f0b429" stroke-width="3"/>
-      <text x="182" y="28" font-size="12.5" fill="#f0b429">cross-entropy H(P,Q) — the total bill</text>
-      <line x1="150" x2="175" y1="46" y2="46" stroke="#ff6b6b" stroke-width="3"/>
-      <text x="182" y="50" font-size="12.5" fill="#ff6b6b">KL(P∥Q) — same curve, floor at zero</text>
-
-      <!-- gridlines 2,3 bits -->
-      <line x1="70" x2="570" y1="154" y2="154" stroke="#26375280"/>
-      <line x1="70" x2="570" y1="76"  y2="76"  stroke="#26375280"/>
-      <text x="62" y="158" text-anchor="end" font-size="11" fill="#6b7c92">2</text>
-      <text x="62" y="80"  text-anchor="end" font-size="11" fill="#6b7c92">3</text>
-      <text x="62" y="60"  text-anchor="end" font-size="11" fill="#6b7c92">bits</text>
-
-      <!-- teal floor line at 0.881 bits -->
-      <line x1="70" x2="570" y1="241.3" y2="241.3" stroke="#2dd4a7" stroke-dasharray="5 5"/>
-      <text x="72" y="235" font-size="12.5" fill="#2dd4a7">floor = H(P) = 0.881 bits</text>
-
-      <!-- axes -->
-      <line x1="70" x2="570" y1="310" y2="310" stroke="#9fb0c3"/>
-      <line x1="70" x2="70"  y1="60"  y2="310" stroke="#9fb0c3"/>
-      <line x1="70"  x2="70"  y1="310" y2="316" stroke="#9fb0c3"/>
-      <line x1="195" x2="195" y1="310" y2="316" stroke="#9fb0c3"/>
-      <line x1="320" x2="320" y1="310" y2="316" stroke="#9fb0c3"/>
-      <line x1="445" x2="445" y1="310" y2="316" stroke="#9fb0c3"/>
-      <line x1="570" x2="570" y1="310" y2="316" stroke="#9fb0c3"/>
-      <text x="70"  y="330" text-anchor="middle" font-size="11" fill="#6b7c92">0</text>
-      <text x="195" y="330" text-anchor="middle" font-size="11" fill="#6b7c92">0.25</text>
-      <text x="320" y="330" text-anchor="middle" font-size="11" fill="#6b7c92">0.5</text>
-      <text x="445" y="330" text-anchor="middle" font-size="11" fill="#6b7c92">0.75</text>
-      <text x="570" y="330" text-anchor="middle" font-size="11" fill="#6b7c92">1</text>
-
-      <!-- teacher-match marker at q = 0.7 -->
-      <line x1="420" x2="420" y1="60" y2="310" stroke="#6b7c92" stroke-dasharray="3 6" opacity="0.6"/>
-      <text x="420" y="348" text-anchor="middle" font-size="12.5" fill="#9fb0c3">q₁ = 0.70 — student matches teacher → waste = 0</text>
-      <text x="320" y="368" text-anchor="middle" font-size="12" fill="#6b7c92">student's belief q₁ →</text>
-
-      <!-- curves (drawn by JS) -->
-      <path id="dsCE" d="" fill="none" stroke="#f0b429" stroke-width="2.5"/>
-      <path id="dsKL" d="" fill="none" stroke="#ff6b6b" stroke-width="2.5"/>
-      <circle cx="420" cy="241.3" r="6" fill="#f0b429" stroke="#0d1420" stroke-width="2"/>
-      <circle cx="420" cy="310"   r="6" fill="#ff6b6b" stroke="#0d1420" stroke-width="2"/>
-
-      <!-- constant-gap arrow at q = 0.9 -->
-      <line x1="520" x2="520" y1="228" y2="289" stroke="#9fb0c3"/>
-      <polygon points="516,230 524,230 520,223" fill="#9fb0c3"/>
-      <polygon points="516,287 524,287 520,294" fill="#9fb0c3"/>
-      <text x="512" y="252" text-anchor="end" font-size="12.5" fill="#e8edf4">always 0.881 apart</text>
-      <text x="512" y="268" text-anchor="end" font-size="11.5" fill="#6b7c92">the gap IS H(P), a constant</text>
-    </svg>
-    <p class="cap">Teacher fixed at 70/30. Shift the amber curve down by the constant H(P) = 0.881
-    and you get the red curve — same shape, same slopes, same training.
-    KL just moves the finish line to zero.</p>
-    <noscript><p class="cap">Enable JavaScript to draw the two curves.</p></noscript>
-  </div>
-
-  <div class="example">
-    <span class="tag">EXAMPLE — SAME TUG, DIFFERENT ZERO</span>
-    <p>Teacher believes 70/30, so H(P) = 0.881 bits. Student at q₁ = 0.30:
-    cross-entropy loss <code>1.370</code>, KL loss <code>0.489</code>.
-    Student at q₁ = 0.70: cross-entropy <code>0.881</code> (its minimum), KL <code>0</code>.
-    The gap is exactly <code>0.881</code> at every q₁ — so the downhill direction is identical.</p>
-  </div>
-
-  <p><strong>Answer (ponder 3):</strong> using KL changes nothing about learning.
-  Cross-entropy tells you the <em>total bill</em>; KL tells you <em>how far from perfect</em> you are.</p>
-</section>
-
-<!-- ============================================================ CH 5 -->
-<section class="chapter" id="ch5">
-  <div class="ch-head"><span class="ch-num">5</span><h2>The big picture: prediction ⇔ compression</h2></div>
-  <p>Zoom out. One chain runs through all five pages.</p>
-
-  <div class="fig">
-    <div class="scrollwrap">
-    <svg viewBox="0 0 880 260" role="img" aria-label="Chain of six concept boxes from probability to information to entropy to cross-entropy to LLM loss to KL divergence, ending in a banner: pre-training an LLM is building the best possible text compressor">
-      <!-- box 1: probability -->
-      <rect x="10" y="52" width="128" height="78" rx="10" fill="#1b2a42" stroke="#58a6ff"/>
-      <text x="132" y="66" text-anchor="end" font-size="10" fill="#6b7c92">p.1–2</text>
-      <text x="74" y="82"  text-anchor="middle" font-size="13.5" font-weight="700" fill="#58a6ff">probability pᵢ</text>
-      <text x="74" y="99"  text-anchor="middle" font-size="11.5" fill="#9fb0c3">how likely is</text>
-      <text x="74" y="114" text-anchor="middle" font-size="11.5" fill="#9fb0c3">each symbol?</text>
-
-      <line x1="140" x2="150" y1="91" y2="91" stroke="#6b7c92"/>
-      <polygon points="150,87 150,95 157,91" fill="#6b7c92"/>
-
-      <!-- box 2: information -->
-      <rect x="156" y="52" width="128" height="78" rx="10" fill="#1b2a42" stroke="#f0b429"/>
-      <text x="278" y="66" text-anchor="end" font-size="10" fill="#6b7c92">p.2</text>
-      <text x="220" y="82"  text-anchor="middle" font-size="13.5" font-weight="700" fill="#f0b429">information</text>
-      <text x="220" y="99"  text-anchor="middle" font-size="11.5" fill="#9fb0c3">−log₂ pᵢ bits</text>
-      <text x="220" y="114" text-anchor="middle" font-size="11.5" fill="#9fb0c3">how surprising?</text>
-
-      <line x1="286" x2="296" y1="91" y2="91" stroke="#6b7c92"/>
-      <polygon points="296,87 296,95 303,91" fill="#6b7c92"/>
-
-      <!-- box 3: entropy -->
-      <rect x="302" y="52" width="128" height="78" rx="10" fill="#1b2a42" stroke="#2dd4a7"/>
-      <text x="424" y="66" text-anchor="end" font-size="10" fill="#6b7c92">p.2</text>
-      <text x="366" y="82"  text-anchor="middle" font-size="13.5" font-weight="700" fill="#2dd4a7">entropy H(P)</text>
-      <text x="366" y="99"  text-anchor="middle" font-size="11.5" fill="#9fb0c3">average info =</text>
-      <text x="366" y="114" text-anchor="middle" font-size="11.5" fill="#9fb0c3">compression floor</text>
-
-      <line x1="432" x2="442" y1="91" y2="91" stroke="#6b7c92"/>
-      <polygon points="442,87 442,95 449,91" fill="#6b7c92"/>
-
-      <!-- box 4: cross-entropy -->
-      <rect x="448" y="52" width="128" height="78" rx="10" fill="#1b2a42" stroke="#b388ff"/>
-      <text x="570" y="66" text-anchor="end" font-size="10" fill="#6b7c92">p.3</text>
-      <text x="512" y="82"  text-anchor="middle" font-size="13.5" font-weight="700" fill="#b388ff">cross-entropy</text>
-      <text x="512" y="99"  text-anchor="middle" font-size="11.5" fill="#9fb0c3">H(P,Q): the bill</text>
-      <text x="512" y="114" text-anchor="middle" font-size="11.5" fill="#9fb0c3">for believing Q</text>
-
-      <line x1="578" x2="588" y1="91" y2="91" stroke="#6b7c92"/>
-      <polygon points="588,87 588,95 595,91" fill="#6b7c92"/>
-
-      <!-- box 5: LLM loss -->
-      <rect x="594" y="52" width="128" height="78" rx="10" fill="#1b2a42" stroke="#b388ff"/>
-      <text x="716" y="66" text-anchor="end" font-size="10" fill="#6b7c92">p.4</text>
-      <text x="658" y="82"  text-anchor="middle" font-size="13.5" font-weight="700" fill="#b388ff">LLM loss</text>
-      <text x="658" y="99"  text-anchor="middle" font-size="11.5" fill="#9fb0c3">cross-entropy vs</text>
-      <text x="658" y="114" text-anchor="middle" font-size="11.5" fill="#9fb0c3">the real next token</text>
-
-      <line x1="724" x2="734" y1="91" y2="91" stroke="#6b7c92"/>
-      <polygon points="734,87 734,95 741,91" fill="#6b7c92"/>
-
-      <!-- box 6: KL -->
-      <rect x="740" y="52" width="128" height="78" rx="10" fill="#1b2a42" stroke="#ff6b6b"/>
-      <text x="862" y="66" text-anchor="end" font-size="10" fill="#6b7c92">p.5</text>
-      <text x="804" y="82"  text-anchor="middle" font-size="13.5" font-weight="700" fill="#ff6b6b">KL(P∥Q)</text>
-      <text x="804" y="99"  text-anchor="middle" font-size="11.5" fill="#9fb0c3">bill − floor</text>
-      <text x="804" y="114" text-anchor="middle" font-size="11.5" fill="#9fb0c3">= pure waste</text>
-
-      <!-- down arrow to banner -->
-      <line x1="440" x2="440" y1="134" y2="156" stroke="#6b7c92"/>
-      <polygon points="436,156 444,156 440,164" fill="#6b7c92"/>
-
-      <!-- banner -->
-      <rect x="60" y="168" width="760" height="72" rx="12" fill="#f0b42912" stroke="#f0b42960"/>
-      <text x="440" y="197" text-anchor="middle" font-size="14.5" fill="#e8edf4">minimize the loss = shrink the average bits per token</text>
-      <text x="440" y="222" text-anchor="middle" font-size="15" font-weight="700" fill="#f0b429">⇒ pre-training an LLM = building the best possible text compressor</text>
-    </svg>
-    </div>
-    <p class="hint-scroll">← swipe the map sideways →</p>
-    <p class="cap">Five pages, one chain. The loss an LLM minimizes is a bits-per-token bill —
-    so training is, literally, compression practice.</p>
-  </div>
-
-  <div class="example">
-    <span class="tag">EXAMPLE — SHANNON MEASURED THIS IN 1951, WITH A HUMAN BRAIN</span>
-    <p>To measure how compressible English is, Shannon had people (starting with his wife Betty)
-    guess the next letter of a book, over and over. With 100 letters of context, the result:
-    English carries about <strong>1 bit per character</strong>.
-    Notice what he needed to run the experiment: an <em>intelligent predictor</em>.
-    Good prediction and good compression were two sides of one coin from the very start.</p>
-  </div>
-
-  <div class="decoder">
-    <span class="tag">HONEST ASSESSMENT — IS COMPRESSION REALLY INTELLIGENCE?</span>
-    <p>The video's own verdict: hard to judge, because "intelligence" is a squishy, ill-defined word.
-    The <strong>safe claim</strong>: the mathematics of compression is bizarrely central to modern AI.
-    And it is not just theory — the gzip paper (page 3) classified languages and built family trees
-    using nothing but a compressor.</p>
-  </div>
-
-  <p><strong>One piece is missing:</strong> an actual algorithm that turns any predictor into a
-  compressor, spending within 1–2 bits of the text's information content.
-  That is Part 3 of the video series (an arithmetic-coding-style construction) — not covered in these pages.</p>
-</section>
-
-<!-- ============================================================ CH 6 -->
-<section class="chapter" id="ch6">
-  <div class="ch-head"><span class="ch-num">6</span><h2>What to explore next</h2></div>
-  <ul class="pointers">
-    <li><strong>Part 3 of the 3Blue1Brown series</strong> — the beautiful predictor→compressor algorithm.</li>
-    <li><strong>Claude Shannon, 1948</strong> — "A Mathematical Theory of Communication": where entropy was born.</li>
-    <li><strong>Claude Shannon, 1951</strong> — "Prediction and Entropy of Printed English": the guessing game, ≈1 bit/character.</li>
-    <li><strong>Benedetto, Caglioti and Loreto, 2002</strong> — "Language Trees and Zipping": gzip as a language detective.</li>
-  </ul>
-
-  <p style="margin-top:14px">And the video's three parting puzzles — all answered on this page:</p>
-
-  <div class="example">
-    <span class="tag">PONDER 1 — THE COMPACT FORM · ANSWERED IN CH. 2</span>
-    <p>Papers write <code>Σ pᵢ·log₂(pᵢ/qᵢ)</code>. Split the log of the ratio into a difference
-    of logs and the sum falls apart into <code>H(P,Q) − H(P)</code>. Same gap, tighter costume.</p>
-  </div>
-  <div class="example">
-    <span class="tag">PONDER 2 — READING THE DIAGRAM · ANSWERED IN CH. 2</span>
-    <p>Widths are pᵢ, heights are log₂(pᵢ/qᵢ). Bars dip below zero where the model over-believes —
-    yet the total signed area is the KL, never negative. For the robot: +0.875 bits.</p>
-  </div>
-  <div class="example">
-    <span class="tag">PONDER 3 — DISTILLING WITH KL · ANSWERED IN CH. 4</span>
-    <p>The teacher's H(P) is a constant, so KL and cross-entropy differ by a constant:
-    identical gradients, identical training. Only the loss's floor moves — from 0.881 down to 0.</p>
-  </div>
-</section>
-
-<!-- ============================================================ RECAP -->
-<section class="chapter" id="recap">
-  <div class="ch-head"><span class="ch-num">★</span><h2>The series in five lines</h2></div>
-  <ul class="series">
-    <li><a href="01-the-compression-game.html">1 · Codes</a> — likely symbols get short code words; that is the whole game.</li>
-    <li><a href="02-information-and-entropy.html">2 · Entropy</a> — information = −log₂ p; entropy H(P) is the floor no code can beat.</li>
-    <li><a href="03-cross-entropy.html">3 · Cross-Entropy</a> — H(P,Q) is the real bill when you believe Q in a world that runs on P; minimal only at Q = P.</li>
-    <li><a href="04-training-llms.html">4 · LLM Training</a> — the training loss <em>is</em> cross-entropy against real text: minimizing surprise.</li>
-    <li><a href="05-kl-divergence-big-picture.html">5 · KL &amp; Big Picture</a> — (this page) the gap gets a name, and prediction ⇔ compression.</li>
-  </ul>
-  <p class="note-left-out">Left out on purpose: Part 3's actual predictor→compressor algorithm
-  (arithmetic coding), entropy rate for processes, mutual information, and KL for continuous
-  distributions.</p>
-</section>
-
-<nav class="pager" aria-label="Series navigation">
-  <a href="04-training-llms.html"><span class="dir">← Previous</span><span class="to">4 · Training LLMs = Minimizing Surprise</span></a>
-  <a class="next" href="index.html"><span class="dir">Finish →</span><span class="to">Back to the series map</span></a>
-</nav>
-
-</main>
-
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KL Divergence &amp; the Big Picture — Compression is Intelligence (5/5)</title><style>
+
+*,*::before,*::after{box-sizing:border-box} :root{--bg:#0d1420;--bg2:#111a29;--panel:#162132;--panel2:#1b2a42;--line:#34445c;--text:#e8edf4;--muted:#9fb0c3;--c-prob:#58a6ff;--c-info:#f0b429;--c-p:#2dd4a7;--c-q:#b388ff;--c-bad:#ff6b6b;--radius:14px;--maxw:960px;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace}
+svg text{font-family:var(--font)}html{scroll-behavior:smooth;scroll-padding-top:100px}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--font)}main,.nav-inner,.key-inner{max-width:var(--maxw);margin:auto;padding:0 20px}main{padding-bottom:60px}h1,h2,h3,p,figure{margin:0}h1,h2,h3{line-height:1.2;letter-spacing:-.02em}h1{font-size:clamp(2rem,5vw,3.1rem);margin:10px 0}h2{font-size:clamp(1.35rem,3vw,1.8rem);margin-bottom:12px}h3{font-size:1rem;margin-bottom:8px}p{color:var(--muted)}strong{color:var(--text)}a{color:var(--c-prob);text-underline-offset:3px}a:hover{color:var(--text)}:focus-visible{outline:3px solid var(--c-prob);outline-offset:4px;border-radius:3px}:target{scroll-margin-top:100px}.skip{position:absolute;left:12px;top:-70px;z-index:100;background:var(--panel);padding:12px}.skip:focus{top:10px}.nav-inner{padding-top:16px;padding-bottom:14px}.nav-brand{color:var(--text);font-weight:750;text-decoration:none}.route{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:0;margin:12px 0}.route li{min-width:0}.route a{display:block;height:100%;border:1px solid var(--line);border-radius:9px;padding:8px;color:var(--muted);font-size:.875rem;text-decoration:none}.route b{display:block;color:var(--text)}.route [aria-current]{border-color:var(--c-q);background:#b388ff14}.side{font-size:.875rem}.notation{background:#111a29;border-block:1px solid var(--line)}.key-inner{display:flex;flex-wrap:wrap;gap:3px 15px;padding-block:8px;font-size:.875rem}.p{color:var(--c-p)}.q{color:var(--c-q)}.prob{color:var(--c-prob)}.info{color:var(--c-info)}.waste{color:var(--c-bad)}.hero{padding:34px 0 12px}.kicker{font-size:.875rem;color:var(--c-info);font-weight:750}.aliases{margin-top:10px;font-size:.875rem}.chip{display:inline-block;border-bottom:1px dotted currentColor;text-decoration:none}.chapter{margin-top:44px}.fig{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:14px;min-width:0}.figure-heading{font-weight:750;font-size:1rem}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.pair>*{min-width:0}.pair .fig{margin-top:0}.wide-pair{margin-top:14px}.experiment{display:flex;flex-wrap:wrap;gap:6px 22px;margin:8px 0 14px;font-size:.875rem}.experiment span{color:var(--muted)}.experiment b{color:var(--text)}.grammar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 12px;font-size:.875rem}.grammar span{padding:10px;border:1px solid var(--line);border-radius:8px}.grammar b{display:block}.area svg{display:block;width:100%;max-width:380px;margin:auto}.axes{font-size:.875rem;color:var(--c-info)}.cap{font-size:.875rem;margin-top:10px;color:var(--muted)}.receipt{width:100%;border-collapse:collapse;margin-top:8px;font-size:.875rem;table-layout:fixed}.receipt caption{text-align:left;color:var(--muted);font-size:.875rem;margin-bottom:6px}.receipt th,.receipt td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}.receipt thead th{color:var(--muted);font-weight:500}.receipt th:first-child{width:22%}.receipt th:nth-child(2){width:44%}.receipt th:nth-child(3){width:34%}.receipt tbody th{font-weight:600}.receipt td{font-variant-numeric:tabular-nums}.receipt tfoot th{font-weight:600}.receipt tfoot tr:last-child>*{border:0}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.btn{font:inherit;font-size:.875rem;font-weight:650;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;min-height:44px}.btn[aria-pressed=true]{border:2px solid var(--c-p);background:#2dd4a71a}.btn:disabled{cursor:default}.btn:hover{border-color:var(--c-prob)}.status{margin-top:12px;font-size:.9rem;font-weight:650;color:var(--text)}.totalbar{height:18px;display:flex;background:#2dd4a733;border:1px solid var(--c-p);margin:12px 0 4px}.totalbar .waste-segment{background:repeating-linear-gradient(45deg,#ff6b6b88 0 4px,#ff6b6b33 4px 8px);margin-left:auto;border-left:1px solid var(--c-bad);width:33.333%}.formula{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font:600 clamp(1rem,3vw,1.3rem)/1.5 var(--mono)}.formula .term{display:grid;text-align:center}.formula small{font:400 .875rem/1.5 var(--font)}.equation{font-family:var(--mono);overflow-wrap:anywhere}.rule{border-left:3px solid var(--c-info);padding:10px 14px;margin:14px 0;background:#f0b4290a}.slider-row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:12px 0;font-size:.875rem}.slider-row input{grid-column:1/-1;width:100%;margin:0;min-height:28px;accent-color:var(--c-q)}#slp{accent-color:var(--c-p)}.plot svg{width:100%;display:block;max-width:440px;margin:auto}.legend{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:.875rem}.snapshot{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.snapshot td,.snapshot th{font-size:.875rem}.story{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;list-style:none;padding:0;margin:16px 0}.story li{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}.story p{font-size:.875rem;margin-top:8px}.process{min-height:70px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;padding:10px 4px;font-family:var(--mono);background:var(--bg2);border-radius:8px}.doc{border:1px solid var(--c-prob);border-radius:4px;padding:4px 6px;color:var(--c-prob)}.snippet{border:1px dashed var(--c-q);color:var(--c-q);padding:4px}.analogy{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.875rem}.analogy th,.analogy td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}.analogy th{color:var(--text)}.analogy td{color:var(--muted)}.analogy th:first-child{width:24%}.glossary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:0}.glossary dt{font-weight:750}.glossary dd{margin:3px 0 0;color:var(--muted);font-size:.875rem}.glossary>div{min-width:0}.pager{display:flex;gap:12px;flex-wrap:wrap;margin-top:40px}.pager a{flex:1 1 240px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);text-decoration:none;color:var(--text)}.pager .dir{display:block;font-size:.875rem;color:var(--muted)}.pager .to{font-weight:650}.pager .next{text-align:right}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}noscript p{padding:10px;border:1px dashed var(--line);font-size:.875rem}
+@media(min-width:900px){.notation{position:sticky;top:0;z-index:20}}
+@media(max-width:700px){.route{grid-template-columns:repeat(3,minmax(0,1fr))}.pair{grid-template-columns:1fr}.story{grid-template-columns:repeat(2,minmax(0,1fr))}.glossary{grid-template-columns:1fr}}
+@media(max-width:400px){main,.nav-inner,.key-inner{padding-inline:12px}.route{grid-template-columns:1fr}.route a{display:flex;gap:8px;padding:7px 9px}.route b{flex:0 0 120px}.route span{flex:1}.fig{padding:12px}.grammar{grid-template-columns:1fr;gap:4px}.grammar span{padding:6px 10px}.grammar b{display:inline}.story{grid-template-columns:1fr}.key-inner{gap:2px 10px}.receipt th,.receipt td{padding:6px 3px}.chapter{margin-top:32px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+
+.steps{margin:12px 0 0;padding:0;list-style:none}.steps li{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.steps .op{font-size:.875rem;color:var(--muted)}.steps .equation{font-size:.95rem}.bill{height:40px;display:flex;border-bottom:1px solid var(--line);margin:18px 0 5px}.floor-segment{width:25.1797%;background:var(--c-p)}.bill-waste{width:13.9702%;background:repeating-linear-gradient(45deg,#ff6b6b 0 5px,#923e49 5px 9px)}.scale{display:flex;justify-content:space-between;font-size:.875rem;color:var(--muted)}.chain{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:0;margin:14px 0}.chain li{border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0;font-size:.875rem}.chain b{display:block}.chain span{display:block;color:var(--muted)}.reading,.series{padding-left:20px;margin:12px 0 0}.reading li,.series li{font-size:.9rem;margin:8px 0;color:var(--muted)}.receipt.compact th:first-child{width:30%}.receipt.compact th:nth-child(2),.receipt.compact th:nth-child(3){width:35%}.result{font-weight:650;font-size:1.1rem;margin-top:12px}.legend .solid::before{content:'━ ';}.legend .dashed::before{content:'┄ ';}.plot{min-width:0}#pgP{accent-color:var(--c-p)}
+@media(max-width:700px){.steps li{grid-template-columns:1fr;gap:2px}.chain{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:400px){.chain{grid-template-columns:1fr}.receipt.compact th:first-child{width:28%}.receipt.compact th:nth-child(2),.receipt.compact th:nth-child(3){width:36%}}
+</style></head><body>
+
+<a class="skip" href="#main">Skip to lesson</a>
+<nav aria-label="Five-stop learning path"><div class="nav-inner"><a class="nav-brand" href="index.html">Compression is Intelligence</a><ol class="route">
+<li><a href="01-the-compression-game.html"><b>1 · Codes</b><span>Fewer bits?</span></a></li>
+<li><a href="02-information-and-entropy.html"><b>2 · Entropy</b><span>How low?</span></a></li>
+<li><a href="03-cross-entropy.html"><b>3 · Cross-entropy</b><span>Wrong assumption?</span></a></li>
+<li><a href="04-training-llms.html"><b>4 · LLM training</b><span>How to learn?</span></a></li>
+<li><a href="05-kl-divergence-big-picture.html" aria-current="page"><b>5 · KL &amp; big picture</b><span>How much waste?</span></a></li></ol>
+<a class="side" href="../neural net/09-cross-entropy.html">Side path: neural-net cross-entropy</a></div></nav>
+<aside class="notation" aria-label="Notation key"><div class="key-inner"><span class="p">P = reality · weights</span><span class="q">Q = assumption · inside log</span><span>Order matters; books differ.</span></div></aside>
+
+<main id="main" tabindex="-1">
+<header class="hero"><p class="kicker">Part 5 of 5 · KL divergence</p><h1>Every wrong belief has a price, measured in bits.</h1><p><a class="chip waste" href="#g-kl">KL divergence</a> = your average bill minus the unavoidable floor.</p></header>
+<figure class="fig"><figcaption class="figure-heading">Total bill = floor + waste</figcaption>
+<div class="experiment"><span><b>Held fixed:</b> reality P = (70%, 30%)</span><span><b>Changed:</b> model Q</span></div>
+<div class="bill" id="heroBar" role="img" aria-label="Total 1.370 bits per symbol: fixed teal floor 0.881 plus red striped waste 0.489."><span class="floor-segment"></span><span id="heroRectKL" class="bill-waste"></span></div><div class="scale"><span>0</span><span>3.5 bits/symbol</span></div>
+<table class="receipt compact"><caption>Current bill · bits/symbol</caption><thead><tr><th scope="col" class="p">Floor H(P)</th><th scope="col" class="waste">+ KL(P∥Q)</th><th scope="col" class="q">= Total H(P,Q)</th></tr></thead><tbody><tr><td>0.881 (fixed)</td><td id="heroKL">0.489</td><td id="heroTot">1.370</td></tr></tbody></table>
+<div class="slider-row"><label for="heroQ">Model q₁: A’s probability</label><output id="heroQval" for="heroQ">0.30</output><input disabled type="range" id="heroQ" min="0.05" max="0.95" step="0.01" value="0.3" aria-describedby="heroQread"></div>
+<p id="heroQread" class="cap">Q believes: A 30% · B 70%</p><div class="controls"><button disabled class="btn" type="button" id="heroBtn30">Very wrong: q₁ = 0.30</button><button disabled class="btn" type="button" id="heroBtn70">Match reality: q₁ = 0.70</button></div>
+<p class="status" id="heroNote" role="status" aria-live="polite" aria-atomic="true">Consequence: 0.489 bits/symbol wasted. At q₁ = 0.70, waste is zero; the 0.881 floor stays.</p>
+<noscript><p>Static defaults shown; JavaScript enables the controls.</p></noscript></figure>
+
+<section class="chapter" id="ch1"><h2>The robot pays the bill</h2><p>The mission rotated; the code stayed tuned to the old world Q.</p><figure class="fig"><figcaption class="figure-heading">Same new reality P · old versus rebuilt code</figcaption><div class="experiment"><span><b>Held fixed:</b> new-world frequencies</span><span><b>Changed:</b> bits per symbol</span></div>
+<table class="receipt compact"><caption>Frequency × code length = average bits/symbol</caption><thead><tr><th scope="col">Symbol · P</th><th scope="col">Old Q bill</th><th scope="col">Best P bill</th></tr></thead><tbody>
+<tr><th scope="row">→ right · ½</th><td>½ × 3 = 1.500</td><td>½ × 1 = 0.500</td></tr>
+<tr><th scope="row">← left · ¼</th><td>¼ × 3 = 0.750</td><td>¼ × 2 = 0.500</td></tr>
+<tr><th scope="row">↑ up · ⅛</th><td>⅛ × 1 = 0.125</td><td>⅛ × 3 = 0.375</td></tr>
+<tr><th scope="row">↓ down · ⅛</th><td>⅛ × 2 = 0.250</td><td>⅛ × 3 = 0.375</td></tr>
+</tbody><tfoot><tr><th scope="row">Total</th><td class="q">2.625</td><td class="p">1.750</td></tr></tfoot></table>
+<div class="totalbar" role="img" aria-label="Total bill 2.625 bits per symbol: teal floor 1.75 plus red waste 0.875."><span class="waste-segment"></span></div><p class="result equation">2.625 − 1.75 = <span class="waste">0.875 bits/symbol</span></p><p class="cap">Best lengths = −log₂ pᵢ. Even a re-optimized code pays H(P); KL measures extra bits from wrong assumptions.</p></figure></section>
+
+<section class="chapter" id="ch2"><h2>The definition · two costumes</h2><p class="aliases">Kullback–Leibler divergence · relative entropy · “the KL”.</p>
+<div class="fig"><ol class="steps" aria-label="KL definition and equivalent algebra">
+<li><span class="op">Define the gap</span><span class="equation"><span class="waste">KL(P∥Q)</span> = H(P,Q) − H(P)<br>= Σ pᵢ(−log₂ qᵢ) − Σ pᵢ(−log₂ pᵢ)</span></li>
+<li><span class="op">Compact costume</span><span class="equation">KL(P∥Q) = Σ pᵢ log₂(pᵢ/qᵢ)</span></li>
+<li><span class="op">Split the ratio’s log</span><span class="equation">log₂(pᵢ/qᵢ) = log₂ pᵢ − log₂ qᵢ</span></li>
+<li><span class="op">Distribute the sum</span><span class="equation">Σ pᵢ log₂ pᵢ − Σ pᵢ log₂ qᵢ</span></li>
+<li><span class="op">Flip signs; identify</span><span class="equation">= Σ pᵢ(−log₂ qᵢ) − Σ pᵢ(−log₂ pᵢ)<br>= H(P,Q) − H(P)</span></li></ol><p class="cap">Ponder 1: different notation, same gap.</p></div>
+<div class="grammar" aria-label="Signed KL figure grammar"><span class="prob"><b>Width</b> = frequency pᵢ</span><span class="info"><b>Signed height</b> = log₂(pᵢ/qᵢ)</span><span><b>Signed area</b> = contribution</span></div>
+<figure class="fig"><figcaption class="figure-heading">Individual contributions can be negative</figcaption><div class="pair"><div class="area">
+<svg viewBox="0 0 320 242" role="img" aria-label="Robot signed KL areas: right width one half, height plus 2; left one quarter, plus 1; up one eighth, minus 2; down one eighth, minus 1. Total plus 0.875 bits per symbol."><defs><pattern id="positiveHatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#ff6b6b" stroke-width="2"/></pattern></defs><text x="34" y="20" fill="#f0b429" font-size="14">signed bits/occurrence</text><g fill="#9fb0c3" font-size="14"><text x="26" y="60" text-anchor="end">+2</text><text x="26" y="93" text-anchor="end">+1</text><text x="26" y="126" text-anchor="end">0</text><text x="26" y="159" text-anchor="end">−1</text><text x="26" y="192" text-anchor="end">−2</text></g><rect x="34" y="55" width="130" height="66" fill="url(#positiveHatch)" stroke="#ff6b6b"/><rect x="164" y="88" width="65" height="33" fill="url(#positiveHatch)" stroke="#ff6b6b"/><rect x="229" y="121" width="32.5" height="66" fill="#2dd4a755" stroke="#2dd4a7"/><rect x="261.5" y="121" width="32.5" height="33" fill="#2dd4a755" stroke="#2dd4a7"/><line x1="34" x2="302" y1="121" y2="121" stroke="#e8edf4"/><g fill="#e8edf4" font-size="16" text-anchor="middle"><text x="99" y="212">→</text><text x="196.5" y="212">←</text><text x="245.25" y="212">↑</text><text x="277.75" y="212">↓</text></g><text x="164" y="235" text-anchor="middle" fill="#58a6ff" font-size="14">width = probability</text></svg>
+</div><table class="receipt"><caption>Signed receipt · bits/symbol</caption><thead><tr><th scope="col">Symbol</th><th scope="col">Width × height</th><th scope="col">= Area</th></tr></thead><tbody>
+<tr><th scope="row">→ right</th><td>0.50 × (+2)</td><td>+1.000</td></tr><tr><th scope="row">← left</th><td>0.25 × (+1)</td><td>+0.250</td></tr><tr><th scope="row">↑ up</th><td>0.125 × (−2)</td><td>−0.250</td></tr><tr><th scope="row">↓ down</th><td>0.125 × (−1)</td><td>−0.125</td></tr></tbody><tfoot><tr><th scope="row" colspan="2">Total KL(P∥Q)</th><td class="waste">+0.875</td></tr></tfoot></table></div>
+<p class="cap">Ponder 2: qᵢ &gt; pᵢ makes a bar dip below zero. Red adds, teal subtracts; <strong>total KL ≥ 0</strong>.</p><p class="rule">Up: p = ⅛, q = ½; log₂(⅛ ÷ ½) = log₂(¼) = −2. Its short code saves ⅛ × (−2) = −0.25 bits; larger positive areas outweigh it.</p><p class="cap">The old code gives “up” just 1 bit; a rebuilt code gives it 3. The negative contribution is a saving relative to that rebuilt code, not a negative physical code length. Other symbols more than repay the saving.</p></figure></section>
+
+<section class="chapter" id="ch3"><h2>A distance that isn’t a distance</h2><p>KL is generally asymmetric: swapping P and Q can change its value. <strong>Zero exactly when P = Q</strong>: each ratio is 1, log₂ 1 = 0; H(P,Q) ≥ H(P) ensures KL ≥ 0.</p>
+<figure class="fig"><figcaption class="figure-heading">Swap a 50/50 coin and 90/10 model</figcaption><div class="experiment"><span><b>Held fixed:</b> outcomes A, B</span><span><b>Changed:</b> reality/model roles</span></div>
+<table class="receipt compact"><caption>Bill − floor = waste · bits/symbol</caption><thead><tr><th scope="col">Reality P</th><th scope="col">Model Q</th><th scope="col">KL(P∥Q)</th></tr></thead><tbody><tr><th scope="row">50/50</th><td>90/10</td><td>1.737 − 1.000<br>= <strong>0.737</strong></td></tr><tr><th scope="row">90/10</th><td>50/50</td><td>1.000 − 0.469<br>= <strong>0.531</strong></td></tr></tbody></table>
+<p class="cap">0.737 ≠ 0.531: the damage depends on which distribution is reality.</p>
+<div class="pair wide-pair"><div class="plot"><div class="legend"><span class="waste solid">KL(P∥Q)</span><span class="q dashed">KL(Q∥P)</span></div><svg viewBox="0 0 320 244" role="img" aria-label="Two KL directions versus q1. Solid red: KL(P parallel Q); dashed violet: KL(Q parallel P). Exact current values in the receipt."><defs><clipPath id="pgClip"><rect x="38" y="35" width="264" height="159"/></clipPath></defs><text x="38" y="20" fill="#9fb0c3" font-size="14">bits/symbol</text><g id="pgGrid"><line x1="38" x2="302" y1="192.0" y2="192.0" stroke="#9fb0c3" opacity=".22"/><text x="31" y="197.0" text-anchor="end" fill="#9fb0c3" font-size="14">0</text><line x1="38" x2="302" y1="154.0" y2="154.0" stroke="#9fb0c3" opacity=".22"/><text x="31" y="159.0" text-anchor="end" fill="#9fb0c3" font-size="14">0.5</text><line x1="38" x2="302" y1="116.0" y2="116.0" stroke="#9fb0c3" opacity=".22"/><text x="31" y="121.0" text-anchor="end" fill="#9fb0c3" font-size="14">1</text><line x1="38" x2="302" y1="78.0" y2="78.0" stroke="#9fb0c3" opacity=".22"/><text x="31" y="83.0" text-anchor="end" fill="#9fb0c3" font-size="14">1.5</text><line x1="38" x2="302" y1="40.0" y2="40.0" stroke="#9fb0c3" opacity=".22"/><text x="31" y="45.0" text-anchor="end" fill="#9fb0c3" font-size="14">2</text></g><g clip-path="url(#pgClip)"><path id="pgCurvePQ" d="M45.92 74.09 L47.24 82.26 L48.56 89.30 L49.88 95.47 L51.20 100.95 L52.52 105.89 L53.84 110.37 L55.16 114.47 L56.48 118.23 L57.80 121.72 L59.12 124.96 L60.44 127.99 L61.76 130.82 L63.08 133.48 L64.40 135.99 L65.72 138.36 L67.04 140.60 L68.36 142.73 L69.68 144.75 L71.00 146.68 L72.32 148.52 L73.64 150.27 L74.96 151.94 L76.28 153.55 L77.60 155.09 L78.92 156.56 L80.24 157.97 L81.56 159.33 L82.88 160.64 L84.20 161.90 L85.52 163.11 L86.84 164.28 L88.16 165.40 L89.48 166.49 L90.80 167.53 L92.12 168.54 L93.44 169.52 L94.76 170.46 L96.08 171.37 L97.40 172.25 L98.72 173.10 L100.04 173.92 L101.36 174.72 L102.68 175.49 L104.00 176.23 L105.32 176.95 L106.64 177.64 L107.96 178.32 L109.28 178.97 L110.60 179.60 L111.92 180.20 L113.24 180.79 L114.56 181.36 L115.88 181.91 L117.20 182.44 L118.52 182.95 L119.84 183.45 L121.16 183.93 L122.48 184.39 L123.80 184.84 L125.12 185.27 L126.44 185.68 L127.76 186.08 L129.08 186.46 L130.40 186.83 L131.72 187.18 L133.04 187.52 L134.36 187.85 L135.68 188.16 L137.00 188.46 L138.32 188.75 L139.64 189.02 L140.96 189.28 L142.28 189.53 L143.60 189.76 L144.92 189.98 L146.24 190.19 L147.56 190.39 L148.88 190.58 L150.20 190.75 L151.52 190.91 L152.84 191.07 L154.16 191.20 L155.48 191.33 L156.80 191.45 L158.12 191.55 L159.44 191.65 L160.76 191.73 L162.08 191.80 L163.40 191.86 L164.72 191.91 L166.04 191.95 L167.36 191.98 L168.68 191.99 L170.00 192.00 L171.32 191.99 L172.64 191.98 L173.96 191.95 L175.28 191.91 L176.60 191.86 L177.92 191.80 L179.24 191.73 L180.56 191.65 L181.88 191.55 L183.20 191.45 L184.52 191.33 L185.84 191.20 L187.16 191.07 L188.48 190.91 L189.80 190.75 L191.12 190.58 L192.44 190.39 L193.76 190.19 L195.08 189.98 L196.40 189.76 L197.72 189.53 L199.04 189.28 L200.36 189.02 L201.68 188.75 L203.00 188.46 L204.32 188.16 L205.64 187.85 L206.96 187.52 L208.28 187.18 L209.60 186.83 L210.92 186.46 L212.24 186.08 L213.56 185.68 L214.88 185.27 L216.20 184.84 L217.52 184.39 L218.84 183.93 L220.16 183.45 L221.48 182.95 L222.80 182.44 L224.12 181.91 L225.44 181.36 L226.76 180.79 L228.08 180.20 L229.40 179.60 L230.72 178.97 L232.04 178.32 L233.36 177.64 L234.68 176.95 L236.00 176.23 L237.32 175.49 L238.64 174.72 L239.96 173.92 L241.28 173.10 L242.60 172.25 L243.92 171.37 L245.24 170.46 L246.56 169.52 L247.88 168.54 L249.20 167.53 L250.52 166.49 L251.84 165.40 L253.16 164.28 L254.48 163.11 L255.80 161.90 L257.12 160.64 L258.44 159.33 L259.76 157.97 L261.08 156.56 L262.40 155.09 L263.72 153.55 L265.04 151.94 L266.36 150.27 L267.68 148.52 L269.00 146.68 L270.32 144.75 L271.64 142.73 L272.96 140.60 L274.28 138.36 L275.60 135.99 L276.92 133.48 L278.24 130.82 L279.56 127.99 L280.88 124.96 L282.20 121.72 L283.52 118.23 L284.84 114.47 L286.16 110.37 L287.48 105.89 L288.80 100.95 L290.12 95.47 L291.44 89.30 L292.76 82.26 L294.08 74.09" fill="none" stroke="#ff6b6b" stroke-width="2.5"/><path id="pgCurveQP" d="M45.92 130.77 L47.24 132.63 L48.56 134.41 L49.88 136.12 L51.20 137.77 L52.52 139.35 L53.84 140.89 L55.16 142.37 L56.48 143.81 L57.80 145.21 L59.12 146.57 L60.44 147.89 L61.76 149.17 L63.08 150.42 L64.40 151.64 L65.72 152.83 L67.04 153.99 L68.36 155.13 L69.68 156.23 L71.00 157.31 L72.32 158.37 L73.64 159.40 L74.96 160.40 L76.28 161.39 L77.60 162.35 L78.92 163.29 L80.24 164.21 L81.56 165.11 L82.88 165.99 L84.20 166.85 L85.52 167.69 L86.84 168.51 L88.16 169.31 L89.48 170.10 L90.80 170.87 L92.12 171.62 L93.44 172.35 L94.76 173.07 L96.08 173.77 L97.40 174.46 L98.72 175.13 L100.04 175.78 L101.36 176.42 L102.68 177.05 L104.00 177.66 L105.32 178.25 L106.64 178.83 L107.96 179.40 L109.28 179.95 L110.60 180.49 L111.92 181.01 L113.24 181.53 L114.56 182.02 L115.88 182.51 L117.20 182.98 L118.52 183.44 L119.84 183.88 L121.16 184.31 L122.48 184.73 L123.80 185.14 L125.12 185.53 L126.44 185.92 L127.76 186.29 L129.08 186.64 L130.40 186.99 L131.72 187.32 L133.04 187.64 L134.36 187.95 L135.68 188.25 L137.00 188.54 L138.32 188.81 L139.64 189.07 L140.96 189.32 L142.28 189.56 L143.60 189.79 L144.92 190.01 L146.24 190.21 L147.56 190.41 L148.88 190.59 L150.20 190.76 L151.52 190.92 L152.84 191.07 L154.16 191.21 L155.48 191.34 L156.80 191.45 L158.12 191.56 L159.44 191.65 L160.76 191.73 L162.08 191.80 L163.40 191.86 L164.72 191.91 L166.04 191.95 L167.36 191.98 L168.68 191.99 L170.00 192.00 L171.32 191.99 L172.64 191.98 L173.96 191.95 L175.28 191.91 L176.60 191.86 L177.92 191.80 L179.24 191.73 L180.56 191.65 L181.88 191.56 L183.20 191.45 L184.52 191.34 L185.84 191.21 L187.16 191.07 L188.48 190.92 L189.80 190.76 L191.12 190.59 L192.44 190.41 L193.76 190.21 L195.08 190.01 L196.40 189.79 L197.72 189.56 L199.04 189.32 L200.36 189.07 L201.68 188.81 L203.00 188.54 L204.32 188.25 L205.64 187.95 L206.96 187.64 L208.28 187.32 L209.60 186.99 L210.92 186.64 L212.24 186.29 L213.56 185.92 L214.88 185.53 L216.20 185.14 L217.52 184.73 L218.84 184.31 L220.16 183.88 L221.48 183.44 L222.80 182.98 L224.12 182.51 L225.44 182.02 L226.76 181.53 L228.08 181.01 L229.40 180.49 L230.72 179.95 L232.04 179.40 L233.36 178.83 L234.68 178.25 L236.00 177.66 L237.32 177.05 L238.64 176.42 L239.96 175.78 L241.28 175.13 L242.60 174.46 L243.92 173.77 L245.24 173.07 L246.56 172.35 L247.88 171.62 L249.20 170.87 L250.52 170.10 L251.84 169.31 L253.16 168.51 L254.48 167.69 L255.80 166.85 L257.12 165.99 L258.44 165.11 L259.76 164.21 L261.08 163.29 L262.40 162.35 L263.72 161.39 L265.04 160.40 L266.36 159.40 L267.68 158.37 L269.00 157.31 L270.32 156.23 L271.64 155.13 L272.96 153.99 L274.28 152.83 L275.60 151.64 L276.92 150.42 L278.24 149.17 L279.56 147.89 L280.88 146.57 L282.20 145.21 L283.52 143.81 L284.84 142.37 L286.16 140.89 L287.48 139.35 L288.80 137.77 L290.12 136.12 L291.44 134.41 L292.76 132.63 L294.08 130.77" fill="none" stroke="#b388ff" stroke-width="2.5" stroke-dasharray="6 4"/><line id="pgEq" x1="170" x2="170" y1="40" y2="192" stroke="#2dd4a7" stroke-dasharray="3 4"/><text id="pgEqT" x="176" y="55" fill="#2dd4a7" font-size="14">q₁ = p₁</text><circle id="pgDotPQ" cx="275.6" cy="135.99061484336832" r="4" fill="#ff6b6b"/><circle id="pgDotQP" cx="275.6" cy="151.64366511278536" r="4" fill="#b388ff"/></g><text x="38" y="214" text-anchor="middle" fill="#9fb0c3" font-size="14">0</text><text x="104.0" y="214" text-anchor="middle" fill="#9fb0c3" font-size="14">0.25</text><text x="170.0" y="214" text-anchor="middle" fill="#9fb0c3" font-size="14">0.5</text><text x="236.0" y="214" text-anchor="middle" fill="#9fb0c3" font-size="14">0.75</text><text x="302" y="214" text-anchor="middle" fill="#9fb0c3" font-size="14">1</text><text x="170" y="238" text-anchor="middle" fill="#9fb0c3" font-size="14">q₁ (probability)</text></svg></div><div>
+<div class="slider-row"><label for="pgP" class="p">Reality p₁</label><output id="pgPval" for="pgP">0.50</output><input disabled type="range" id="pgP" min="0.05" max="0.95" step="0.01" value="0.5"></div>
+<div class="slider-row"><label for="pgQ" class="q">Model q₁</label><output id="pgQval" for="pgQ">0.90</output><input disabled type="range" id="pgQ" min="0.05" max="0.95" step="0.01" value="0.9"></div><div class="controls"><button disabled class="btn" type="button" id="pgSwap">Swap P ↔ Q</button></div>
+<table class="receipt compact"><caption>Live directional waste · bits/symbol</caption><tbody><tr><th scope="row" colspan="2">KL(P∥Q)</th><td id="pgOutPQ">0.737</td></tr><tr><th scope="row" colspan="2">KL(Q∥P)</th><td id="pgOutQP">0.531</td></tr></tbody></table><p class="cap">p₂ = 1 − p₁; q₂ = 1 − q₁.</p></div></div>
+<p class="status" id="pgNote" role="status" aria-live="polite" aria-atomic="true">0.737 ≠ 0.531 bits/symbol: swapping roles changes the price.</p><p class="cap">Along the solid curve, P is fixed reality and Q varies. The dashed curve treats Q as reality and P as the model; the dots mark the current q₁. Both curves reach zero at q₁ = p₁. This lack of symmetry makes KL a divergence, not a distance.</p>
+<p class="rule"><strong>Unequal distributions can have equal KL directions.</strong> P = (0.7, 0.3), Q = (0.3, 0.7): both ≈ 0.489 bits. For two outcomes, q₁ = 1 − p₁ always gives equal directions; equality does not imply zero.</p></figure></section>
+
+<section class="chapter" id="ch4"><h2>Could distillation use KL instead?</h2><p>A small student Q copies a large teacher P. Its loss H(P<sub>teacher</sub>, Q<sub>student</sub>) can equally use KL.</p><figure class="fig"><figcaption class="figure-heading">Same gradients · different zero</figcaption><div class="experiment"><span><b>Held fixed:</b> teacher P = 70/30</span><span><b>Changed:</b> loss; subtract H(P) = 0.881</span></div>
+<div class="pair"><div class="plot"><div class="legend"><span class="info solid">Cross-entropy</span><span class="waste dashed">KL</span></div><svg viewBox="0 0 320 244" role="img" aria-label="Cross-entropy and KL loss versus student q1. Same shape, constant 0.881-bit gap, both minimized at q1 0.70."><defs><clipPath id="dsClip"><rect x="38" y="35" width="264" height="159"/></clipPath></defs><text x="38" y="20" fill="#9fb0c3" font-size="14">bits/symbol</text><g id="dsGrid"><line x1="38" x2="302" y1="192.0" y2="192.0" stroke="#9fb0c3" opacity=".22"/><text x="31" y="197.0" text-anchor="end" fill="#9fb0c3" font-size="14">0</text><line x1="38" x2="302" y1="154.0" y2="154.0" stroke="#9fb0c3" opacity=".22"/><text x="31" y="159.0" text-anchor="end" fill="#9fb0c3" font-size="14">1</text><line x1="38" x2="302" y1="116.0" y2="116.0" stroke="#9fb0c3" opacity=".22"/><text x="31" y="121.0" text-anchor="end" fill="#9fb0c3" font-size="14">2</text><line x1="38" x2="302" y1="78.0" y2="78.0" stroke="#9fb0c3" opacity=".22"/><text x="31" y="83.0" text-anchor="end" fill="#9fb0c3" font-size="14">3</text><line x1="38" x2="302" y1="40.0" y2="40.0" stroke="#9fb0c3" opacity=".22"/><text x="31" y="45.0" text-anchor="end" fill="#9fb0c3" font-size="14">4</text></g><g clip-path="url(#dsClip)"><path id="dsCE" d="M45.92 56.93 L47.24 62.76 L48.56 67.80 L49.88 72.24 L51.20 76.19 L52.52 79.76 L53.84 83.02 L55.16 86.00 L56.48 88.76 L57.80 91.31 L59.12 93.70 L60.44 95.94 L61.76 98.04 L63.08 100.03 L64.40 101.90 L65.72 103.68 L67.04 105.38 L68.36 106.99 L69.68 108.53 L71.00 110.00 L72.32 111.41 L73.64 112.77 L74.96 114.07 L76.28 115.32 L77.60 116.52 L78.92 117.69 L80.24 118.81 L81.56 119.89 L82.88 120.94 L84.20 121.95 L85.52 122.93 L86.84 123.88 L88.16 124.80 L89.48 125.70 L90.80 126.57 L92.12 127.41 L93.44 128.23 L94.76 129.03 L96.08 129.81 L97.40 130.56 L98.72 131.30 L100.04 132.02 L101.36 132.72 L102.68 133.40 L104.00 134.07 L105.32 134.72 L106.64 135.35 L107.96 135.97 L109.28 136.58 L110.60 137.17 L111.92 137.75 L113.24 138.31 L114.56 138.86 L115.88 139.40 L117.20 139.93 L118.52 140.45 L119.84 140.95 L121.16 141.45 L122.48 141.93 L123.80 142.40 L125.12 142.87 L126.44 143.32 L127.76 143.77 L129.08 144.20 L130.40 144.63 L131.72 145.04 L133.04 145.45 L134.36 145.85 L135.68 146.25 L137.00 146.63 L138.32 147.01 L139.64 147.37 L140.96 147.74 L142.28 148.09 L143.60 148.44 L144.92 148.77 L146.24 149.11 L147.56 149.43 L148.88 149.75 L150.20 150.06 L151.52 150.37 L152.84 150.67 L154.16 150.96 L155.48 151.24 L156.80 151.52 L158.12 151.80 L159.44 152.07 L160.76 152.33 L162.08 152.58 L163.40 152.83 L164.72 153.08 L166.04 153.32 L167.36 153.55 L168.68 153.78 L170.00 154.00 L171.32 154.22 L172.64 154.43 L173.96 154.63 L175.28 154.83 L176.60 155.03 L177.92 155.22 L179.24 155.40 L180.56 155.58 L181.88 155.76 L183.20 155.92 L184.52 156.09 L185.84 156.25 L187.16 156.40 L188.48 156.55 L189.80 156.69 L191.12 156.83 L192.44 156.96 L193.76 157.09 L195.08 157.21 L196.40 157.33 L197.72 157.44 L199.04 157.54 L200.36 157.65 L201.68 157.74 L203.00 157.83 L204.32 157.92 L205.64 158.00 L206.96 158.07 L208.28 158.14 L209.60 158.20 L210.92 158.26 L212.24 158.31 L213.56 158.36 L214.88 158.40 L216.20 158.43 L217.52 158.46 L218.84 158.48 L220.16 158.50 L221.48 158.51 L222.80 158.51 L224.12 158.51 L225.44 158.50 L226.76 158.48 L228.08 158.46 L229.40 158.43 L230.72 158.39 L232.04 158.34 L233.36 158.29 L234.68 158.23 L236.00 158.16 L237.32 158.08 L238.64 158.00 L239.96 157.90 L241.28 157.80 L242.60 157.69 L243.92 157.56 L245.24 157.43 L246.56 157.29 L247.88 157.13 L249.20 156.97 L250.52 156.79 L251.84 156.60 L253.16 156.40 L254.48 156.18 L255.80 155.95 L257.12 155.71 L258.44 155.45 L259.76 155.17 L261.08 154.87 L262.40 154.56 L263.72 154.23 L265.04 153.88 L266.36 153.50 L267.68 153.10 L269.00 152.68 L270.32 152.22 L271.64 151.74 L272.96 151.23 L274.28 150.68 L275.60 150.09 L276.92 149.46 L278.24 148.78 L279.56 148.05 L280.88 147.26 L282.20 146.41 L283.52 145.48 L284.84 144.47 L286.16 143.35 L287.48 142.13 L288.80 140.76 L290.12 139.23 L291.44 137.49 L292.76 135.50 L294.08 133.16" fill="none" stroke="#f0b429" stroke-width="2.5"/><path id="dsKL" d="M45.92 90.42 L47.24 96.25 L48.56 101.29 L49.88 105.73 L51.20 109.68 L52.52 113.25 L53.84 116.50 L55.16 119.49 L56.48 122.24 L57.80 124.80 L59.12 127.19 L60.44 129.43 L61.76 131.53 L63.08 133.52 L64.40 135.39 L65.72 137.17 L67.04 138.87 L68.36 140.48 L69.68 142.02 L71.00 143.49 L72.32 144.90 L73.64 146.26 L74.96 147.56 L76.28 148.81 L77.60 150.01 L78.92 151.17 L80.24 152.29 L81.56 153.38 L82.88 154.42 L84.20 155.44 L85.52 156.42 L86.84 157.37 L88.16 158.29 L89.48 159.19 L90.80 160.06 L92.12 160.90 L93.44 161.72 L94.76 162.52 L96.08 163.30 L97.40 164.05 L98.72 164.79 L100.04 165.51 L101.36 166.21 L102.68 166.89 L104.00 167.56 L105.32 168.21 L106.64 168.84 L107.96 169.46 L109.28 170.07 L110.60 170.66 L111.92 171.24 L113.24 171.80 L114.56 172.35 L115.88 172.89 L117.20 173.42 L118.52 173.94 L119.84 174.44 L121.16 174.94 L122.48 175.42 L123.80 175.89 L125.12 176.36 L126.44 176.81 L127.76 177.26 L129.08 177.69 L130.40 178.12 L131.72 178.53 L133.04 178.94 L134.36 179.34 L135.68 179.73 L137.00 180.12 L138.32 180.50 L139.64 180.86 L140.96 181.22 L142.28 181.58 L143.60 181.92 L144.92 182.26 L146.24 182.60 L147.56 182.92 L148.88 183.24 L150.20 183.55 L151.52 183.86 L152.84 184.15 L154.16 184.45 L155.48 184.73 L156.80 185.01 L158.12 185.29 L159.44 185.55 L160.76 185.82 L162.08 186.07 L163.40 186.32 L164.72 186.57 L166.04 186.81 L167.36 187.04 L168.68 187.27 L170.00 187.49 L171.32 187.71 L172.64 187.92 L173.96 188.12 L175.28 188.32 L176.60 188.52 L177.92 188.71 L179.24 188.89 L180.56 189.07 L181.88 189.25 L183.20 189.41 L184.52 189.58 L185.84 189.74 L187.16 189.89 L188.48 190.04 L189.80 190.18 L191.12 190.32 L192.44 190.45 L193.76 190.58 L195.08 190.70 L196.40 190.82 L197.72 190.93 L199.04 191.03 L200.36 191.13 L201.68 191.23 L203.00 191.32 L204.32 191.41 L205.64 191.49 L206.96 191.56 L208.28 191.63 L209.60 191.69 L210.92 191.75 L212.24 191.80 L213.56 191.85 L214.88 191.89 L216.20 191.92 L217.52 191.95 L218.84 191.97 L220.16 191.99 L221.48 192.00 L222.80 192.00 L224.12 192.00 L225.44 191.99 L226.76 191.97 L228.08 191.95 L229.40 191.92 L230.72 191.88 L232.04 191.83 L233.36 191.78 L234.68 191.72 L236.00 191.65 L237.32 191.57 L238.64 191.49 L239.96 191.39 L241.28 191.29 L242.60 191.17 L243.92 191.05 L245.24 190.92 L246.56 190.78 L247.88 190.62 L249.20 190.46 L250.52 190.28 L251.84 190.09 L253.16 189.89 L254.48 189.67 L255.80 189.44 L257.12 189.20 L258.44 188.94 L259.76 188.66 L261.08 188.36 L262.40 188.05 L263.72 187.72 L265.04 187.37 L266.36 186.99 L267.68 186.59 L269.00 186.16 L270.32 185.71 L271.64 185.23 L272.96 184.71 L274.28 184.16 L275.60 183.58 L276.92 182.94 L278.24 182.27 L279.56 181.54 L280.88 180.75 L282.20 179.90 L283.52 178.97 L284.84 177.95 L286.16 176.84 L287.48 175.62 L288.80 174.25 L290.12 172.72 L291.44 170.98 L292.76 168.99 L294.08 166.65" fill="none" stroke="#ff6b6b" stroke-width="2.5" stroke-dasharray="6 4"/><line x1="38" x2="302" y1="158.51094582923366" y2="158.51094582923366" stroke="#2dd4a7" stroke-dasharray="3 4"/><circle cx="222.8" cy="158.51094582923366" r="4" fill="#f0b429"/><circle cx="222.8" cy="192" r="4" fill="#ff6b6b"/></g><text x="38" y="214" text-anchor="middle" fill="#9fb0c3" font-size="14">0</text><text x="104.0" y="214" text-anchor="middle" fill="#9fb0c3" font-size="14">0.25</text><text x="170.0" y="214" text-anchor="middle" fill="#9fb0c3" font-size="14">0.5</text><text x="236.0" y="214" text-anchor="middle" fill="#9fb0c3" font-size="14">0.75</text><text x="302" y="214" text-anchor="middle" fill="#9fb0c3" font-size="14">1</text><text x="170" y="238" text-anchor="middle" fill="#9fb0c3" font-size="14">q₁ (probability)</text></svg><p class="cap">q₁ = 0.70 minimizes both. Curves stay 0.881 bits apart.</p></div>
+<table class="receipt compact"><caption>Student loss · bits/token</caption><thead><tr><th scope="col">Student q₁</th><th scope="col">Total H(P,Q)</th><th scope="col">− 0.881 = KL</th></tr></thead><tbody><tr><th scope="row">0.30</th><td>1.370</td><td>0.489</td></tr><tr><th scope="row">0.70</th><td>0.881</td><td>0.000</td></tr></tbody></table></div>
+<p class="rule">KL(P∥Q) = H(P,Q) − H(P). No student parameter changes the fixed teacher’s H(P): identical slopes, gradients and training steps. Only the floor moves to zero.</p><p class="cap">Ponder 3: cross-entropy reports the total bill; KL reports distance from the teacher’s optimum.</p></figure></section>
+
+<section class="chapter" id="ch5"><h2>The big picture: prediction ⇔ compression</h2><ol class="chain" aria-label="The concept chain in order">
+<li><b class="prob">1 · Probability pᵢ</b><span>How likely? · pages 1–2</span></li><li><b class="info">2 · Information</b><span>−log₂ pᵢ bits: surprise · page 2</span></li><li><b class="p">3 · Entropy H(P)</b><span>Average information; compression floor · page 2</span></li><li><b class="q">4 · Cross-entropy</b><span>H(P,Q): bill for believing Q · page 3</span></li><li><b class="q">5 · LLM loss</b><span>Cross-entropy against real next tokens · page 4</span></li><li><b class="waste">6 · KL(P∥Q)</b><span>Bill − floor = waste · page 5</span></li></ol>
+<p class="rule"><strong>Minimize loss → shrink average bits/token → train a better text compressor.</strong> Pre-training seeks the best possible predictor/compressor within the model and training constraints.</p>
+<p class="cap">In 1951, Shannon’s <a href="02-information-and-entropy.html">guessing game with Betty, his wife</a>, used an intelligent predictor with 100 letters of context to estimate English at ≈1 bit/character.</p>
+<div class="fig"><h3>Is compression intelligence?</h3><p>The video’s verdict: hard to judge; <strong>“intelligence” is ill-defined</strong>. The safe claim is that compression’s mathematics is central to modern AI; <a href="03-cross-entropy.html">gzip classified languages into family trees</a> using only a compressor.</p></div>
+<p class="cap">Missing construction: turn any predictor into a compressor within 1–2 bits of the text’s information content. Part 3’s arithmetic-coding-style algorithm is outside these pages.</p></section>
+
+<section class="chapter" id="ch6"><h2>What to explore next</h2><ul class="reading">
+<li><strong>3Blue1Brown · Part 3:</strong> predictor → compressor algorithm.</li>
+<li><strong>Claude Shannon, 1948:</strong> <cite>A Mathematical Theory of Communication</cite> — entropy’s origin.</li>
+<li><strong>Claude Shannon, 1951:</strong> <cite>Prediction and Entropy of Printed English</cite> — guessing game, ≈1 bit/character.</li>
+<li><strong>Benedetto, Caglioti and Loreto, 2002:</strong> <cite>Language Trees and Zipping</cite> — gzip language detective.</li></ul><p class="cap">Three parting puzzles: <a href="#ch2">compact formula and signed diagram</a>; <a href="#ch4">distillation with KL</a>.</p></section>
+
+<section class="chapter" id="recap"><h2>The series in five lines</h2><ol class="series">
+<li><a href="01-the-compression-game.html">Codes:</a> likely symbols get short code words.</li><li><a href="02-information-and-entropy.html">Entropy:</a> −log₂ p is information; H(P) is the unbeatable floor.</li><li><a href="03-cross-entropy.html">Cross-entropy:</a> real bill H(P,Q); minimum only at Q = P.</li><li><a href="04-training-llms.html">LLM training:</a> cross-entropy against real text minimizes surprise.</li><li><a href="#ch5">KL:</a> the gap gets a name; prediction ⇔ compression.</li></ol>
+<p class="cap">Also deferred: entropy rate for processes, mutual information, KL for continuous distributions.</p></section>
+
+<section class="chapter" aria-labelledby="glossary-title"><h2 id="glossary-title">Glossary</h2><div class="fig"><dl class="glossary"><div id="g-kl"><dt>KL divergence</dt><dd>Extra average bits under Q relative to P’s optimum; also relative entropy.</dd></div><div><dt>Entropy / cross-entropy</dt><dd>H(P): floor. H(P,Q): reality-weighted bill.</dd></div><div><dt>Signed contribution</dt><dd>pᵢ log₂(pᵢ/qᵢ); may be negative, unlike the total.</dd></div><div><dt>Gradient</dt><dd>Loss’s slope with respect to model parameters; guides training steps.</dd></div></dl></div></section>
+<nav class="pager" aria-label="Previous page and series map"><a href="04-training-llms.html"><span class="dir">← Previous</span><span class="to">4 · Training LLMs = Minimizing Surprise</span></a><a class="next" href="index.html"><span class="dir">Finish →</span><span class="to">Back to the series map</span></a></nav></main>
 <script>
-(function(){
-"use strict";
-var l2=Math.log2;
-function f3(x){return x.toFixed(3);}
-function f2(x){return x.toFixed(2);}
-function xent(p,q){return p*(-l2(q))+(1-p)*(-l2(1-q));}
-function ent(p){return xent(p,p);}
-function kl(p,q){return xent(p,q)-ent(p);}
-function $(id){return document.getElementById(id);}
-
-/* ---------------- HERO: waste bar ---------------- */
-var HP1=0.7, HBIT=84, HY0=300;
-var heroQ=$('heroQ');
-function heroDraw(){
-  var q=parseFloat(heroQ.value);
-  var h=ent(HP1), hx=xent(HP1,q), k=Math.max(0,hx-h);
-  var hpx=h*HBIT, kpx=k*HBIT, topY=HY0-hpx-kpx;
-  var r=$('heroRectKL');
-  r.setAttribute('y',topY);
-  r.setAttribute('height',kpx);
-  $('heroTopTick').setAttribute('y1',topY);
-  $('heroTopTick').setAttribute('y2',topY);
-  $('heroLTot').setAttribute('y1',topY);
-  $('heroLKL').setAttribute('y1',HY0-hpx-kpx/2);
-  $('heroTot').textContent=f3(hx)+' bits/symbol';
-  $('heroKL').textContent=(k<0.0005 ? '0.000 bits — no waste!' : f3(k)+' bits');
-  $('heroQval').textContent=f2(q);
-  $('heroQread').textContent='Q believes: A '+Math.round(q*100)+'% · B '+Math.round((1-q)*100)+'%';
-  heroQ.setAttribute('aria-valuetext','q1 = '+f2(q)+', waste = '+f3(k)+' bits');
+(function(){'use strict';
+const el=id=>document.getElementById(id),log2=Math.log2;
+const xent=(p,q)=>-p*log2(q)-(1-p)*log2(1-q);
+const ent=p=>xent(p,p),kl=(p,q)=>xent(p,q)-ent(p);
+const fmt=x=>Math.abs(x)<0.0005?'0.000':x.toFixed(3);
+const TOLERANCE=1e-9;
+function heroDraw(){const q=Number(el('heroQ').value),h=ent(.7),total=xent(.7,q),waste=Math.max(0,total-h);el('heroRectKL').style.width=(waste/3.5*100)+'%';el('heroTot').textContent=fmt(total);el('heroKL').textContent=fmt(waste);el('heroQval').textContent=q.toFixed(2);el('heroQread').textContent='Q believes: A '+Math.round(q*100)+'% · B '+Math.round((1-q)*100)+'%';el('heroQ').setAttribute('aria-valuetext',q.toFixed(2)+' probability; '+fmt(waste)+' bits per symbol wasted');el('heroBar').setAttribute('aria-label','Total '+fmt(total)+' bits per symbol: fixed teal floor '+fmt(h)+' plus red striped waste '+fmt(waste));el('heroNote').textContent='Consequence: '+fmt(waste)+' bits/symbol wasted; the 0.881 floor stays.';}
+function pathFor(fn,ymax){let d='';for(let i=0;i<=188;i++){const q=.03+i*.005;d+=(i?' L':'M')+(38+q*264).toFixed(2)+' '+(192-fn(q)*152/ymax).toFixed(2);}return d;}
+function pgDraw(){const p=Number(el('pgP').value),q=Number(el('pgQ').value),pq=kl(p,q),qp=kl(q,p);let m=0;for(let i=0;i<=188;i++){const x=.03+i*.005;m=Math.max(m,kl(p,x),kl(x,p));}const ymax=Math.max(1,Math.ceil(m*2)/2),scale=152/ymax;let grid='';for(let i=0;i<=4;i++){const v=ymax*i/4,y=192-v*scale;grid+='<line x1="38" x2="302" y1="'+y+'" y2="'+y+'" stroke="#9fb0c3" opacity=".22"/><text x="31" y="'+(y+5)+'" text-anchor="end" fill="#9fb0c3" font-size="14">'+Number(v.toFixed(3))+'</text>';}el('pgGrid').innerHTML=grid;el('pgCurvePQ').setAttribute('d',pathFor(x=>kl(p,x),ymax));el('pgCurveQP').setAttribute('d',pathFor(x=>kl(x,p),ymax));const eq=38+p*264;el('pgEq').setAttribute('x1',eq);el('pgEq').setAttribute('x2',eq);el('pgEqT').setAttribute('x',eq+(p>.65?-6:6));el('pgEqT').setAttribute('text-anchor',p>.65?'end':'start');el('pgDotPQ').setAttribute('cx',38+q*264);el('pgDotPQ').setAttribute('cy',192-pq*scale);el('pgDotQP').setAttribute('cx',38+q*264);el('pgDotQP').setAttribute('cy',192-qp*scale);el('pgOutPQ').textContent=fmt(pq);el('pgOutQP').textContent=fmt(qp);el('pgPval').textContent=p.toFixed(2);el('pgQval').textContent=q.toFixed(2);el('pgP').setAttribute('aria-valuetext',p.toFixed(2)+' probability for outcome A; outcome B '+(1-p).toFixed(2));el('pgQ').setAttribute('aria-valuetext',q.toFixed(2)+' probability for outcome A; outcome B '+(1-q).toFixed(2));
+// Compare unrounded directional values: unequal distributions can have equal KL.
+const equalDirections=Math.abs(pq-qp)<=TOLERANCE;
+const bothZero=Math.abs(pq)<=TOLERANCE&&Math.abs(qp)<=TOLERANCE;
+const difference=Math.abs(pq-qp);
+const digits=difference<.001?Math.min(9,Math.max(3,Math.ceil(-Math.log10(difference))+1)):3;
+el('pgNote').textContent=equalDirections?(bothZero?'P = Q: both directions are 0.000 bits/symbol. No waste.':'P and Q differ; both directions are approximately '+fmt(pq)+' bits/symbol. Equal prices, nonzero waste.'):(pq.toFixed(digits)+' ≠ '+qp.toFixed(digits)+' bits/symbol: swapping roles changes the price.'+(digits>3?' Extra digits show the small difference; receipt values are rounded.':''));
 }
-heroQ.addEventListener('input',heroDraw);
-$('heroBtn30').addEventListener('click',function(){heroQ.value=0.3;heroDraw();});
-$('heroBtn70').addEventListener('click',function(){heroQ.value=0.7;heroDraw();});
-heroDraw();
-
-/* ---------------- CH 3: asymmetry playground ---------------- */
-var pS=$('pgP'), qS=$('pgQ');
-var PX0=70, PXW=500, PY0=310, PHGT=250;
-function px(q){return PX0+q*PXW;}
-function pathFor(fn,sc){
-  var d='';
-  for(var x=0.03;x<=0.9701;x+=0.005){
-    d+=(d?' L':'M')+px(x).toFixed(1)+' '+(PY0-fn(x)*sc).toFixed(1);
-  }
-  return d;
-}
-function pgDraw(){
-  var p=parseFloat(pS.value), q=parseFloat(qS.value);
-  var fPQ=function(x){return kl(p,x);};
-  var fQP=function(x){return kl(x,p);};
-  var m=0;
-  for(var x=0.03;x<=0.9701;x+=0.005){ m=Math.max(m,fPQ(x),fQP(x)); }
-  var yMax=Math.max(1,Math.ceil(m*2)/2), sc=PHGT/yMax;
-  var g='';
-  for(var i=1;i<=4;i++){
-    var v=yMax*i/4, gy=(PY0-v*sc).toFixed(1);
-    g+='<line x1="70" x2="570" y1="'+gy+'" y2="'+gy+'" stroke="#26375280"></line>';
-    g+='<text x="62" y="'+(parseFloat(gy)+4).toFixed(1)+'" text-anchor="end" font-size="11" fill="#6b7c92">'+f2(v)+'</text>';
-  }
-  $('pgGrid').innerHTML=g;
-  $('pgCurvePQ').setAttribute('d',pathFor(fPQ,sc));
-  $('pgCurveQP').setAttribute('d',pathFor(fQP,sc));
-  var eq=px(p);
-  $('pgEq').setAttribute('x1',eq);
-  $('pgEq').setAttribute('x2',eq);
-  var lt=$('pgEqT');
-  if(eq>430){ lt.setAttribute('x',eq-6); lt.setAttribute('text-anchor','end'); }
-  else{ lt.setAttribute('x',eq+6); lt.setAttribute('text-anchor','start'); }
-  $('pgDotPQ').setAttribute('cx',px(q));
-  $('pgDotPQ').setAttribute('cy',PY0-kl(p,q)*sc);
-  $('pgDotQP').setAttribute('cx',px(q));
-  $('pgDotQP').setAttribute('cy',PY0-kl(q,p)*sc);
-  $('pgOutPQ').textContent=f3(kl(p,q))+' bits';
-  $('pgOutQP').textContent=f3(kl(q,p))+' bits';
-  $('pgPval').textContent=f2(p);
-  $('pgQval').textContent=f2(q);
-  var note;
-  if(Math.abs(p-q)<1e-9){ note='q₁ = p₁ → both directions are exactly 0. The model is right.'; }
-  else{ note=f3(kl(p,q))+' ≠ '+f3(kl(q,p))+' — swap the roles and the price changes. Asymmetric.'; }
-  $('pgNote').textContent=note;
-}
-pS.addEventListener('input',pgDraw);
-qS.addEventListener('input',pgDraw);
-$('pgSwap').addEventListener('click',function(){
-  var a=pS.value; pS.value=qS.value; qS.value=a; pgDraw();
-});
-pgDraw();
-
-/* ---------------- CH 4: distillation curves (static) ---------------- */
-(function(){
-  var X0=70, XW=500, Y0=310, B=78, P=0.7, HF=ent(P);
-  var d1='', d2='';
-  for(var q=0.05;q<=0.9701;q+=0.005){
-    var v=xent(P,q), x=(X0+q*XW).toFixed(1);
-    d1+=(d1?' L':'M')+x+' '+(Y0-v*B).toFixed(1);
-    d2+=(d2?' L':'M')+x+' '+(Y0-(v-HF)*B).toFixed(1);
-  }
-  $('dsCE').setAttribute('d',d1);
-  $('dsKL').setAttribute('d',d2);
+el('heroQ').addEventListener('input',heroDraw);el('heroBtn30').addEventListener('click',()=>{el('heroQ').value=.3;heroDraw();});el('heroBtn70').addEventListener('click',()=>{el('heroQ').value=.7;heroDraw();});el('pgP').addEventListener('input',pgDraw);el('pgQ').addEventListener('input',pgDraw);el('pgSwap').addEventListener('click',()=>{const p=el('pgP').value;el('pgP').value=el('pgQ').value;el('pgQ').value=p;pgDraw();});heroDraw();pgDraw();['heroQ','heroBtn30','heroBtn70','pgP','pgQ','pgSwap'].forEach(id=>{el(id).disabled=false;});
 })();
-})();
-</script>
-</body>
-</html>
+</script></body></html>

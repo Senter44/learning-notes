@@ -1,247 +1,90 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stage 1 · Classical computing — the machine you already trust</title>
+<script>document.documentElement.classList.replace('no-js','js');</script>
 <style>
-  :root{
-    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
-    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
-    --a0:#5bc8f5; --a1:#ff7fb2; --prob:#ffc94d; --ph:#c39bff;
-    --cls:#ffa06e; --ent:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
-    --serif:Georgia, Cambria, "Times New Roman", serif;
-    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  *{box-sizing:border-box; margin:0; padding:0}
-  html{scroll-behavior:smooth}
-  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
-  body{background:var(--ink); color:var(--text); font-family:var(--sans);
-       font-size:16px; line-height:1.55; overflow-x:hidden}
-  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
-  ::selection{background:#2b3d68}
-  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
-      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
-  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
-      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
-  nav .wrap::-webkit-scrollbar{display:none}
-  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
-      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
-  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
-  nav a b{color:var(--text); font-weight:600}
-  section{padding-top:26px; margin-top:34px}
-  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
-  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
-  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
-  h3{font-size:16px; font-weight:600; margin-bottom:6px}
-  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
-  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
-      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
-  .lead{color:var(--dim); max-width:64ch}
-  .lead b, p b{color:var(--text); font-weight:600}
-  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
-      padding:14px 14px 12px; margin:20px 0}
-  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
-  .fighead h3{margin:0}
-  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
-  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
-  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
-  .caption b{color:var(--text)}
-  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
-      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
-  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
-  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
-  input[type=range]{width:150px; accent-color:var(--prob); cursor:pointer}
-  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
-      padding:6px 14px; font-size:13px; cursor:pointer}
-  button.play:hover{border-color:var(--dim)}
-  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
-  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
-  .fnote{display:flex; justify-content:center; gap:8px 26px; flex-wrap:wrap; font-size:12.5px;
-      color:var(--dim); padding-bottom:12px; text-align:center}
-  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
-  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
-  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
-  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
-  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
-  .card h3{font-size:14.5px}
-  .card p{font-size:13px; color:var(--dim); margin-top:5px}
-  table{border-collapse:collapse; width:100%; font-size:13.5px; margin-top:10px}
-  th,td{border:1px solid var(--line); padding:7px 10px; text-align:center}
-  th{color:var(--dim); font-weight:600; background:var(--panel2)}
-  .tablewrap{overflow-x:auto}
-  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
-      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
-  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:38ch; margin:0 auto}
-  ul.clean{list-style:none; margin-top:10px}
-  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
-  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ent)}
-  ul.clean li b{color:var(--text)}
-  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
-  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
-      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
-  .hero-head{padding:56px 0 8px}
-  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
-  .gatebtns{display:flex; gap:8px; flex-wrap:wrap}
-  .gatebtns button{background:var(--panel2); color:var(--dim); border:1px solid var(--line);
-      border-radius:8px; padding:6px 14px; font-size:13px; cursor:pointer}
-  .gatebtns button.on{color:var(--ink); background:var(--prob); border-color:var(--prob); font-weight:600}
+:root{--ink:#0c1322;--panel:#131b2e;--panel2:#0f1626;--line:rgba(200,215,255,.10);--text:#e9edf6;--dim:#9aa7c4;--faint:#6b7896;--a0:#5bc8f5;--a1:#ff7fb2;--prob:#ffc94d;--ph:#c39bff;--cls:#ffa06e;--ent:#7ee0a3;--err:#ff6b6b;--slate:#8fa3c8;--serif:Georgia,Cambria,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+sup{font-size:.75rem}*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:74px}body{background:var(--ink);color:var(--text);font:16px/1.55 var(--sans)}main{max-width:1120px;margin:auto;padding:0 24px 60px}a{color:var(--a0);text-underline-offset:3px}button,input,summary,a,canvas{outline-offset:5px}:focus-visible{outline:3px solid var(--prob)}::selection{background:#2b3d68}
+.site-nav{position:sticky;top:0;z-index:50;background:rgba(12,19,34,.96);border-bottom:1px solid var(--line)}.site-nav .wrap{max-width:1120px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 22px;padding:10px 24px}.site-nav a{font-size:.8125rem;color:var(--dim);text-decoration:none}.site-nav a:first-child{margin-right:auto;color:var(--text)}.skip{position:fixed;top:5px;left:5px;transform:translateY(-200%);z-index:100;background:var(--panel);padding:10px}.skip:focus{transform:translateY(0)}
+.hero-head{padding-top:44px}.kicker{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}h1{font:400 clamp(34px,5.6vw,58px)/1.08 var(--serif);letter-spacing:-.01em}h2{font:400 clamp(26px,3.7vw,38px)/1.15 var(--serif);margin-bottom:18px}h1,h2{overflow-wrap:anywhere}h3{font-size:1rem;font-weight:600}.sub{color:var(--dim);margin:16px 0}.rating{font-size:.8125rem;color:var(--dim);margin:14px 0}.rating b{color:var(--prob)}.chapter{border-top:1px solid var(--line);margin-top:56px;padding-top:28px}.figure{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:18px 0}.fighead{display:flex;flex-wrap:wrap;gap:5px 18px;align-items:baseline;margin-bottom:12px}.fighead span{color:var(--dim);font-size:.75rem}.figure-stage{display:grid;grid-template-columns:minmax(0,1fr) 252px;gap:20px;align-items:center}.drawing{position:relative;min-width:0}canvas{display:block;width:100%;background:var(--panel2);border-radius:10px}canvas.grab{cursor:grab;touch-action:pan-y}.marker{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--prob);border-radius:50%;color:var(--prob);background:var(--ink);font-size:.75rem;font-weight:700;pointer-events:none}.figure-labels{counter-reset:part;list-style:none;display:grid;gap:16px;font-size:.875rem;color:var(--dim)}.figure-labels li{position:relative;padding-left:32px;counter-increment:part}.figure-labels li::before{content:counter(part);position:absolute;left:0;top:0;width:23px;height:23px;text-align:center;line-height:21px;border:1px solid var(--prob);border-radius:50%;color:var(--prob);font-size:.75rem;font-weight:700}.figure-labels b{color:var(--text)}.value{display:block;color:var(--text);font-variant-numeric:tabular-nums;margin-top:5px;font-size:.8125rem}.equations{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.eq{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:.875rem;overflow-wrap:anywhere}.eq small{font:inherit;color:var(--dim)}.try{font-size:.8125rem;color:var(--dim);margin:14px 0 7px}.try b{color:var(--prob)}.controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;padding:12px;background:var(--panel2);border-radius:9px;border:1px solid var(--line)}.ctl{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;flex:1 1 170px;max-width:300px;font-size:.8125rem;color:var(--dim);min-width:0}.ctl label{grid-column:1/-1}.ctl output{font-size:.8125rem;color:var(--text);min-width:5ch;font-variant-numeric:tabular-nums}input[type=range]{width:100%;min-width:0;accent-color:var(--prob);cursor:pointer}input.t-ph{accent-color:var(--ph)}button{font:inherit}button.play,.gatebtns button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:.8125rem;cursor:pointer;min-height:36px;overflow-wrap:anywhere}.gatebtns{display:flex;flex-wrap:wrap;gap:6px}.gatebtns button.on{background:var(--prob);color:var(--ink)}button:hover{border-color:var(--dim)}.readout{font-size:.8125rem;color:var(--dim);margin-top:10px}.readout b{color:var(--text)}.keyline{margin-top:12px;font-size:.875rem}.keyline b{color:var(--prob)}
+.tile-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;list-style:none}.tile-strip a{display:flex;gap:10px;align-items:center;min-height:84px;height:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;text-decoration:none;color:var(--text)}.tile-strip a:hover{border-color:var(--ph)}.tile-strip b{font-size:.875rem}.tile-eq{display:block;font-size:.75rem;color:var(--dim);margin-top:4px;overflow-wrap:anywhere}.glyph{width:36px;height:36px;flex:0 0 36px;color:var(--ph)}.tile-strip li:nth-child(2) .glyph{color:var(--prob)}.tile-strip li:nth-child(5) .glyph{color:var(--ent)}.tile-strip li:nth-child(6) .glyph{color:var(--err)}
+.notation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}.notation>div,.operator-key>div{padding:12px;border-left:2px solid var(--ph);background:var(--panel2);font-size:.8125rem}.notation dt{color:var(--text);font-weight:600;margin-bottom:4px}.notation dd{color:var(--dim);overflow-wrap:anywhere}.operator-key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.operator-key b{display:block}.operator-key p{color:var(--dim);font-size:.8125rem}details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;font-size:.875rem;color:var(--dim)}summary{cursor:pointer;color:var(--text);width:fit-content}details p{margin-top:10px;max-width:80ch}details .eq{display:block;margin-top:8px}
+.coverage{margin-top:28px}.coverage h3{margin-bottom:12px}.coverage ul{display:flex;flex-wrap:wrap;gap:7px;list-style:none}.coverage a{display:block;border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:.75rem;text-decoration:none;color:var(--text)}.coverage small{font:inherit;color:var(--ent);display:block}.coverage .introduced small{color:var(--ph)}.deferred{border-left:2px solid var(--cls);padding:10px 12px;margin-top:14px;font-size:.8125rem;color:var(--dim)}.deferred b{color:var(--cls)}.next-stage{display:block;margin-top:24px;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:.9375rem}.footer{border-top:1px solid var(--line);margin-top:32px;padding-top:16px;font-size:.75rem;color:var(--dim)}.footer p{margin-top:8px}.legend{display:flex;flex-wrap:wrap;gap:5px 16px;list-style:none;font-size:.75rem;color:var(--dim);margin:16px 0}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--key);margin-right:5px}.a0{color:var(--a0);fill:var(--a0)}.a1{color:var(--a1);fill:var(--a1)}.ph{color:var(--ph);fill:var(--ph)}
+.static-view{background:var(--panel2);border-radius:9px;padding:16px}.static-view svg{display:block;width:100%;height:auto;max-width:500px;margin:auto}.static-view text{font:14px var(--sans);fill:var(--text)}.static-view .a0{fill:var(--a0)}.static-view .a1{fill:var(--a1)}.static-view .ph{fill:var(--ph)}.reference{font-size:.8125rem;color:var(--prob);margin-bottom:10px}.static-view p:not(.reference){font-size:.8125rem;margin-top:8px}.outline{fill:none;stroke:var(--slate);stroke-width:1.5}.axis{fill:none;stroke:var(--dim);stroke-width:1;stroke-dasharray:3 4}.state-line{fill:none;stroke:var(--prob);stroke-width:3}.state-dot{fill:var(--prob)}.projection{fill:none;stroke:var(--ph);stroke-width:2;stroke-dasharray:4 3}.fill-a0{fill:var(--a0);background:var(--a0)}.fill-a1{fill:var(--a1);background:var(--a1)}.reference-flow{display:flex;justify-content:space-between;gap:10px;font-size:.875rem;margin-bottom:20px}.prob-row{display:grid;grid-template-columns:30px 1fr 36px;gap:8px;align-items:center;margin:14px 0;font-size:.875rem}.track{display:block;height:22px;background:var(--line)}.track>span{display:block;height:100%}table{border-collapse:collapse;width:100%;font-size:.875rem}.static-view table{table-layout:fixed}.static-view th:first-child{width:36%}th,td{overflow-wrap:anywhere}caption{color:var(--dim);text-align:left;margin-bottom:8px}th,td{border:1px solid var(--line);padding:7px 4px;text-align:center}th{font-weight:600}
+.js .static-view{display:none}.no-js canvas,.no-js .controls,.no-js .js-only,.no-js .marker{display:none}.no-js .figure-stage{grid-template-columns:1fr}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:800px){.figure-stage{grid-template-columns:1fr}.figure-labels{margin-top:8px;gap:12px}.marker{display:none}.operator-key{grid-template-columns:1fr}.figure{padding:14px}.tile-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){main{padding:0 14px 40px}.site-nav .wrap{padding:10px 14px;gap:7px 14px}.hero-head{padding-top:30px}.tile-strip{grid-template-columns:1fr}.tile-strip a{min-height:68px}.notation{grid-template-columns:1fr}.figure{padding:12px}.chapter{margin-top:38px}.static-view{padding:8px}.static-view svg{overflow:visible}.static-view text{font-size:22px}.static-view svg text{paint-order:stroke;stroke:var(--panel2);stroke-width:2px;stroke-linejoin:round}th,td{font-size:.75rem;padding:7px 3px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.figure-stage{grid-template-columns:minmax(0,1fr) 235px}.figure-parts{display:flex;flex-wrap:wrap;justify-content:space-around;gap:6px;margin:10px 0;font-size:.75rem;color:var(--dim)}.figure-parts b{color:var(--prob)}.byte-ref{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;text-align:center}.byte-ref span{padding:12px 0;border:1px solid currentColor;border-radius:6px;font-weight:600}.byte-ref small{display:block;font-size:.75rem;font-weight:400;color:var(--dim)}.bit-controls{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;width:100%}.bit-controls button{padding:8px 0;min-width:0}.bit-controls button[aria-pressed=true]{border-color:var(--a1);color:var(--a1)}.gate-key{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.gate-key>div{padding:8px;background:var(--panel2);font-size:.75rem}.gate-key b{display:block;color:var(--prob)}.plot-key span{display:inline-flex;align-items:center;gap:6px}.plot-key svg{width:42px;height:12px;flex:none}.plot-key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.75rem;margin-top:8px}.static-view th:first-child{width:auto}.static-view svg{max-width:360px}.static-view text{font-size:16px}.tile-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.recall-strip{grid-template-columns:repeat(3,minmax(0,1fr))}.static-flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}.static-flow span{padding:8px;border:1px solid var(--line);border-radius:8px}.no-js .figure-parts{display:none}
+@media(max-width:800px){.figure-stage{grid-template-columns:1fr}.gate-key{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.tile-strip{grid-template-columns:1fr}.static-view text{font-size:19px}.figure-parts{justify-content:flex-start}.bit-controls{grid-template-columns:repeat(4,minmax(0,1fr))}.gate-key{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
-
-<nav aria-label="Chapters"><div class="wrap">
-  <a href="index.html"><b>Quantum</b>&nbsp;hub</a>
-  <a href="#ch1"><b>1</b>&nbsp;Gates</a>
-  <a href="#ch2"><b>2</b>&nbsp;Adding</a>
-  <a href="#ch3"><b>3</b>&nbsp;The wall</a>
-  <a href="#ch4"><b>4</b>&nbsp;Information</a>
-  <a href="#recap">Recap</a>
-  <a href="stage02-classical-physics.html">Stage&nbsp;2&nbsp;→</a>
-</div></nav>
-
+<a class="skip" href="#ch1">Skip to chapters</a>
+<nav class="site-nav" aria-label="Quantum path"><div class="wrap"><a href="index.html"><b>Quantum hub</b></a><a href="#recap">Recall</a><a href="stage02-classical-physics.html">Stage 2 →</a></div></nav>
 <main>
-
 <header class="hero-head" id="top">
-  <div class="kicker">Quantum computing path · stage 1 of 13</div>
-  <h1>The classical computer:<br>a machine made of certainty</h1>
-  <p class="sub">Before the quantum weirdness, honor the machine you're reading this on.
-  Every classical computer is <b>bits</b> (each one definitely 0 or definitely 1) pushed
-  through <b>logic gates</b>. Play with the byte below — then we'll find the one wall this
-  machine can never climb, the wall quantum computing exists to attack.</p>
-
-  <div class="figure">
-    <div class="fighead"><h3>One byte — click any bit to flip it</h3><span class="credit">8 switches, 256 worlds, always exactly one of them</span></div>
-    <canvas id="heroCan" aria-label="Eight clickable bit boxes showing zeros and ones, with the decimal and hexadecimal value updating live" role="img"></canvas>
-    <div class="controls">
-      <button class="play" id="heroPlay">▶ count up</button>
-      <span class="ctl" style="color:var(--faint)">a bit is a switch: definitely 0 <b style="color:var(--a0)">■</b> or definitely 1 <b style="color:var(--a1)">■</b> — never in between</span>
-    </div>
-    <div class="readout" id="heroRead"></div>
-  </div>
-
-  <div class="cards">
-    <div class="card"><div class="big">💻</div><h3>You already know this</h3>
-      <p>ChatGPT marked this stage "you should already know much of this." This page is a fast refresher with the quantum-relevant parts highlighted.</p></div>
-    <div class="card"><div class="big">🧱</div><h3>Bits are the baseline</h3>
-      <p>Everything quantum will be compared to this: a bit is one of 2 values. A qubit will be a point on a whole sphere.</p></div>
-    <div class="card"><div class="big">🚧</div><h3>The 2ⁿ wall</h3>
-      <p>Some problems double in cost with each extra input. Chapter 3 shows why no classical speedup fixes that.</p></div>
-    <div class="card"><div class="big">📏</div><h3>Information is physical</h3>
-      <p>Chapter 4 measures information itself — the yardstick quantum information theory (stage 5) will extend.</p></div>
-  </div>
+<div class="kicker">Quantum computing path · stage 1 of 13</div>
+<h1>The classical computer:<br>a machine made of certainty</h1>
+<p class="sub">Classical computers push definite bits through logic gates; quantum computing attacks their wall.</p>
+<figure class="figure"><figcaption class="fighead"><h3>One byte</h3><span>8 switches · 256 worlds · exactly one</span></figcaption>
+<div class="figure-stage"><div class="drawing"><canvas id="heroCan" role="img" aria-label="Eight clickable bit boxes; decimal and hexadecimal values. Equivalent bit buttons follow."></canvas>
+<div class="static-view"><p class="reference">Fixed reference · one byte</p><div class="byte-ref"><span class="a0">0<small>2⁷</small></span><span class="a1">1<small>2⁶</small></span><span class="a0">0<small>2⁵</small></span><span class="a0">0<small>2⁴</small></span><span class="a1">1<small>2³</small></span><span class="a0">0<small>2²</small></span><span class="a1">1<small>2¹</small></span><span class="a0">0<small>2⁰</small></span></div><p>01001010 = 74 = 0x4A</p></div>
+<div class="figure-parts" aria-hidden="true"><span><b>1</b> Eight switches</span><span><b>2</b> Value</span></div></div>
+<ol class="figure-labels"><li><b>Each bit:</b> definitely 0 or 1; never between.</li><li><b>n bits name 2ⁿ states, hold one.</b> A qubit will be a point on a sphere (stage 4).</li></ol></div>
+<div class="equations"><span class="eq">8 bits → 2⁸ = 256 states</span></div>
+<p class="try js-only"><b>Try:</b> flip canvas bits or their buttons; count up.</p>
+<div class="controls"><div class="bit-controls gatebtns" id="bitControls" role="group" aria-label="Flip byte bits"></div><button class="play" id="heroPlay" aria-pressed="false">▶ count up</button></div>
+<p class="readout js-only" id="heroRead"></p></figure>
+<p class="rating">ChatGPT: “you should already know much of this.” A quantum-focused refresher.</p>
+<nav aria-label="Chapters"><ol class="tile-strip"><li><a href="#ch1"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 13h8m-8 14h8m0-18h12a11 11 0 0 1 0 22H12Zm23 11h5"/></svg><span><b>1. Gates</b><span class="tile-eq">NAND: universal</span></span></a></li><li><a href="#ch2"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 13h9m-9 14h9m0-20h15v26H13Zm15 7h10m-10 12h10M18 20h6m-3-3v6"/></svg><span><b>2. Adding</b><span class="tile-eq">XOR sum; AND carry</span></span></a></li><li><a href="#ch3"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 5v30h30M8 31l24-5M8 31l24-15M8 31C25 31 28 20 32 5"/></svg><span><b>3. Complexity</b><span class="tile-eq">Each +1 doubles 2ⁿ</span></span></a></li><li><a href="#ch4"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 32h32M5 31Q20-18 35 31"/><circle cx="20" cy="8" r="3"/></svg><span><b>4. Information</b><span class="tile-eq">Fair coin: 1 bit</span></span></a></li></ol></nav>
+<ul class="legend" aria-label="Colour key"><li><i style="--key:var(--a0)"></i>|0⟩</li><li><i style="--key:var(--a1)"></i>|1⟩</li><li><i style="--key:var(--prob)"></i>probability</li><li><i style="--key:var(--ph)"></i>phase</li><li><i style="--key:var(--cls)"></i>classical</li><li><i style="--key:var(--ent)"></i>entanglement</li><li><i style="--key:var(--err)"></i>noise</li></ul>
 </header>
-
-<section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker">Chapter 1 · Boolean algebra &amp; logic gates</div>
-  <h2>Five gates run the world</h2>
-  <p class="lead">Boolean algebra has two values (0, 1) and a few operations. Each operation
-  is a <b>gate</b>: a box that eats bits and spits a bit. Pick a gate, click the inputs,
-  watch the truth table light up.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Gate playground</h3><span class="credit">click A and B on the canvas to flip them</span></div>
-    <div class="controls" style="margin-top:0; margin-bottom:10px">
-      <div class="gatebtns" id="gateBtns" role="group" aria-label="choose a gate"></div>
-    </div>
-    <canvas id="gateCan" aria-label="A logic gate with two clickable inputs and one output, next to its truth table with the active row highlighted" role="img"></canvas>
-    <p class="caption"><b>NAND is famous</b>: every other gate — and therefore any computer —
-    can be built from NAND alone (it is "universal"). Stage 6 asks the same question of quantum
-    gates and finds a quantum universal set. <b>XOR is quantum's favorite</b>: it's the only
-    one here that is reversible-ish — remember it when you meet CNOT.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker">Chapter 2 · binary arithmetic</div>
-  <h2>Gates that do math: the half adder</h2>
-  <p class="lead">Arithmetic is just gates wired together. One XOR + one AND add two bits:
-  XOR gives the <b>sum</b>, AND gives the <b>carry</b>. Click A and B.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Half adder — 1 + 1 = 10</h3><span class="credit">the atom of every calculator</span></div>
-    <canvas id="addCan" aria-label="Two clickable input bits feeding an XOR gate for the sum and an AND gate for the carry, with the two-bit binary result shown" role="img"></canvas>
-    <p class="caption">Chain these (with "full adders") and you can add 64-bit numbers — that's
-    literally what your CPU does. <b>Quantum computers must do arithmetic too</b> (Shor's algorithm
-    computes 7ˣ mod 15 inside a circuit, stage 8) — but every quantum gate must be reversible, so
-    quantum adders look slightly different. Stage 7 explains why.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker">Chapter 3 · algorithms &amp; time complexity ★ the reason quantum exists</div>
-  <h2>The 2ⁿ wall</h2>
-  <p class="lead">We rate algorithms by how cost <b>grows</b> with input size n. Polynomial
-  growth (n, n², n³) is climbable. Exponential growth (2ⁿ) is a wall: each +1 input
-  <b>doubles</b> the work. Drag n and read the clock.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The complexity race — log scale</h3><span class="credit">at 10⁹ operations per second</span></div>
-    <canvas id="cxCan" aria-label="Growth curves for n, n log n, n squared and 2 to the n on a logarithmic axis, with 2 to the n rocketing off the chart" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">problem size n <input type="range" id="cxN" min="4" max="60" step="1" value="30"><output id="cxNO">30</output></span>
-    </div>
-    <div class="readout" id="cxRead"></div>
-    <p class="caption">Factoring big numbers, simulating molecules, searching unstructured
-    haystacks — the best known classical algorithms for these scale <b>exponentially</b> (or
-    painfully). Buying a computer 1000× faster only moves the wall by n ≈ +10. <b>Quantum
-    computing's promise is to change the exponent itself</b>: Shor factors in polynomial time
-    (stage 8). That is the entire reason this path exists.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch4">
-  <div class="chapnum" aria-hidden="true">4</div>
-  <div class="kicker">Chapter 4 · information theory (the basics)</div>
-  <h2>How much does one answer weigh?</h2>
-  <p class="lead">Shannon (1948): information is measured in <b>bits</b>, and a source's
-  average information is its <b>entropy</b> H. A fair coin carries exactly 1 bit per flip.
-  A biased coin carries less — you half-knew the answer already.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Entropy of a coin — H(p) = −p·log₂p − (1−p)·log₂(1−p)</h3><span class="credit">Shannon 1948</span></div>
-    <canvas id="entCan" aria-label="The binary entropy curve, an arch peaking at one bit for a fair coin and falling to zero for a certain coin, with a movable marker" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">P(heads) <input type="range" id="entP" min="1" max="99" step="1" value="50"><output id="entPO">0.50</output></span>
-    </div>
-    <div class="readout" id="entRead"></div>
-    <p class="caption">Maximum surprise = maximum information: the peak sits at p = 0.5 with
-    <b>H = 1 bit</b>. A p = 0.99 coin carries only 0.08 bits — barely news. <b>Hold this
-    curve</b>: in stage 5, von Neumann entropy is this exact formula applied to quantum states,
-    and it will measure entanglement itself.</p>
-  </div>
-
-  <div class="bridge">
-    <p class="big">A bit is certain. A gate is irreversible. Cost grows like 2ⁿ.
-    Quantum computing will bend all three rules — but first it needs physics you can
-    feel: <b>waves</b>.</p>
-    <p style="margin-top:14px"><a href="stage02-classical-physics.html" style="color:var(--ent)">Stage 2: classical physics — oscillations &amp; waves →</a></p>
-  </div>
-</section>
-
-<section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>A bit is a definite 0 or 1</b>; a byte is 8 of them naming one of 256 values. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
-    <li><b>All computation is gates</b>; NAND alone is universal. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Arithmetic = wired gates</b>: XOR sums, AND carries. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>2ⁿ growth is a wall</b> faster hardware can't climb — only better math can. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-    <li><b>Information is measurable</b>: a fair coin = 1 bit; certainty = 0 bits. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 1 topics)</span></h3>
-  <p class="caption">Covered: <b>Boolean algebra</b> · <b>logic gates</b> · <b>binary
-  arithmetic</b> · <b>time complexity</b> · <b>information theory (basic)</b>. Left for your
-  CS courses: <b>data structures</b> and specific <b>algorithms</b> — quantum computing only
-  needs the complexity lens on them.</p>
-  <div class="footer">
-    <span class="pill"><a href="index.html" style="color:var(--dim)">quantum hub</a></span>
-    <span class="pill"><a href="stage02-classical-physics.html" style="color:var(--dim)">stage 2 →</a></span>
-    <span class="pill">self-contained · works offline</span>
-    <p style="margin-top:10px">Quantum computing path · stage 1 · built 2026-07-12.</p>
-  </div>
-</section>
-
-</main>
+<section class="chapter" id="ch1" aria-labelledby="ch1-title"><div class="kicker">Chapter 1 · Boolean algebra</div><h2 id="ch1-title">Five gates run the world</h2>
+<figure class="figure"><figcaption class="fighead"><h3>Gate playground</h3><span>Bits in → bit out</span></figcaption>
+<div class="figure-stage"><div class="drawing"><canvas id="gateCan" role="img" aria-label="Chosen logic gate, clickable inputs A and B, output and active truth-table row. Equivalent buttons follow."></canvas>
+<div class="static-view"><p class="reference">Fixed reference · all input combinations</p><table><caption>NOT ignores B.</caption><thead><tr><th scope="col">AB</th><th scope="col">AND</th><th scope="col">OR</th><th scope="col">XOR</th><th scope="col">NAND</th><th scope="col">NOT</th></tr></thead><tbody><tr><td>00</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td></tr><tr><td>01</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr><tr><td>10</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr><tr><td>11</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<div class="figure-parts" aria-hidden="true"><span><b>1</b> A/B → output</span><span><b>2</b> Truth table</span></div></div>
+<ol class="figure-labels"><li><b>Boolean algebra:</b> 0/1 values; operations are gates.</li><li><b>Truth table:</b> every input/output; highlighted row is current.</li></ol></div>
+<div class="gate-key"><div><b>AND</b>Both 1</div><div><b>OR</b>At least one 1</div><div><b>XOR</b>Different inputs; parity</div><div><b>NAND</b>NOT-AND</div><div><b>NOT</b>Flip A; ignore B</div></div>
+<p class="keyline"><b>NAND alone is universal:</b> builds every gate/computer. Stage 6 finds a quantum universal set. XOR is the only one here that’s “reversible-ish”: remember CNOT.</p>
+<p class="try js-only"><b>Try:</b> choose a gate; flip A/B.</p><div class="controls"><div class="gatebtns" id="gateBtns" role="group" aria-label="Choose a gate"></div><div class="gatebtns"><button id="gateA">Flip A</button><button id="gateB">Flip B</button></div></div><p id="gateRead" class="readout js-only"></p>
+</figure></section>
+<section class="chapter" id="ch2" aria-labelledby="ch2-title"><div class="kicker">Chapter 2 · binary arithmetic</div><h2 id="ch2-title">Gates do math: the half adder</h2>
+<figure class="figure"><figcaption class="fighead"><h3>Half adder — 1 + 1 = 10</h3><span>The atom of every calculator</span></figcaption>
+<div class="figure-stage"><div class="drawing"><canvas id="addCan" role="img" aria-label="Clickable A and B feed XOR sum and AND carry; binary and decimal result. Equivalent buttons follow."></canvas><div class="static-view"><p class="reference">Fixed reference · A = B = 1</p><div class="static-flow"><span>1 + 1</span><span>→ XOR: sum 0</span><span>→ AND: carry 1</span><span>10₂ = 2₁₀</span></div></div><div class="figure-parts" aria-hidden="true"><span><b>1</b> XOR → sum</span><span><b>2</b> AND → carry</span></div></div>
+<ol class="figure-labels"><li><b>XOR sums</b> the two bits (2⁰ place).</li><li><b>AND carries</b> (2¹ place). Arithmetic is wired gates.</li></ol></div>
+<div class="equations"><span class="eq">sum = A XOR B</span><span class="eq">carry = A AND B</span></div>
+<p class="keyline">Full-adder chains add 64-bit numbers in your CPU. Quantum adders differ: every quantum gate must be reversible (stage 7).</p>
+<p class="try js-only"><b>Try:</b> flip A/B; read carry before sum.</p><div class="controls gatebtns"><button id="addA">Flip A</button><button id="addB">Flip B</button></div><p class="readout js-only" id="addRead"></p>
+</figure><details><summary>Why quantum arithmetic matters</summary><p>Quantum computers need arithmetic too: Shor’s algorithm computes 7ˣ mod 15 inside a circuit (stage 8).</p></details></section>
+<section class="chapter" id="ch3" aria-labelledby="ch3-title"><div class="kicker">Chapter 3 · algorithms &amp; time complexity ★</div><h2 id="ch3-title">The 2ⁿ wall</h2>
+<figure class="figure"><figcaption class="fighead"><h3>The complexity race</h3><span>Log scale · 10⁹ operations/second</span></figcaption>
+<div class="figure-stage"><div class="drawing"><canvas id="cxCan" role="img" aria-label="Log-scale growth curves for n, n log n, n squared and 2 to n, with selected input size"></canvas><div class="static-view"><p class="reference">Fixed reference · n = 30 · 10⁹ ops/s</p><svg viewBox="0 0 360 225" role="img" aria-label="Logarithmic operations: exponential 2 to n rises far above n, n log n and n squared"><path d="M42 20V190H312" class="axis"/><polyline points="46.50,190.00 51.00,187.31 55.50,185.73 60.00,184.61 64.50,183.75 69.00,183.04 73.50,182.44 78.00,181.92 82.50,181.46 87.00,181.05 91.50,180.68 96.00,180.34 100.50,180.03 105.00,179.75 109.50,179.48 114.00,179.23 118.50,178.99 123.00,178.77 127.50,178.56 132.00,178.36 136.50,178.17 141.00,177.99 145.50,177.82 150.00,177.65 154.50,177.49 159.00,177.34 163.50,177.19 168.00,177.05 172.50,176.92 177.00,176.78 181.50,176.66 186.00,176.53 190.50,176.41 195.00,176.30 199.50,176.18 204.00,176.08 208.50,175.97 213.00,175.87 217.50,175.76 222.00,175.67 226.50,175.57 231.00,175.48 235.50,175.38 240.00,175.30 244.50,175.21 249.00,175.12 253.50,175.04 258.00,174.96 262.50,174.88 267.00,174.80 271.50,174.72 276.00,174.65 280.50,174.57 285.00,174.50 289.50,174.43 294.00,174.36 298.50,174.29 303.00,174.22 307.50,174.16 312.00,174.09" fill="none" stroke="var(--ent)" stroke-width="2"/><polyline points="46.50,190.00 51.00,187.31 55.50,183.94 60.00,181.92 64.50,180.47 69.00,179.35 73.50,178.43 78.00,177.65 82.50,176.98 87.00,176.39 91.50,175.86 96.00,175.38 100.50,174.95 105.00,174.55 109.50,174.18 114.00,173.84 118.50,173.52 123.00,173.22 127.50,172.94 132.00,172.67 136.50,172.42 141.00,172.18 145.50,171.95 150.00,171.73 154.50,171.53 159.00,171.33 163.50,171.13 168.00,170.95 172.50,170.77 177.00,170.60 181.50,170.44 186.00,170.28 190.50,170.13 195.00,169.98 199.50,169.83 204.00,169.69 208.50,169.56 213.00,169.42 217.50,169.29 222.00,169.17 226.50,169.05 231.00,168.93 235.50,168.81 240.00,168.70 244.50,168.59 249.00,168.48 253.50,168.38 258.00,168.27 262.50,168.17 267.00,168.07 271.50,167.98 276.00,167.88 280.50,167.79 285.00,167.70 289.50,167.61 294.00,167.52 298.50,167.44 303.00,167.35 307.50,167.27 312.00,167.19" fill="none" stroke="var(--a0)" stroke-width="2" stroke-dasharray="8 4"/><polyline points="46.50,190.00 51.00,184.61 55.50,181.46 60.00,179.23 64.50,177.49 69.00,176.08 73.50,174.88 78.00,173.84 82.50,172.92 87.00,172.11 91.50,171.36 96.00,170.69 100.50,170.07 105.00,169.49 109.50,168.95 114.00,168.45 118.50,167.98 123.00,167.54 127.50,167.12 132.00,166.72 136.50,166.34 141.00,165.98 145.50,165.63 150.00,165.30 154.50,164.98 159.00,164.68 163.50,164.39 168.00,164.10 172.50,163.83 177.00,163.57 181.50,163.31 186.00,163.07 190.50,162.83 195.00,162.59 199.50,162.37 204.00,162.15 208.50,161.94 213.00,161.73 217.50,161.53 222.00,161.33 226.50,161.14 231.00,160.95 235.50,160.77 240.00,160.59 244.50,160.42 249.00,160.25 253.50,160.08 258.00,159.91 262.50,159.75 267.00,159.60 271.50,159.44 276.00,159.29 280.50,159.14 285.00,159.00 289.50,158.86 294.00,158.72 298.50,158.58 303.00,158.44 307.50,158.31 312.00,158.18" fill="none" stroke="var(--prob)" stroke-width="2" stroke-dasharray="2 4"/><polyline points="46.50,187.31 51.00,184.61 55.50,181.92 60.00,179.23 64.50,176.53 69.00,173.84 73.50,171.15 78.00,168.45 82.50,165.76 87.00,163.07 91.50,160.37 96.00,157.68 100.50,154.99 105.00,152.29 109.50,149.60 114.00,146.91 118.50,144.21 123.00,141.52 127.50,138.82 132.00,136.13 136.50,133.44 141.00,130.74 145.50,128.05 150.00,125.36 154.50,122.66 159.00,119.97 163.50,117.28 168.00,114.58 172.50,111.89 177.00,109.20 181.50,106.50 186.00,103.81 190.50,101.12 195.00,98.42 199.50,95.73 204.00,93.04 208.50,90.34 213.00,87.65 217.50,84.96 222.00,82.26 226.50,79.57 231.00,76.88 235.50,74.18 240.00,71.49 244.50,68.80 249.00,66.10 253.50,63.41 258.00,60.72 262.50,58.02 267.00,55.33 271.50,52.64 276.00,49.94 280.50,47.25 285.00,44.55 289.50,41.86 294.00,39.17 298.50,36.47 303.00,33.78 307.50,31.09 312.00,28.39" fill="none" stroke="var(--err)" stroke-width="2" stroke-dasharray="9 4 2 4"/><text x="38" y="195" text-anchor="end">1</text><text x="38" y="57" text-anchor="end">10¹⁶</text><text x="42" y="215">n=0</text><text x="278" y="215">60</text><text x="70" y="28">operations · log scale</text></svg><table><caption>Cost → time</caption><tbody><tr><th scope="row">n</th><td>30 ns</td></tr><tr><th scope="row">n·log₂n</th><td>147.2 ns</td></tr><tr><th scope="row">n²</th><td>900 ns</td></tr><tr><th scope="row">2ⁿ</th><td>1.1 s</td></tr></tbody></table></div><div class="plot-key" aria-label="Complexity curve styles"><span style="color:var(--ent)"><svg viewBox="0 0 42 12" aria-hidden="true"><path d="M0 6H42" fill="none" stroke="currentColor" stroke-width="2.3"/></svg>n · solid</span><span style="color:var(--a0)"><svg viewBox="0 0 42 12" aria-hidden="true"><path d="M0 6H42" fill="none" stroke="currentColor" stroke-width="2.3" stroke-dasharray="8 4"/></svg>n·log n · dashes</span><span style="color:var(--prob)"><svg viewBox="0 0 42 12" aria-hidden="true"><path d="M0 6H42" fill="none" stroke="currentColor" stroke-width="2.3" stroke-dasharray="2 4"/></svg>n² · dots</span><span style="color:var(--err)"><svg viewBox="0 0 42 12" aria-hidden="true"><path d="M0 6H42" fill="none" stroke="currentColor" stroke-width="2.3" stroke-dasharray="9 4 2 4"/></svg>2ⁿ · dash-dot</span></div></div>
+<ol class="figure-labels"><li><b>Polynomial:</b> n, n², n³ grow climbably with input size n.</li><li><b>Exponential:</b> each +1 doubles work. No classical speedup fixes the wall.</li></ol></div>
+<div class="equations"><span class="eq">1000× faster → n ≈ +10</span><span class="eq">Shor: polynomial factoring (stage 8)</span></div>
+<p class="keyline">Factoring big numbers, simulating molecules, unstructured search: best-known classical costs scale exponentially (or painfully). Quantum’s promise: change the exponent.</p>
+<p class="try js-only"><b>Try:</b> increase n; read the clock.</p><div class="controls"><div class="ctl"><label for="cxN">Problem size n</label><input type="range" id="cxN" min="4" max="60" step="1" value="30"><output for="cxN" id="cxNO" aria-live="off">30</output></div></div><p class="readout js-only" id="cxRead"></p>
+</figure></section>
+<section class="chapter" id="ch4" aria-labelledby="ch4-title"><div class="kicker">Chapter 4 · information theory</div><h2 id="ch4-title">How much does one answer weigh?</h2>
+<figure class="figure"><figcaption class="fighead"><h3>Entropy of a coin</h3><span>Shannon · 1948</span></figcaption>
+<div class="figure-stage"><div class="drawing"><canvas id="entCan" role="img" aria-label="Binary entropy curve: maximum one bit at p one half, zero at certainty, with movable probability marker"></canvas><div class="static-view"><p class="reference">Fixed reference · probability versus bits/flip</p><svg viewBox="0 0 360 225" role="img" aria-label="Entropy arch: zero at certainty, one bit at probability one half"><path d="M42 35V185H312" class="axis"/><polyline points="42.00,185.00 44.70,172.88 47.40,163.78 50.10,155.84 52.80,148.66 55.50,142.04 58.20,135.88 60.90,130.11 63.60,124.67 66.30,119.53 69.00,114.65 71.70,110.01 74.40,105.60 77.10,101.38 79.80,97.36 82.50,93.52 85.20,89.85 87.90,86.34 90.60,82.99 93.30,79.78 96.00,76.71 98.70,73.78 101.40,70.97 104.10,68.30 106.80,65.74 109.50,63.31 112.20,60.99 114.90,58.78 117.60,56.68 120.30,54.69 123.00,52.81 125.70,51.02 128.40,49.34 131.10,47.76 133.80,46.28 136.50,44.89 139.20,43.60 141.90,42.40 144.60,41.29 147.30,40.28 150.00,39.36 152.70,38.52 155.40,37.78 158.10,37.13 160.80,36.56 163.50,36.08 166.20,35.69 168.90,35.39 171.60,35.17 174.30,35.04 177.00,35.00 179.70,35.04 182.40,35.17 185.10,35.39 187.80,35.69 190.50,36.08 193.20,36.56 195.90,37.13 198.60,37.78 201.30,38.52 204.00,39.36 206.70,40.28 209.40,41.29 212.10,42.40 214.80,43.60 217.50,44.89 220.20,46.28 222.90,47.76 225.60,49.34 228.30,51.02 231.00,52.81 233.70,54.69 236.40,56.68 239.10,58.78 241.80,60.99 244.50,63.31 247.20,65.74 249.90,68.30 252.60,70.97 255.30,73.78 258.00,76.71 260.70,79.78 263.40,82.99 266.10,86.34 268.80,89.85 271.50,93.52 274.20,97.36 276.90,101.38 279.60,105.60 282.30,110.01 285.00,114.65 287.70,119.53 290.40,124.67 293.10,130.11 295.80,135.88 298.50,142.04 301.20,148.66 303.90,155.84 306.60,163.78 309.30,172.88 312.00,185.00" fill="none" stroke="var(--prob)" stroke-width="3"/><circle cx="177" cy="35" r="5" fill="var(--prob)"/><text x="38" y="38" text-anchor="end">1 bit</text><text x="38" y="188" text-anchor="end">0</text><text x="42" y="212">0</text><text x="177" y="212" text-anchor="middle">p=0.5</text><text x="312" y="212" text-anchor="end">1</text></svg><p>p = 0.99 → H = 0.0808 bits/flip</p></div><div class="figure-parts" aria-hidden="true"><span><b>1</b> Peak</span><span><b>2</b> Ends</span></div></div>
+<ol class="figure-labels"><li><b>Entropy H:</b> average information, measured in bits. Fair coin: p = 0.5 → 1 bit/flip; maximum surprise.</li><li><b>Bias means less news:</b> p = 0.99 → 0.08 bits; certainty → 0 bits.</li></ol></div>
+<div class="equations"><span class="eq">H(p) = −p·log₂p − (1−p)·log₂(1−p)</span></div>
+<p class="keyline">Information is physical. Stage 5 extends this yardstick: von Neumann entropy applies this exact formula to quantum states, measuring entanglement.</p>
+<p class="try js-only"><b>Try:</b> move away from a fair coin.</p><div class="controls"><div class="ctl"><label for="entP">P(heads)</label><input type="range" id="entP" min="1" max="99" step="1" value="50"><output for="entP" id="entPO" aria-live="off">0.50</output></div></div><p class="readout js-only" id="entRead"></p>
+</figure></section>
+<section class="chapter" id="recap" aria-labelledby="recap-title"><div class="kicker">Recall</div><h2 id="recap-title">Bits → gates → cost → information</h2><ol class="tile-strip recall-strip"><li><a href="#top"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="8" width="12" height="24"/><rect x="24" y="8" width="12" height="24"/></svg><span><b>Bits</b><span class="tile-eq">Definite 0/1; 8 → 256</span></span></a></li><li><a href="#ch1"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 13h8m-8 14h8m0-18h12a11 11 0 0 1 0 22H12Zm23 11h5"/></svg><span><b>Gates</b><span class="tile-eq">NAND builds computation</span></span></a></li><li><a href="#ch2"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 13h9m-9 14h9m0-20h15v26H13Zm15 7h10m-10 12h10M18 20h6m-3-3v6"/></svg><span><b>Arithmetic</b><span class="tile-eq">Gates wired together</span></span></a></li><li><a href="#ch3"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 5v30h30M8 31l24-5M8 31l24-15M8 31C25 31 28 20 32 5"/></svg><span><b>The wall</b><span class="tile-eq">Better math, not faster hardware</span></span></a></li><li><a href="#ch4"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 32h32M5 31Q20-18 35 31"/><circle cx="20" cy="8" r="3"/></svg><span><b>Information</b><span class="tile-eq">Certainty: 0 bits</span></span></a></li></ol>
+<details><summary>The quantum contrast</summary><p>A bit is certain. A gate is irreversible. Cost grows like 2ⁿ. Quantum computing will bend all three rules; first, waves supply the physics.</p></details>
+<div class="coverage"><h3>Roadmap check · ChatGPT stage 1</h3><ul><li><a href="#ch1">Boolean algebra<small>Demonstrated · 1</small></a></li><li><a href="#ch1">Logic gates<small>Demonstrated · 1</small></a></li><li><a href="#ch2">Binary arithmetic<small>Demonstrated · 2</small></a></li><li><a href="#ch3">Time complexity<small>Demonstrated · 3</small></a></li><li><a href="#ch4">Basic information theory<small>Demonstrated · 4</small></a></li></ul><p class="deferred"><b>Deferred to CS courses:</b> data structures and specific algorithms; quantum computing needs their complexity lens.</p></div>
+<a class="next-stage" href="stage02-classical-physics.html">Stage 2: classical physics — oscillations &amp; waves →</a></section>
+<footer class="footer"><a href="index.html">Quantum hub</a> · Self-contained · Works offline<p>Quantum computing path · stage 1 · built 2026-07-12.</p></footer>
+</main><div id="interactionStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 <script>
 'use strict';
 (function(){
@@ -252,7 +95,9 @@ const COL = {a0:'#5bc8f5', a1:'#ff7fb2', prob:'#ffc94d', ph:'#c39bff', cls:'#ffa
   text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
 const $ = id => document.getElementById(id);
 const figs = [];
-const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+const RM = motionPreference.matches;
+const announce = message => { $('interactionStatus').textContent = message; };
 function fig(id, aspect, drawFn){
   const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
   o.draw = () => drawFn(o); figs.push(o); return o;
@@ -260,7 +105,7 @@ function fig(id, aspect, drawFn){
 function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
-    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    const w = o.c.clientWidth || 300, h = Math.max(({heroCan:170,gateCan:w<540?380:280,addCan:300,cxCan:260,entCan:240})[o.c.id], Math.round(w * o.aspect));
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
     o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
@@ -269,7 +114,7 @@ function sizeAll(){
 let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
 function text(ctx, s, x, y, color, size, align, bold){
   ctx.fillStyle = color || COL.dim;
-  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.font = (bold ? '600 ' : '') + Math.max(12, size || 12) + 'px system-ui, sans-serif';
   ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
 }
 function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
@@ -287,7 +132,7 @@ function canvasXY(o, ev){
 let bits = [0,1,0,0,1,0,1,0]; // 74
 const heroFig = fig('heroCan', 0.24, function(o){
   const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  const n = 8, gap = 10, bw = Math.min(84, (o.w - 40 - gap*(n-1)) / n);
+  const n = 8, gap = o.w<540 ? 4 : 10, bw = Math.min(84, (o.w - 40 - gap*(n-1)) / n);
   const totW = bw*n + gap*(n-1), x0 = (o.w - totW)/2, y0 = o.h*0.16, bh = o.h*0.5;
   o.hit = [];
   for(let i=0;i<n;i++){
@@ -299,26 +144,28 @@ const heroFig = fig('heroCan', 0.24, function(o){
     text(ctx, '2' + '⁷⁶⁵⁴³²¹⁰'[i], x+bw/2, y0+bh+16, COL.faint||COL.dim, 11, 'center');
     o.hit.push({x, y:y0, w:bw, h:bh, i});
   }
+  document.querySelectorAll('#bitControls button').forEach((button,i) => { button.textContent = bits[i]; button.setAttribute('aria-pressed', bits[i] === 1); button.setAttribute('aria-label', 'Bit 2 to '+(7-i)+': '+bits[i]+'. Flip'); });
   const val = bits.reduce((a,b)=>a*2+b,0);
   text(ctx, 'value: ' + val + '  (hex 0x' + val.toString(16).toUpperCase().padStart(2,'0') + ')',
     o.w/2, o.h*0.9, COL.text, 14, 'center', true);
-  $('heroRead').innerHTML = '8 bits → 2⁸ = <b>256</b> possible states, and the byte is in ' +
-    '<b>exactly one</b> of them: <b>' + bits.join('') + '</b> = <b>' + val +
-    '</b>. n bits name 2ⁿ states but only ever HOLD one — pin that for stage 4.';
+  $('heroRead').textContent = bits.join('') + ' = ' + val + ' = 0x' + val.toString(16).toUpperCase().padStart(2,'0');
 });
 function heroClick(ev){
   const p = canvasXY(heroFig, ev);
   for(const h of heroFig.hit||[]){
     if(p.x>=h.x && p.x<=h.x+h.w && p.y>=h.y-8 && p.y<=h.y+h.h+8){
-      bits[h.i] = 1 - bits[h.i]; heroFig.draw(); ev.preventDefault(); return;
+      bits[h.i] = 1 - bits[h.i]; heroFig.draw(); announce($('heroRead').textContent); ev.preventDefault(); return;
     }
   }
 }
 heroFig.c.addEventListener('click', heroClick);
+for(let i=0;i<8;i++){ const b=document.createElement('button'); b.type='button'; b.addEventListener('click',()=>{bits[i]=1-bits[i]; heroFig.draw(); announce($('heroRead').textContent);}); $('bitControls').appendChild(b); }
 let heroOn = false, heroTimer = 0;
 $('heroPlay').addEventListener('click', () => {
   heroOn = !heroOn;
   $('heroPlay').textContent = heroOn ? '⏸ pause' : '▶ count up';
+  $('heroPlay').setAttribute('aria-pressed',heroOn);
+  announce('Byte counter ' + (heroOn ? 'playing.' : 'paused.'));
   clearInterval(heroTimer);
   if(heroOn) heroTimer = setInterval(() => {
     let v = (bits.reduce((a,b)=>a*2+b,0) + 1) % 256;
@@ -339,71 +186,42 @@ let gName = 'AND', gA = 1, gB = 0;
 const gb = $('gateBtns');
 Object.keys(GATES).forEach(name => {
   const b = document.createElement('button');
-  b.textContent = name; b.dataset.g = name;
+  b.textContent = name; b.dataset.g = name; b.setAttribute('aria-pressed',name===gName);
   if(name===gName) b.classList.add('on');
   b.addEventListener('click', () => {
     gName = name;
-    gb.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x.dataset.g===name));
-    gateFig.draw();
+    gb.querySelectorAll('button').forEach(x=>{ x.classList.toggle('on', x.dataset.g===name); x.setAttribute('aria-pressed',x.dataset.g===name); });
+    gateFig.draw(); announce($('gateRead').textContent);
   });
   gb.appendChild(b);
 });
 const gateFig = fig('gateCan', 0.42, function(o){
-  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  const g = GATES[gName], unary = gName==='NOT';
-  const out = unary ? g.f(gA) : g.f(gA, gB);
-  const gx = o.w*0.30, gy = o.h*0.5, gw = Math.min(120, o.w*0.16), gh = o.h*0.34;
-  // input pads
-  o.hit = [];
-  function pad(x, y, v, lbl, active){
-    ctx.fillStyle = v ? 'rgba(255,127,178,.16)' : 'rgba(91,200,245,.10)';
-    ctx.strokeStyle = active ? (v?COL.a1:COL.a0) : 'rgba(140,160,200,.3)';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(x-24, y-20, 48, 40, 8); ctx.fill(); ctx.stroke();
-    text(ctx, v, x, y, active?(v?COL.a1:COL.a0):COL.faint, 20, 'center', true);
-    text(ctx, lbl + ' (click)', x, y+32, COL.dim, 10.5, 'center');
-  }
-  const ax = o.w*0.10, ay = unary ? gy : gy - gh*0.42;
-  const bx = o.w*0.10, by = gy + gh*0.42;
-  pad(ax, ay, gA, 'A', true); o.hit.push({x:ax, y:ay, k:'A'});
-  pad(bx, by, gB, 'B', !unary); if(!unary) o.hit.push({x:bx, y:by, k:'B'});
-  // wires
-  lineAt(ctx, ax+24, ay, gx, unary?gy:gy-gh*0.3, gA?COL.a1:COL.a0, 2.2);
-  if(!unary) lineAt(ctx, bx+24, by, gx, gy+gh*0.3, gB?COL.a1:COL.a0, 2.2);
-  // gate body
-  ctx.strokeStyle = COL.prob; ctx.lineWidth = 2.4;
-  ctx.fillStyle = 'rgba(255,201,77,.07)';
-  ctx.beginPath(); ctx.roundRect(gx, gy-gh/2, gw, gh, 10); ctx.fill(); ctx.stroke();
-  text(ctx, gName, gx+gw/2, gy, COL.prob, 17, 'center', true);
-  // output
-  const ox = gx+gw+o.w*0.09;
-  lineAt(ctx, gx+gw, gy, ox-26, gy, out?COL.a1:COL.a0, 2.6);
-  ctx.fillStyle = out ? 'rgba(255,127,178,.2)' : 'rgba(91,200,245,.12)';
-  ctx.strokeStyle = out?COL.a1:COL.a0; ctx.lineWidth = 2.4;
-  ctx.beginPath(); ctx.arc(ox, gy, 24, 0, TAU); ctx.fill(); ctx.stroke();
-  text(ctx, out, ox, gy, out?COL.a1:COL.a0, 20, 'center', true);
-  text(ctx, 'out', ox, gy+38, COL.dim, 10.5, 'center');
-  text(ctx, g.note, (gx+gw/2), gy+gh/2+22, COL.dim, 11.5, 'center');
-  // truth table
-  const tx = Math.min(o.w*0.72, o.w-150), ty = o.h*0.14, rw = 44, rh = (o.h*0.72)/(unary?3:5);
-  const rows = unary ? [[0],[1]] : [[0,0],[0,1],[1,0],[1,1]];
-  const heads = unary ? ['A','out'] : ['A','B','out'];
-  heads.forEach((hd,j)=> text(ctx, hd, tx+j*rw+rw/2, ty+rh/2, COL.dim, 12, 'center', true));
-  rows.forEach((r,i)=>{
-    const y = ty+(i+1)*rh, o2 = unary ? g.f(r[0]) : g.f(r[0],r[1]);
-    const active = unary ? (r[0]===gA) : (r[0]===gA && r[1]===gB);
-    if(active){ ctx.fillStyle='rgba(255,201,77,.14)';
-      ctx.fillRect(tx-6, y, heads.length*rw+12, rh); }
-    r.forEach((v,j)=> text(ctx, v, tx+j*rw+rw/2, y+rh/2, v?COL.a1:COL.a0, 13, 'center', active));
-    text(ctx, o2, tx+(heads.length-1)*rw+rw/2, y+rh/2, o2?COL.a1:COL.a0, 13, 'center', true);
-  });
+  const {ctx} = o; ctx.clearRect(0,0,o.w,o.h);
+  const g=GATES[gName], unary=gName==='NOT', out=unary?g.f(gA):g.f(gA,gB), narrow=o.w<540;
+  const ax=narrow?32:o.w*.09, gx=narrow?o.w*.36:o.w*.26, gy=narrow?80:o.h*.45;
+  const gw=narrow?65:90, gh=74, ox=narrow?o.w-32:o.w*.58;
+  o.hit=[];
+  function pad(x,y,v,lbl){ctx.fillStyle=v?'rgba(255,127,178,.16)':'rgba(91,200,245,.10)';ctx.strokeStyle=v?COL.a1:COL.a0;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-18,y-18,36,36,7);ctx.fill();ctx.stroke();text(ctx,v,x,y,v?COL.a1:COL.a0,18,'center',true);text(ctx,lbl,x-24,y,COL.dim,12,'right');o.hit.push({x,y,k:lbl});}
+  const ay=unary?gy:gy-28, by=gy+28;
+  lineAt(ctx,ax+18,ay,gx,unary?gy:gy-20,gA?COL.a1:COL.a0,2);
+  if(!unary)lineAt(ctx,ax+18,by,gx,gy+20,gB?COL.a1:COL.a0,2);
+  pad(ax,ay,gA,'A');if(!unary)pad(ax,by,gB,'B');
+  ctx.strokeStyle=COL.prob;ctx.fillStyle='rgba(255,201,77,.07)';ctx.beginPath();ctx.roundRect(gx,gy-gh/2,gw,gh,8);ctx.fill();ctx.stroke();text(ctx,gName,gx+gw/2,gy,COL.prob,16,'center',true);
+  lineAt(ctx,gx+gw,gy,ox-18,gy,out?COL.a1:COL.a0,2);ctx.strokeStyle=out?COL.a1:COL.a0;ctx.beginPath();ctx.arc(ox,gy,18,0,TAU);ctx.stroke();text(ctx,out,ox,gy,out?COL.a1:COL.a0,18,'center',true);text(ctx,'out',ox,gy+32,COL.dim,12,'center');
+  const rows=unary?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]], heads=unary?['A','out']:['A','B','out'];
+  const rw=narrow?50:36, rh=narrow?31:38, tx=narrow?(o.w-heads.length*rw)/2:o.w*.73, ty=narrow?180:22;
+  heads.forEach((hd,j)=>text(ctx,hd,tx+(j+.5)*rw,ty+rh/2,COL.dim,12,'center',true));
+  rows.forEach((r,i)=>{const y=ty+(i+1)*rh, v=unary?g.f(r[0]):g.f(r[0],r[1]), active=r[0]===gA&&(unary||r[1]===gB);if(active){ctx.fillStyle='rgba(255,201,77,.14)';ctx.fillRect(tx-4,y,heads.length*rw+8,rh);} [...r,v].forEach((n,j)=>text(ctx,n,tx+(j+.5)*rw,y+rh/2,n?COL.a1:COL.a0,14,'center',active));});
+  $('gateRead').textContent=gName+': A='+gA+(unary?'':', B='+gB)+' → '+out+'. '+g.note;
+  $('gateA').textContent='A = '+gA+' · flip';$('gateB').textContent='B = '+gB+' · flip';$('gateB').disabled=unary;
 });
+
 gateFig.c.addEventListener('click', ev => {
   const p = canvasXY(gateFig, ev);
   for(const h of gateFig.hit||[]){
     if(Math.abs(p.x-h.x)<34 && Math.abs(p.y-h.y)<30){
       if(h.k==='A') gA = 1-gA; else gB = 1-gB;
-      gateFig.draw(); return;
+      gateFig.draw(); announce($('gateRead').textContent); return;
     }
   }
 });
@@ -411,52 +229,21 @@ gateFig.c.addEventListener('click', ev => {
 /* ============ CH2: half adder ============ */
 let hA = 1, hB = 1;
 const addFig = fig('addCan', 0.42, function(o){
-  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  const sum = hA ^ hB, carry = hA & hB;
-  o.hit = [];
-  function pad(x, y, v, lbl){
-    ctx.fillStyle = v ? 'rgba(255,127,178,.16)' : 'rgba(91,200,245,.10)';
-    ctx.strokeStyle = v?COL.a1:COL.a0; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(x-24, y-20, 48, 40, 8); ctx.fill(); ctx.stroke();
-    text(ctx, v, x, y, v?COL.a1:COL.a0, 20, 'center', true);
-    text(ctx, lbl + ' (click)', x, y+32, COL.dim, 10.5, 'center');
-    o.hit.push({x, y, k:lbl});
-  }
-  const ax = o.w*0.09, ay = o.h*0.3, by = o.h*0.7;
-  pad(ax, ay, hA, 'A'); pad(ax, by, hB, 'B');
-  function gateBox(x, y, name, col){
-    const gw = Math.min(96, o.w*0.14), gh = o.h*0.24;
-    ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.fillStyle = 'rgba(255,201,77,.06)';
-    ctx.beginPath(); ctx.roundRect(x, y-gh/2, gw, gh, 9); ctx.fill(); ctx.stroke();
-    text(ctx, name, x+gw/2, y, col, 14, 'center', true);
-    return {gw};
-  }
-  const g1x = o.w*0.34, g1y = o.h*0.3, g2y = o.h*0.7;
-  lineAt(ctx, ax+24, ay, g1x, g1y-o.h*0.05, hA?COL.a1:COL.a0, 2);
-  lineAt(ctx, ax+24, ay, g1x, g2y-o.h*0.05, hA?COL.a1:COL.a0, 2);
-  lineAt(ctx, ax+24, by, g1x, g1y+o.h*0.05, hB?COL.a1:COL.a0, 2);
-  lineAt(ctx, ax+24, by, g1x, g2y+o.h*0.05, hB?COL.a1:COL.a0, 2);
-  const bb = gateBox(g1x, g1y, 'XOR', COL.prob);
-  gateBox(g1x, g2y, 'AND', COL.prob);
-  function outPad(x, y, v, lbl, col){
-    lineAt(ctx, g1x+bb.gw, y, x-26, y, v?COL.a1:COL.a0, 2.4);
-    ctx.fillStyle = v ? 'rgba(255,127,178,.2)' : 'rgba(91,200,245,.12)';
-    ctx.strokeStyle = v?COL.a1:COL.a0; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.arc(x, y, 22, 0, TAU); ctx.fill(); ctx.stroke();
-    text(ctx, v, x, y, v?COL.a1:COL.a0, 18, 'center', true);
-    text(ctx, lbl, x+30, y, col, 12.5, 'left', true);
-  }
-  outPad(o.w*0.62, g1y, sum, 'sum (2⁰)', COL.prob);
-  outPad(o.w*0.62, g2y, carry, 'carry (2¹)', COL.cls);
-  text(ctx, hA + ' + ' + hB + '  =  ' + carry + '' + sum + '  (binary)  =  ' + (hA+hB) + ' (decimal)',
-    o.w*0.79, o.h*0.5, COL.text, Math.min(16, o.w*0.022), 'center', true);
+  const {ctx}=o;ctx.clearRect(0,0,o.w,o.h);const sum=hA^hB,carry=hA&hB;
+  const ax=32,gx=o.w*.37,gw=Math.min(80,o.w*.23),ox=o.w-44, y1=65,y2=o.h-100;o.hit=[];
+  [[hA,y1,'A'],[hB,y2,'B']].forEach(([v,y,k])=>{[y1,y2].forEach(gy=>lineAt(ctx,ax+18,y,gx,gy+(k==='A'?-12:12),v?COL.a1:COL.a0,2));ctx.fillStyle=v?'rgba(255,127,178,.16)':'rgba(91,200,245,.10)';ctx.strokeStyle=v?COL.a1:COL.a0;ctx.beginPath();ctx.roundRect(ax-18,y-18,36,36,7);ctx.fill();ctx.stroke();text(ctx,v,ax,y,v?COL.a1:COL.a0,18,'center',true);text(ctx,k,ax,y-30,COL.dim,12,'center');o.hit.push({x:ax,y,k});});
+  [['XOR',y1,sum,'sum (2⁰)'],['AND',y2,carry,'carry (2¹)']].forEach(([name,y,v,lbl])=>{ctx.strokeStyle=COL.prob;ctx.fillStyle='rgba(255,201,77,.07)';ctx.beginPath();ctx.roundRect(gx,y-28,gw,56,8);ctx.fill();ctx.stroke();text(ctx,name,gx+gw/2,y,COL.prob,14,'center',true);lineAt(ctx,gx+gw,y,ox-18,y,v?COL.a1:COL.a0,2);ctx.strokeStyle=v?COL.a1:COL.a0;ctx.beginPath();ctx.arc(ox,y,18,0,TAU);ctx.stroke();text(ctx,v,ox,y,v?COL.a1:COL.a0,18,'center',true);text(ctx,lbl,ox,y+32,COL.dim,12,'center');});
+  const result=hA+' + '+hB+' = '+carry+''+sum+' (binary) = '+(hA+hB)+' (decimal)';
+  text(ctx,result,o.w/2,o.h-25,COL.text,12,'center',true);$('addRead').textContent=result;
+  $('addA').textContent='A = '+hA+' · flip';$('addB').textContent='B = '+hB+' · flip';
 });
+
 addFig.c.addEventListener('click', ev => {
   const p = canvasXY(addFig, ev);
   for(const h of addFig.hit||[]){
     if(Math.abs(p.x-h.x)<34 && Math.abs(p.y-h.y)<30){
       if(h.k==='A') hA = 1-hA; else hB = 1-hB;
-      addFig.draw(); return;
+      addFig.draw(); announce($('addRead').textContent); return;
     }
   }
 });
@@ -493,16 +280,16 @@ const cxFig = fig('cxCan', 0.52, function(o){
     text(ctx, '10' + String(lg).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join(''), pl-6, Y(lg), COL.dim, 10.5, 'right');
   }
   lineAt(ctx, pl, pt, pl, Y(0), COL.axis, 1); lineAt(ctx, pl, Y(0), o.w-pr, Y(0), COL.axis, 1);
-  for(const v of [20,40,60]) text(ctx, 'n='+v, X(v), o.h-pb+12, COL.dim, 10.5, 'center');
+  for(const v of [20,40,60]) text(ctx, 'n='+v, X(v), o.h-pb+12, COL.dim, 12, v===60?'right':'center');
   text(ctx, 'operations (log scale)', pl+8, pt+8, COL.dim, 10.5);
   const curves = [
-    {k:'n', col:COL.ent, lbl:'n'},
-    {k:'nlogn', col:COL.a0, lbl:'n·log n'},
-    {k:'n2', col:COL.prob, lbl:'n²'},
-    {k:'2n', col:COL.err, lbl:'2ⁿ'}
+    {k:'n', col:COL.ent, lbl:'n', dash:[]},
+    {k:'nlogn', col:COL.a0, lbl:'n·log n', dash:[8,4]},
+    {k:'n2', col:COL.prob, lbl:'n²', dash:[2,4]},
+    {k:'2n', col:COL.err, lbl:'2ⁿ', dash:[9,4,2,4]}
   ];
   for(const cv of curves){
-    ctx.strokeStyle = cv.col; ctx.lineWidth = 2.3; ctx.beginPath();
+    ctx.strokeStyle = cv.col; ctx.lineWidth = 2.3; ctx.setLineDash(cv.dash); ctx.beginPath();
     let started = false;
     for(let v=1; v<=Nmax; v+=0.5){
       const lg = Math.log10(opsOf(cv.k, v));
@@ -510,12 +297,8 @@ const cxFig = fig('cxCan', 0.52, function(o){
       const x = X(v), y = Y(Math.max(0,lg));
       if(!started){ ctx.moveTo(x,y); started=true; } else ctx.lineTo(x,y);
     }
-    ctx.stroke();
+    ctx.stroke(); ctx.setLineDash([]);
   }
-  text(ctx, 'n', X(57), Y(Math.log10(57))-10, COL.ent, 12, 'center', true);
-  text(ctx, 'n·log n', X(57), Y(Math.log10(opsOf('nlogn',57)))-12, COL.a0, 12, 'center', true);
-  text(ctx, 'n²', X(57), Y(Math.log10(57*57))-12, COL.prob, 12, 'center', true);
-  text(ctx, '2ⁿ  the wall', X(40), Y(Math.log10(opsOf('2n',44))), COL.err, 13, 'left', true);
   lineAt(ctx, X(n), pt, X(n), Y(0), COL.ghost, 1.2, [4,4]);
   for(const cv of curves){
     const lg = Math.log10(opsOf(cv.k, n));
@@ -532,7 +315,7 @@ function H(p){ if(p<=0||p>=1) return 0; return -p*Math.log2(p)-(1-p)*Math.log2(1
 const entFig = fig('entCan', 0.46, function(o){
   const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
   const p = +$('entP').value/100;
-  const pl = 52, pr = 16, pt = 16, pb = 32;
+  const pl = 48, pr = 24, pt = 35, pb = 32;
   const X = v => pl + v*(o.w-pl-pr);
   const Y = h => pt + (1-h)*(o.h-pt-pb);
   lineAt(ctx, pl, Y(0), o.w-pr, Y(0), COL.axis, 1);
@@ -540,7 +323,7 @@ const entFig = fig('entCan', 0.46, function(o){
   lineAt(ctx, pl, Y(1), o.w-pr, Y(1), COL.grid, 1, [4,4]);
   text(ctx, '1 bit', pl-6, Y(1), COL.dim, 10.5, 'right');
   text(ctx, '0', pl-6, Y(0), COL.dim, 10.5, 'right');
-  for(const v of [0,0.5,1]) text(ctx, 'p='+v, X(v), o.h-pb+13, COL.dim, 10.5, 'center');
+  for(const v of [0,0.5,1]) text(ctx, 'p='+v, X(v), o.h-pb+13, COL.dim, 12, v===0?'left':v===1?'right':'center');
   ctx.strokeStyle = COL.prob; ctx.lineWidth = 2.6; ctx.beginPath();
   for(let v=0; v<=1.0001; v+=0.01){
     const x = X(v), y = Y(H(v));
@@ -552,13 +335,20 @@ const entFig = fig('entCan', 0.46, function(o){
   ctx.fillStyle = COL.prob; ctx.beginPath(); ctx.arc(X(p), Y(H(p)), 6, 0, TAU); ctx.fill();
   text(ctx, 'certain "no"', X(0.03), Y(0.08), COL.a0, 11, 'left');
   text(ctx, 'certain "yes"', X(0.97), Y(0.08), COL.a1, 11, 'right');
-  text(ctx, 'fair coin: max surprise', X(0.5), Y(H(0.5))+18, COL.dim, 11, 'center');
+  text(ctx, 'fair coin', X(0.5), Y(H(0.5))+20, COL.dim, 12, 'center');
   $('entRead').innerHTML = 'P(heads) = <b>' + fmt(p,2) + '</b> → H = <b>' + fmt(H(p),3) +
     ' bits</b> per flip. ' + (Math.abs(p-0.5)<0.01 ?
-    'Maximum: every flip is total news.' :
-    'Less than 1 bit — the bias means you partly knew the outcome already.');
+    'Maximum surprise.' :
+    'Bias reduces surprise.');
 });
 $('entP').addEventListener('input', () => { $('entPO').value = fmt(+$('entP').value/100,2); entFig.draw(); });
+
+$('gateA').addEventListener('click',()=>{gA=1-gA;gateFig.draw();announce($('gateRead').textContent);});
+$('gateB').addEventListener('click',()=>{gB=1-gB;gateFig.draw();announce($('gateRead').textContent);});
+$('addA').addEventListener('click',()=>{hA=1-hA;addFig.draw();announce($('addRead').textContent);});
+$('addB').addEventListener('click',()=>{hB=1-hB;addFig.draw();announce($('addRead').textContent);});
+for(const [id,out] of [['cxN','cxNO'],['entP','entPO']]){const input=$(id);const update=()=>input.setAttribute('aria-valuetext',$(out).textContent+(id==='entP'?' probability':''));input.addEventListener('input',update);update();}
+motionPreference.addEventListener('change',event=>{if(event.matches){clearInterval(heroTimer);heroOn=false;$('heroPlay').textContent='▶ count up';$('heroPlay').setAttribute('aria-pressed','false');}});
 
 sizeAll();
 })();
