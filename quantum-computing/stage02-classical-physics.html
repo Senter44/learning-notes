@@ -1,222 +1,76 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en" class="no-js"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stage 2 · Classical physics — oscillations, waves, interference</title>
+<script>document.documentElement.classList.replace('no-js','js');</script>
 <style>
-  :root{
-    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
-    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
-    --a0:#5bc8f5; --a1:#ff7fb2; --prob:#ffc94d; --ph:#c39bff;
-    --cls:#ffa06e; --ent:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
-    --serif:Georgia, Cambria, "Times New Roman", serif;
-    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  *{box-sizing:border-box; margin:0; padding:0}
-  html{scroll-behavior:smooth}
-  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
-  body{background:var(--ink); color:var(--text); font-family:var(--sans);
-       font-size:16px; line-height:1.55; overflow-x:hidden}
-  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
-  ::selection{background:#2b3d68}
-  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
-      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
-  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
-      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
-  nav .wrap::-webkit-scrollbar{display:none}
-  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
-      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
-  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
-  nav a b{color:var(--text); font-weight:600}
-  section{padding-top:26px; margin-top:34px}
-  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
-  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
-  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
-  h3{font-size:16px; font-weight:600; margin-bottom:6px}
-  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
-  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
-      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
-  .lead{color:var(--dim); max-width:64ch}
-  .lead b, p b{color:var(--text); font-weight:600}
-  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
-      padding:14px 14px 12px; margin:20px 0}
-  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
-  .fighead h3{margin:0}
-  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
-  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
-  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
-  .caption b{color:var(--text)}
-  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
-      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
-  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
-  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
-  input[type=range]{width:150px; accent-color:var(--prob); cursor:pointer}
-  input[type=range].t-ph{accent-color:var(--ph)}
-  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
-      padding:6px 14px; font-size:13px; cursor:pointer}
-  button.play:hover{border-color:var(--dim)}
-  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
-  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
-  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
-  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
-  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
-  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
-  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
-  .card h3{font-size:14.5px}
-  .card p{font-size:13px; color:var(--dim); margin-top:5px}
-  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
-      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
-  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:38ch; margin:0 auto}
-  ul.clean{list-style:none; margin-top:10px}
-  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
-  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ent)}
-  ul.clean li b{color:var(--text)}
-  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
-  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
-      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
-  .hero-head{padding:56px 0 8px}
-  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
-</style>
-</head>
+:root{--ink:#0c1322;--panel:#131b2e;--panel2:#0f1626;--line:rgba(200,215,255,.10);--text:#e9edf6;--dim:#9aa7c4;--faint:#6b7896;--a0:#5bc8f5;--a1:#ff7fb2;--prob:#ffc94d;--ph:#c39bff;--cls:#ffa06e;--ent:#7ee0a3;--err:#ff6b6b;--slate:#8fa3c8;--serif:Georgia,Cambria,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+sup{font-size:.75rem}*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:74px}body{background:var(--ink);color:var(--text);font:16px/1.55 var(--sans)}main{max-width:1120px;margin:auto;padding:0 24px 60px}a{color:var(--a0);text-underline-offset:3px}button,input,summary,a,canvas{outline-offset:5px}:focus-visible{outline:3px solid var(--prob)}::selection{background:#2b3d68}
+.site-nav{position:sticky;top:0;z-index:50;background:rgba(12,19,34,.96);border-bottom:1px solid var(--line)}.site-nav .wrap{max-width:1120px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 22px;padding:10px 24px}.site-nav a{font-size:.8125rem;color:var(--dim);text-decoration:none}.site-nav a:first-child{margin-right:auto;color:var(--text)}.skip{position:fixed;top:5px;left:5px;transform:translateY(-200%);z-index:100;background:var(--panel);padding:10px}.skip:focus{transform:translateY(0)}
+.hero-head{padding-top:44px}.kicker{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}h1{font:400 clamp(34px,5.6vw,58px)/1.08 var(--serif);letter-spacing:-.01em}h2{font:400 clamp(26px,3.7vw,38px)/1.15 var(--serif);margin-bottom:18px}h1,h2{overflow-wrap:anywhere}h3{font-size:1rem;font-weight:600}.sub{color:var(--dim);margin:16px 0}.rating{font-size:.8125rem;color:var(--dim);margin:14px 0}.rating b{color:var(--prob)}.chapter{border-top:1px solid var(--line);margin-top:56px;padding-top:28px}.figure{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:18px 0}.fighead{display:flex;flex-wrap:wrap;gap:5px 18px;align-items:baseline;margin-bottom:12px}.fighead span{color:var(--dim);font-size:.75rem}.figure-stage{display:grid;grid-template-columns:minmax(0,1fr) 252px;gap:20px;align-items:center}.drawing{position:relative;min-width:0}canvas{display:block;width:100%;background:var(--panel2);border-radius:10px}canvas.grab{cursor:grab;touch-action:pan-y}.marker{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--prob);border-radius:50%;color:var(--prob);background:var(--ink);font-size:.75rem;font-weight:700;pointer-events:none}.figure-labels{counter-reset:part;list-style:none;display:grid;gap:16px;font-size:.875rem;color:var(--dim)}.figure-labels li{position:relative;padding-left:32px;counter-increment:part}.figure-labels li::before{content:counter(part);position:absolute;left:0;top:0;width:23px;height:23px;text-align:center;line-height:21px;border:1px solid var(--prob);border-radius:50%;color:var(--prob);font-size:.75rem;font-weight:700}.figure-labels b{color:var(--text)}.value{display:block;color:var(--text);font-variant-numeric:tabular-nums;margin-top:5px;font-size:.8125rem}.equations{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.eq{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:.875rem;overflow-wrap:anywhere}.eq small{font:inherit;color:var(--dim)}.try{font-size:.8125rem;color:var(--dim);margin:14px 0 7px}.try b{color:var(--prob)}.controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;padding:12px;background:var(--panel2);border-radius:9px;border:1px solid var(--line)}.ctl{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;flex:1 1 170px;max-width:300px;font-size:.8125rem;color:var(--dim);min-width:0}.ctl label{grid-column:1/-1}.ctl output{font-size:.8125rem;color:var(--text);min-width:5ch;font-variant-numeric:tabular-nums}input[type=range]{width:100%;min-width:0;accent-color:var(--prob);cursor:pointer}input.t-ph{accent-color:var(--ph)}button{font:inherit}button.play,.gatebtns button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:.8125rem;cursor:pointer;min-height:36px;overflow-wrap:anywhere}.gatebtns{display:flex;flex-wrap:wrap;gap:6px}.gatebtns button.on{background:var(--prob);color:var(--ink)}button:hover{border-color:var(--dim)}.readout{font-size:.8125rem;color:var(--dim);margin-top:10px}.readout b{color:var(--text)}.keyline{margin-top:12px;font-size:.875rem}.keyline b{color:var(--prob)}
+.tile-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;list-style:none}.tile-strip a{display:flex;gap:10px;align-items:center;min-height:84px;height:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;text-decoration:none;color:var(--text)}.tile-strip a:hover{border-color:var(--ph)}.tile-strip b{font-size:.875rem}.tile-eq{display:block;font-size:.75rem;color:var(--dim);margin-top:4px;overflow-wrap:anywhere}.glyph{width:36px;height:36px;flex:0 0 36px;color:var(--ph)}.tile-strip li:nth-child(2) .glyph{color:var(--prob)}.tile-strip li:nth-child(5) .glyph{color:var(--ent)}.tile-strip li:nth-child(6) .glyph{color:var(--err)}
+.notation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}.notation>div,.operator-key>div{padding:12px;border-left:2px solid var(--ph);background:var(--panel2);font-size:.8125rem}.notation dt{color:var(--text);font-weight:600;margin-bottom:4px}.notation dd{color:var(--dim);overflow-wrap:anywhere}.operator-key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.operator-key b{display:block}.operator-key p{color:var(--dim);font-size:.8125rem}details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;font-size:.875rem;color:var(--dim)}summary{cursor:pointer;color:var(--text);width:fit-content}details p{margin-top:10px;max-width:80ch}details .eq{display:block;margin-top:8px}
+.coverage{margin-top:28px}.coverage h3{margin-bottom:12px}.coverage ul{display:flex;flex-wrap:wrap;gap:7px;list-style:none}.coverage a{display:block;border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:.75rem;text-decoration:none;color:var(--text)}.coverage small{font:inherit;color:var(--ent);display:block}.coverage .introduced small{color:var(--ph)}.deferred{border-left:2px solid var(--cls);padding:10px 12px;margin-top:14px;font-size:.8125rem;color:var(--dim)}.deferred b{color:var(--cls)}.next-stage{display:block;margin-top:24px;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:.9375rem}.footer{border-top:1px solid var(--line);margin-top:32px;padding-top:16px;font-size:.75rem;color:var(--dim)}.footer p{margin-top:8px}.legend{display:flex;flex-wrap:wrap;gap:5px 16px;list-style:none;font-size:.75rem;color:var(--dim);margin:16px 0}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--key);margin-right:5px}.a0{color:var(--a0);fill:var(--a0)}.a1{color:var(--a1);fill:var(--a1)}.ph{color:var(--ph);fill:var(--ph)}
+.static-view{background:var(--panel2);border-radius:9px;padding:16px}.static-view svg{display:block;width:100%;height:auto;max-width:500px;margin:auto}.static-view text{font:14px var(--sans);fill:var(--text)}.static-view .a0{fill:var(--a0)}.static-view .a1{fill:var(--a1)}.static-view .ph{fill:var(--ph)}.reference{font-size:.8125rem;color:var(--prob);margin-bottom:10px}.static-view p:not(.reference){font-size:.8125rem;margin-top:8px}.outline{fill:none;stroke:var(--slate);stroke-width:1.5}.axis{fill:none;stroke:var(--dim);stroke-width:1;stroke-dasharray:3 4}.state-line{fill:none;stroke:var(--prob);stroke-width:3}.state-dot{fill:var(--prob)}.projection{fill:none;stroke:var(--ph);stroke-width:2;stroke-dasharray:4 3}.fill-a0{fill:var(--a0);background:var(--a0)}.fill-a1{fill:var(--a1);background:var(--a1)}.reference-flow{display:flex;justify-content:space-between;gap:10px;font-size:.875rem;margin-bottom:20px}.prob-row{display:grid;grid-template-columns:30px 1fr 36px;gap:8px;align-items:center;margin:14px 0;font-size:.875rem}.track{display:block;height:22px;background:var(--line)}.track>span{display:block;height:100%}table{border-collapse:collapse;width:100%;font-size:.875rem}.static-view table{table-layout:fixed}.static-view th:first-child{width:36%}th,td{overflow-wrap:anywhere}caption{color:var(--dim);text-align:left;margin-bottom:8px}th,td{border:1px solid var(--line);padding:7px 4px;text-align:center}th{font-weight:600}
+.js .static-view{display:none}.no-js canvas,.no-js .controls,.no-js .js-only,.no-js .marker{display:none}.no-js .figure-stage{grid-template-columns:1fr}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:800px){.figure-stage{grid-template-columns:1fr}.figure-labels{margin-top:8px;gap:12px}.marker{display:none}.operator-key{grid-template-columns:1fr}.figure{padding:14px}.tile-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){main{padding:0 14px 40px}.site-nav .wrap{padding:10px 14px;gap:7px 14px}.hero-head{padding-top:30px}.tile-strip{grid-template-columns:1fr}.tile-strip a{min-height:68px}.notation{grid-template-columns:1fr}.figure{padding:12px}.chapter{margin-top:38px}.static-view{padding:8px}.static-view svg{overflow:visible}.static-view text{font-size:22px}.static-view svg text{paint-order:stroke;stroke:var(--panel2);stroke-width:2px;stroke-linejoin:round}th,td{font-size:.75rem;padding:7px 3px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.part-key{display:flex;flex-wrap:wrap;gap:6px 15px;margin-bottom:10px;font-size:.75rem;color:var(--dim)}.part-key b{display:inline-grid;place-items:center;border:1px solid var(--prob);border-radius:50%;width:21px;height:21px;color:var(--prob);margin-right:4px}.tile-strip{grid-template-columns:repeat(4,minmax(0,1fr))}.static-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.static-pair>div{min-width:0}.static-view svg{max-width:440px}.static-view .wave{fill:none;stroke:var(--a0);stroke-width:2}.static-view .shifted{fill:none;stroke:var(--ph);stroke-width:2}.static-view .sum{fill:none;stroke:var(--prob);stroke-width:2.5}.reference-stats{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:.8125rem}.no-js .part-key{display:none}.figure-labels{gap:12px}.recall .tile-strip a{min-height:68px}.js-only.readout{font-variant-numeric:tabular-nums}
+@media(max-width:800px){.tile-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.tile-strip,.static-pair{grid-template-columns:1fr}.part-key{gap:5px 9px}.figure-stage{gap:12px}}
+</style></head>
 <body>
-
-<nav aria-label="Chapters"><div class="wrap">
-  <a href="index.html"><b>Quantum</b>&nbsp;hub</a>
-  <a href="stage01-classical-cs.html">←&nbsp;Stage&nbsp;1</a>
-  <a href="#ch1"><b>1</b>&nbsp;Waves</a>
-  <a href="#ch2"><b>2</b>&nbsp;Interference</a>
-  <a href="#ch3"><b>3</b>&nbsp;Standing waves</a>
-  <a href="#recap">Recap</a>
-  <a href="stage03-modern-physics.html">Stage&nbsp;3&nbsp;→</a>
-</div></nav>
-
-<main>
-
-<header class="hero-head" id="top">
-  <div class="kicker">Quantum computing path · stage 2 of 13</div>
-  <h1>Oscillations &amp; waves:<br>the physics quantum will recycle</h1>
-  <p class="sub">Quantum mechanics is built out of two classical habits: <b>things that
-  oscillate go in circles</b> (phase), and <b>waves add up</b> (interference). Learn these
-  two pictures well and stage 4 will feel half-familiar.</p>
-
-  <div class="figure">
-    <div class="fighead"><h3>Simple harmonic motion — a circle in disguise</h3><span class="credit">every oscillation hides a rotating arrow</span></div>
-    <canvas id="heroCan" aria-label="A dot moving around a circle on the left, and its vertical shadow tracing a sine wave in time on the right" role="img"></canvas>
-    <div class="controls">
-      <button class="play" id="heroPlay">▶ play</button>
-      <span class="ctl">frequency <input type="range" id="heroF" min="20" max="120" step="5" value="60"><output id="heroFO">0.60 Hz</output></span>
-    </div>
-    <p class="caption">A mass on a spring, a pendulum, a swaying bridge — all trace a sine.
-    And every sine is <b>the shadow of a dot going around a circle</b>. The dot's angle is
-    called the <b>phase</b> (purple). In quantum mechanics every state carries exactly this kind of
-    rotating phase — stage 4, chapter 4. Same circle, new job.</p>
-  </div>
-
-  <div class="cards">
-    <div class="card"><div class="big">🌀</div><h3>Phase = angle</h3>
-      <p>"Where in the cycle are you?" — one angle answers it. Qubits carry a phase angle too.</p></div>
-    <div class="card"><div class="big">🌊</div><h3>Waves add</h3>
-      <p>Two waves in the same place just sum. That innocent fact becomes quantum's entire super-power.</p></div>
-    <div class="card"><div class="big">🎸</div><h3>Boxes quantize</h3>
-      <p>Confine a wave and only special frequencies survive — the seed of "energy levels."</p></div>
-    <div class="card"><div class="big">⚡</div><h3>EM already done</h3>
-      <p>Basic electromagnetism? You built a whole path for it — see the EM wave suite in docs.</p></div>
-  </div>
+<a class="skip" href="#ch1">Skip to chapters</a>
+<nav class="site-nav" aria-label="Quantum path"><div class="wrap"><a href="index.html"><b>Quantum hub</b></a><a href="stage01-classical-cs.html">← Stage 1</a><a href="#recap">Recall</a><a href="stage03-modern-physics.html">Stage 3 →</a></div></nav>
+<main><header class="hero-head" id="top">
+<div class="kicker">Quantum computing path · stage 2 of 13</div>
+<h1>Oscillations &amp; waves:<br>the physics quantum will recycle</h1>
+<p class="sub">Circling phase and adding waves make stage 4 half-familiar.</p>
+<figure class="figure"><figcaption class="fighead"><h3>Simple harmonic motion: a circle’s shadow</h3></figcaption>
+<div class="figure-stage"><div class="drawing"><div class="part-key js-only" aria-hidden="true"><span><b>1</b>circle</span><span><b>2</b>shadow</span></div>
+<canvas id="heroCan" role="img" aria-label="A rotating dot’s vertical shadow traces a sine wave in time"></canvas>
+<div class="static-view"><p class="reference">Fixed reference · f = 0.60 Hz, phase = 0°</p><svg viewBox="0 0 240 130" role="img" aria-label="Phase zero: circle dot at the right, with zero vertical shadow; the shadow traces a sine over time"><circle class="outline" cx="46" cy="65" r="30"/><path class="state-line" d="M46 65H76"/><circle class="state-dot" cx="76" cy="65" r="4"/><path class="projection" d="M76 65H105"/><path class="axis" d="M105 65H230"/><path class="wave" d="M105.00,65.00 L106.25,66.88 L107.50,68.76 L108.75,70.62 L110.00,72.46 L111.25,74.27 L112.50,76.04 L113.75,77.77 L115.00,79.45 L116.25,81.07 L117.50,82.63 L118.75,84.12 L120.00,85.54 L121.25,86.87 L122.50,88.12 L123.75,89.27 L125.00,90.33 L126.25,91.29 L127.50,92.14 L128.75,92.89 L130.00,93.53 L131.25,94.06 L132.50,94.47 L133.75,94.76 L135.00,94.94 L136.25,95.00 L137.50,94.94 L138.75,94.76 L140.00,94.47 L141.25,94.06 L142.50,93.53 L143.75,92.89 L145.00,92.14 L146.25,91.29 L147.50,90.33 L148.75,89.27 L150.00,88.12 L151.25,86.87 L152.50,85.54 L153.75,84.12 L155.00,82.63 L156.25,81.07 L157.50,79.45 L158.75,77.77 L160.00,76.04 L161.25,74.27 L162.50,72.46 L163.75,70.62 L165.00,68.76 L166.25,66.88 L167.50,65.00 L168.75,63.12 L170.00,61.24 L171.25,59.38 L172.50,57.54 L173.75,55.73 L175.00,53.96 L176.25,52.23 L177.50,50.55 L178.75,48.93 L180.00,47.37 L181.25,45.88 L182.50,44.46 L183.75,43.13 L185.00,41.88 L186.25,40.73 L187.50,39.67 L188.75,38.71 L190.00,37.86 L191.25,37.11 L192.50,36.47 L193.75,35.94 L195.00,35.53 L196.25,35.24 L197.50,35.06 L198.75,35.00 L200.00,35.06 L201.25,35.24 L202.50,35.53 L203.75,35.94 L205.00,36.47 L206.25,37.11 L207.50,37.86 L208.75,38.71 L210.00,39.67 L211.25,40.73 L212.50,41.88 L213.75,43.13 L215.00,44.46 L216.25,45.88 L217.50,47.37 L218.75,48.93 L220.00,50.55 L221.25,52.23 L222.50,53.96 L223.75,55.73 L225.00,57.54 L226.25,59.38 L227.50,61.24 L228.75,63.12 L230.00,65.00"/></svg><p>Rightmost dot → zero vertical shadow.</p></div></div>
+<ol class="figure-labels"><li><b>Phase = angle:</b> where in the cycle?</li><li><b>Sine = vertical shadow.</b> Springs, pendulums, swaying bridges oscillate this way; every quantum state carries rotating phase (<a href="stage04-quantum-mechanics.html#ch4">stage 4, ch. 4</a>).</li></ol></div>
+<p class="try js-only"><b>Try:</b> change frequency; follow dot → shadow.</p>
+<div class="controls"><button class="play" id="heroPlay">▶ play</button><div class="ctl"><label for="heroF">frequency</label><input type="range" id="heroF" min="20" max="120" step="5" value="60" ><output id="heroFO" for="heroF" aria-live="off">0.60 Hz</output></div></div>
+</figure>
+<nav aria-label="Chapters"><ol class="tile-strip"><li><a href="#top"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="15"/><path d="M20 20L29 9M24 10l5-1-1 5"/></svg><span><b>Phase</b><span class="tile-eq">Angle in a cycle</span></span></a></li><li><a href="#ch1"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 20Q11 0 20 20T37 20M3 31h34"/></svg><span><b>1. Traveling waves</b><span class="tile-eq">v = fλ</span></span></a></li><li><a href="#ch2"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 13Q6 2 10 13T18 13M23 8v10m-5-5h10M2 29Q10 9 18 29T34 29"/></svg><span><b>2. Interference</b><span class="tile-eq">0° doubles; 180° cancels</span></span></a></li><li><a href="#ch3"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5v30M36 5v30M4 20Q12 0 20 20T36 20"/><circle cx="20" cy="20" r="2"/></svg><span><b>3. Standing waves</b><span class="tile-eq">Confine → discrete modes</span></span></a></li></ol></nav>
 </header>
-
-<section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker">Chapter 1 · waves</div>
-  <h2>A wave is an oscillation that travels</h2>
-  <p class="lead">y = A·sin(kx − ωt). Three numbers describe it: amplitude A (how tall),
-  wavelength λ (how long), frequency f (how fast). They obey <b>v = f·λ</b>.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The traveling wave machine</h3><span class="credit">v = f·λ, computed live</span></div>
-    <canvas id="wvCan" aria-label="A sine wave traveling to the right, with wavelength and amplitude marked by arrows" role="img"></canvas>
-    <div class="controls">
-      <button class="play" id="wvPlay">▶ play</button>
-      <span class="ctl">frequency f <input type="range" id="wvF" min="5" max="30" step="1" value="10"><output id="wvFO">1.0 Hz</output></span>
-      <span class="ctl">wavelength λ <input type="range" id="wvL" min="10" max="40" step="1" value="20"><output id="wvLO">2.0 m</output></span>
-    </div>
-    <div class="readout" id="wvRead"></div>
-    <p class="caption">Watch one crest: it moves <b>one wavelength per period</b> — that IS
-    v = fλ. In stage 3, de Broglie will hand every particle a wavelength, and this whole
-    toolkit comes along for the ride.</p>
-  </div>
+<section class="chapter" id="ch1" aria-labelledby="ch1-title"><div class="kicker">Chapter 1 · waves</div><h2 id="ch1-title">A wave is an oscillation that travels</h2>
+<figure class="figure"><figcaption class="fighead"><h3>The traveling wave machine</h3><span>v = fλ, computed live</span></figcaption>
+<div class="figure-stage"><div class="drawing"><div class="part-key js-only" aria-hidden="true"><span><b>1</b>crest</span><span><b>2</b>wavelength</span></div><canvas id="wvCan" role="img" aria-label="A sine wave travels right; a yellow crest and wavelength bracket mark its motion"></canvas>
+<div class="static-view"><p class="reference">Fixed reference · f = 1 Hz, λ = 2 m</p><svg viewBox="0 0 240 150" role="img" aria-label="Two traveling-wave cycles; yellow crest and bracket spanning one wavelength"><path class="axis" d="M10 65H230"/><path class="wave" d="M10.00,65.00 L12.20,60.61 L14.40,56.30 L16.60,52.12 L18.80,48.14 L21.00,44.43 L23.20,41.04 L25.40,38.03 L27.60,35.45 L29.80,33.33 L32.00,31.71 L34.20,30.62 L36.40,30.07 L38.60,30.07 L40.80,30.62 L43.00,31.71 L45.20,33.33 L47.40,35.45 L49.60,38.03 L51.80,41.04 L54.00,44.43 L56.20,48.14 L58.40,52.12 L60.60,56.30 L62.80,60.61 L65.00,65.00 L67.20,69.39 L69.40,73.70 L71.60,77.88 L73.80,81.86 L76.00,85.57 L78.20,88.96 L80.40,91.97 L82.60,94.55 L84.80,96.67 L87.00,98.29 L89.20,99.38 L91.40,99.93 L93.60,99.93 L95.80,99.38 L98.00,98.29 L100.20,96.67 L102.40,94.55 L104.60,91.97 L106.80,88.96 L109.00,85.57 L111.20,81.86 L113.40,77.88 L115.60,73.70 L117.80,69.39 L120.00,65.00 L122.20,60.61 L124.40,56.30 L126.60,52.12 L128.80,48.14 L131.00,44.43 L133.20,41.04 L135.40,38.03 L137.60,35.45 L139.80,33.33 L142.00,31.71 L144.20,30.62 L146.40,30.07 L148.60,30.07 L150.80,30.62 L153.00,31.71 L155.20,33.33 L157.40,35.45 L159.60,38.03 L161.80,41.04 L164.00,44.43 L166.20,48.14 L168.40,52.12 L170.60,56.30 L172.80,60.61 L175.00,65.00 L177.20,69.39 L179.40,73.70 L181.60,77.88 L183.80,81.86 L186.00,85.57 L188.20,88.96 L190.40,91.97 L192.60,94.55 L194.80,96.67 L197.00,98.29 L199.20,99.38 L201.40,99.93 L203.60,99.93 L205.80,99.38 L208.00,98.29 L210.20,96.67 L212.40,94.55 L214.60,91.97 L216.80,88.96 L219.00,85.57 L221.20,81.86 L223.40,77.88 L225.60,73.70 L227.80,69.39 L230.00,65.00"/><circle class="state-dot" cx="37.5" cy="30" r="4"/><path class="projection" d="M37.5 115H147.5M37.5 110v10M147.5 110v10"/></svg><p>Bracket: λ = 2 m. Crest travels 2 m in 1 s; v = 2 m/s.</p></div></div>
+<ol class="figure-labels"><li><b>Crest:</b> travels one wavelength per period.</li><li><b>A</b> = height; <b>λ</b> = length; <b>f</b> = frequency. Stage 3 gives particles de Broglie wavelengths.</li></ol></div>
+<div class="equations"><span class="eq">y = A·sin(kx − ωt)</span><span class="eq">v = f·λ</span></div>
+<p class="try js-only"><b>Try:</b> double f or λ; watch speed.</p><div class="controls"><button class="play" id="wvPlay">▶ play</button><div class="ctl"><label for="wvF">frequency f</label><input type="range" id="wvF" min="5" max="30" step="1" value="10" ><output id="wvFO" for="wvF" aria-live="off">1.0 Hz</output></div><div class="ctl"><label for="wvL">wavelength λ</label><input type="range" id="wvL" min="10" max="40" step="1" value="20" ><output id="wvLO" for="wvL" aria-live="off">2.0 m</output></div></div><div class="readout js-only" id="wvRead"></div></figure>
 </section>
-
-<section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker">Chapter 2 · superposition &amp; interference ★ the big one</div>
-  <h2>Waves add — and sometimes cancel</h2>
-  <p class="lead">Put two waves in the same place and the medium simply adds them, point by
-  point. Slide the phase difference between these two equal waves and watch the sum.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The interference mixer</h3><span class="credit">wave 1 + wave 2 = ?</span></div>
-    <canvas id="ifCan" aria-label="Two sine waves and their sum below; when in phase the sum is double height, when opposite the sum is flat zero" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">phase difference Δφ <input type="range" class="t-ph" id="ifPh" min="0" max="360" step="5" value="0"><output id="ifPhO">0°</output></span>
-    </div>
-    <div class="readout" id="ifRead"></div>
-    <p class="caption">Δφ = 0°: crests meet crests → <b>double</b> (constructive). Δφ = 180°:
-    crest meets trough → <b>zero</b> (destructive). Two real waves can add up to <b>nothing</b>.
-    Quantum algorithms (stage 8) are choreography that makes every <b>wrong answer</b>
-    interfere destructively — this slider is the whole trick.</p>
-  </div>
+<section class="chapter" id="ch2" aria-labelledby="ch2-title"><div class="kicker">Chapter 2 · superposition &amp; interference ★</div><h2 id="ch2-title">Waves add — and sometimes cancel</h2>
+<figure class="figure"><figcaption class="fighead"><h3>The interference mixer</h3><span>The single most reused idea</span></figcaption>
+<div class="figure-stage"><div class="drawing"><div class="part-key js-only" aria-hidden="true"><span><b>1</b>wave 1</span><span><b>2</b>wave 2</span><span><b>3</b>sum</span></div><canvas id="ifCan" role="img" aria-label="Two equal sine waves and their point-by-point sum: in phase doubles height, opposite phase gives zero"></canvas>
+<div class="static-view"><p class="reference">Fixed references · equal waves</p><div class="static-pair"><div><h3>0° → double</h3><svg viewBox="0 0 240 185" role="img" aria-label="Top: wave 1; middle: wave 2; bottom: their sum, double height"><path class="wave" d="M10.00,30.00 L12.20,28.12 L14.40,26.27 L16.60,24.48 L18.80,22.77 L21.00,21.18 L23.20,19.73 L25.40,18.44 L27.60,17.34 L29.80,16.43 L32.00,15.73 L34.20,15.27 L36.40,15.03 L38.60,15.03 L40.80,15.27 L43.00,15.73 L45.20,16.43 L47.40,17.34 L49.60,18.44 L51.80,19.73 L54.00,21.18 L56.20,22.77 L58.40,24.48 L60.60,26.27 L62.80,28.12 L65.00,30.00 L67.20,31.88 L69.40,33.73 L71.60,35.52 L73.80,37.23 L76.00,38.82 L78.20,40.27 L80.40,41.56 L82.60,42.66 L84.80,43.57 L87.00,44.27 L89.20,44.73 L91.40,44.97 L93.60,44.97 L95.80,44.73 L98.00,44.27 L100.20,43.57 L102.40,42.66 L104.60,41.56 L106.80,40.27 L109.00,38.82 L111.20,37.23 L113.40,35.52 L115.60,33.73 L117.80,31.88 L120.00,30.00 L122.20,28.12 L124.40,26.27 L126.60,24.48 L128.80,22.77 L131.00,21.18 L133.20,19.73 L135.40,18.44 L137.60,17.34 L139.80,16.43 L142.00,15.73 L144.20,15.27 L146.40,15.03 L148.60,15.03 L150.80,15.27 L153.00,15.73 L155.20,16.43 L157.40,17.34 L159.60,18.44 L161.80,19.73 L164.00,21.18 L166.20,22.77 L168.40,24.48 L170.60,26.27 L172.80,28.12 L175.00,30.00 L177.20,31.88 L179.40,33.73 L181.60,35.52 L183.80,37.23 L186.00,38.82 L188.20,40.27 L190.40,41.56 L192.60,42.66 L194.80,43.57 L197.00,44.27 L199.20,44.73 L201.40,44.97 L203.60,44.97 L205.80,44.73 L208.00,44.27 L210.20,43.57 L212.40,42.66 L214.60,41.56 L216.80,40.27 L219.00,38.82 L221.20,37.23 L223.40,35.52 L225.60,33.73 L227.80,31.88 L230.00,30.00"/><path class="shifted" d="M10.00,80.00 L12.20,78.12 L14.40,76.27 L16.60,74.48 L18.80,72.77 L21.00,71.18 L23.20,69.73 L25.40,68.44 L27.60,67.34 L29.80,66.43 L32.00,65.73 L34.20,65.27 L36.40,65.03 L38.60,65.03 L40.80,65.27 L43.00,65.73 L45.20,66.43 L47.40,67.34 L49.60,68.44 L51.80,69.73 L54.00,71.18 L56.20,72.77 L58.40,74.48 L60.60,76.27 L62.80,78.12 L65.00,80.00 L67.20,81.88 L69.40,83.73 L71.60,85.52 L73.80,87.23 L76.00,88.82 L78.20,90.27 L80.40,91.56 L82.60,92.66 L84.80,93.57 L87.00,94.27 L89.20,94.73 L91.40,94.97 L93.60,94.97 L95.80,94.73 L98.00,94.27 L100.20,93.57 L102.40,92.66 L104.60,91.56 L106.80,90.27 L109.00,88.82 L111.20,87.23 L113.40,85.52 L115.60,83.73 L117.80,81.88 L120.00,80.00 L122.20,78.12 L124.40,76.27 L126.60,74.48 L128.80,72.77 L131.00,71.18 L133.20,69.73 L135.40,68.44 L137.60,67.34 L139.80,66.43 L142.00,65.73 L144.20,65.27 L146.40,65.03 L148.60,65.03 L150.80,65.27 L153.00,65.73 L155.20,66.43 L157.40,67.34 L159.60,68.44 L161.80,69.73 L164.00,71.18 L166.20,72.77 L168.40,74.48 L170.60,76.27 L172.80,78.12 L175.00,80.00 L177.20,81.88 L179.40,83.73 L181.60,85.52 L183.80,87.23 L186.00,88.82 L188.20,90.27 L190.40,91.56 L192.60,92.66 L194.80,93.57 L197.00,94.27 L199.20,94.73 L201.40,94.97 L203.60,94.97 L205.80,94.73 L208.00,94.27 L210.20,93.57 L212.40,92.66 L214.60,91.56 L216.80,90.27 L219.00,88.82 L221.20,87.23 L223.40,85.52 L225.60,83.73 L227.80,81.88 L230.00,80.00"/><path class="axis" d="M10 140H230"/><path class="sum" d="M10.00,140.00 L12.20,136.24 L14.40,132.54 L16.60,128.96 L18.80,125.55 L21.00,122.37 L23.20,119.46 L25.40,116.88 L27.60,114.67 L29.80,112.86 L32.00,111.47 L34.20,110.53 L36.40,110.06 L38.60,110.06 L40.80,110.53 L43.00,111.47 L45.20,112.86 L47.40,114.67 L49.60,116.88 L51.80,119.46 L54.00,122.37 L56.20,125.55 L58.40,128.96 L60.60,132.54 L62.80,136.24 L65.00,140.00 L67.20,143.76 L69.40,147.46 L71.60,151.04 L73.80,154.45 L76.00,157.63 L78.20,160.54 L80.40,163.12 L82.60,165.33 L84.80,167.14 L87.00,168.53 L89.20,169.47 L91.40,169.94 L93.60,169.94 L95.80,169.47 L98.00,168.53 L100.20,167.14 L102.40,165.33 L104.60,163.12 L106.80,160.54 L109.00,157.63 L111.20,154.45 L113.40,151.04 L115.60,147.46 L117.80,143.76 L120.00,140.00 L122.20,136.24 L124.40,132.54 L126.60,128.96 L128.80,125.55 L131.00,122.37 L133.20,119.46 L135.40,116.88 L137.60,114.67 L139.80,112.86 L142.00,111.47 L144.20,110.53 L146.40,110.06 L148.60,110.06 L150.80,110.53 L153.00,111.47 L155.20,112.86 L157.40,114.67 L159.60,116.88 L161.80,119.46 L164.00,122.37 L166.20,125.55 L168.40,128.96 L170.60,132.54 L172.80,136.24 L175.00,140.00 L177.20,143.76 L179.40,147.46 L181.60,151.04 L183.80,154.45 L186.00,157.63 L188.20,160.54 L190.40,163.12 L192.60,165.33 L194.80,167.14 L197.00,168.53 L199.20,169.47 L201.40,169.94 L203.60,169.94 L205.80,169.47 L208.00,168.53 L210.20,167.14 L212.40,165.33 L214.60,163.12 L216.80,160.54 L219.00,157.63 L221.20,154.45 L223.40,151.04 L225.60,147.46 L227.80,143.76 L230.00,140.00"/></svg><p>Crest + crest: constructive.</p></div><div><h3>180° → zero</h3><svg viewBox="0 0 240 185" role="img" aria-label="Top: wave 1; middle: wave 2; bottom: their sum, flat zero"><path class="wave" d="M10.00,30.00 L12.20,28.12 L14.40,26.27 L16.60,24.48 L18.80,22.77 L21.00,21.18 L23.20,19.73 L25.40,18.44 L27.60,17.34 L29.80,16.43 L32.00,15.73 L34.20,15.27 L36.40,15.03 L38.60,15.03 L40.80,15.27 L43.00,15.73 L45.20,16.43 L47.40,17.34 L49.60,18.44 L51.80,19.73 L54.00,21.18 L56.20,22.77 L58.40,24.48 L60.60,26.27 L62.80,28.12 L65.00,30.00 L67.20,31.88 L69.40,33.73 L71.60,35.52 L73.80,37.23 L76.00,38.82 L78.20,40.27 L80.40,41.56 L82.60,42.66 L84.80,43.57 L87.00,44.27 L89.20,44.73 L91.40,44.97 L93.60,44.97 L95.80,44.73 L98.00,44.27 L100.20,43.57 L102.40,42.66 L104.60,41.56 L106.80,40.27 L109.00,38.82 L111.20,37.23 L113.40,35.52 L115.60,33.73 L117.80,31.88 L120.00,30.00 L122.20,28.12 L124.40,26.27 L126.60,24.48 L128.80,22.77 L131.00,21.18 L133.20,19.73 L135.40,18.44 L137.60,17.34 L139.80,16.43 L142.00,15.73 L144.20,15.27 L146.40,15.03 L148.60,15.03 L150.80,15.27 L153.00,15.73 L155.20,16.43 L157.40,17.34 L159.60,18.44 L161.80,19.73 L164.00,21.18 L166.20,22.77 L168.40,24.48 L170.60,26.27 L172.80,28.12 L175.00,30.00 L177.20,31.88 L179.40,33.73 L181.60,35.52 L183.80,37.23 L186.00,38.82 L188.20,40.27 L190.40,41.56 L192.60,42.66 L194.80,43.57 L197.00,44.27 L199.20,44.73 L201.40,44.97 L203.60,44.97 L205.80,44.73 L208.00,44.27 L210.20,43.57 L212.40,42.66 L214.60,41.56 L216.80,40.27 L219.00,38.82 L221.20,37.23 L223.40,35.52 L225.60,33.73 L227.80,31.88 L230.00,30.00"/><path class="shifted" d="M10.00,80.00 L12.20,81.88 L14.40,83.73 L16.60,85.52 L18.80,87.23 L21.00,88.82 L23.20,90.27 L25.40,91.56 L27.60,92.66 L29.80,93.57 L32.00,94.27 L34.20,94.73 L36.40,94.97 L38.60,94.97 L40.80,94.73 L43.00,94.27 L45.20,93.57 L47.40,92.66 L49.60,91.56 L51.80,90.27 L54.00,88.82 L56.20,87.23 L58.40,85.52 L60.60,83.73 L62.80,81.88 L65.00,80.00 L67.20,78.12 L69.40,76.27 L71.60,74.48 L73.80,72.77 L76.00,71.18 L78.20,69.73 L80.40,68.44 L82.60,67.34 L84.80,66.43 L87.00,65.73 L89.20,65.27 L91.40,65.03 L93.60,65.03 L95.80,65.27 L98.00,65.73 L100.20,66.43 L102.40,67.34 L104.60,68.44 L106.80,69.73 L109.00,71.18 L111.20,72.77 L113.40,74.48 L115.60,76.27 L117.80,78.12 L120.00,80.00 L122.20,81.88 L124.40,83.73 L126.60,85.52 L128.80,87.23 L131.00,88.82 L133.20,90.27 L135.40,91.56 L137.60,92.66 L139.80,93.57 L142.00,94.27 L144.20,94.73 L146.40,94.97 L148.60,94.97 L150.80,94.73 L153.00,94.27 L155.20,93.57 L157.40,92.66 L159.60,91.56 L161.80,90.27 L164.00,88.82 L166.20,87.23 L168.40,85.52 L170.60,83.73 L172.80,81.88 L175.00,80.00 L177.20,78.12 L179.40,76.27 L181.60,74.48 L183.80,72.77 L186.00,71.18 L188.20,69.73 L190.40,68.44 L192.60,67.34 L194.80,66.43 L197.00,65.73 L199.20,65.27 L201.40,65.03 L203.60,65.03 L205.80,65.27 L208.00,65.73 L210.20,66.43 L212.40,67.34 L214.60,68.44 L216.80,69.73 L219.00,71.18 L221.20,72.77 L223.40,74.48 L225.60,76.27 L227.80,78.12 L230.00,80.00"/><path class="axis" d="M10 140H230"/><path class="sum" d="M10.00,140.00 L12.20,140.00 L14.40,140.00 L16.60,140.00 L18.80,140.00 L21.00,140.00 L23.20,140.00 L25.40,140.00 L27.60,140.00 L29.80,140.00 L32.00,140.00 L34.20,140.00 L36.40,140.00 L38.60,140.00 L40.80,140.00 L43.00,140.00 L45.20,140.00 L47.40,140.00 L49.60,140.00 L51.80,140.00 L54.00,140.00 L56.20,140.00 L58.40,140.00 L60.60,140.00 L62.80,140.00 L65.00,140.00 L67.20,140.00 L69.40,140.00 L71.60,140.00 L73.80,140.00 L76.00,140.00 L78.20,140.00 L80.40,140.00 L82.60,140.00 L84.80,140.00 L87.00,140.00 L89.20,140.00 L91.40,140.00 L93.60,140.00 L95.80,140.00 L98.00,140.00 L100.20,140.00 L102.40,140.00 L104.60,140.00 L106.80,140.00 L109.00,140.00 L111.20,140.00 L113.40,140.00 L115.60,140.00 L117.80,140.00 L120.00,140.00 L122.20,140.00 L124.40,140.00 L126.60,140.00 L128.80,140.00 L131.00,140.00 L133.20,140.00 L135.40,140.00 L137.60,140.00 L139.80,140.00 L142.00,140.00 L144.20,140.00 L146.40,140.00 L148.60,140.00 L150.80,140.00 L153.00,140.00 L155.20,140.00 L157.40,140.00 L159.60,140.00 L161.80,140.00 L164.00,140.00 L166.20,140.00 L168.40,140.00 L170.60,140.00 L172.80,140.00 L175.00,140.00 L177.20,140.00 L179.40,140.00 L181.60,140.00 L183.80,140.00 L186.00,140.00 L188.20,140.00 L190.40,140.00 L192.60,140.00 L194.80,140.00 L197.00,140.00 L199.20,140.00 L201.40,140.00 L203.60,140.00 L205.80,140.00 L208.00,140.00 L210.20,140.00 L212.40,140.00 L214.60,140.00 L216.80,140.00 L219.00,140.00 L221.20,140.00 L223.40,140.00 L225.60,140.00 L227.80,140.00 L230.00,140.00"/></svg><p>Crest + trough: destructive.</p></div></div></div></div>
+<ol class="figure-labels"><li><b>Wave 1:</b> unchanged reference.</li><li><b>Wave 2:</b> equal wave, shifted phase.</li><li><b>Sum point by point:</b> 0° → double (constructive); 180° → zero (destructive).</li></ol></div>
+<div class="equations"><span class="eq">Sum amplitude = 2·cos(Δφ/2)</span></div>
+<p class="keyline">Two real waves → nothing. Stage 8 algorithms make every wrong answer interfere destructively.</p>
+<p class="try js-only"><b>Try:</b> slide 0° → 180° → 360°.</p><div class="controls"><div class="ctl"><label for="ifPh">phase difference Δφ</label><input type="range" id="ifPh" min="0" max="360" step="5" value="0" class="t-ph"><output id="ifPhO" for="ifPh" aria-live="off">0°</output></div></div><div class="readout js-only" id="ifRead"></div></figure>
 </section>
-
-<section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker">Chapter 3 · confinement quantizes</div>
-  <h2>Trap a wave, get a menu</h2>
-  <p class="lead">Pin a string at both ends. Only waves whose half-wavelengths fit exactly
-  survive — mode 1, 2, 3… Nothing in between. A <b>continuous</b> string, a <b>discrete</b> menu.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Standing waves on a string (L = 1 m, v = 100 m/s)</h3><span class="credit">why guitars play notes, and atoms have levels</span></div>
-    <canvas id="swCan" aria-label="A vibrating string showing standing wave modes; higher mode numbers add more humps and nodes" role="img"></canvas>
-    <div class="controls">
-      <button class="play" id="swPlay">▶ play</button>
-      <span class="ctl">mode n <input type="range" id="swN" min="1" max="6" step="1" value="2"><output id="swNO">2</output></span>
-    </div>
-    <div class="readout" id="swRead"></div>
-    <p class="caption">fₙ = n·v/(2L): allowed frequencies come in integer steps — the word
-    <b>"quantum" means exactly this menu-ness</b>. In stage 3 the Bohr atom, and in stage 4
-    the Schrödinger equation, are "electron waves trapped around a nucleus" — same
-    fitting-condition, deeper theory.</p>
-  </div>
-
-  <div class="bridge">
-    <p class="big">Phase is an angle. Waves add and cancel. Trapped waves come in
-    integer modes. Now watch these three innocent facts <b>break physics</b> —</p>
-    <p style="margin-top:14px"><a href="stage03-modern-physics.html" style="color:var(--ent)">Stage 3: modern physics — where the classical story cracks →</a></p>
-  </div>
+<section class="chapter" id="ch3" aria-labelledby="ch3-title"><div class="kicker">Chapter 3 · confinement quantizes</div><h2 id="ch3-title">Trap a wave, get a menu</h2>
+<figure class="figure"><figcaption class="fighead"><h3>Standing waves on a string</h3><span>L = 1 m, v = 100 m/s</span></figcaption>
+<div class="figure-stage"><div class="drawing"><div class="part-key js-only" aria-hidden="true"><span><b>1</b>pinned ends</span><span><b>2</b>nodes</span></div><canvas id="swCan" role="img" aria-label="Standing-wave modes on a string pinned at both ends; higher integer modes have more humps and stationary nodes"></canvas>
+<div class="static-view"><p class="reference">Fixed reference · mode n = 2, maximum displacement</p><svg viewBox="0 0 240 150" role="img" aria-label="Mode two: two half-wavelengths fit between pinned ends; three nodes at 0, L/2 and L"><path class="outline" d="M12 20V110M228 20V110"/><path class="axis" d="M12 65H228"/><path class="wave" d="M12.00,65.00 L14.16,62.80 L16.32,60.61 L18.48,58.44 L20.64,56.30 L22.80,54.18 L24.96,52.12 L27.12,50.10 L29.28,48.14 L31.44,46.25 L33.60,44.43 L35.76,42.69 L37.92,41.04 L40.08,39.49 L42.24,38.03 L44.40,36.68 L46.56,35.45 L48.72,34.33 L50.88,33.33 L53.04,32.46 L55.20,31.71 L57.36,31.10 L59.52,30.62 L61.68,30.28 L63.84,30.07 L66.00,30.00 L68.16,30.07 L70.32,30.28 L72.48,30.62 L74.64,31.10 L76.80,31.71 L78.96,32.46 L81.12,33.33 L83.28,34.33 L85.44,35.45 L87.60,36.68 L89.76,38.03 L91.92,39.49 L94.08,41.04 L96.24,42.69 L98.40,44.43 L100.56,46.25 L102.72,48.14 L104.88,50.10 L107.04,52.12 L109.20,54.18 L111.36,56.30 L113.52,58.44 L115.68,60.61 L117.84,62.80 L120.00,65.00 L122.16,67.20 L124.32,69.39 L126.48,71.56 L128.64,73.70 L130.80,75.82 L132.96,77.88 L135.12,79.90 L137.28,81.86 L139.44,83.75 L141.60,85.57 L143.76,87.31 L145.92,88.96 L148.08,90.51 L150.24,91.97 L152.40,93.32 L154.56,94.55 L156.72,95.67 L158.88,96.67 L161.04,97.54 L163.20,98.29 L165.36,98.90 L167.52,99.38 L169.68,99.72 L171.84,99.93 L174.00,100.00 L176.16,99.93 L178.32,99.72 L180.48,99.38 L182.64,98.90 L184.80,98.29 L186.96,97.54 L189.12,96.67 L191.28,95.67 L193.44,94.55 L195.60,93.32 L197.76,91.97 L199.92,90.51 L202.08,88.96 L204.24,87.31 L206.40,85.57 L208.56,83.75 L210.72,81.86 L212.88,79.90 L215.04,77.88 L217.20,75.82 L219.36,73.70 L221.52,71.56 L223.68,69.39 L225.84,67.20 L228.00,65.00"/><circle cx="12" cy="65" r="4" fill="var(--err)"/><circle cx="120" cy="65" r="4" fill="var(--err)"/><circle cx="228" cy="65" r="4" fill="var(--err)"/></svg><p>f₂ = 2×100/(2×1) = 100 Hz. Nodes stay still.</p></div></div>
+<ol class="figure-labels"><li><b>Pinned ends:</b> only whole half-wavelengths fit. Continuous string → discrete modes 1, 2, 3…</li><li><b>Nodes never move.</b> Higher modes add humps and nodes; nothing between allowed frequencies fits.</li></ol></div>
+<div class="equations"><span class="eq">fₙ = n·v/(2L)</span><span class="eq">50, 100, 150, 200… Hz</span></div>
+<p class="keyline">“Quantum” means this menu-ness: guitars have notes; atoms have energy levels. Bohr (stage 3) → Schrödinger (stage 4): electron waves trapped around a nucleus.</p>
+<p class="try js-only"><b>Try:</b> increase n; count humps and nodes.</p><div class="controls"><button class="play" id="swPlay">▶ play</button><div class="ctl"><label for="swN">mode n</label><input type="range" id="swN" min="1" max="6" step="1" value="2" ><output id="swNO" for="swN" aria-live="off">2</output></div></div><div class="readout js-only" id="swRead"></div>
+<details><summary>The atom connection</summary><p>The same fitting-condition returns with deeper theory. Confining waves admits only special frequencies — the seed of energy levels.</p></details></figure>
 </section>
-
-<section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>Every oscillation is a circle's shadow</b>; the angle is the phase. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
-    <li><b>v = fλ</b> — a crest travels one wavelength per period. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Waves superpose</b>: Δφ = 0 doubles, Δφ = 180° annihilates. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>Confined waves are quantized</b>: fₙ = n·v/2L, integer menu only. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 2 topics)</span></h3>
-  <p class="caption">Covered: <b>oscillations</b> · <b>waves</b> · <b>energy and momentum</b>
-  (carried by every wave — amplitude² sets energy; that square returns as the Born rule).
-  Pointed elsewhere: <b>Newtonian mechanics</b> (any first-year text) and
-  <b>electromagnetism</b> — you already built the entire <b>EM wave path</b> in this
-  workspace; its stages 3–6 are this roadmap item, done properly.</p>
-  <div class="footer">
-    <span class="pill"><a href="index.html" style="color:var(--dim)">quantum hub</a></span>
-    <span class="pill"><a href="stage01-classical-cs.html" style="color:var(--dim)">← stage 1</a> · <a href="stage03-modern-physics.html" style="color:var(--dim)">stage 3 →</a></span>
-    <span class="pill">self-contained · works offline</span>
-    <p style="margin-top:10px">Quantum computing path · stage 2 · built 2026-07-12.</p>
-  </div>
-</section>
-
-</main>
+<section class="chapter recall" id="recap" aria-labelledby="recap-title"><div class="kicker">Recall</div><h2 id="recap-title">Circle → travel → add → fit</h2><ol class="tile-strip"><li><a href="#top"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="15"/><path d="M20 20L29 9M24 10l5-1-1 5"/></svg><span><b>Circle</b><span class="tile-eq">Phase is angle</span></span></a></li><li><a href="#ch1"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 20Q11 0 20 20T37 20M3 31h34"/></svg><span><b>Travel</b><span class="tile-eq">One λ per period</span></span></a></li><li><a href="#ch2"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 13Q6 2 10 13T18 13M23 8v10m-5-5h10M2 29Q10 9 18 29T34 29"/></svg><span><b>Add</b><span class="tile-eq">Double or cancel</span></span></a></li><li><a href="#ch3"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5v30M36 5v30M4 20Q12 0 20 20T36 20"/><circle cx="20" cy="20" r="2"/></svg><span><b>Fit</b><span class="tile-eq">Integer modes only</span></span></a></li></ol>
+<div class="coverage"><h3>Roadmap check · ChatGPT stage 2</h3><ul><li><a href="#top">Oscillations<small>Demonstrated</small></a></li><li><a href="#ch1">Waves<small>Demonstrated</small></a></li><li class="introduced"><a href="#energy">Energy &amp; momentum<small>Introduced</small></a></li></ul>
+<p class="keyline" id="energy">Every wave carries energy and momentum; amplitude² sets energy. That square returns as the Born rule.</p>
+<p class="deferred"><b>Deferred:</b> Newtonian mechanics → any first-year text. Electromagnetism → the existing <a href="../EM%20wave/index.html">EM wave path</a>, stages 3–6.</p></div>
+<a class="next-stage" href="stage03-modern-physics.html">Stage 3: modern physics — watch these facts break the classical story →</a>
+<footer class="footer"><p><a href="index.html">Quantum hub</a> · <a href="stage01-classical-cs.html">← stage 1</a> · <a href="stage03-modern-physics.html">stage 3 →</a> · self-contained · works offline</p><p>Quantum computing path · stage 2 · built 2026-07-12.</p></footer></section>
+</main><div class="sr-only" id="liveStatus" aria-live="polite" aria-atomic="true"></div>
 <script>
 'use strict';
 (function(){
@@ -235,7 +89,7 @@ function fig(id, aspect, drawFn){
 function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
-    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    const w = o.c.clientWidth || 300, h = Math.max(o.c.id === 'ifCan' ? 260 : 190, Math.round(w * o.aspect));
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
     o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
@@ -244,7 +98,7 @@ function sizeAll(){
 let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
 function text(ctx, s, x, y, color, size, align, bold){
   ctx.fillStyle = color || COL.dim;
-  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.font = (bold ? '600 ' : '') + Math.max(12, size || 12) + 'px system-ui, sans-serif';
   ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
 }
 function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
@@ -262,11 +116,11 @@ function mkAnim(o, btnId, step){
     step(dt); o.draw(); raf = requestAnimationFrame(loop);
   }
   function set(v){
-    on = v; btn.textContent = on ? '⏸ pause' : '▶ play';
+    on = v; btn.textContent = on ? '⏸ pause' : '▶ play'; btn.setAttribute('aria-pressed', String(on));
     cancelAnimationFrame(raf); tp = 0;
     if(on) raf = requestAnimationFrame(loop);
   }
-  btn.addEventListener('click', () => set(!on));
+  btn.addEventListener('click', () => { set(!on); $('liveStatus').textContent = btn.closest('figure').querySelector('h3').textContent + (on ? ': playing.' : ': paused.'); });
   if(!RM) set(true);
   return {set};
 }
@@ -287,7 +141,7 @@ const heroFig = fig('heroCan', 0.42, function(o){
   dot(ctx, px, py, 6, COL.ph);
   ctx.strokeStyle = COL.ph; ctx.lineWidth = 1.6;
   ctx.beginPath(); ctx.arc(cx, cy, R*0.34, 0, -th, true); ctx.stroke();
-  text(ctx, 'phase θ', cx + R*0.42, cy - R*0.4, COL.ph, 11.5, 'left', true);
+  text(ctx, 'phase θ', cx, cy - R - 18, COL.ph, 12, 'center', true);
   text(ctx, 'the circle', cx, cy + R + 16, COL.dim, 11.5, 'center');
   // projection line
   const x0 = o.w*0.32;
@@ -305,7 +159,7 @@ const heroFig = fig('heroCan', 0.42, function(o){
   }
   ctx.stroke();
   dot(ctx, x0, py, 5.5, COL.a0);
-  text(ctx, 'its shadow vs time  →  a sine wave', (x0+o.w)/2, o.h*0.1, COL.a0, 12, 'center', true);
+  text(ctx, o.w < 420 ? 'shadow → sine' : 'its shadow vs time  →  a sine wave', (x0+o.w)/2, o.h*0.1, COL.a0, 12, 'center', true);
   text(ctx, 'time →', o.w-16, cy+14, COL.dim, 10.5, 'right');
 });
 mkAnim(heroFig, 'heroPlay', dt => { hT += dt; });
@@ -333,7 +187,7 @@ const wvFig = fig('wvCan', 0.4, function(o){
   // marked crest: solve for crest position x = lam*(0.25 + f*t) shifted into view
   let xc = lam*(0.25 + f*wT) % xmax; if(xc < 0) xc += xmax;
   dot(ctx, X(xc), cy - A, 6, COL.prob);
-  text(ctx, 'watch this crest', X(xc), cy - A - 14, COL.prob, 11, 'center', true);
+  text(ctx, 'watch this crest', Math.max(54, Math.min(o.w-54, X(xc))), cy - A - 14, COL.prob, 12, 'center', true);
   // wavelength bracket
   const bx0 = X(1), bx1 = X(1+lam), by = cy + A + 14;
   lineAt(ctx, bx0, by, bx1, by, COL.ent, 1.6);
@@ -437,8 +291,10 @@ const swFig = fig('swCan', 0.4, function(o){
 mkAnim(swFig, 'swPlay', dt => { sT += dt; });
 $('swN').addEventListener('input', () => { $('swNO').value = $('swN').value; swFig.draw(); });
 
+document.querySelectorAll('input[type="range"]').forEach(input => {
+  const sync = () => input.setAttribute('aria-valuetext', $(input.id+'O').value);
+  input.addEventListener('input', sync); sync();
+});
 sizeAll();
 })();
-</script>
-</body>
-</html>
+</script></body></html>

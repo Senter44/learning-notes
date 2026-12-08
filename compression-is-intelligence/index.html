@@ -5,173 +5,244 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compression is Intelligence — series home</title>
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+*,*::before,*::after{box-sizing:border-box}
 :root{
-  --bg:#0d1420;--bg2:#111a29;--panel:#162132;--panel2:#1b2a42;
-  --line:#26375280;--text:#e8edf4;--muted:#9fb0c3;--faint:#6b7c92;
-  --c-prob:#58a6ff;--c-info:#f0b429;--c-p:#2dd4a7;--c-q:#b388ff;--c-bad:#ff6b6b;
-  --radius:14px;--maxw:960px;
+  --bg:#0d1420;--bg2:#111a29;--panel:#162132;--panel2:#1b2a42;--line:#34445c;
+  --text:#e8edf4;--muted:#9fb0c3;--c-prob:#58a6ff;--c-info:#f0b429;
+  --c-p:#2dd4a7;--c-q:#b388ff;--c-bad:#ff6b6b;--radius:14px;--maxw:960px;
   --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --mono:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;
 }
-html{scroll-behavior:smooth}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55;font-size:16.5px}
-main{max-width:var(--maxw);margin:0 auto;padding:0 20px 80px}
-h1,h2,h3{line-height:1.15;letter-spacing:-.01em}
-p{color:var(--muted);max-width:64ch}
-strong{color:var(--text)}
-code{font-family:var(--mono);font-size:.92em;background:#ffffff12;padding:.1em .35em;border-radius:5px}
-a{color:var(--c-prob)}
-.nav{position:sticky;top:0;z-index:50;background:#0d1420ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.nav-inner{max-width:var(--maxw);margin:0 auto;padding:10px 20px;display:flex;gap:6px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
-.nav-inner::-webkit-scrollbar{display:none}
-.nav-brand{font-weight:700;font-size:.86rem;color:var(--text);margin-right:8px;text-decoration:none}
-.nav a.pill{font-size:.8rem;color:var(--muted);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid transparent;flex:0 0 auto}
-.nav a.pill:hover{color:var(--text);border-color:var(--line)}
-.nav a.pill.here{color:var(--text);background:var(--panel2);border-color:var(--line)}
-.hero{padding:56px 0 20px}
-.hero .kicker{font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--c-info)}
-.hero h1{font-size:clamp(1.9rem,5.5vw,3.1rem);margin:10px 0 12px}
-.hero .lede{font-size:1.06rem}
-.fig{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:18px 0}
-.fig .cap{font-size:.85rem;color:var(--faint);margin-top:10px}
-.fig svg{display:block;width:100%;height:auto}
-svg text{font-family:var(--font)}
-
-.src{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}
-.src .card{flex:1 1 260px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
-.src .card .tag{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--c-info)}
-.src .card p{font-size:.92rem;margin-top:4px}
-
-.toc{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
-@media(max-width:680px){.toc{grid-template-columns:1fr}}
-.toc a{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;color:var(--text)}
-.toc a:hover{border-color:var(--c-prob);background:var(--panel2)}
-.toc .num{font-family:var(--mono);font-weight:700;color:var(--c-info);font-size:.85rem}
-.toc .t{display:block;font-weight:700;font-size:1.05rem;margin:4px 0 6px}
-.toc .d{display:block;font-size:.88rem;color:var(--muted)}
-.toc .ex{display:block;font-size:.8rem;color:var(--faint);margin-top:8px}
-.toc .ex b{color:var(--c-info);font-weight:800;letter-spacing:.08em;font-size:.7rem}
-
-.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:.85rem;color:var(--muted)}
-.legend span{display:inline-flex;align-items:center;gap:7px}
-.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.55 var(--font);overflow-wrap:anywhere}
+main,.nav-inner{max-width:var(--maxw);margin:auto;padding:0 20px}
+main{padding-bottom:60px}h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{line-height:1.2;letter-spacing:-.02em}
+h1{font-size:clamp(2rem,5vw,3.1rem);margin:10px 0 12px}
+h2{font-size:1.35rem}h3{font-size:1.2rem}
+p{color:var(--muted)}strong{color:var(--text)}
+a{color:var(--c-prob);text-underline-offset:3px}a:hover{color:var(--text)}
+:focus-visible{outline:3px solid var(--c-prob);outline-offset:4px;border-radius:3px}
+.skip{position:absolute;left:12px;top:-70px;z-index:100;background:var(--panel);padding:12px}
+.skip:focus{top:10px}.nav-inner{padding-top:16px;padding-bottom:14px}
+.nav-brand{color:var(--text);font-weight:750;text-decoration:none}
+.home{font-size:.875rem;margin-left:12px}
+.route{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:0;margin:12px 0}
+.route li{min-width:0}
+.route a{display:block;height:100%;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:8px;color:var(--muted);font-size:.875rem;text-decoration:none}
+.route b{display:block;color:var(--text)}
+.route a:hover,.route a:focus-visible{background:var(--panel2);border-color:var(--c-prob)}
+.side{font-size:.875rem;display:inline-block;padding-block:6px}
+.hero{padding:28px 0 24px}.hero>p{max-width:65ch}
+.kicker{font-size:.875rem;color:var(--c-info);font-weight:750}
+.start{margin-top:14px}.start a{font-weight:750}
+.key{border-block:1px solid var(--line);padding:14px 0;margin-bottom:28px}
+.key p,.legend{font-size:.875rem}
+.legend{list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 0;padding:0}
+.prob{color:var(--c-prob)}.info{color:var(--c-info)}.p{color:var(--c-p)}.q{color:var(--c-q)}.waste{color:var(--c-bad)}
+.path{list-style:none;padding:0;margin:16px 0 0}
+.path>li{min-width:0}
+.page-card{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:12px 24px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;color:var(--text);text-decoration:none}
+.page-card:hover{background:var(--panel2);border-color:var(--c-prob)}
+.page-card:focus-visible{border-radius:var(--radius)}
+.page-card>*{min-width:0}
+.card-heading{grid-column:2;grid-row:1;overflow-wrap:anywhere}
+.card-heading h3{margin-top:4px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}
+.page-card:hover h3{text-decoration-color:var(--c-prob)}
+.thumbnail{grid-column:1;grid-row:1/3;align-self:center;background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:10px}
+.thumbnail svg{display:block;width:100%;height:auto;max-width:280px;margin:auto}
+svg text{font-family:var(--font);font-size:16px;fill:var(--muted)}
+svg .label{fill:var(--text)}svg .amber{fill:var(--c-info)}svg .teal{fill:var(--c-p)}svg .violet{fill:var(--c-q)}svg .red{fill:var(--c-bad)}
+svg .axis{stroke:var(--muted);stroke-width:1.5;fill:none}
+.card-copy{grid-column:2;grid-row:2;display:grid;gap:10px;overflow-wrap:anywhere}
+.result{border-left:3px solid var(--c-info);padding-left:12px;color:var(--text)}
+.result strong{display:block;font-size:1.1rem;font-variant-numeric:tabular-nums}
+.result span{display:block;font-size:.875rem;color:var(--muted)}
+.examples,.qualification{font-size:.875rem}.examples b{font-weight:650;color:var(--text)}
+.qualification{padding-top:10px;border-top:1px solid var(--line)}
+.connection{display:flex;align-items:center;gap:12px;margin:0 0 0 32px;padding:14px 0;color:var(--text);font-size:.875rem}
+.connection::before{content:"";width:1px;height:36px;background:var(--muted);flex-shrink:0}
+.connection .arrow{color:var(--muted);font-size:1.3rem;margin-left:-18px;align-self:flex-end;line-height:1}
+.sources{margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}
+.source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.source{padding:16px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius)}
+.source p{font-size:.875rem;margin-top:6px}.source h3{font-size:1rem;margin-top:6px}
+.source time{white-space:nowrap}
+@media(max-width:700px){
+  .route{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .page-card{grid-template-columns:1fr;padding:18px;gap:14px}
+  .card-heading,.thumbnail,.card-copy{grid-column:1;grid-row:auto}
+  .thumbnail{width:100%;max-width:320px}
+  .source-grid{grid-template-columns:1fr}
+}
+@media(max-width:400px){
+  main,.nav-inner{padding-inline:12px}
+  .route{grid-template-columns:1fr}
+  .route a{display:flex;gap:8px;padding:7px 9px}
+  .route b{flex:0 0 120px}.route span{flex:1}
+  .page-card{padding:14px}.thumbnail{padding:8px}
+  .hero{padding-top:20px}.connection{margin-left:22px}
+}
+@media(forced-colors:active){
+  .page-card,.route a,.source,.thumbnail{border-color:CanvasText}
+  .result{border-color:CanvasText}.connection::before{background:CanvasText}
+  .thumbnail{forced-color-adjust:none;background:var(--bg2)}
+}
 </style>
 </head>
 <body>
-<nav class="nav"><div class="nav-inner">
-  <a class="nav-brand" href="index.html">Compression&nbsp;is&nbsp;Intelligence</a>
-  <a class="pill here" href="index.html">Home</a>
-  <a class="pill" href="01-the-compression-game.html">1 · Codes</a>
-  <a class="pill" href="02-information-and-entropy.html">2 · Entropy</a>
-  <a class="pill" href="03-cross-entropy.html">3 · Cross-Entropy</a>
-  <a class="pill" href="04-training-llms.html">4 · LLM Training</a>
-  <a class="pill" href="05-kl-divergence-big-picture.html">5 · KL &amp; Big Picture</a>
+<a class="skip" href="#main">Skip to route map</a>
+<nav aria-label="Five-stop learning path"><div class="nav-inner">
+  <a class="nav-brand" href="index.html">Compression is Intelligence</a><a class="home" href="index.html" aria-current="page">Home</a>
+  <ol class="route" role="list">
+    <li><a href="01-the-compression-game.html"><b>1 · Codes</b><span>Fewer bits?</span></a></li>
+    <li><a href="02-information-and-entropy.html"><b>2 · Entropy</b><span>How low?</span></a></li>
+    <li><a href="03-cross-entropy.html"><b>3 · Cross-entropy</b><span>Wrong assumption?</span></a></li>
+    <li><a href="04-training-llms.html"><b>4 · LLM training</b><span>How to learn?</span></a></li>
+    <li><a href="05-kl-divergence-big-picture.html"><b>5 · KL &amp; big picture</b><span>How much waste?</span></a></li>
+  </ol>
+  <a class="side" href="../neural%20net/09-cross-entropy.html">Side path: neural-net cross-entropy</a>
 </div></nav>
-
-<main>
+<main id="main" tabindex="-1">
 <header class="hero">
-  <div class="kicker">A visual learning series · 5 pages</div>
+  <p class="kicker">A visual learning series · 5 pages</p>
   <h1>Compression is Intelligence</h1>
-  <p class="lede">How squeezing messages into fewer bits leads, step by step, to the exact
-  formula used to train large language models. Every idea is taught through a
-  concrete example with real numbers.</p>
+  <p>How squeezing messages into fewer bits leads, step by step, to the formula used to train large language models. Concrete examples, real numbers.</p>
+  <p class="start"><a href="01-the-compression-game.html">Begin with page 1</a>. Each page builds on the last and opens with a refresher; jump to any topic.</p>
 </header>
-
-<section class="src" aria-label="Sources">
-  <div class="card"><span class="tag">Source · Part 1</span>
-    <p><strong>Reinventing Entropy</strong> — 3Blue1Brown (2026-06-07). The robot code,
-    information, and Shannon entropy. Covered by pages 1–2.</p></div>
-  <div class="card"><span class="tag">Source · Part 2</span>
-    <p><strong>But what is cross-entropy?</strong> — 3Blue1Brown (2026-07-16). Cross-entropy,
-    LLM training loss, distillation, KL divergence. Covered by pages 3–5.</p></div>
+<aside class="key" aria-label="Shared visual grammar">
+  <p><strong>Area charts:</strong> width = probability (“how likely?”); height = bits charged; area = average cost.</p>
+  <ul class="legend" role="list">
+    <li class="prob">Blue: probability</li><li class="info">Amber: information / bits</li>
+    <li class="p">Teal: P, reality / data</li><li class="q">Violet: Q, model / assumption</li><li class="waste">Red: loss / waste</li>
+  </ul>
+  <p>One color, one meaning across the series.</p>
+</aside>
+<section aria-labelledby="path-heading">
+<h2 id="path-heading">Five stops, one question at a time</h2>
+<ol class="path" role="list">
+  <li>
+    <a class="page-card" href="01-the-compression-game.html" aria-labelledby="step-1 title-1">
+      <div class="card-heading"><p class="kicker" id="step-1">Page 1 · Codes</p><h3 id="title-1">The Compression Game</h3></div>
+      <div class="thumbnail">
+        <svg viewBox="0 0 280 176" role="img" aria-label="Same six moves: up, up, down, up, left, up. Flat code uses 12 amber bit cells; matched code uses 9.">
+          <text x="14" y="23" class="label">↑ ↑ ↓ ↑ ← ↑</text>
+          <text x="14" y="53">Flat code</text><text x="266" y="53" text-anchor="end" class="amber">12 bits</text>
+          <g fill="#f0b429" stroke="#111a29" stroke-width="2">
+            <path d="M14 62h20v22H14z M34 62h20v22H34z M56 62h20v22H56z M76 62h20v22H76z M98 62h20v22H98z M118 62h20v22H118z M140 62h20v22H140z M160 62h20v22H160z M182 62h20v22H182z M202 62h20v22H202z M224 62h20v22H224z M244 62h20v22H244z"/>
+            <path d="M14 122h20v22H14z M36 122h20v22H36z M58 122h20v22H58z M78 122h20v22H78z M100 122h20v22H100z M122 122h20v22H122z M142 122h20v22H142z M162 122h20v22H162z M184 122h20v22H184z"/>
+          </g>
+          <text x="14" y="113">Matched code</text><text x="266" y="113" text-anchor="end" class="amber">9 bits</text>
+        </svg>
+      </div>
+      <div class="card-copy">
+        <p>Moon robot, four instructions: shorter words for common moves beat 2 bits/symbol.</p>
+        <p class="result"><strong>Same six moves: 12 → 9 bits</strong><span>Long-run expected code cost: 2.00 → 1.75 bits/move.</span></p>
+        <p class="examples"><b>Try:</b> Morse code · decode a bitstream step by step.</p>
+      </div>
+    </a>
+    <p class="connection"><span class="arrow" aria-hidden="true">↓</span>How low can it go?</p>
+  </li>
+  <li>
+    <a class="page-card" href="02-information-and-entropy.html" aria-labelledby="step-2 title-2">
+      <div class="card-heading"><p class="kicker" id="step-2">Page 2 · The floor</p><h3 id="title-2">Information &amp; Entropy</h3></div>
+      <div class="thumbnail">
+        <svg viewBox="0 0 280 176" role="img" aria-label="Robot entropy: widths one half, one quarter, one eighth, one eighth; information heights 1, 2, 3, 3 bits. Total area is 1.75 bits per symbol.">
+          <text x="14" y="21" class="amber">height: −log₂ p bits</text>
+          <path class="axis" d="M40 38V124H264"/>
+          <g fill="#2dd4a733" stroke="#2dd4a7" stroke-width="1.5">
+            <path d="M44 96h104v28H44z M148 68h52v56H148z M200 40h26v84H200z M226 40h26v84H226z"/>
+          </g>
+          <g text-anchor="end"><text x="33" y="102">1</text><text x="33" y="74">2</text><text x="33" y="46">3</text></g>
+          <g text-anchor="middle"><text x="96" y="146">↑</text><text x="174" y="146">↓</text><text x="213" y="146">←</text><text x="239" y="146">→</text></g>
+          <text x="140" y="164" text-anchor="middle">width: probability p</text>
+        </svg>
+      </div>
+      <div class="card-copy">
+        <p>Information = −log₂ p bits. Perfect compression looks like noise; entropy is the average lossless compression floor.</p>
+        <p class="result"><strong>Entropy H = 1.75 bits/symbol</strong><span>The robot’s floor: no lossless code beats it on average.</span></p>
+        <p class="examples"><b>Explore:</b> sunrise ≈ 0 bits · fair coin = 1 bit · Shannon &amp; Betty’s guessing game · English ≈ 1 bit/letter.</p>
+      </div>
+    </a>
+    <p class="connection"><span class="arrow" aria-hidden="true">↓</span>What if the assumption is wrong?</p>
+  </li>
+  <li>
+    <a class="page-card" href="03-cross-entropy.html" aria-labelledby="step-3 title-3">
+      <div class="card-heading"><p class="kicker" id="step-3">Page 3 · The bill</p><h3 id="title-3">But What Is Cross-Entropy?</h3></div>
+      <div class="thumbnail">
+        <svg viewBox="0 0 280 176" role="img" aria-label="Old code, new world: widths change to one eighth, one eighth, one quarter, one half. Old code heights stay 1, 2, 3, 3 bits. Total area rises to 2.625 bits per symbol.">
+          <text x="14" y="21" class="violet">height: old code’s bits</text>
+          <path class="axis" d="M40 38V124H264"/>
+          <g fill="#b388ff33" stroke="#b388ff" stroke-width="1.5">
+            <path d="M44 96h26v28H44z M70 68h26v56H70z M96 40h52v84H96z M148 40h104v84H148z"/>
+          </g>
+          <g text-anchor="end"><text x="33" y="102">1</text><text x="33" y="74">2</text><text x="33" y="46">3</text></g>
+          <g text-anchor="middle"><text x="57" y="146">↑</text><text x="83" y="146">↓</text><text x="122" y="146">←</text><text x="200" y="146">→</text></g>
+          <text x="140" y="164" text-anchor="middle" class="teal">width: new reality P</text>
+        </svg>
+      </div>
+      <div class="card-copy">
+        <p>Reality P, belief Q: the perfect code meets the wrong world. Cross-entropy is smallest exactly when Q = P.</p>
+        <p class="result"><strong>Old code, new world: 2.625 bits/symbol</strong><span>The rotated robot’s bill rises from 1.75 bits/symbol.</span></p>
+        <p class="examples"><b>Compare:</b> 90/10 vs 50/50 asymmetry · gzip rediscovers language families through empirical compression.</p>
+      </div>
+    </a>
+    <p class="connection"><span class="arrow" aria-hidden="true">↓</span>What does training minimize?</p>
+  </li>
+  <li>
+    <a class="page-card" href="04-training-llms.html" aria-labelledby="step-4 title-4">
+      <div class="card-heading"><p class="kicker" id="step-4">Page 4 · Learning</p><h3 id="title-4">Training LLMs = Minimizing Surprise</h3></div>
+      <div class="thumbnail">
+        <svg viewBox="0 0 280 176" role="img" aria-label="Five actual next tokens: cat, sat, on, the, mat. Each has weight one fifth. Bar height is model surprise, minus log base two of q; total area is average surprise in bits per token.">
+          <text x="14" y="21" class="violet">height: −log₂ q bits</text>
+          <path class="axis" d="M34 32V124H266"/>
+          <g fill="#b388ff33" stroke="#b388ff" stroke-width="1.5">
+            <path d="M38 37.56h44v86.44H38z M82 89.26h44v34.74H82z M126 106.76h44v17.24H126z M170 113.7h44v10.3H170z M214 84h44v40H214z"/>
+          </g>
+          <g text-anchor="end"><text x="27" y="128">0</text><text x="27" y="88">2</text><text x="27" y="48">4</text></g>
+          <g text-anchor="middle"><text x="60" y="144">cat</text><text x="104" y="144">sat</text><text x="148" y="144">on</text><text x="192" y="144">the</text><text x="236" y="144">mat</text></g>
+          <text x="140" y="164" text-anchor="middle">width: ⅕ per actual token</text>
+        </svg>
+      </div>
+      <div class="card-copy">
+        <p>Next-token loss is data/model cross-entropy. The log is forced within the loss family explained on this page.</p>
+        <p class="result"><strong>Training loss = average surprise</strong><span>Bits/token with log₂. Lower loss → better text compression within the model’s limits.</span></p>
+        <p class="examples"><b>Try:</b> “My name is ___” · −log q surprise slider · distillation as a chess teacher.</p>
+      </div>
+    </a>
+    <p class="connection"><span class="arrow" aria-hidden="true">↓</span>How much is wasted?</p>
+  </li>
+  <li>
+    <a class="page-card" href="05-kl-divergence-big-picture.html" aria-labelledby="step-5 title-5">
+      <div class="card-heading"><p class="kicker" id="step-5">Page 5 · The waste</p><h3 id="title-5">KL Divergence &amp; the Big Picture</h3></div>
+      <div class="thumbnail">
+        <svg viewBox="0 0 280 176" role="img" aria-label="Total robot bill: entropy floor 1.75 plus KL waste 0.875 equals cross-entropy 2.625 bits per symbol. The red hatched segment is total waste, not a surcharge on every symbol.">
+          <defs><pattern id="waste-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ff6b6b22"/><path d="M0 0V6" stroke="#ff6b6b" stroke-width="2"/></pattern></defs>
+          <text x="14" y="23" class="label">Total bill = floor + waste</text>
+          <text x="14" y="50">bits/symbol</text>
+          <rect x="14" y="64" width="168" height="32" fill="#2dd4a733" stroke="#2dd4a7"/>
+          <rect x="182" y="64" width="84" height="32" fill="url(#waste-hatch)" stroke="#ff6b6b"/>
+          <text x="98" y="120" text-anchor="middle" class="teal">1.75 floor</text>
+          <text x="224" y="120" text-anchor="middle" class="red">0.875</text>
+          <text x="224" y="142" text-anchor="middle" class="red">waste</text>
+          <text x="14" y="161" class="label">Whole bar: 2.625</text>
+        </svg>
+      </div>
+      <div class="card-copy">
+        <p>Bill minus floor names the gap: KL divergence. Prediction ⇔ compression.</p>
+        <p class="result"><strong>Waste KL = 2.625 − 1.75<br>= 0.875 bits/symbol</strong><span>Extra average bits paid by the robot’s old code.</span></p>
+        <p class="examples"><b>Compare:</b> KL asymmetry with real numbers · distill with KL: same gradients for a fixed teacher.</p>
+        <p class="qualification"><strong>“Compression is intelligence”</strong> is a claim about the maths of prediction, not a proof about intelligence.</p>
+      </div>
+    </a>
+  </li>
+</ol>
 </section>
-
-<section class="fig" aria-label="Concept map">
-  <svg viewBox="0 0 900 190" role="img" aria-label="Concept map: probability leads to information, entropy, cross-entropy, LLM loss, KL divergence, and finally prediction equals compression">
-    <defs>
-      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-        <path d="M0,0 L10,5 L0,10 z" fill="#6b7c92"/>
-      </marker>
-    </defs>
-    <g font-size="15" text-anchor="middle">
-      <rect x="10"  y="55" width="130" height="52" rx="10" fill="#1b2a42" stroke="#58a6ff"/>
-      <text x="75"  y="77" fill="#58a6ff" font-weight="700">probability</text>
-      <text x="75"  y="96" fill="#9fb0c3" font-size="12">how likely?</text>
-
-      <rect x="185" y="55" width="130" height="52" rx="10" fill="#1b2a42" stroke="#f0b429"/>
-      <text x="250" y="77" fill="#f0b429" font-weight="700">information</text>
-      <text x="250" y="96" fill="#9fb0c3" font-size="12">−log₂ p · pages 1–2</text>
-
-      <rect x="360" y="55" width="120" height="52" rx="10" fill="#1b2a42" stroke="#f0b429"/>
-      <text x="420" y="77" fill="#f0b429" font-weight="700">entropy</text>
-      <text x="420" y="96" fill="#9fb0c3" font-size="12">the floor · page 2</text>
-
-      <rect x="525" y="55" width="150" height="52" rx="10" fill="#1b2a42" stroke="#b388ff"/>
-      <text x="600" y="77" fill="#b388ff" font-weight="700">cross-entropy</text>
-      <text x="600" y="96" fill="#9fb0c3" font-size="12">wrong world · pages 3–4</text>
-
-      <rect x="720" y="55" width="170" height="52" rx="10" fill="#1b2a42" stroke="#ff6b6b"/>
-      <text x="805" y="77" fill="#ff6b6b" font-weight="700">KL divergence</text>
-      <text x="805" y="96" fill="#9fb0c3" font-size="12">the waste · page 5</text>
-
-      <line x1="140" y1="81" x2="180" y2="81" stroke="#6b7c92" stroke-width="1.6" marker-end="url(#arr)"/>
-      <line x1="315" y1="81" x2="355" y2="81" stroke="#6b7c92" stroke-width="1.6" marker-end="url(#arr)"/>
-      <line x1="480" y1="81" x2="520" y2="81" stroke="#6b7c92" stroke-width="1.6" marker-end="url(#arr)"/>
-      <line x1="675" y1="81" x2="715" y2="81" stroke="#6b7c92" stroke-width="1.6" marker-end="url(#arr)"/>
-
-      <text x="450" y="24" fill="#e8edf4" font-size="14" font-weight="600">the path these five pages walk</text>
-      <line x1="600" y1="107" x2="600" y2="140" stroke="#6b7c92" stroke-width="1.6" marker-end="url(#arr)"/>
-      <text x="600" y="165" fill="#2dd4a7" font-size="14" font-weight="700">training an LLM = building the best text compressor</text>
-    </g>
-  </svg>
-  <div class="legend" aria-hidden="true">
-    <span><i style="background:#58a6ff"></i> probability</span>
-    <span><i style="background:#f0b429"></i> information / bits</span>
-    <span><i style="background:#2dd4a7"></i> P — reality / data</span>
-    <span><i style="background:#b388ff"></i> Q — model / assumption</span>
-    <span><i style="background:#ff6b6b"></i> loss / waste</span>
+<section class="sources" aria-labelledby="sources-heading">
+  <h2 id="sources-heading">The two sources behind the route</h2>
+  <div class="source-grid">
+    <article class="source"><p class="kicker">Part 1 · pages 1–2</p><h3>Reinventing Entropy</h3><p>3Blue1Brown · <time datetime="2026-06-07">2026-06-07</time></p><p>Robot code, information, Shannon entropy.</p></article>
+    <article class="source"><p class="kicker">Part 2 · pages 3–5</p><h3>But what is cross-entropy?</h3><p>3Blue1Brown · <time datetime="2026-07-16">2026-07-16</time></p><p>Cross-entropy, LLM training loss, distillation, KL divergence.</p></article>
   </div>
-  <div class="cap">One color = one meaning on every page of this series.</div>
-</section>
-
-<section class="toc" aria-label="Pages">
-  <a href="01-the-compression-game.html">
-    <span class="num">PAGE 1</span><span class="t">The Compression Game</span>
-    <span class="d">A robot on a faraway moon, four instructions, and a code that beats
-    2 bits per symbol by giving short words to common moves.</span>
-    <span class="ex"><b>EXAMPLES</b> · robot code 1.75 bits/symbol · Morse code · decode a bitstream step by step</span>
-  </a>
-  <a href="02-information-and-entropy.html">
-    <span class="num">PAGE 2</span><span class="t">Information &amp; Entropy</span>
-    <span class="d">Why perfect compression looks like random noise, why information is
-    −log₂ p, and why entropy is a floor no code can beat.</span>
-    <span class="ex"><b>EXAMPLES</b> · sunrise = 0 bits · coin flip = 1 bit · Shannon &amp; Betty's guessing game · English ≈ 1 bit/letter</span>
-  </a>
-  <a href="03-cross-entropy.html">
-    <span class="num">PAGE 3</span><span class="t">But What Is Cross-Entropy?</span>
-    <span class="d">A perfect code meets the wrong world. The cost of believing Q when
-    reality runs on P — smallest exactly when Q = P.</span>
-    <span class="ex"><b>EXAMPLES</b> · rotated robot: 1.75 → 2.625 bits · 90/10 vs 50/50 asymmetry · gzip rediscovers the language family tree</span>
-  </a>
-  <a href="04-training-llms.html">
-    <span class="num">PAGE 4</span><span class="t">Training LLMs = Minimizing Surprise</span>
-    <span class="d">Next-token loss is exactly cross-entropy between the data and the
-    model — and the logarithm is forced, not chosen.</span>
-    <span class="ex"><b>EXAMPLES</b> · "My name is ___" · surprise slider on −log q · distillation as a chess teacher</span>
-  </a>
-  <a href="05-kl-divergence-big-picture.html">
-    <span class="num">PAGE 5</span><span class="t">KL Divergence &amp; the Big Picture</span>
-    <span class="d">The gap between your cost and the floor gets a name — and the whole
-    series clicks into "prediction = compression".</span>
-    <span class="ex"><b>EXAMPLES</b> · robot wastes 0.875 bits/symbol · KL asymmetry with real numbers · distill with KL? same gradients</span>
-  </a>
-  <a href="01-the-compression-game.html" style="border-color:#f0b42960">
-    <span class="num" style="color:#2dd4a7">START HERE</span><span class="t">Begin with page 1 →</span>
-    <span class="d">The pages build on each other. Each one opens with a quick refresher,
-    so you can also jump straight to the topic you need.</span>
-  </a>
 </section>
 </main>
 </body>

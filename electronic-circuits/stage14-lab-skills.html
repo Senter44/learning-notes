@@ -91,6 +91,75 @@
       padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
   .hero-head{padding:56px 0 8px}
   .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  /* Pilot pattern: figure + numbered key, Try row, recall board. */
+  :focus-visible{outline:3px solid var(--volt);outline-offset:4px}
+  [id]{scroll-margin-top:82px}
+  nav a{min-height:44px;display:inline-flex;align-items:center}
+  .figure-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(240px,1fr);gap:20px;align-items:start}
+  .figure-grid>*{min-width:0}
+  .callouts{counter-reset:note;list-style:none;padding:0;display:grid;gap:12px}
+  .callouts li{counter-increment:note;position:relative;padding-left:34px;color:var(--dim);font-size:14px}
+  .callouts li::before{content:counter(note);position:absolute;left:0;top:0;width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--dim);border-radius:50%;color:var(--text);font:600 12px var(--sans)}
+  .callouts b{color:var(--text)}
+  .try{border-left:3px solid var(--sig);padding:10px 12px;margin-top:14px;font-size:14px;color:var(--dim)}
+  .try b{color:var(--sig);margin-right:8px}
+  .settings{font-size:12px;color:var(--dim);margin:8px 0}
+  .ctl{flex-wrap:wrap;min-width:0;max-width:100%;gap:4px 9px}
+  .ctl label{color:var(--text)}
+  input[type=range]{min-height:44px;max-width:100%;margin:0}
+  button.play{min-height:44px;min-width:74px}
+  .formula{overflow-wrap:anywhere;padding-bottom:14px}
+  .tablewrap{max-width:100%;border-radius:9px}
+  .tablewrap table{min-width:620px}
+  th[scope=row]{text-align:left}
+  .mini{display:block;width:100%;max-width:240px;height:auto;margin:8px auto;color:var(--text)}
+  .mini text{font-family:var(--sans);fill:var(--text);font-size:12px}
+  .mini .wire{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .mini .signal{fill:none;stroke:var(--sig);stroke-width:2}
+  .mini .current{fill:none;stroke:var(--curr);stroke-width:2}
+  .mini .voltage{fill:none;stroke:var(--volt);stroke-width:2}
+  .region-sketch{width:118px;height:48px;margin:5px 0}
+  .badge,.chip{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px;color:var(--dim)}
+  .chain{display:grid;gap:5px;margin-top:10px;font-size:14px;color:var(--dim)}
+  .chain .step{border-top:1px solid var(--line);padding-top:7px}
+  .card{display:block;color:var(--text);text-decoration:none}
+  .card:hover,.recall-tile:hover{border-color:var(--dim)}
+  .card .badge{margin-bottom:10px;color:var(--volt)}
+  .filmstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+  .frame,.definition{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
+  .frame strong{display:block;font-size:13px;color:var(--dim)}
+  .frame p{font-size:13px;color:var(--dim)}
+  .definition dt{font-weight:600;color:var(--text);margin-bottom:6px}
+  .definition dd{color:var(--dim)}
+  .warning{border:1px solid var(--ptype);border-left:4px solid var(--ptype);border-radius:10px;padding:14px;margin-top:14px;font-size:14px}
+  .warning strong{color:var(--ptype)}
+  .recall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+  .recall-tile{display:block;min-width:0;padding:16px;border:1px solid var(--line);background:var(--panel);border-radius:12px;color:var(--text);text-decoration:none}
+  .recall-tile h3{font-size:14px;color:var(--dim)}
+  .recall-tile .equation{font-family:var(--serif);font-size:19px;overflow-wrap:anywhere}
+  .recall-tile p{font-size:13px;color:var(--dim)}
+  .coverage{margin-top:18px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .bridge-pair{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:14px 0}
+  .bridge-pair p{font-size:14px;color:var(--dim)}
+  .stage-strip{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:18px;flex-wrap:wrap}
+  .stage-strip a,.bridge>a,.footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--pwr)}
+  .stage-strip strong{border:1px solid var(--curr);padding:8px 12px;border-radius:9px}
+  .noscript{padding:12px;border:1px solid var(--line);color:var(--dim);font-size:14px}
+  .legend{color:var(--dim)}
+  .credit,.footer{color:var(--dim)}
+  .tablewrap th .mini{min-width:170px}
+  #warmup .mini{width:118px;min-width:118px}
+  @media(max-width:760px){.figure-grid{grid-template-columns:1fr}.recall-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:480px){main{padding-inline:14px}.figure{padding:12px}.filmstrip,.recall-grid{grid-template-columns:1fr}.bridge{padding:18px 12px}.bridge-pair{grid-template-columns:1fr}.bridge-pair>.direction{transform:rotate(90deg)}.credit{border-radius:8px;overflow-wrap:anywhere}.controls{padding:8px;gap:8px}.ctl{width:100%}.ctl label{flex-basis:100%}.ctl input{flex:1;min-width:0}.chapnum{font-size:64px}.footer .pill{border-radius:9px}}
+
+  .formula{font-family:var(--serif);font-size:clamp(19px,3vw,25px);text-align:center;padding:16px 8px 14px}
+  .formula sub,.formula sup{font-size:.62em}
+  .bench-tour{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .net-notes{margin-top:16px}
+  .code{max-width:100%}
+  .ctl label:has(input[type=radio]){display:inline-flex;align-items:center;min-height:44px;gap:6px}
+  .ctl input[type=radio]{flex:none}
+  @media(max-width:480px){.bench-tour{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -107,150 +176,142 @@
 </div></nav>
 
 <main>
-
 <header class="hero-head" id="top">
   <div class="kicker">Electronic circuits path · stage 14 of 15</div>
   <h1>The lab:<br>where theory meets smoke</h1>
-  <p class="sub">Fourteen stages of clean diagrams — now the messy part that makes it real. The core
-  skill isn't soldering: it's <b>operating an oscilloscope without fear</b>. So here's one you can't
-  break.</p>
+  <p class="sub">Fourteen stages of theory → real circuits. Core skill: <b>fearless oscilloscope operation</b>, beyond soldering.</p>
 </header>
-
+<noscript><style>canvas{display:none}</style><p class="noscript">Live figures need JavaScript. Steps, sketches, equations and defaults remain readable.</p></noscript>
 <div class="figure">
-  <div class="fighead"><h3>Play: the un-breakable oscilloscope</h3>
-    <span class="credit">three knobs and a trigger — the whole skill</span></div>
-  <canvas id="heroCan" aria-label="A simulated oscilloscope screen with adjustable volts per division, time per division and trigger level, displaying a chosen test signal" role="img"></canvas>
+  <div class="fighead"><h3>Play: the un-breakable oscilloscope</h3><span class="credit">three knobs and a trigger — the whole skill</span></div>
+  <div class="figure-grid"><div><canvas id="heroCan" role="img" aria-label="Simulated oscilloscope: adjustable volts per division, time per division and trigger level" aria-describedby="scopeNotes"></canvas><noscript><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Scope: voltage vertically, time horizontally; trigger chooses a rising crossing"><path class="wire" d="M25 8V80H230"/><path class="voltage" d="M25 45Q50 0 75 45T125 45T175 45T225 45"/><path class="current" d="M25 30H230"/><text x="30" y="15">V ↑</text><text x="155" y="95">time →</text><text x="157" y="26">trigger</text></svg></noscript></div>
+    <ol class="callouts" id="scopeNotes">
+      <li><b>V/div:</b> clipped top/bottom? Increase volts per division.</li>
+      <li><b>Time/div:</b> squeezed cycles? Choose a faster timebase.</li>
+      <li><b>Trigger:</b> crossing locks; no crossing → scrolling trace.</li>
+    </ol>
+  </div>
   <div class="controls">
     <span class="ctl">signal:
       <label style="cursor:pointer"><input type="radio" name="sc" value="sine" checked> sine 1 kHz</label>
       <label style="cursor:pointer"><input type="radio" name="sc" value="sq"> square</label>
       <label style="cursor:pointer"><input type="radio" name="sc" value="noisy"> noisy sine</label></span>
-    <span class="ctl">V/div <input type="range" class="t-v" id="sV" min="0" max="4" step="1" value="2"><output id="sVO">1 V</output></span>
-    <span class="ctl">time/div <input type="range" class="t-z" id="sT" min="0" max="4" step="1" value="2"><output id="sTO">200 µs</output></span>
-    <span class="ctl">trigger <input type="range" class="t-w" id="sTr" min="-2" max="2" step="0.1" value="0.5"><output id="sTrO">0.5 V</output></span>
+    <span class="ctl"><label for="sV">V/div</label> <input type="range" class="t-v" id="sV" min="0" max="4" step="1" value="2"><output id="sVO" for="sV">0.5 V</output></span>
+    <span class="ctl"><label for="sT">time/div</label> <input type="range" class="t-z" id="sT" min="0" max="4" step="1" value="2"><output id="sTO" for="sT">200 µs</output></span>
+    <span class="ctl"><label for="sTr">trigger</label> <input type="range" class="t-w" id="sTr" min="-2" max="2" step="0.1" value="0.5"><output id="sTrO" for="sTr">0.5 V</output></span>
     <button class="play" id="sPlay" type="button">⏸ pause</button>
   </div>
-  <div class="readout" id="sRead"></div>
-  <p class="caption">The eternal beginner loop: <b>trace scrolls uselessly?</b> Your trigger level isn't
-  crossing the signal — slide it into the waveform and the display <b>locks</b>. Too many cycles
-  squeezed? Faster time/div. Trace clipping top and bottom? Bigger V/div. Master these three knobs and
-  every scope on Earth is yours. (Try the noisy signal — see why "trigger holdoff" exists.)</p>
+  <div class="readout" id="sRead"><b>TRIGGERED — locked</b></div>
+  <p class="try"><b>Try</b> Sine: trigger −2→0.5 V unlocks→locks; V/div 0.1→1 removes clipping; time/div 1 ms→50 µs spreads cycles. Then choose noisy sine: why “trigger holdoff” exists.</p>
+  <p class="caption">Master these three controls → operate any scope.</p>
 </div>
-
 <section id="why">
-  <div class="kicker">The bench tour</div>
-  <h2>Five instruments, five questions they answer</h2>
-  <div class="cards">
-    <div class="card"><div class="big">🔋</div><h3>DC power supply</h3>
-      <p>"Feed it." Set voltage AND the current limit — the limit is your fuse, your smoke prevention, your friend. Always set it first.</p></div>
-    <div class="card"><div class="big">〰️</div><h3>Function generator</h3>
-      <p>"Poke it." Sines, squares, ramps at any f — the stimulus for every measurement in chapter 2. Mind its 50 Ω output (stage 8 of the EM path!).</p></div>
-    <div class="card"><div class="big">🔢</div><h3>Multimeter (DMM)</h3>
-      <p>"What's the DC number?" Volts, amps, ohms, diode-drop beeps. Slow but precise — the scope's opposite.</p></div>
-    <div class="card"><div class="big">📈</div><h3>Curve tracer</h3>
-      <p>"Draw its I–V." Sweeps V, plots I: stage 3's diode curve and stage 4's transistor family, live from a real part.</p></div>
+  <div class="kicker">The bench tour</div><h2>Five instruments, five questions they answer</h2>
+  <p class="lead">Feed → stimulate → measure: each instrument answers a different question.</p>
+  <div class="filmstrip bench-tour">
+    <a class="card frame" href="#decoder"><strong>1 · DC power supply</strong><div class="chain"><span>“Feed it” → set voltage AND current limit</span><span class="step">↓ limit first: fuse-like smoke prevention</span></div></a>
+    <a class="card frame" href="#ch2"><strong>2 · Function generator</strong><span class="badge">50 Ω output · EM path stage 8</span><div class="chain"><span>“Poke it” → sine, square, ramp at any f</span><span class="step">↓ stimulus for chapter 2</span></div></a>
+    <a class="card frame" href="#decoder"><strong>3 · Multimeter (DMM)</strong><div class="chain"><span>“DC number?” → volts, amps, ohms, diode-drop beeps</span><span class="step">↓ slow but precise: scope’s opposite</span></div></a>
+    <a class="card frame" href="#ch3"><strong>4 · Curve tracer</strong><div class="chain"><span>“I–V?” → sweep V, plot I</span><span class="step">↓ real diode (stage 3), transistor family (stage 4)</span></div></a>
+    <a class="card frame" href="#top"><strong>5 · Oscilloscope</strong><div class="chain"><span>Voltage → time trace</span><span class="step">↓ what the other instruments cannot show</span></div></a>
   </div>
-  <p class="caption" style="margin-top:12px">The fifth is the scope above — it answers "what is the
-  voltage doing <b>versus time</b>?", which is the question all the others can't.</p>
 </section>
-
 <section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--ptype)"></span>Chapter 1 · breadboard &amp; solder</div>
+  <div class="chapnum" aria-hidden="true">1</div><div class="kicker"><span class="swatch" style="background:var(--ptype)"></span>Chapter 1 · breadboard &amp; solder</div>
   <h2>Know the hidden wires before you trust the visible ones</h2>
-  <p class="lead">A breadboard is pre-wired inside: rows of 5 holes joined under the plastic, long
-  power rails down the sides. Half of all beginner "broken circuits" are just a misread of this map.</p>
+  <p class="lead">Misread internal wiring accounts for half of beginner “broken circuits”.</p>
   <div class="figure">
-    <div class="fighead"><h3>The secret map</h3><span class="credit">what's connected to what</span></div>
-    <canvas id="bbCan" aria-label="A breadboard diagram with the internal connection strips highlighted: five-hole rows in the middle, long power rails at the edges, and the gap in the middle rail" role="img"></canvas>
-    <div class="fnote"><span>middle rows: 5 holes across, broken at the center trench (chips straddle it)</span>
-      <span>rails: run the LENGTH — but on many boards <b>break at the middle</b> (the classic trap)</span></div>
-    <p class="caption">Soldering, in one paragraph: heat the <b>joint</b> (pad + lead) for a second,
-    feed solder <b>to the joint, not the iron</b>, remove solder then iron, don't blow on it. A good
-    joint is a shiny cone; a grey ball is a "cold joint" and will haunt you. That's 90% of the craft;
-    the rest is practice.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--curr)"></span>Chapter 2 · measuring frequency response</div>
-  <h2>How a Bode plot is actually born</h2>
-  <p class="lead">Stage 9's curves come from exactly this ritual: set a frequency, measure V_out/V_in
-  on the scope, plot one dot, repeat across the decades. Watch the machine do the ritual:</p>
-  <div class="figure">
-    <div class="fighead"><h3>Auto-sweep of an RC low-pass (f_c = 1 kHz)</h3><span class="credit">gain and −3 dB hunting, live</span></div>
-    <canvas id="swCan" aria-label="Measurement dots appearing one frequency at a time, tracing out the low-pass Bode curve, with the minus three decibel point marked" role="img"></canvas>
-    <div class="controls">
-      <button class="play" id="swGo" type="button">▶ run the sweep</button>
-      <button class="play" id="swClr" type="button">↺ clear</button>
+    <div class="fighead"><h3>The secret map</h3><span class="credit">what’s connected to what</span></div>
+    <div class="figure-grid"><div><canvas id="bbCan" role="img" aria-label="Breadboard: five-hole strips, isolated center trench, long rails with a middle break" aria-describedby="bbNotes"></canvas><noscript><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Two isolated five-hole groups; a rail has a break halfway"><path class="current" d="M20 20H110M130 20H220"/><path class="wire" d="M35 50H105M135 50H205"/><g fill="var(--pwr)"><circle cx="35" cy="50" r="4"/><circle cx="52.5" cy="50" r="4"/><circle cx="70" cy="50" r="4"/><circle cx="87.5" cy="50" r="4"/><circle cx="105" cy="50" r="4"/><circle cx="135" cy="50" r="4"/><circle cx="152.5" cy="50" r="4"/><circle cx="170" cy="50" r="4"/><circle cx="187.5" cy="50" r="4"/><circle cx="205" cy="50" r="4"/></g><text x="85" y="13">rail break</text><text x="95" y="77">trench</text><text x="20" y="96">5 holes</text><text x="160" y="96">5 holes</text></svg></noscript></div>
+      <ol class="callouts" id="bbNotes">
+        <li><b>Rows:</b> 5 holes joined under plastic.</li>
+        <li><b>Center trench:</b> isolates rows; chips straddle it.</li>
+        <li><b>Side rails:</b> run lengthwise; many break midway — classic trap.</li>
+      </ol>
     </div>
-    <div class="readout" id="swRead"></div>
-    <p class="caption">Each dot = one "set generator, read scope, divide" cycle. The −3 dB point (70.7%)
-    falls out at 1 kHz = 1/2πRC, exactly as stage 1 promised. Real labs automate this (a network
-    analyzer is this loop in a box) — but do it by hand once; the plot will never be abstract again.
-    Same ritual measures amplifier gain: one frequency, two probes, one division.</p>
+  </div>
+  <h3>Soldering: 90% of the craft; the rest is practice</h3>
+  <div class="filmstrip">
+    <div class="frame"><strong>1 · Heat the joint</strong><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Heat both pad and component lead"><path class="wire" d="M20 60H220M110 10V60"/><path class="voltage" d="M40 15L100 55"/><text x="130" y="40">pad + lead</text></svg><p>Pad + lead, for a second.</p></div>
+    <div class="frame"><strong>2 · Feed the joint</strong><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Feed solder into the heated pad and lead junction"><path class="wire" d="M20 60H220M110 10V60"/><path class="current" d="M205 20L115 56M120 44L115 56L128 56"/><text x="24" y="89">solder → joint</text></svg><p>Solder to the joint, not the iron.</p></div>
+    <div class="frame"><strong>3 · Remove in order</strong><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Remove solder then iron; let the joint cool"><text x="12" y="24">solder out →</text><text x="12" y="50">iron out →</text><text x="12" y="76">cool naturally</text></svg><p>Solder → iron → cool. Don’t blow.</p></div>
+    <div class="frame"><strong>4 · Inspect</strong><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Compare a cone-shaped good joint to a ball-shaped cold joint"><path class="wire" d="M10 70H105M135 70H230M55 15V70M185 15V70"/><path class="current" d="M25 70Q50 60 55 45Q60 60 85 70Z"/><circle cx="185" cy="56" r="14" fill="var(--ntype)"/><text x="18" y="94">shiny cone</text><text x="156" y="94">grey ball</text></svg><p>Shiny cone = good; grey ball = troublesome cold joint.</p></div>
   </div>
 </section>
-
-<section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--imp)"></span>Chapter 3 · SPICE</div>
-  <h2>The lab you carry in your laptop</h2>
-  <p class="lead">SPICE (1973, Berkeley) solves stage 1's KCL/KVL plus stage 2–5's device physics,
-  numerically, for any circuit you describe. <b>LTspice</b> is the free one everyone uses. A circuit is
-  just a text list of parts and nodes:</p>
+<section class="chapter" id="ch2">
+  <div class="chapnum" aria-hidden="true">2</div><div class="kicker"><span class="swatch" style="background:var(--curr)"></span>Chapter 2 · measuring frequency response</div>
+  <h2>How a Bode plot is actually born</h2>
+  <p class="lead">Stage 9’s curves: repeat one measurement across frequency decades.</p>
+  <div class="filmstrip">
+    <div class="frame"><strong>1 · Set frequency</strong><p>Function generator → f</p></div>
+    <div class="frame"><strong>2 · Read two voltages</strong><p>Scope probes → V<sub>in</sub>, V<sub>out</sub></p></div>
+    <div class="frame"><strong>3 · Divide</strong><p>Gain = V<sub>out</sub>/V<sub>in</sub></p></div>
+    <div class="frame"><strong>4 · Plot</strong><p>One frequency, one ratio → one dot</p></div>
+    <div class="frame"><strong>5 · Repeat</strong><p>Across decades → Bode curve</p></div>
+  </div>
+  <div class="formula">f<sub>c</sub> = 1/(2πRC) = 1 kHz<br>−3 dB → V<sub>out</sub>/V<sub>in</sub> = 70.7%</div>
   <div class="figure">
-    <div class="fighead"><h3>A netlist is a parts list with node names</h3><span class="credit">stage 1's RC filter, ready to run</span></div>
-    <div class="code"><span class="cm">* RC low-pass — the sweep above, simulated</span><br>
+    <div class="fighead"><h3>Auto-sweep of an RC low-pass</h3><span class="credit">f<sub>c</sub> = 1 kHz · gain and −3 dB hunting</span></div>
+    <div class="figure-grid"><div><canvas id="swCan" role="img" aria-label="Measurement dots build a low-pass response; 1 kHz and 70.7 percent intersect at the corner" aria-describedby="swNotes"></canvas><noscript><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="RC low-pass ratio falls to 70.7 percent at 1 kHz"><path class="wire" d="M20 8V78H225"/><path class="current" d="M20 18Q105 18 125 35T215 74"/><path class="signal" d="M20 35H220M125 10V78"/><circle cx="125" cy="35" r="4" fill="var(--pwr)"/><text x="145" y="29">70.7%</text><text x="107" y="95">1 kHz</text></svg></noscript></div>
+      <ol class="callouts" id="swNotes"><li><b>Vertical axis:</b> each measured dot gives V<sub>out</sub>/V<sub>in</sub>.</li><li><b>Corner:</b> −3 dB at 1 kHz, as stage 1 promised.</li></ol>
+    </div>
+    <div class="controls"><button class="play" id="swGo" type="button">▶ run the sweep</button><button class="play" id="swClr" type="button">↺ clear</button></div>
+    <div class="readout" id="swRead">No samples yet. Press ▶ to run the measurement ritual.</div>
+    <p class="try"><b>Try</b> Run → watch dots accumulate → clear → repeat.</p>
+    <p class="caption">Network analyzer = this loop automated. Do it manually once; make the abstract plot concrete.</p>
+  </div>
+  <p class="caption">Amplifier gain uses the same ritual: one frequency → two probes → one division.</p>
+</section>
+<section class="chapter" id="ch3">
+  <div class="chapnum" aria-hidden="true">3</div><div class="kicker"><span class="swatch" style="background:var(--imp)"></span>Chapter 3 · SPICE</div>
+  <h2>The lab you carry in your laptop</h2>
+  <p class="lead">SPICE numerically solves KCL/KVL and device physics for circuits described as parts and nodes.</p>
+  <div class="chips"><span class="badge">1973 · Berkeley</span><span class="chip">KCL/KVL · stage 1</span><span class="chip">device physics · stages 2–5</span><span class="chip">LTspice · widely used, free</span></div>
+  <div class="figure">
+    <div class="fighead"><h3>A netlist is a parts list with node names</h3><span class="credit">stage 1’s RC filter, ready to run</span></div>
+    <div class="code tablewrap" tabindex="0" role="region" aria-label="Unmodified SPICE netlist; scroll horizontally"><span class="cm">* RC low-pass — the sweep above, simulated</span><br>
 V1  in  0  AC 1  SIN(0 1 1k)<br>
 R1  in  out  1.59k<br>
 C1  out 0    100n<br>
 <span class="cm">.ac dec 20 10 100k&nbsp;&nbsp;&nbsp;→ draws chapter 2's Bode plot</span><br>
 <span class="cm">.tran 5m&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ draws the waveforms vs time</span><br>
 .end</div>
-    <div class="fnote"><span>.ac = frequency sweep (Bode)</span><span>.tran = time simulation (scope view)</span>
-      <span>.dc = curve tracer (device I–V)</span></div>
-    <p class="caption">The three analysis types map exactly onto the three instruments you just met —
-    SPICE is the whole bench, virtualized. Habit to build: <b>simulate first, breadboard second,
-    trust neither alone</b>. Simulation misses parasites; breadboards add them.</p>
+    <ol class="callouts net-notes"><li><b>V1:</b> source; R1 and C1 connect named nodes.</li><li><b>.ac:</b> frequency sweep → chapter 2’s Bode plot.</li><li><b>.tran:</b> time simulation → scope waveforms.</li><li><b>.dc:</b> DC sweep → curve tracer’s device I–V.</li></ol>
   </div>
-
+  <div class="filmstrip">
+    <div class="frame"><strong>1 · Simulate first</strong><p>Virtual bench: SPICE analyses mirror the instruments.</p></div>
+    <div class="frame"><strong>2 · Breadboard second</strong><p>Simulation misses parasitics; breadboards add them.</p></div>
+    <div class="frame"><strong>3 · Verify in copper</strong><p>Trust neither alone.</p></div>
+  </div>
   <div class="bridge">
-    <p class="big">You can now design, simulate, build and measure.
-    One page left: the view from the summit — <b>what professional analog design worries about</b>.</p>
-    <p style="margin-top:14px"><a href="stage15-advanced-analog.html" style="color:var(--pwr)">Stage 15: advanced analog →</a></p>
+    <h3>Next: the view from the summit</h3>
+    <div class="bridge-pair"><div><b>Lab skills</b><p>design → simulate → build → measure</p></div><span class="direction" aria-hidden="true">→</span><div><b>Advanced analog</b><p>professional design concerns</p></div></div>
+    <a href="stage15-advanced-analog.html">Stage 15: advanced analog →</a>
+    <div class="stage-strip" aria-label="Your place in the circuits path"><a href="stage13-analog-ic.html">13 · Analog IC</a><span aria-hidden="true">→</span><strong aria-current="page">14 · Lab skills</strong><span aria-hidden="true">→</span><a href="stage15-advanced-analog.html">15 · Advanced analog</a></div>
   </div>
-
-  <div class="decoder">
-    <h3>Jargon decoder — bench edition</h3>
-    <div class="grid">
-      <div class="row"><b>10× probe</b> — divides by 10 and loads the circuit 10× less. Scope must be told (or your readings are 10× off — everyone does it once).</div>
-      <div class="row"><b>AC / DC coupling</b> — DC shows everything; AC blocks the average so you can zoom on ripple riding a big offset (stage 12's readings!).</div>
-      <div class="row"><b>The ground-clip trap</b> — a scope's ground clip is tied to mains earth. Clip it to a live node and you've built a short circuit with sparks.</div>
-      <div class="row"><b>Probe loading</b> — the probe's ~10 MΩ ∥ 10 pF joins your circuit (stage 1: it's a divider!). At high f or high Z it changes what you measure.</div>
-      <div class="row"><b>Current limit</b> — the PSU knob that turns "mistake" into "hmm" instead of "smoke". Set ~20% above the expected draw.</div>
-      <div class="row"><b>RMS vs average meters</b> — cheap DMMs assume sine shape; on stage 12's chopped waveforms they lie. "True-RMS" on the label means it doesn't.</div>
-    </div>
+  <div class="decoder" id="decoder"><h3>Jargon decoder — bench edition</h3>
+    <dl class="grid">
+      <div class="definition"><dt>10× probe</dt><dd><span class="chip">voltage ÷10</span> <span class="chip">10× less loading</span><br>Tell the scope; otherwise readings are 10× off — a common mistake.</dd></div>
+      <div class="definition"><dt>AC / DC coupling</dt><dd><span class="chip">DC: everything</span> <span class="chip">AC: blocks average</span><br>Zoom into ripple on a big offset (stage 12).</dd></div>
+      <div class="definition"><dt>Probe loading</dt><dd>~10 MΩ ∥ 10 pF joins the circuit: stage 1’s divider. Disturbs high-f or high-Z measurements.</dd></div>
+      <div class="definition"><dt>Current limit</dt><dd>PSU mistake → “hmm”, not smoke. Set ~20% above expected draw.</dd></div>
+      <div class="definition"><dt>RMS vs average meters</dt><dd><span class="chip">cheap DMM: assumes sine</span> <span class="chip">True-RMS: handles other shapes</span><br>Stage 12’s chopped waveforms fool sine-assuming meters.</dd></div>
+    </dl>
+    <div class="warning"><strong>The ground-clip trap</strong><br>Scope ground = mains earth. Live-node clip → short circuit + sparks.</div>
   </div>
 </section>
-
 <section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>The scope's three knobs</b>: V/div, time/div, trigger — no lock, no luck. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
-    <li><b>Each instrument answers one question</b>; the PSU's current limit is set before anything else. (<a href="#why" style="color:var(--dim)">bench</a>)</li>
-    <li><b>Breadboards have hidden wiring</b> — rows of 5, rails that may break mid-length; solder joints should shine. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>A Bode plot is a ritual of dots</b>: set f, measure ratio, plot, repeat. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>SPICE = the bench in software</b>: .ac/.tran/.dc mirror the instruments; simulate first, verify in copper. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 14 topics)</span></h3>
-  <p class="caption">Covered: <b>oscilloscope</b> (playable) · <b>function generator, PSU, DMM, curve
-  tracer</b> · <b>breadboarding &amp; soldering</b> · <b>SPICE/LTspice</b> · <b>measuring gain &amp;
-  frequency response</b>. Named for later: noise measurements and efficiency measurements — stage 15
-  explains what you'd be measuring. This page can't replace hours at a real bench; it can make the
-  first hours unafraid.</p>
+  <div class="kicker">Recap</div><h2>What you can now say out loud</h2>
+  <div class="recall-grid">
+    <a class="recall-tile" href="#top"><h3>1 · Three scope knobs</h3><div class="equation">V/div · time/div · trigger</div><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Scope: voltage vertically, time horizontally; trigger chooses a rising crossing"><path class="wire" d="M25 8V80H230"/><path class="voltage" d="M25 45Q50 0 75 45T125 45T175 45T225 45"/><path class="current" d="M25 30H230"/><text x="30" y="15">V ↑</text><text x="155" y="95">time →</text><text x="157" y="26">trigger</text></svg><p>No lock, no luck.</p></a>
+    <a class="recall-tile" href="#why"><h3>2 · Five questions</h3><div class="equation">Feed → stimulate → measure</div><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Limit current before applying power"><rect x="18" y="12" width="80" height="55" rx="5" class="wire"/><text x="29" y="35">PSU</text><text x="29" y="55">I limit</text><path class="current" d="M98 40H150M143 34L150 40L143 46"/><rect x="150" y="12" width="73" height="55" rx="5" class="wire"/><text x="157" y="43">circuit</text></svg><p>Set the PSU current limit first.</p></a>
+    <a class="recall-tile" href="#ch1"><h3>3 · Hidden wiring</h3><div class="equation">5 holes · split rails</div><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Two isolated five-hole groups; a rail has a break halfway"><path class="current" d="M20 20H110M130 20H220"/><path class="wire" d="M35 50H105M135 50H205"/><g fill="var(--pwr)"><circle cx="35" cy="50" r="4"/><circle cx="52.5" cy="50" r="4"/><circle cx="70" cy="50" r="4"/><circle cx="87.5" cy="50" r="4"/><circle cx="105" cy="50" r="4"/><circle cx="135" cy="50" r="4"/><circle cx="152.5" cy="50" r="4"/><circle cx="170" cy="50" r="4"/><circle cx="187.5" cy="50" r="4"/><circle cx="205" cy="50" r="4"/></g><text x="85" y="13">rail break</text><text x="95" y="77">trench</text><text x="20" y="96">5 holes</text><text x="160" y="96">5 holes</text></svg><p>Read the map; solder joints should shine.</p></a>
+    <a class="recall-tile" href="#ch2"><h3>4 · Ritual of dots</h3><div class="equation">Gain = V<sub>out</sub>/V<sub>in</sub></div><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="RC low-pass ratio falls to 70.7 percent at 1 kHz"><path class="wire" d="M20 8V78H225"/><path class="current" d="M20 18Q105 18 125 35T215 74"/><path class="signal" d="M20 35H220M125 10V78"/><circle cx="125" cy="35" r="4" fill="var(--pwr)"/><text x="145" y="29">70.7%</text><text x="107" y="95">1 kHz</text></svg><p>Set f → measure ratio → plot → repeat.</p></a>
+    <a class="recall-tile" href="#ch3"><h3>5 · Virtual bench</h3><div class="equation">.ac · .tran · .dc</div><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Frequency, time and DC analyses reproduce the bench"><text x="10" y="22">.ac → Bode</text><text x="10" y="50">.tran → scope</text><text x="10" y="78">.dc → I–V</text></svg><p>Simulate first; verify in copper.</p></a>
+  </div>
+  <h3 style="margin-top:26px">Roadmap check</h3><p class="settings">ChatGPT stage 14 topics</p>
+  <div class="coverage"><h3>Covered</h3><div class="chips"><span class="chip">oscilloscope (playable)</span><span class="chip">function generator</span><span class="chip">PSU</span><span class="chip">DMM</span><span class="chip">curve tracer</span><span class="chip">breadboarding &amp; soldering</span><span class="chip">SPICE/LTspice</span><span class="chip">measuring gain &amp; frequency response</span><span class="chip">noise measurements (named for later; stage 15 explains the quantity)</span><span class="chip">efficiency measurements (named for later; stage 15 explains the quantity)</span></div></div>
+  <div class="coverage"><h3>Left for the books</h3><div class="chips"><span class="chip">real bench practice: hours this page cannot replace</span></div><p class="caption">Start those first hours unafraid.</p></div>
   <div class="footer">
     <span class="pill"><a href="index.html" style="color:var(--dim)">circuits hub</a></span>
     <span class="pill"><a href="stage13-analog-ic.html" style="color:var(--dim)">← stage 13</a> · <a href="stage15-advanced-analog.html" style="color:var(--dim)">stage 15 →</a></span>
@@ -258,7 +319,6 @@ C1  out 0    100n<br>
     <p style="margin-top:10px">Electronic circuits path · stage 14 · built 2026-07-12.</p>
   </div>
 </section>
-
 </main>
 <script>
 'use strict';
@@ -270,14 +330,15 @@ const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
 const $ = id => document.getElementById(id);
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const figs = [];
+const markerPositions = new WeakMap();
 function fig(id, aspect, drawFn){
   const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
-  o.draw = () => drawFn(o); figs.push(o); return o;
+  o.draw = () => { markerPositions.set(o.ctx, []); drawFn(o); }; figs.push(o); return o;
 }
 function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
-    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    const w = o.c.clientWidth || 300, h = Math.max(220, Math.round(w * o.aspect));
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
     o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
@@ -294,6 +355,25 @@ function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
   ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
 }
 function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function markerSpot(ctx, x, y){
+  const w=ctx.canvas.clientWidth, h=parseFloat(ctx.canvas.style.height);
+  const used=markerPositions.get(ctx), clamp=(v,max)=>Math.max(13,Math.min(max-13,v));
+  const offsets=[[0,0]];
+  for(const r of [26,39,52]) offsets.push([0,-r],[-r,0],[r,0],[0,r],[-r,-r],[r,-r],[-r,r],[r,r]);
+  for(const [dx,dy] of offsets){
+    const p={x:clamp(x+dx,w),y:clamp(y+dy,h)};
+    if(used.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>=25)){ used.push(p); return p; }
+  }
+  const p={x:clamp(x,w),y:clamp(y,h)}; used.push(p); return p;
+}
+function marker(ctx, n, x, y, dx=0, dy=0){
+  const p=markerSpot(ctx,x+dx,y+dy);
+  if(Math.hypot(p.x-x,p.y-y)>2) lineAt(ctx,x,y,p.x,p.y,COL.dim,1);
+  dot(ctx,p.x,p.y,11,'#0c1322');
+  ctx.strokeStyle=COL.text;ctx.lineWidth=1;ctx.stroke();
+  text(ctx,String(n),p.x,p.y,COL.text,11,'center',true);
+}
+
 const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
 const anims = [];
 let lastT = null;
@@ -308,7 +388,11 @@ requestAnimationFrame(loop);
 function mkAnim(o, btnId, stepFn){
   const a = {o, playing: !reduced, t: reduced ? 0.5 : 0, step: stepFn};
   const b = $(btnId);
-  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  const upd = () => {
+    b.textContent = a.playing ? '⏸ pause' : '▶ play';
+    b.setAttribute('aria-pressed', String(a.playing));
+    b.setAttribute('aria-label', (a.playing ? 'Pause' : 'Play') + ' oscilloscope');
+  };
   b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
   upd(); anims.push(a); return a;
 }
@@ -324,6 +408,27 @@ function sigOf(t, kind){
   if(kind === 'sine') return 2 * Math.sin(TAU * 1000 * t);
   if(kind === 'sq') return 2 * Math.sign(Math.sin(TAU * 1000 * t));
   return 2 * Math.sin(TAU * 1000 * t) + 1.1 * pnoise(t * 3000);
+}
+function scopeTrace(ctx, gx, gy, gw, gh, t0, span, kind, vdiv){
+  // draw trace
+  ctx.strokeStyle = COL.v; ctx.lineWidth = 2;
+  ctx.beginPath();
+  let started = false;
+  for(let px = 0; px <= gw; px += 1){
+    const t = t0 + px / gw * span;
+    const v = sigOf(t, kind);
+    const y = gy + gh / 2 - v / vdiv * (gh / 8);
+    const yc = Math.max(gy, Math.min(gy + gh, y));
+    if(!started){ ctx.moveTo(gx + px, yc); started = true; } else ctx.lineTo(gx + px, yc);
+  }
+  ctx.stroke();
+}
+function scopeRead(locked, clip, vdiv, tdiv, trig){
+  $('sRead').innerHTML = (locked ? '<b style="color:#7ee0a3">TRIGGERED — locked</b>' :
+    '<b style="color:#ff7fb2">UNTRIGGERED — scrolling soup</b> (trigger level isn’t crossing the signal)') +
+    (clip ? ' · <b style="color:#ffa06e">clipping!</b> increase V/div' : '');
+  $('sVO').value = vdiv + ' V'; $('sTO').value = tdiv >= 1e-3 ? tdiv * 1000 + ' ms' : tdiv * 1e6 + ' µs';
+  $('sTrO').value = fmt(trig, 1) + ' V';
 }
 const heroFig = fig('heroCan', 0.5, function(o){
   const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
@@ -346,18 +451,7 @@ const heroFig = fig('heroCan', 0.5, function(o){
     const a = sigOf(t0 + ts, kind), b = sigOf(t0 + ts + 1e-6, kind);
     if(a < trig && b >= trig){ t0 = t0 + ts; locked = true; break; }
   }
-  // draw trace
-  ctx.strokeStyle = COL.v; ctx.lineWidth = 2;
-  ctx.beginPath();
-  let started = false;
-  for(let px = 0; px <= gw; px += 1){
-    const t = t0 + px / gw * span;
-    const v = sigOf(t, kind);
-    const y = gy + gh / 2 - v / vdiv * (gh / 8);
-    const yc = Math.max(gy, Math.min(gy + gh, y));
-    if(!started){ ctx.moveTo(gx + px, yc); started = true; } else ctx.lineTo(gx + px, yc);
-  }
-  ctx.stroke();
+  scopeTrace(ctx, gx, gy, gw, gh, t0, span, kind, vdiv);
   // trigger level line
   const ty = gy + gh / 2 - trig / vdiv * (gh / 8);
   if(ty > gy && ty < gy + gh){
@@ -367,11 +461,11 @@ const heroFig = fig('heroCan', 0.5, function(o){
   text(ctx, vdiv + ' V/div', gx + 4, gy + gh + 14, COL.v, 11);
   text(ctx, (tdiv >= 1e-3 ? tdiv * 1000 + ' ms' : tdiv * 1e6 + ' µs') + '/div', gx + gw - 4, gy + gh + 14, COL.z, 11, 'right');
   const clip = 2 / vdiv > 4;
-  $('sRead').innerHTML = (locked ? '<b style="color:#7ee0a3">TRIGGERED — locked</b>' :
-    '<b style="color:#ff7fb2">UNTRIGGERED — scrolling soup</b> (trigger level isn’t crossing the signal)') +
-    (clip ? ' · <b style="color:#ffa06e">clipping!</b> increase V/div' : '');
-  $('sVO').value = vdiv + ' V'; $('sTO').value = tdiv >= 1e-3 ? tdiv * 1000 + ' ms' : tdiv * 1e6 + ' µs';
-  $('sTrO').value = fmt(trig, 1) + ' V';
+  scopeRead(locked, clip, vdiv, tdiv, trig);
+  marker(ctx,1,gx,gy+gh*.65,14,0);
+  marker(ctx,2,gx+gw*.55,gy+gh,0,-15);
+  if(ty>=gy && ty<=gy+gh) marker(ctx,3,gx+gw*.85,ty,0,-18);
+
 });
 const heroAnim = mkAnim(heroFig, 'sPlay');
 for(const el of document.querySelectorAll('input[name=sc]')) el.addEventListener('change', () => heroFig.draw());
@@ -391,7 +485,7 @@ fig('bbCan', 0.42, function(o){
     lineAt(ctx, bx + dx, yy, bx + bw / 2 - dx / 2, yy, col, 2.4);
     lineAt(ctx, bx + bw / 2 + dx / 2, yy, bx + bw - dx, yy, col, 2.4);
     for(let c = 1; c <= cols; c++) dot(ctx, bx + c * dx, yy, 2.2, 'rgba(233,237,246,.5)');
-    text(ctx, lbl, bx - 6, yy, col, 10, 'right');
+    text(ctx, lbl, bx + 2, yy - 9, col, 10, 'left');
   }
   // the rail break marker
   lineAt(ctx, bx + bw / 2, by + bh * 0.03, bx + bw / 2, by + bh * 0.2, COL.v, 1.6, [3, 3]);
@@ -401,15 +495,18 @@ fig('bbCan', 0.42, function(o){
   for(let c = 1; c <= cols; c++){
     // upper group of 5 (vertical strip)
     lineAt(ctx, bx + c * dx, rowY0, bx + c * dx, rowY0 + bh * 0.12, 'rgba(126,224,163,.5)', 2);
-    for(let r = 0; r < 3; r++) dot(ctx, bx + c * dx, rowY0 + r * bh * 0.06, 2.2, 'rgba(233,237,246,.5)');
+    for(let r = 0; r < 5; r++) dot(ctx, bx + c * dx, rowY0 + r * bh * 0.03, 2.2, 'rgba(233,237,246,.5)');
     lineAt(ctx, bx + c * dx, rowY1, bx + c * dx, rowY1 + bh * 0.12, 'rgba(126,224,163,.5)', 2);
-    for(let r = 0; r < 3; r++) dot(ctx, bx + c * dx, rowY1 + r * bh * 0.06, 2.2, 'rgba(233,237,246,.5)');
+    for(let r = 0; r < 5; r++) dot(ctx, bx + c * dx, rowY1 + r * bh * 0.03, 2.2, 'rgba(233,237,246,.5)');
   }
   // center trench
   ctx.fillStyle = 'rgba(12,19,34,.8)';
   ctx.fillRect(bx, by + bh * 0.47, bw, bh * 0.12);
-  text(ctx, 'center trench — chips straddle it, rows do NOT connect across', bx + bw / 2, by + bh * 0.53, COL.dim, 10.5, 'center');
-  text(ctx, 'each green strip = 5 holes secretly wired together', bx + bw / 2, o.h - 8, COL.w, 11, 'center');
+  text(ctx, 'isolated center trench', bx + bw / 2, by + bh * 0.53, COL.dim, 10.5, 'center');
+  text(ctx, 'each strip = 5 joined holes', bx + bw / 2, o.h - 8, COL.w, 11, 'center');
+  marker(ctx,1,bx+6*dx,rowY0+bh*.06,0,22);
+  marker(ctx,2,bx+bw*.8,by+bh*.53,0,22);
+  marker(ctx,3,bx+bw/2,by+bh*.07,0,-22);
 });
 
 /* ================= CH2 — bode sweep ================= */
@@ -437,13 +534,15 @@ const swFig = fig('swCan', 0.46, function(o){
   lineAt(ctx, pl, Y(0), o.w - pr, Y(0), COL.axis, 1);
   lineAt(ctx, pl, pt, pl, Y(0), COL.axis, 1);
   for(const [f, lb] of [[100, '100'], [1000, '1k'], [10000, '10k']]) text(ctx, lb, X(f), o.h - pb + 12, COL.dim, 10.5, 'center');
-  text(ctx, 'f (Hz) →', o.w - pr, o.h - pb + 12, COL.dim, 10.5, 'right');
-  text(ctx, 'V_out / V_in', pl + 6, pt + 8, COL.dim, 10.5);
+  text(ctx, 'Hz →', o.w - pr, o.h - 6, COL.dim, 10.5, 'right');
+  text(ctx, 'ratio', pl + 6, pt + 8, COL.dim, 10.5);
   // -3dB line
   lineAt(ctx, pl, Y(0.707), o.w - pr, Y(0.707), 'rgba(255,127,178,.35)', 1, [4, 4]);
   text(ctx, '70.7% (−3 dB)', o.w - pr - 4, Y(0.707) - 10, COL.s, 10.5, 'right');
   lineAt(ctx, X(1000), pt, X(1000), Y(0), COL.ghost, 1, [3, 4]);
   text(ctx, 'f_c = 1 kHz', X(1000), pt + 8, COL.ghost, 10.5, 'center');
+  marker(ctx,1,pl,Y(.45),-22,0);
+  marker(ctx,2,X(1000),Y(.707),0,23);
   // measured dots
   for(const [f, g] of swDots) dot(ctx, X(f), Y(g), 4, COL.w);
   if(swDots.length > 3){

@@ -103,6 +103,108 @@
   .legend span::before{content:"●"; margin-right:6px}
   .lg-attn::before{color:var(--attn)} .lg-act::before{color:var(--act)}
   .lg-emb::before{color:var(--emb)} .lg-wt::before{color:var(--wt)}
+
+  /* Reusable series ribbon: copy this CSS and the .series-ribbon nav together. */
+  .series-ribbon{position:static; background:var(--panel2); backdrop-filter:none;
+    border:1px solid var(--line); border-radius:12px; padding:10px; margin-top:18px}
+  .series-ribbon ol{list-style:none; display:flex; flex-wrap:wrap; gap:5px}
+  .series-ribbon a{display:inline-flex; align-items:center; justify-content:center;
+    min-width:44px; min-height:44px; padding:6px 10px; white-space:normal}
+  .series-ribbon [aria-current=page]{color:var(--attn); border-color:var(--attn); font-weight:600}
+  .series-ribbon .route-context{display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:5px;
+    border-top:1px solid var(--line); padding-top:5px}
+  .series-ribbon .route-context a{justify-content:flex-start; color:var(--dim); font-size:12.5px}
+
+  /* Pilot figure / callout pattern. All teaching content remains open. */
+  body{overflow-x:visible}
+  a{color:var(--act); text-underline-offset:3px}
+  a:focus-visible, button:focus-visible, input:focus-visible, canvas:focus-visible{
+    outline:3px solid var(--attn); outline-offset:3px}
+  nav .wrap{flex-wrap:wrap; white-space:normal; overflow:visible}
+  nav a{min-height:44px; display:inline-flex; align-items:center}
+  section, [id]{scroll-margin-top:120px}
+  .legend{color:var(--dim)}
+  .figure{min-width:0}
+  .figure-body{display:grid; grid-template-columns:minmax(0,1fr) 255px; gap:18px; align-items:start}
+  .figure-body > *, .duo > *{min-width:0}
+  .callouts{list-style:none; display:grid; gap:12px; font-size:13.5px; color:var(--dim)}
+  .callouts li{border-left:2px solid var(--line); padding:2px 0 2px 12px}
+  .callouts b{color:var(--text)}
+  .stepno{color:var(--attn); font-size:19px; margin-right:4px}
+  .callouts a, .fnote a, .lead a{display:inline-flex; align-items:center; min-width:44px; min-height:44px}
+  .controls{gap:8px 16px; padding:8px; align-items:center}
+  .ctl{flex-wrap:wrap; min-width:0; max-width:100%; gap:4px 9px}
+  .ctl label{display:inline-flex; align-items:center; min-height:44px}
+  input[type=range]{height:44px; max-width:100%}
+  button.play{min-height:44px}
+  .hint{font-size:12px; color:var(--dim); flex-basis:100%}
+  .contexts{display:grid; gap:3px}
+  .contexts label{display:flex; align-items:center; gap:8px; min-height:44px; font-size:13px}
+  .contexts input{flex-shrink:0}
+  .contexts small{color:var(--emb)}
+  .credit{color:var(--dim)}
+  .mini{display:grid; gap:8px; margin-top:12px; font-size:13px; color:var(--dim)}
+  .mini .node{border:1px solid var(--line); border-radius:8px; padding:8px; color:var(--text)}
+  .mini .arrow{color:var(--attn); text-align:center; line-height:1}
+  .mini .stat{font:32px var(--serif); color:var(--attn)}
+  .mini .pair{display:flex; flex-wrap:wrap; gap:5px; align-items:center}
+  .mini .tag{padding:4px 7px; background:var(--panel2); border-radius:5px}
+  .card blockquote{font-size:13px; color:var(--dim); margin-top:8px}
+  .card blockquote b{color:var(--attn)}
+  .score-table{font-size:12px; table-layout:fixed}
+  .score-table th,.score-table td{padding:7px 2px; overflow-wrap:anywhere}
+  .score-table th:first-child{width:19%}
+  table caption{text-align:left; font-size:12px; color:var(--dim); padding:8px 0}
+  .tablewrap{overflow:visible}
+  .soft-table{table-layout:fixed; font-size:12px}
+  .soft-table th,.soft-table td{padding:7px 3px; overflow-wrap:anywhere}
+  .soft-table th:first-child{width:29%}
+  .comparison{display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start}
+  .comparison table{margin:0; font-size:12px; table-layout:fixed}
+  .comparison th,.comparison td{padding:5px 3px; overflow-wrap:anywhere}
+  .readout{overflow-wrap:anywhere; font-size:12.5px}
+  .symbol-key{font-size:13px; color:var(--dim); text-align:center; margin:8px 0}
+  .head-key{display:grid; grid-template-columns:1fr 1fr; gap:6px; list-style:none; font-size:13px; margin-top:10px}
+  .head-key li{border:1px solid var(--line); border-radius:6px; padding:7px}
+  .bridge{padding:12px; text-align:left}
+  .routing{display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:13px; color:var(--dim)}
+  .routing b{display:block; color:var(--text)}
+  .bridge a{display:inline-flex; align-items:center; min-height:44px; font-size:13px}
+  .decoder dl{display:grid; grid-template-columns:1fr 1fr; gap:12px 20px; margin-top:12px}
+  .decoder dl > div{border-left:2px solid var(--line); padding-left:10px; min-width:0}
+  .decoder dt{font-size:14px; font-weight:600}
+  .decoder dt a{display:inline-flex; align-items:center; min-width:44px; min-height:44px}
+  .decoder dd{font-size:13px; color:var(--dim)}
+  .mechanism{list-style:none; display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:14px}
+  .mechanism a{display:block; min-height:44px; height:100%; padding:12px 10px; background:var(--panel2);
+    border:1px solid var(--line); border-radius:9px; text-decoration:none; font-size:13px}
+  .mechanism b{display:block; color:var(--attn); margin-bottom:4px}
+  .mechanism span{color:var(--dim)}
+  .boundaries{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:12px}
+  .boundaries > div{padding:12px; border-top:2px solid var(--line); background:var(--panel2)}
+  .boundaries h4{font-size:13px; color:var(--attn); margin-bottom:8px}
+  .boundaries p{font-size:13px; color:var(--dim)}
+  .boundaries a,.footer a{display:inline-flex; min-height:44px; align-items:center}
+  @media(max-width:900px){.figure-body{grid-template-columns:minmax(0,1fr) 220px}.figure-body .duo{grid-template-columns:1fr}}
+  @media(max-width:740px){
+    body > nav{position:static}
+    section,[id]{scroll-margin-top:15px}
+    .figure-body,.comparison,.decoder dl,.boundaries{grid-template-columns:1fr}
+    .callouts{margin-top:3px}
+    .mechanism{grid-template-columns:1fr}
+    .mechanism a{display:flex; flex-wrap:wrap; gap:4px 10px}
+    .routing{grid-template-columns:1fr}
+  }
+  @media(max-width:400px){
+    main{padding-left:10px; padding-right:10px}
+    .figure{padding:7px}
+    .hero-head{padding-top:30px}
+    nav .wrap{padding:8px; gap:2px}
+    nav a{padding:5px 8px}
+    .decoder{padding:12px}
+    .head-key{grid-template-columns:1fr}
+  }
+
 </style>
 </head>
 <body>
@@ -126,230 +228,243 @@
 <header class="hero-head" id="top">
   <div class="kicker">Neural nets path · page 7 of 10 · 3Blue1Brown ch. 6</div>
   <h1>Attention: every word<br>decides whom to listen to</h1>
-  <p class="sub">Page 6 left each word as a lone vector that needs context. Attention is how
-  context arrives: each word <b>asks a question</b>, scores every earlier word's <b>answer</b>,
-  and pulls in exactly what it needs. Nothing here is hardwired — the routing is computed
-  fresh from the words themselves.</p>
-  <div class="legend" aria-hidden="true">
-    <span class="lg-attn">attention — queries, scores, weights</span>
-    <span class="lg-act">keys — what each word offers</span>
-    <span class="lg-emb">embeddings &amp; values — meaning-space</span>
+  <p class="sub">Attention brings context: each word asks, scores earlier answers, and receives a weighted payload.</p>
+  <!-- Reusable ribbon: update aria-current, current-page text, and prerequisite/next links per page. -->
+  <nav class="series-ribbon" aria-label="Neural nets series">
+    <ol>
+      <li><a href="index.html">0 · Index</a></li>
+      <li><a href="01-what-is-a-neural-network.html">1 · Neurons</a></li>
+      <li><a href="02-gradient-descent.html">2 · Descent</a></li>
+      <li><a href="03-backpropagation-intuition.html">3 · Backprop</a></li>
+      <li><a href="04-backpropagation-calculus.html">4 · Calculus</a></li>
+      <li><a href="05-llms-explained.html">5 · LLMs</a></li>
+      <li><a href="06-transformers.html">6 · Transformers</a></li>
+      <li><a href="07-attention.html" aria-current="page">7 · Attention</a></li>
+      <li><a href="08-how-llms-store-facts.html">8 · Facts</a></li>
+      <li><a href="09-cross-entropy.html">9 · Cross-entropy</a></li>
+      <li><a href="10-diffusion-image-generation.html">10 · Diffusion</a></li>
+    </ol>
+    <div class="route-context"><a href="06-transformers.html#ch3">you bring: page 6 (vectors need context)</a><a href="08-how-llms-store-facts.html">next: page 8 — where facts live</a></div>
+  </nav>
+  <div class="legend" aria-label="Shared color key">
+    <span class="lg-attn">attention: queries, scores, weights</span>
+    <span class="lg-act">keys: offers</span>
+    <span class="lg-emb">embeddings &amp; values: meaning-space</span>
   </div>
 </header>
 
-<div class="figure">
-  <div class="fighead"><h3>Play: who is listening to whom?</h3>
-    <span class="credit">weights computed live by softmax · they always sum to 1</span></div>
-  <canvas id="heroCan" aria-label="The sentence 'a fluffy blue creature roamed' with arcs from earlier words to a chosen word; arc thickness shows the live attention weight" role="img" style="touch-action:manipulation"></canvas>
+<div class="figure" role="group" aria-labelledby="heroTitle">
+  <div class="fighead"><h3 id="heroTitle">Who listens to whom?</h3><span class="credit">live softmax · sum = 1</span></div>
+  <canvas id="heroCan" aria-label="a fluffy blue creature roamed; thicker arcs mean greater attention weight" aria-describedby="heroNote heroRead" role="img" style="touch-action:manipulation"></canvas>
   <div class="controls">
-    <span class="ctl">which word is asking <input type="range" id="heroSel" min="0" max="4" step="1" value="3" aria-label="Select the query word"><output id="heroSelO">creature</output></span>
-    <span class="ctl" style="color:var(--faint)">…or tap a word</span>
+    <label class="ctl" for="heroSel">Query <input type="range" id="heroSel" min="0" max="4" step="1" value="3" aria-valuetext="creature"><output id="heroSelO">creature</output></label>
+    <span class="hint">Choose query: slide or tap a word.</span>
   </div>
-  <div class="readout" id="heroRead"></div>
-  <p class="caption">Each arc is one <b class="c-attn">attention weight</b> — how much the chosen
-  word listens to an earlier word. <b>creature</b> mostly listens to <b>fluffy</b> and <b>blue</b>;
-  <b>roamed</b> mostly listens to <b>creature</b>. Different word, different wiring: the network
-  rewires itself per sentence. The rest of this page builds this picture from raw dot products.</p>
+  <div class="readout" id="heroRead" role="status" aria-live="polite" aria-atomic="true">creature listens to: a 0.01 · fluffy 0.61 · blue 0.37 · creature (self) 0.01 · roamed 0.00; sum = 1.00.</div>
+  <p class="caption" id="heroNote"><b>Mostly: creature ← fluffy + blue; roamed ← creature.</b> Thicker arc = larger weight. Hand-designed vectors; fresh routing per sentence. Self-weights included; self-arcs omitted. Built from dot products below.</p>
 </div>
 
 <section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Four things that are secretly this page</h2>
+  <div class="kicker">Applications</div>
+  <h2>Four everyday uses</h2>
   <div class="cards">
-    <div class="card"><div class="big">💬</div><h3>Pronouns that just work</h3>
-      <p>"The trophy didn't fit in the suitcase because <b>it</b> was too big." Resolving "it" = an attention weight from <i>it</i> back to <i>trophy</i>.</p></div>
-    <div class="card"><div class="big">🌍</div><h3>Translation reorders words</h3>
-      <p>French puts adjectives after nouns. Attention lets each output word look wherever the needed info actually sits — no fixed word-order rule.</p></div>
-    <div class="card"><div class="big">📄</div><h3>"Ask your PDF"</h3>
-      <p>When a chatbot quotes page 41 of your document, that's attention weights spiking on those faraway tokens inside a long context window.</p></div>
-    <div class="card"><div class="big">💻</div><h3>Code completion</h3>
-      <p>Closing the right bracket, reusing the variable you named 300 lines up: some attention head is pointing straight at the opener.</p></div>
+    <div class="card"><h3>Pronouns</h3>
+      <blockquote>“The trophy didn't fit in the suitcase because <b>it</b> was too big.”</blockquote>
+      <div class="mini"><div class="node">it → attention weight → trophy</div></div>
+    </div>
+    <div class="card"><h3>Translation</h3>
+      <div class="mini"><div class="pair"><span>French:</span><span class="tag">noun</span><span>→</span><span class="tag">adjective</span></div><div class="arrow">↓</div><div class="node">Output word → needed info anywhere</div><span>No fixed word-order rule.</span></div>
+    </div>
+    <div class="card"><h3>“Ask your PDF”</h3>
+      <div class="mini"><div class="stat">page 41</div><span>Faraway tokens · long context window</span><div class="arrow">↓ attention spikes</div><div class="node">Chatbot quotes your document</div></div>
+    </div>
+    <div class="card"><h3>Code completion</h3>
+      <div class="mini"><div class="node">Right closing bracket ← head → opener</div><div class="pair"><span class="stat">300</span><span>lines up</span></div><div class="node">Named variable → reused</div></div>
+    </div>
   </div>
 </section>
 
 <section id="warmup">
-  <div class="kicker"><span class="swatch" style="background:var(--emb)"></span>Warm-up · carried over from page 6</div>
-  <h2>A word's vector starts generic — context must move it</h2>
-  <p class="lead">The embedding of <b>mole</b> is one fixed vector, the same for all three meanings.
-  Only the surrounding words can push it toward the right one. Attention is the machine that does
-  the pushing.</p>
-  <div class="figure">
-    <div class="fighead"><h3>One word, three destinations</h3><span class="credit">recap of page 6, ch. 3</span></div>
-    <canvas id="moleCan" aria-label="The vector for the word mole sitting between three meaning regions: burrowing animal, skin spot, and spy; choosing a context sentence moves the vector toward one region" role="img"></canvas>
-    <div class="controls" role="radiogroup" aria-label="Context around the word mole">
-      <span class="ctl">context:
-        <label style="cursor:pointer"><input type="radio" name="moleCtx" value="0" checked> "the mole dug a tunnel"</label>
-        <label style="cursor:pointer"><input type="radio" name="moleCtx" value="1"> "the mole on her arm"</label>
-        <label style="cursor:pointer"><input type="radio" name="moleCtx" value="2"> "the mole inside the agency"</label></span>
+  <div class="kicker"><span class="swatch" style="background:var(--emb)"></span>Warm-up</div>
+  <h2>One vector, three meanings</h2>
+  <p class="lead"><a href="06-transformers.html#ch3">Page 6, ch. 3</a>: context nudges the fixed “mole” embedding; attention determines who pushes, and how much.</p>
+  <div class="figure" role="group" aria-labelledby="moleTitle">
+    <div class="fighead"><h3 id="moleTitle">One word, three destinations</h3></div>
+    <canvas id="moleCan" aria-label="Same raw mole embedding each time; context pushes it toward burrowing animal, skin spot, or spy" role="img" aria-describedby="moleChoices"></canvas>
+    <div class="controls contexts" id="moleChoices" role="radiogroup" aria-label="Choose context to move mole">
+      <label><input type="radio" name="moleCtx" value="0" checked> <span>“the mole dug a tunnel” → <small>burrowing animal</small></span></label>
+      <label><input type="radio" name="moleCtx" value="1"> <span>“the mole on her arm” → <small>skin spot</small></span></label>
+      <label><input type="radio" name="moleCtx" value="2"> <span>“the mole inside the agency” → <small>spy</small></span></label>
     </div>
-    <p class="caption">Same starting vector every time; the <b class="c-emb">nudge</b> comes from
-    context words. Page 6 showed <i>that</i> this must happen. This page shows <i>how</i>: who gets
-    to push, and by how much.</p>
   </div>
 </section>
 
 <section class="chapter" id="ch1">
   <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--attn)"></span>Chapter 1 · queries &amp; keys</div>
-  <h2>Each word asks a question; each word offers an answer</h2>
-  <p class="lead">From every word's embedding, two small vectors are computed (by learned matrices
-  <b class="c-wt">W<sub>Q</sub></b> and <b class="c-wt">W<sub>K</sub></b>): a
-  <b class="c-attn">Query</b> — its question ("any adjectives just before me?") — and a
-  <b class="c-act">Key</b> — its offer ("I <i>am</i> an adjective!"). Matching question and answer
-  = two arrows pointing the same way.</p>
-  <div class="figure">
-    <div class="fighead"><h3>One Query against all five Keys</h3>
-      <span class="credit">"a fluffy blue creature roamed" · vectors designed by hand, alignment computed live</span></div>
-    <canvas id="qkCan" aria-label="A vector plot showing the key arrows of all five words and the query arrow of one chosen word, with bars showing how well each key aligns with the query" role="img" style="touch-action:manipulation"></canvas>
-    <div class="controls">
-      <span class="ctl">whose Query? <input type="range" id="qkSel" min="0" max="4" step="1" value="3" aria-label="Select which word's query to show"><output id="qkSelO">creature</output></span>
-      <span class="ctl" style="color:var(--faint)">…or tap a bar</span>
+  <div class="kicker"><span class="swatch" style="background:var(--attn)"></span>Chapter 1</div>
+  <h2>Queries ask; Keys offer</h2>
+  <p class="lead">Matching questions and offers point the same way.</p>
+  <div class="figure" role="group" aria-labelledby="qkTitle">
+    <div class="fighead"><h3 id="qkTitle">One Query × five Keys</h3><span class="credit">“a fluffy blue creature roamed” · hand-designed vectors; live alignment</span></div>
+    <div class="figure-body">
+      <div><canvas id="qkCan" aria-label="Five key arrows, selected query, and signed alignment bars" aria-describedby="qkNotes qkRead" role="img" style="touch-action:manipulation"></canvas>
+        <div class="controls"><label class="ctl" for="qkSel">Query <input type="range" id="qkSel" min="0" max="4" step="1" value="3" aria-valuetext="creature"><output id="qkSelO">creature</output></label><span class="hint">Choose query: slide or tap a bar.</span></div>
+        <div id="qkRead" class="readout" role="status" aria-atomic="true">K·Q: a 0.18 · fluffy 6.12 · blue 5.42 · creature −0.53 · roamed −3.99.</div>
+      </div>
+      <ol class="callouts" id="qkNotes">
+        <li><span class="stepno">①</span><b>Embedding → two small vectors</b><br>Learned W<sub>K</sub> → Key: “I am an adjective!”</li>
+        <li><span class="stepno">②</span><b>Learned W<sub>Q</sub> → Query</b><br>“any adjectives just before me?”<br>creature aligns with fluffy + blue.</li>
+        <li><span class="stepno">③</span><b>Dot product = alignment</b><br>roamed ignores adjectives → creature: “who is doing the roaming?”</li>
+      </ol>
     </div>
-    <p class="caption"><b>creature</b>'s <b class="c-attn">Query</b> points almost exactly along the
-    <b class="c-act">Keys</b> of <b>fluffy</b> and <b>blue</b> — question, meet answers. Slide to
-    <b>roamed</b>: its query ignores the adjectives and lines up with <b>creature</b>'s key instead
-    ("who is doing the roaming?"). Alignment is measured by the dot product — chapter 2.</p>
   </div>
 </section>
 
 <section class="chapter" id="ch2">
   <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--attn)"></span>Chapter 2 · scoring</div>
-  <h2>One dot product per pair — the attention grid</h2>
-  <p class="lead">Every Key is dotted with every Query: 5 words → 25 numbers. Big dot = "this
-  answer fits that question". The grid below is the heart of the whole mechanism.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The score grid — tap any cell</h3>
-      <span class="credit">every score computed live as K·Q</span></div>
-    <div class="duo">
-      <div><canvas id="gridCan" tabindex="0" aria-label="A five by five grid of attention scores. Columns are queries, one per word asking; rows are keys, one per word offering. Brighter cells are bigger dot products. Use arrow keys to move the selected cell." style="cursor:pointer; touch-action:manipulation"></canvas></div>
-      <div><canvas id="detailCan" aria-label="The selected cell's two vectors, key and query, drawn from one origin with their dot product broken into x and y parts" role="img"></canvas></div>
+    <div class="kicker"><span class="swatch" style="background:var(--attn)"></span>Chapter 2</div>
+  <h2>Every pair gets a dot product</h2>
+  <p class="lead">5 words → 25 scores: big dot = “this answer fits that question”.</p>
+  <div class="figure" role="group" aria-labelledby="gridTitle">
+    <div class="fighead"><h3 id="gridTitle">The score grid</h3><span class="credit">live K·Q</span></div>
+    <div class="figure-body">
+      <div><div class="duo">
+        <canvas id="gridCan" tabindex="0" aria-label="Attention score selector, five query columns by five key rows" aria-describedby="gridHint gridRead" style="cursor:pointer; touch-action:manipulation"></canvas>
+        <canvas id="detailCan" aria-label="Selected key and query share an origin; signed dot-product arithmetic" aria-describedby="gridRead" role="img"></canvas>
+      </div>
+      <p class="hint" id="gridHint">Tap cells; keyboard: focus grid, use arrow keys.</p>
+      <div class="readout" id="gridRead" role="status" aria-live="polite" aria-atomic="true">Key fluffy × Query creature: 2.4×2.5 + 0.3×0.4 = 6.12; aligned — strong match. Masked weight: 0.61.</div>
+      <table class="score-table" aria-label="All 25 raw scores, queries across columns, keys down rows">
+        <caption>All scores · columns: Queries; rows: Keys</caption>
+        <thead><tr><th scope="col">K ↓ Q →</th><th scope="col">a</th><th scope="col">fluffy</th><th scope="col">blue</th><th scope="col">creature</th><th scope="col">roamed</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">a</th><td>−0.30</td><td>−0.42</td><td>−0.36</td><td>0.18</td><td>−1.32</td></tr>
+          <tr><th scope="row">fluffy</th><td>0.36</td><td>0.90</td><td>0.63</td><td>6.12</td><td>0.00</td></tr>
+          <tr><th scope="row">blue</th><td>0.14</td><td>0.54</td><td>0.34</td><td>5.42</td><td>−0.76</td></tr>
+          <tr><th scope="row">creature</th><td>0.67</td><td>0.93</td><td>0.80</td><td>−0.53</td><td>2.98</td></tr>
+          <tr><th scope="row">roamed</th><td>−0.39</td><td>−0.81</td><td>−0.60</td><td>−3.99</td><td>−0.66</td></tr>
+        </tbody>
+      </table></div>
+      <ol class="callouts">
+        <li><span class="stepno">①</span><b>Column = one word's shopping trip</b><br>Queries ask; Keys offer.</li>
+        <li><span class="stepno">②</span><b>K·Q = kₓqₓ + kᵧqᵧ</b><br>Brighter = bigger: creature's fluffy/blue matches.</li>
+        <li><span class="stepno">③</span><b>Signed matches</b><br>Aligned — strong match; mildly aligned; mostly indifferent; opposed — anti-match.</li>
+      </ol>
     </div>
-    <div class="readout" id="gridRead"></div>
-    <p class="caption"><b>Convention (stated once, used everywhere):</b> columns = <b class="c-attn">Queries</b>
-    (each word asking), rows = <b class="c-act">Keys</b> (each word offering) — so a <b>column</b> is
-    one word's full shopping trip. The two bright cells in the <b>creature</b> column are its query
-    meeting <b>fluffy</b>'s and <b>blue</b>'s keys. Keyboard: focus the grid and use arrow keys.</p>
   </div>
 </section>
 
 <section class="chapter" id="ch3">
   <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--attn)"></span>Chapter 3 · softmax + the mask</div>
-  <h2>Softmax each column — and wall off the future</h2>
-  <p class="lead">Raw scores become <b>weights</b>: divide by √d, then softmax each column so it
-  sums to 1. One rule first: a word may not peek at words that come <b>after</b> it — those scores
-  are set to <b>−∞</b> (they softmax to exactly 0). That's the <b>mask</b>.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Weights, live — toggle the mask</h3>
-      <span class="credit">softmax recomputed on every toggle</span></div>
-    <div class="duo">
-      <div><canvas id="softCan" aria-label="The five by five grid after softmax: each column of attention weights sums to one; masked future cells show zero" role="img"></canvas></div>
-      <div>
-        <div class="tablewrap"><table id="softTable" aria-label="Live softmax computation for one column">
-          <thead><tr><th>Key (row)</th><th>K·Q ÷ √d</th><th>e<sup>score</sup></th><th>weight</th></tr></thead>
-          <tbody></tbody>
-        </table></div>
-        <div class="readout" id="softRead"></div>
+  <div class="kicker"><span class="swatch" style="background:var(--attn)"></span>Chapter 3</div>
+  <h2>Scale → mask → softmax</h2>
+  <p class="lead">Weights total 1 without future peeking.</p>
+  <div class="figure" role="group" aria-labelledby="softTitle">
+    <div class="fighead"><h3 id="softTitle">Weights, live</h3><span class="credit">recomputed on every toggle</span></div>
+    <div class="figure-body">
+      <div><div class="duo">
+        <div><canvas id="softCan" aria-label="Column-normalized weights; future cells below diagonal masked to zero" role="img" aria-describedby="softNotes softGridKey"></canvas><p class="caption" id="softGridKey"><b>③ Each column sums to 1.</b><br>Columns: a / fl / bl / cr / ro = a / fluffy / blue / creature / roamed.</p></div>
+        <div><div class="tablewrap"><table id="softTable" class="soft-table" aria-label="Live softmax calculation for selected query">
+          <caption id="softCaption">Query: creature · mask ON</caption>
+          <thead><tr><th scope="col">Key (row)</th><th scope="col">① K·Q ÷ √d</th><th scope="col">e<sup>score</sup></th><th scope="col">weight</th></tr></thead>
+          <tbody><tr><th scope="row">a</th><td>0.13</td><td>1.14</td><td>0.01</td></tr><tr><th scope="row">fluffy</th><td>4.33</td><td>75.75</td><td>0.61</td></tr><tr><th scope="row">blue</th><td>3.83</td><td>46.18</td><td>0.37</td></tr><tr><th scope="row">creature</th><td>−0.37</td><td>0.69</td><td>0.01</td></tr><tr><th scope="row">roamed (future)</th><td>−∞</td><td>0</td><td>0.00</td></tr></tbody>
+        </table></div><div class="readout" id="softRead" role="status" aria-atomic="true">Each e<sup>score</sup> ÷ their sum → 1.00.</div></div>
       </div>
+      <div class="comparison">
+        <div class="controls"><button class="play" id="maskBtn" type="button" aria-pressed="true">🧱 mask: ON</button><label class="ctl" for="softSel">Table query <input type="range" id="softSel" min="0" max="4" step="1" value="3" aria-valuetext="creature"><output id="softSelO">creature</output></label><span class="hint">Toggle mask; slide query. Values rounded.</span></div>
+        <table aria-label="Fixed comparison for query a, independent of live selection"><caption>Fixed example: query “a”</caption><thead><tr><th scope="col">Key</th><th scope="col">ON</th><th scope="col">OFF</th></tr></thead><tbody><tr><th scope="row">a</th><td>1.00</td><td>0.15</td></tr><tr><th scope="row">fluffy</th><td>0</td><td>0.23</td></tr><tr><th scope="row">blue</th><td>0</td><td>0.20</td></tr><tr><th scope="row">creature</th><td>0</td><td>0.29</td></tr><tr><th scope="row">roamed</th><td>0</td><td>0.14</td></tr></tbody></table>
+      </div></div>
+      <ol class="callouts" id="softNotes">
+        <li><span class="stepno">①</span><b>÷√d</b><br>Here d = 2. Longer vectors → larger dots; scaling prevents all-or-nothing softmax.</li>
+        <li><span class="stepno">②</span><b>Mask below diagonal</b><br>Future: ✕ = −∞ → e<sup>score</sup> = 0 → exact zero weight; “a” attends only to itself.</li>
+        <li><span class="stepno">③</span><b>Renormalize each column</b><br>OFF: “a” reads future “creature”. Training predicts every next word simultaneously: leakage gives away exam answers.</li>
+      </ol>
     </div>
-    <div class="controls">
-      <button class="play" id="maskBtn" type="button" aria-pressed="true">🧱 mask: ON</button>
-      <span class="ctl">table shows column <input type="range" id="softSel" min="0" max="4" step="1" value="3" aria-label="Select which column the table shows"><output id="softSelO">creature</output></span>
-    </div>
-    <p class="caption">Mask <b>ON</b>: cells below the diagonal (future words) are ✕ = −∞ → weight 0,
-    and each column renormalizes over what's left — <b>a</b>'s column collapses to 1.00 on itself.
-    Toggle <b>OFF</b> and watch <b>a</b> leak: it starts reading <b>creature</b>, a word that hasn't
-    happened yet. Training predicts every next word at once, so leaks would be answers in the exam.</p>
   </div>
 </section>
 
 <section class="chapter" id="ch4">
   <div class="chapnum" aria-hidden="true">4</div>
-  <div class="kicker"><span class="swatch" style="background:var(--emb)"></span>Chapter 4 · values</div>
+  <div class="kicker"><span class="swatch" style="background:var(--emb)"></span>Chapter 4</div>
   <h2>Values: what actually moves</h2>
-  <p class="lead">Weights decide <b>whom</b> to listen to; the <b class="c-emb">Value</b> vector
-  (from a third learned matrix <b class="c-wt">W<sub>V</sub></b>) is <b>what</b> each word hands
-  over. Add up the values, scaled by the weights, and add the result to the listener's embedding.</p>
-  <div class="figure">
-    <div class="fighead"><h3>"fluffy" literally moves "creature"</h3>
-      <span class="credit">sliders start at the real softmax weights from ch. 3</span></div>
-    <canvas id="valCan" aria-label="A meaning plane where the vector for creature starts generic and is dragged toward fluffy-and-blue territory by weighted value vectors" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">weight on <b class="c-attn">fluffy</b> <input type="range" class="t-e" id="wF" min="0" max="1" step="0.01" value="0.6"><output id="wFO">0.60</output></span>
-      <span class="ctl">weight on <b class="c-attn">blue</b> <input type="range" class="t-e" id="wB" min="0" max="1" step="0.01" value="0.4"><output id="wBO">0.40</output></span>
-      <button class="play" id="valReset" type="button">↺ back to the real weights</button>
+  <p class="lead">Weights choose whom; values supply the embedding's nudge.</p>
+  <div class="figure" role="group" aria-labelledby="valTitle">
+    <div class="fighead"><h3 id="valTitle">“fluffy” literally moves “creature”</h3><span class="credit">two of the terms shown</span></div>
+    <div class="figure-body">
+      <div><canvas id="valCan" aria-label="Creature before and after two weighted values; horizontal fluffiness, vertical blueness" aria-describedby="valNotes valRead" role="img"></canvas>
+        <div class="controls"><label class="ctl" for="wF">fluffy <input type="range" class="t-e" id="wF" min="0" max="1" step="0.01" value="0.61"><output id="wFO">0.61</output></label><label class="ctl" for="wB">blue <input type="range" class="t-e" id="wB" min="0" max="1" step="0.01" value="0.37"><output id="wBO">0.37</output></label><button class="play" id="valReset" type="button">↺ back to the real weights</button><span class="hint">Try weights 0.60 / 0.40, then both 0; reset.</span></div>
+        <div class="readout" id="valRead" role="status" aria-atomic="true">Two-term e = (0.16, 0.14) + 0.61·(0.62, 0.10) + 0.37·(0.06, 0.60) = (0.56, 0.42).</div>
+      </div>
+      <ol class="callouts" id="valNotes">
+        <li><span class="stepno">①</span><b>Before + payload</b><br>Third learned matrix W<sub>V</sub> → Value; horizontal fluffiness, vertical blueness.</li>
+        <li><span class="stepno">②</span><b>Weight × value → nudge</b><br>Zero: generic creature. Restored: fluffy-blue-creature territory, owned by no single word.</li>
+        <li><span class="stepno">③</span>Only fluffy/blue are drawn; nonzero “a” is omitted. Independent sliders needn't total 1. Start/reset restores rounded chapter 3 masked weights, even with masking off.</li>
+      </ol>
     </div>
-    <div class="readout" id="valRead"></div>
     <div class="formula">new e⃗ = e⃗ + Σ<sub>i</sub> w<sub>i</sub> · v⃗<sub>i</sub></div>
-    <div class="fnote"><span>w<sub>i</sub>: the softmax weights (ch. 3)</span>
-      <span>v<sub>i</sub>: each word's value vector</span>
-      <span>the sum is added to the embedding — page 6's "nudge", finally explained</span></div>
-    <p class="caption">Drag the weights to 0 and <b>creature</b> stays a generic creature. Restore
-    them and it lands in <b>fluffy-blue-creature</b> territory — a point in meaning-space no single
-    word owns. This is the mole warm-up, done with real machinery.</p>
+    <p class="symbol-key">e⃗: embedding · i: word · Σ: sum</p>
+    <div class="fnote"><span>w<sub>i</sub>: softmax weight (ch. 3)</span><span>v<sub>i</sub>: word's value vector</span><span>Added sum = <a href="06-transformers.html#ch3">page 6's nudge</a> / <a href="#warmup">mole's context push</a></span></div>
   </div>
 </section>
 
 <section class="chapter" id="ch5">
   <div class="chapnum" aria-hidden="true">5</div>
-  <div class="kicker"><span class="swatch" style="background:var(--attn)"></span>Chapter 5 · multi-head</div>
-  <h2>Many heads, each learning one kind of relationship</h2>
-  <p class="lead">One Q/K/V set = one <b>head</b> = one pattern of looking. Real transformers run
-  many in parallel on the same words — GPT-3: <b>96 heads</b> in each of <b>96 layers</b>, every
-  head with its own learned <b class="c-wt">W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub></b>.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Four heads, same sentence, four wirings</h3>
-      <span class="credit">each mini-grid: masked softmax computed live from its own Q/K set</span></div>
-    <canvas id="headsCan" aria-label="Four small attention-weight grids over the same sentence: one head links adjectives to nouns, one looks at the previous word, one anchors on the first word, one keeps each word's own information" role="img"></canvas>
-    <p class="caption">Head labels are hypothetical — nobody assigns them, each head just settles
-    into a useful habit during training (pages 2–4's gradient descent, nothing new). All heads run
-    at once; their outputs are added together into each word's embedding.</p>
-  </div>
-
-  <div class="bridge">
-    <p class="big">A weight matrix is frozen after training. Attention weights are computed
-    <b>fresh from the words themselves</b>, every single time.<br>Attention = <b>data-dependent
-    routing</b> — the network wires itself differently for every sentence.</p>
-    <p style="margin-top:14px"><a href="08-how-llms-store-facts.html" style="color:var(--grad)">Page 8: so where do the facts live? →</a></p>
-  </div>
-
-  <div class="decoder">
-    <h3>Jargon decoder — different costumes, one idea</h3>
-    <div class="grid">
-      <div class="row"><b>Query / Key / Value</b> — three small vectors made from each word's embedding by three learned matrices. Question / answer-tag / payload.</div>
-      <div class="row"><b>Scores vs weights</b> — scores = raw K·Q dots (ch. 2); weights = after ÷√d and softmax (ch. 3). Papers say "attention pattern" for the weight grid.</div>
-      <div class="row"><b>÷√d<sub>k</sub></b> — dots grow with vector length d; dividing by √d keeps softmax from saturating to all-or-nothing. Bookkeeping, not magic.</div>
-      <div class="row"><b>Causal / masked attention</b> — the no-peeking-forward rule. "Autoregressive" models (GPT) always use it; that's what the letters hide.</div>
-      <div class="row"><b>Self-attention vs cross-attention</b> — words attending to their own text vs to a different one (a translation's source, an image). Same math, different Ks.</div>
-      <div class="row"><b>Head</b> — one complete Q/K/V set. Multi-head = many in parallel, outputs summed. "Attention is all you need" (2017) named the whole architecture after this.</div>
-      <div class="row"><b>Context window</b> — how many tokens the grid can span. The grid is size n², which is why long context is expensive.</div>
-      <div class="row"><b>KV cache</b> — when generating, old keys and values don't change, so they're stored, not recomputed. Why chatbots don't reread everything per word.</div>
+  <div class="kicker"><span class="swatch" style="background:var(--attn)"></span>Chapter 5</div>
+  <h2>Heads specialize; layers stack</h2>
+  <p class="lead">Each head learns one relationship habit.</p>
+  <div class="figure" role="group" aria-labelledby="headsTitle">
+    <div class="fighead"><h3 id="headsTitle">Four heads, same sentence</h3><span class="credit">live masked softmax · own Q/K</span></div>
+    <div class="figure-body">
+      <div><p class="caption">① Q/K/V → ② patterns → ③ summed outputs</p><canvas id="headsCan" aria-label="Four hypothetical head grids; numbered labels below give readable equivalents" role="img" aria-describedby="headKey headsNotes"></canvas>
+        <ol class="head-key" id="headKey"><li>1 · adjectives → their noun</li><li>2 · look one word back</li><li>3 · anchor on the start</li><li>4 · keep my own info</li></ol>
+        <p class="caption">a / fl / bl / cr / ro = a / fluffy / blue / creature / roamed</p>
+      </div>
+      <ol class="callouts" id="headsNotes">
+        <li><span class="stepno">①</span><b>Own W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub></b><br>One head = one learned Q/K/V set.</li>
+        <li><span class="stepno">②</span><b>Hypothetical labels; unassigned roles</b><br>Learned through gradient descent: pages <a href="02-gradient-descent.html">2</a>, <a href="03-backpropagation-intuition.html">3</a> and <a href="04-backpropagation-calculus.html">4</a>.</li>
+        <li><span class="stepno">③</span><b>Parallel heads → sum → embedding</b><br>GPT-3: 96 heads/layer; 96 stacked layers.</li>
+      </ol>
     </div>
+  </div>
+  <div class="bridge">
+    <div class="routing"><div><b>Learned weight matrices</b>Frozen after training</div><div><b>Attention weights</b>Fresh from words, every sentence → data-dependent routing</div></div>
+    <a href="08-how-llms-store-facts.html">Page 8: so where do the facts live? →</a>
+  </div>
+  <div class="decoder">
+    <h3>Jargon decoder</h3>
+    <dl>
+      <div><dt><a href="#ch1">Q / K / V</a></dt><dd>Query / Key / Value: question / answer-tag / payload; three small vectors.</dd></div>
+      <div><dt><a href="#ch2">Scores</a> ≠ <a href="#ch3">weights</a></dt><dd>Raw K·Q ≠ scaled, softmaxed weights. “Attention pattern” = weight grid.</dd></div>
+      <div><dt><a href="#ch3">÷√d<sub>k</sub></a></dt><dd>d<sub>k</sub>: key/query dimension. Scaling prevents saturation.</dd></div>
+      <div><dt><a href="#ch3">Causal / masked attention</a></dt><dd>No peeking forward; autoregressive models (GPT) always use it.</dd></div>
+      <div><dt><a href="#ch1">Self- vs cross-attention</a></dt><dd>Own text vs another text (translation source) or image; same math, different Keys.</dd></div>
+      <div><dt><a href="#ch5">Head / multi-head</a></dt><dd>One set / parallel sets. Architecture namesake: “Attention is all you need” (2017).</dd></div>
+      <div><dt><a href="#ch2">Context window</a></dt><dd>Token span; n² grid → expensive long context.</dd></div>
+      <div><dt><a href="#ch4">KV cache</a></dt><dd>Generation: unchanged old Keys/Values stored, not recomputed; avoids rereading everything per word.</dd></div>
+    </dl>
   </div>
 </section>
 
 <section class="chapter" id="recap">
   <div class="kicker">Recap</div>
-  <h2>The whole mechanism in one strip</h2>
-  <div class="figure">
-    <div class="fighead"><h3>Attention, end to end</h3><span class="credit">what one head does to one sentence</span></div>
-    <canvas id="recapCan" aria-label="A pipeline strip: embeddings produce queries and keys, dot products fill the score grid, the mask blocks the future, softmax makes weights, weighted values are summed and added back to the embedding" role="img"></canvas>
+  <h2>The mechanism</h2>
+  <div class="figure" role="group" aria-labelledby="recapTitle">
+    <div class="fighead"><h3 id="recapTitle">Attention, end to end</h3><span class="credit">one head · one sentence</span></div>
+    <canvas id="recapCan" aria-label="Embedding to score grid to mask to softmax to weighted payload to nudged embedding" aria-describedby="mechanism" role="img"></canvas>
+    <ol class="mechanism" id="mechanism">
+      <li><a href="#ch1"><b>① Ask / offer →</b><span>Word embedding → Q/K</span></a></li>
+      <li><a href="#ch2"><b>② K·Q →</b><span>Query columns; Key rows</span></a></li>
+      <li><a href="#ch3"><b>③ ÷√d → mask → softmax</b><span>Future −∞ → 0; column sum 1</span></a></li>
+      <li><a href="#ch4"><b>④ Σ w·V + e →</b><span>Weighted payload → nudged embedding</span></a></li>
+      <li><a href="#ch5"><b>⑤ Heads / layers</b><span>Parallel / stacked · GPT-3: 96 × 96</span></a></li>
+    </ol>
   </div>
-  <ul class="clean">
-    <li><b>Query asks, Key offers</b> — two small vectors per word, made by learned matrices. Aligned arrows = relevant pair. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Dot products fill the grid</b> — columns are queries, rows are keys; one column = one word's shopping trip. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>÷√d, mask the future to −∞, softmax each column</b> — weights that sum to 1, zero on words yet to come. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-    <li><b>Values are the payload</b> — weighted sum of value vectors, added onto the embedding: "fluffy" literally moves "creature". (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
-    <li><b>Heads specialize, layers stack</b> — 96 × 96 in GPT-3; each head one relationship habit, all learned by plain gradient descent. (<a href="#ch5" style="color:var(--dim)">ch. 5</a>)</li>
-  </ul>
   <h3 style="margin-top:26px">What this page left out</h3>
-  <p class="caption">Deliberately skipped: <b>cross-attention</b> (same math, keys from another
-  text) · <b>positional encodings</b> (how "just before me" is even knowable — position info is
-  baked into the embeddings) · the fact that real W<sub>V</sub> is factored into two low-rank
-  matrices · <b>efficiency tricks</b> (KV cache details, FlashAttention). Next:
-  <a href="08-how-llms-store-facts.html" style="color:var(--grad)">page 8 — where a transformer
-  keeps its facts</a>, which lives in the <i>other</i> two-thirds of the parameters.</p>
+  <div class="boundaries">
+    <div><h4>Simplified here</h4><p>Real W<sub>V</sub>: two low-rank matrices. Positional encodings bake position into embeddings: how “just before me” is knowable.</p></div>
+    <div><h4>Covered elsewhere</h4><p><a href="08-how-llms-store-facts.html">Page 8 — transformer facts</a><br>The other two-thirds of parameters.</p></div>
+    <div><h4>Outside this series</h4><p>Cross-attention details (Keys from another text); efficiency: KV cache details, FlashAttention.</p></div>
+  </div>
   <div class="footer">
     <span class="pill"><a href="index.html" style="color:var(--dim)">neural nets hub</a></span>
     <span class="pill"><a href="06-transformers.html" style="color:var(--dim)">← page 6</a> · <a href="08-how-llms-store-facts.html" style="color:var(--dim)">page 8 →</a></span>
@@ -367,6 +482,12 @@ const COL = {attn:'#ffa06e', act:'#5bc8f5', emb:'#c39bff', wt:'#ffc94d', grad:'#
   cost:'#ff7fb2', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
   text:'#e9edf6', dim:'#9aa7c4', faint:'#6b7896', ghost:'rgba(233,237,246,.5)'};
 const $ = id => document.getElementById(id);
+// Drawing can run every frame; announce only a changed result.
+function readout(id, html){ if($(id).innerHTML !== html) $(id).innerHTML = html; }
+function matchLabel(d){
+  return d > 1.5 ? 'aligned — strong match' : d > 0.2 ? 'mildly aligned'
+    : d > -0.5 ? 'mostly indifferent' : 'opposed — anti-match';
+}
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const figs = [];
 function fig(id, aspect, drawFn){
@@ -495,15 +616,14 @@ const heroFig = fig('heroCan', w => w < 560 ? 0.58 : 0.40, function(o){
     ctx.fill(); ctx.stroke();
     text(ctx, TOK[j], x, cy + 0.5, sel ? COL.attn : COL.text, chipF, 'center', sel);
   }
-  text(ctx, '"' + TOK[heroSel] + '" is asking — arc thickness = attention weight', o.w / 2, 16, COL.dim, 11.5, 'center');
-  const parts = [];
-  for(let i = 0; i < N; i++) if(w[i] >= 0.005) parts.push(TOK[i] + ' <b>' + fmt(w[i], 2) + '</b>');
-  $('heroRead').innerHTML = '<b>' + TOK[heroSel] + '</b> listens to: ' + parts.join(' · ') +
-    ' &nbsp;(sum = <b>' + fmt(w.reduce((a, b) => a + b, 0), 2) + '</b>)';
+  text(ctx, o.w < 400 ? TOK[heroSel] + ' asks · thicker = more weight' : '"' + TOK[heroSel] + '" is asking — arc thickness = attention weight', o.w / 2, 16, COL.dim, 11.5, 'center');
+  const parts = TOK.map((word, i) => word + (i === heroSel ? ' (self)' : '') + ' <b>' + fmt(w[i], 2) + '</b>');
+  readout('heroRead', '<b>' + TOK[heroSel] + '</b> listens to: ' + parts.join(' · ') +
+    ' (sum = <b>' + fmt(w.reduce((a, b) => a + b, 0), 2) + '</b>; rounded)');
 });
 anims.push({o: heroFig, playing: !reduced, t: 0, step: dt => { heroPulse += dt * 0.5; }});
 function setHero(j){
-  heroSel = j; $('heroSel').value = j; $('heroSelO').value = TOK[j]; heroFig.draw();
+  heroSel = j; $('heroSel').value = j; $('heroSelO').value = TOK[j]; $('heroSel').setAttribute('aria-valuetext', TOK[j]); heroFig.draw();
 }
 $('heroSel').addEventListener('input', () => setHero(+$('heroSel').value));
 heroFig.c.addEventListener('pointerdown', e => {
@@ -536,7 +656,7 @@ const moleFig = fig('moleCan', 0.40, function(o){
   const t = moleTargets[sel], tx = t.x * o.w, ty = t.y * o.h + 40;
   arrow(ctx, sx, sy - 12, tx, ty, COL.emb, 2.4);
   dot(ctx, sx, sy, 6, COL.ghost);
-  text(ctx, '"mole" — raw embedding (same all three times)', sx, sy + 20, COL.dim, 11.5, 'center');
+  text(ctx, o.w < 400 ? '"mole" · same raw embedding' : '"mole" — raw embedding (same all three times)', sx, sy + 20, COL.dim, 11.5, 'center');
   text(ctx, 'context pushes it', (sx + tx) / 2 + 10, (sy + ty) / 2, COL.emb, 11, 'left');
 });
 for(const el of document.querySelectorAll('input[name=moleCtx]'))
@@ -544,13 +664,13 @@ for(const el of document.querySelectorAll('input[name=moleCtx]'))
 
 /* ================= CH1 — Q vs all Ks ================= */
 let qkSel = 3;
-const qkFig = fig('qkCan', w => w < 620 ? 1.2 : 0.52, function(o){
+const qkFig = fig('qkCan', w => w < 620 ? 0.75 + 250 / w : 0.52, function(o){
   const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
   const narrow = o.w < 620;
   // left panel: vector plot; right (or bottom) panel: alignment bars
   const plotW = narrow ? o.w : o.w * 0.52;
-  const cx = plotW * 0.5, cyv = narrow ? o.h * 0.34 : o.h * 0.5;
-  const S = Math.min(plotW, narrow ? o.h * 0.60 : o.h) * 0.16;
+  const cx = plotW * 0.5, cyv = narrow ? (o.h - 250) * 0.5 : o.h * 0.5;
+  const S = Math.min(plotW, narrow ? o.h - 250 : o.h) * 0.16;
   // axes
   lineAt(ctx, cx - S * 2.9, cyv, cx + S * 2.9, cyv, COL.grid, 1);
   lineAt(ctx, cx, cyv - S * 2.4, cx, cyv + S * 2.4, COL.grid, 1);
@@ -568,18 +688,18 @@ const qkFig = fig('qkCan', w => w < 620 ? 1.2 : 0.52, function(o){
     const dx = qx - cx, dy = qy - cyv, L = Math.hypot(dx, dy) || 1;
     const px2 = -dy / L, py2 = dx / L;   // unit perpendicular
     const lx = cx + dx * 0.5 + px2 * 18, ly = cyv + dy * 0.5 + py2 * 18;
-    text(ctx, 'Query of "' + TOK[qkSel] + '"', lx, ly, COL.attn, 12, px2 >= 0 ? 'left' : 'right', true);
+    text(ctx, '② Query of "' + TOK[qkSel] + '"', lx, ly, COL.attn, 12, px2 >= 0 ? 'left' : 'right', true);
   }
-  text(ctx, 'Keys (offers)', cx - S * 2.9 + 4, cyv - S * 2.4 + 2, COL.act, 11, 'left');
+  text(ctx, '① Keys (offers)', cx - S * 2.9 + 4, cyv - S * 2.4 + 2, COL.act, 11, 'left');
   // alignment bars
   const bx0 = narrow ? 20 : plotW + 26;
   const bw = (narrow ? o.w - 40 : o.w - bx0 - 24);
-  const by0 = narrow ? o.h * 0.66 : o.h * 0.18;
-  const bh = narrow ? o.h * 0.30 : o.h * 0.68;
+  const by0 = narrow ? o.h - 240 : o.h * 0.18;
+  const bh = narrow ? 220 : Math.max(220, o.h * 0.68);
   const rowH = bh / N;
   const maxAbs = Math.max(...KV.map((k, i) => Math.abs(dotv(k, q)))) || 1;
   const zero = bx0 + bw * 0.34;
-  text(ctx, 'alignment = K · Q (computed live)', bx0 + bw / 2, by0 - 12, COL.dim, 11.5, 'center');
+  text(ctx, '③ alignment = K · Q (live)', bx0 + bw / 2, by0 - 12, COL.dim, 11.5, 'center');
   lineAt(ctx, zero, by0 - 2, zero, by0 + bh - rowH * 0.25, COL.axis, 1, [3, 3]);
   for(let i = 0; i < N; i++){
     const d = dotv(KV[i], q);
@@ -592,13 +712,18 @@ const qkFig = fig('qkCan', w => w < 620 ? 1.2 : 0.52, function(o){
     text(ctx, fmt(d, 2), zero + (d >= 0 ? w + 6 : 6), y + hgt / 2, d >= 0 ? COL.attn : COL.dim, 11, 'left');
   }
 });
-function setQk(j){ qkSel = j; $('qkSel').value = j; $('qkSelO').value = TOK[j]; qkFig.draw(); }
+function setQk(j){
+  qkSel = j; $('qkSel').value = j; $('qkSelO').value = TOK[j];
+  $('qkSel').setAttribute('aria-valuetext', TOK[j]); qkFig.draw();
+  readout('qkRead', 'Query <b>' + TOK[j] + '</b> · K·Q: ' +
+    TOK.map((word, i) => word + ' ' + fmt(score(i, j), 2)).join(' · '));
+}
 $('qkSel').addEventListener('input', () => setQk(+$('qkSel').value));
 qkFig.c.addEventListener('pointerdown', e => {
   const r = qkFig.c.getBoundingClientRect(), y = e.clientY - r.top, x = e.clientX - r.left;
   const narrow = qkFig.w < 620;
-  const by0 = narrow ? qkFig.h * 0.66 : qkFig.h * 0.18;
-  const bh = narrow ? qkFig.h * 0.30 : qkFig.h * 0.68;
+  const by0 = narrow ? qkFig.h - 240 : qkFig.h * 0.18;
+  const bh = narrow ? 220 : Math.max(220, qkFig.h * 0.68);
   if(narrow ? y > by0 : x > qkFig.w * 0.52){
     const i = Math.max(0, Math.min(N - 1, Math.floor((y - by0) / (bh / N))));
     setQk(i);
@@ -647,7 +772,7 @@ const gridFig = fig('gridCan', 1.0, function(o){
     text(ctx, TOK[i], g.gl - 8, g.gt + i * g.cell + g.cell / 2,
       i === gsel.i ? COL.act : COL.dim, 11.5, 'right', i === gsel.i);
   // the convention, stated on the figure itself
-  text(ctx, 'columns = Queries (asking) →', g.gl + g.size / 2, 12, COL.attn, 11.5, 'center', true);
+  text(ctx, '① columns = Queries →', g.gl + g.size / 2, 12, COL.attn, 11.5, 'center', true);
   ctx.save(); ctx.translate(12, g.gt + g.size / 2); ctx.rotate(-Math.PI / 2);
   text(ctx, '← rows = Keys (offering)', 0, 0, COL.act, 11.5, 'center', true);
   ctx.restore();
@@ -662,13 +787,13 @@ const detailFig = fig('detailCan', 1.0, function(o){
   arrow(ctx, cx, cyv, cx + q[0] * S, cyv - q[1] * S, COL.attn, 2.6, [6, 4]);
   // fixed legend (top-left) — never collides with the arrows
   lineAt(ctx, 14, 18, 34, 18, COL.act, 2.6);
-  text(ctx, 'K of "' + TOK[gsel.i] + '" (row)', 40, 18, COL.act, 12, 'left', true);
+  text(ctx, '② K of "' + TOK[gsel.i] + '" (row)', 40, 18, COL.act, 12, 'left', true);
   lineAt(ctx, 14, 38, 34, 38, COL.attn, 2.6, [5, 4]);
   text(ctx, 'Q of "' + TOK[gsel.j] + '" (column)', 40, 38, COL.attn, 12, 'left', true);
   const d = dotv(k, q);
   text(ctx, 'K · Q = ' + fmt(k[0], 1) + '×' + fmt(q[0], 1) + ' + ' + fmt(k[1], 1) + '×' + fmt(q[1], 1)
     + ' = ' + fmt(d, 2), o.w / 2, o.h - 34, COL.text, 12.5, 'center', true);
-  text(ctx, d > 1.5 ? 'aligned — strong match' : d > 0.2 ? 'mildly aligned' : d > -0.5 ? 'mostly indifferent' : 'opposed — anti-match',
+  text(ctx, '③ ' + matchLabel(d),
     o.w / 2, o.h - 14, d > 1.5 ? COL.attn : COL.dim, 11.5, 'center');
 });
 function gridPick(e){
@@ -681,9 +806,11 @@ function gridPick(e){
 function gridUpd(){
   gridFig.draw(); detailFig.draw();
   const w = softCol(gsel.j, true);
-  $('gridRead').innerHTML = 'selected: row <b>' + TOK[gsel.i] + '</b> (Key) × column <b>' +
-    TOK[gsel.j] + '</b> (Query) · raw score K·Q = <b>' + fmt(score(gsel.i, gsel.j), 2) +
-    '</b> · after ch. 3’s mask + softmax this cell’s weight is <b>' + fmt(w[gsel.i], 2) + '</b>';
+  const k = KV[gsel.i], q = QV[gsel.j], d = score(gsel.i, gsel.j);
+  readout('gridRead', 'Key row <b>' + TOK[gsel.i] + '</b> × Query column <b>' + TOK[gsel.j] +
+    '</b>: K·Q = ' + fmt(k[0], 1) + '×' + fmt(q[0], 1) + ' + ' + fmt(k[1], 1) + '×' + fmt(q[1], 1) +
+    ' = <b>' + fmt(d, 2) + '</b>; ' + matchLabel(d) +
+    '. After ch. 3 scaling + mask + softmax: <b>' + fmt(w[gsel.i], 2) + '</b>.');
 }
 gridFig.c.addEventListener('pointerdown', gridPick);
 gridFig.c.addEventListener('keydown', e => {
@@ -719,21 +846,18 @@ const softFig = fig('softCan', 1.0, function(o){
   }
   for(let j = 0; j < N; j++){
     const x = g.gl + j * g.cell + g.cell / 2;
-    ctx.save(); ctx.translate(x + 4, g.gt - 8); ctx.rotate(-0.5);
-    text(ctx, TOK[j], 0, 0, j === softSel ? COL.attn : COL.dim, 11.5, 'left', j === softSel);
-    ctx.restore();
+    const label = o.w < 360 ? ['a', 'fl', 'bl', 'cr', 'ro'][j] : TOK[j];
+    text(ctx, label, x, g.gt - 14, j === softSel ? COL.attn : COL.dim, 11.5, 'center', j === softSel);
   }
   for(let i = 0; i < N; i++)
     text(ctx, TOK[i], g.gl - 8, g.gt + i * g.cell + g.cell / 2, COL.dim, 11.5, 'right');
-  text(ctx, maskOn ? 'weights · mask ON — ✕ = future = −∞ → 0' : 'weights · mask OFF — the future leaks!',
+  text(ctx, maskOn ? '② mask ON · future −∞ → 0' : '② mask OFF · future leaks!',
     g.gl + g.size / 2, 12, maskOn ? COL.attn : COL.cost, 11.5, 'center', true);
-  ctx.save(); ctx.translate(12, g.gt + g.size / 2); ctx.rotate(-Math.PI / 2);
-  text(ctx, 'each column sums to 1', 0, 0, COL.dim, 11, 'center');
-  ctx.restore();
 });
 function softUpd(){
   softFig.draw();
   const j = softSel, w = softCol(j, maskOn);
+  $('softCaption').textContent = 'Query: ' + TOK[j] + ' · mask ' + (maskOn ? 'ON' : 'OFF');
   const tb = $('softTable').tBodies[0];
   let html = '';
   for(let i = 0; i < N; i++){
@@ -741,8 +865,8 @@ function softUpd(){
     const sc = blocked ? '−∞' : fmt(scaled(i, j), 2);
     const ex = blocked ? '0' : fmt(Math.exp(scaled(i, j)), 2);
     const hot = w[i] > 0.3 && !blocked;
-    html += '<tr><td' + (hot ? ' style="color:var(--attn);font-weight:600"' : '') + '>' + TOK[i] +
-      (blocked ? ' <span style="color:var(--faint)">(future)</span>' : '') + '</td><td>' + sc +
+    html += '<tr><th scope="row"' + (hot ? ' style="color:var(--attn);font-weight:600"' : '') + '>' + TOK[i] +
+      (blocked ? ' <span style="color:var(--dim)">(future)</span>' : '') + '</th><td>' + sc +
       '</td><td>' + ex + '</td><td' + (hot ? ' style="color:var(--attn);font-weight:600"' : '') + '>' +
       fmt(w[i], 2) + '</td></tr>';
   }
@@ -758,7 +882,7 @@ $('maskBtn').addEventListener('click', function(){
   softUpd();
 });
 $('softSel').addEventListener('input', () => {
-  softSel = +$('softSel').value; $('softSelO').value = TOK[softSel]; softUpd();
+  softSel = +$('softSel').value; $('softSelO').value = TOK[softSel]; $('softSel').setAttribute('aria-valuetext', TOK[softSel]); softUpd();
 });
 
 /* ================= CH4 — values move the embedding ================= */
@@ -778,29 +902,29 @@ const valFig = fig('valCan', w => w < 560 ? 0.74 : 0.52, function(o){
   // destination region
   ctx.fillStyle = 'rgba(195,155,255,.08)';
   ctx.beginPath(); ctx.ellipse(px(0.60), py(0.47), pw * 0.17, ph * 0.24, -0.3, 0, TAU); ctx.fill();
-  text(ctx, 'fluffy-blue-creature territory', px(0.60), py(0.47) - ph * 0.28, COL.emb, 11.5, 'center');
+  text(ctx, o.w < 400 ? 'fluffy-blue-creature' : 'fluffy-blue-creature territory', px(0.60), py(0.47) - ph * 0.28, COL.emb, 11.5, 'center');
   // chain of nudges: E0 → +wF·Vf → +wB·Vb  (values designed, sum computed)
   const p0 = E0.slice();
   const p1 = [p0[0] + wF * VVAL[1][0], p0[1] + wF * VVAL[1][1]];
   const p2 = [p1[0] + wB * VVAL[2][0], p1[1] + wB * VVAL[2][1]];
   if(wF > 0.02){
     arrow(ctx, px(p0[0]), py(p0[1]), px(p1[0]), py(p1[1]), COL.emb, 2.6);
-    text(ctx, fmt(wF, 2) + ' × v(fluffy)', px((p0[0] + p1[0]) / 2), py((p0[1] + p1[1]) / 2) + 16, COL.emb, 11.5, 'center');
+    text(ctx, '② ' + fmt(wF, 2) + ' × v(fluffy)', px((p0[0] + p1[0]) / 2), py((p0[1] + p1[1]) / 2) + 16, COL.emb, 11.5, 'center');
   }
   if(wB > 0.02){
     arrow(ctx, px(p1[0]), py(p1[1]), px(p2[0]), py(p2[1]), COL.emb, 2.6);
     text(ctx, fmt(wB, 2) + ' × v(blue)', px(p1[0]) + 12, py((p1[1] + p2[1]) / 2), COL.emb, 11.5, 'left');
   }
   dot(ctx, px(p0[0]), py(p0[1]), 6, COL.ghost);
-  text(ctx, '"creature" before', px(p0[0]) + 4, py(p0[1]) - 15, COL.dim, 11.5, 'center');
+  text(ctx, '① creature before', px(p0[0]) + 4, py(p0[1]) - 15, COL.dim, 11.5, 'center');
   dot(ctx, px(p2[0]), py(p2[1]), 7, COL.attn);
-  text(ctx, '"creature" after', px(p2[0]), py(p2[1]) - 14, COL.attn, 12, 'center', true);
-  $('valRead').innerHTML = 'new e = (' + fmt(E0[0], 2) + ', ' + fmt(E0[1], 2) + ') + ' +
+  text(ctx, '③ creature after', px(p2[0]), py(p2[1]) - 14, COL.attn, 12, 'center', true);
+  $('valRead').innerHTML = 'Two-term e = (' + fmt(E0[0], 2) + ', ' + fmt(E0[1], 2) + ') + ' +
     fmt(wF, 2) + '·(' + fmt(VVAL[1][0], 2) + ', ' + fmt(VVAL[1][1], 2) + ') + ' +
     fmt(wB, 2) + '·(' + fmt(VVAL[2][0], 2) + ', ' + fmt(VVAL[2][1], 2) + ') = (<b>' +
     fmt(p2[0], 2) + '</b>, <b>' + fmt(p2[1], 2) + '</b>)' +
     (Math.abs(wF - wReal[1]) < 0.015 && Math.abs(wB - wReal[2]) < 0.015
-      ? ' · <span style="color:var(--grad)">these are the real softmax weights from ch. 3</span>' : '');
+      ? ' · <span style="color:var(--grad)">rounded masked weights from ch. 3</span>' : '');
 });
 function valSet(f, b){
   $('wF').value = fmt(f, 2).replace('−', '-'); $('wB').value = fmt(b, 2).replace('−', '-');
@@ -834,9 +958,9 @@ const HEADS = [
   {name: 'head 2 · "look one word back"', K: posK, Q: H2Q},
   {name: 'head 3 · "anchor on the start"', K: posK, Q: H3Q},
   {name: 'head 4 · "keep my own info"', K: posK, Q: H4Q}];
-fig('headsCan', w => w < 560 ? 1.45 : 0.92, function(o){
+fig('headsCan', w => w < 400 ? 3.6 : w < 560 ? 1.45 : 0.92, function(o){
   const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  const cols = 2, rows = 2;
+  const cols = o.w < 400 ? 1 : 2, rows = 4 / cols;
   const pw = o.w / cols, ph = o.h / rows;
   for(let hIdx = 0; hIdx < 4; hIdx++){
     const H = HEADS[hIdx];
@@ -893,6 +1017,7 @@ fig('recapCan', w => w < 640 ? 0.52 : 0.17, function(o){
 });
 
 sizeAll();
+setQk(qkSel);
 gridUpd();
 softUpd();
 })();

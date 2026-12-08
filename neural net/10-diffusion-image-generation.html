@@ -102,10 +102,91 @@
   .legend span::before{content:"●"; margin-right:6px}
   .lg-a::before{color:var(--act)} .lg-c::before{color:var(--cost)} .lg-g::before{color:var(--grad)}
   .lg-o::before{color:var(--attn)} .lg-e::before{color:var(--emb)} .lg-w::before{color:var(--wt)}
+  /* Series ribbon and teaching components copied from the page 07 pilot. */
+  .series-ribbon{position:static; background:var(--panel2); backdrop-filter:none;
+    border:1px solid var(--line); border-radius:12px; padding:10px; margin-top:18px}
+  .series-ribbon ol{list-style:none; display:flex; flex-wrap:wrap; gap:5px}
+  .series-ribbon a{display:inline-flex; align-items:center; justify-content:center;
+    min-width:44px; min-height:44px; padding:6px 10px; white-space:normal}
+  .series-ribbon [aria-current=page]{color:var(--act); border-color:var(--act); font-weight:600}
+  .series-ribbon .route-context{display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:5px;
+    border-top:1px solid var(--line); padding-top:5px}
+  .series-ribbon .route-context a{justify-content:flex-start; color:var(--dim); font-size:12.5px}
+  body{overflow-x:visible}
+  a{color:var(--act); text-underline-offset:3px}
+  a:focus-visible,button:focus-visible,input:focus-visible,canvas:focus-visible{
+    outline:3px solid var(--act); outline-offset:3px}
+  nav .wrap{flex-wrap:wrap; white-space:normal; overflow:visible}
+  nav a{min-height:44px; display:inline-flex; align-items:center}
+  section,[id]{scroll-margin-top:120px}
+  .figure{min-width:0}
+  .figure-body{display:grid; grid-template-columns:minmax(0,1fr) 255px; gap:18px; align-items:start}
+  .figure-body > *,.duo > *{min-width:0}
+  .callouts{list-style:none; display:grid; gap:12px; font-size:13.5px; color:var(--dim)}
+  .callouts li{border-left:2px solid var(--line); padding:2px 0 2px 12px}
+  .callouts b{color:var(--text)}
+  .stepno{color:var(--act); font-size:19px; margin-right:4px}
+  .callouts a,.fnote a,.lead a{display:inline-flex; align-items:center; min-width:44px; min-height:44px}
+  .controls{gap:8px 16px; padding:8px; align-items:center}
+  .ctl{flex-wrap:wrap; min-width:0; max-width:100%; gap:4px 9px}
+  .ctl label{display:inline-flex; align-items:center; min-height:44px; gap:5px}
+  input[type=range]{height:44px; max-width:100%}
+  input[type=radio],input[type=checkbox]{width:20px; height:20px; margin:12px 0}
+  button.play{min-height:44px}
+  .hint{font-size:12px; color:var(--dim); flex-basis:100%}
+  .credit{color:var(--dim)}
+  .mini{display:grid; gap:8px; margin-top:12px; font-size:13px; color:var(--dim)}
+  .mini .node{border:1px solid var(--line); border-radius:8px; padding:8px; color:var(--text)}
+  .mini .arrow{color:var(--act); text-align:center; line-height:1}
+  .readout{overflow-wrap:anywhere; font-size:12.5px}
+  .tablewrap{overflow:visible}
+  table{table-layout:fixed}
+  th,td{padding:7px 3px; overflow-wrap:anywhere}
+  table caption{text-align:left; font-size:12px; color:var(--dim); padding:8px 0}
+  .decoder dl{display:grid; grid-template-columns:1fr 1fr; gap:12px 20px; margin-top:12px}
+  .decoder dl > div{border-left:2px solid var(--line); padding-left:10px; min-width:0}
+  .decoder dt{font-size:14px; font-weight:600}
+  .decoder dt a{display:inline-flex; align-items:center; min-width:44px; min-height:44px}
+  .decoder dd{font-size:13px; color:var(--dim)}
+  .mechanism{list-style:none; display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-top:14px}
+  .mechanism a{display:block; min-height:44px; height:100%; padding:12px 10px; background:var(--panel2);
+    border:1px solid var(--line); border-radius:9px; text-decoration:none; font-size:13px}
+  .mechanism b{display:block; color:var(--act); margin-bottom:4px}
+  .mechanism span{color:var(--dim)}
+  .boundaries{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:12px}
+  .boundaries > div{padding:12px; border-top:2px solid var(--line); background:var(--panel2)}
+  .boundaries h4{font-size:13px; color:var(--act); margin-bottom:8px}
+  .boundaries p{font-size:13px; color:var(--dim)}
+  .boundaries a,.footer a,.bridge a{display:inline-flex; min-width:44px; min-height:44px; align-items:center}
+  .count-table td:first-child{color:var(--wt)}
+  @media(max-width:900px){.figure-body{grid-template-columns:minmax(0,1fr) 220px}}
+  @media(max-width:740px){
+    body > nav{position:static}
+    section,[id]{scroll-margin-top:15px}
+    .figure-body,.decoder dl,.boundaries,.mechanism{grid-template-columns:1fr}
+    .callouts{margin-top:3px}
+    .mechanism a{display:flex; flex-wrap:wrap; gap:4px 10px}
+  }
+  @media(max-width:400px){
+    main{padding-left:10px; padding-right:10px}
+    .figure{padding:7px}
+    .hero-head{padding-top:30px}
+    nav .wrap{padding:8px; gap:2px}
+    nav a{padding:5px 8px}
+    .decoder{padding:12px}
+  }
+
+  .mechanism{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .formula{overflow-wrap:anywhere}
+  .legend{font-size:12.5px}
+  @media(min-width:741px) and (max-width:1000px){.figure-body .duo{grid-template-columns:1fr}}
+  .pixel-table{font-size:12px}
+  .pixel-table td:first-child,.pixel-table th:first-child{width:16%}
+  .keyhint{font-size:12px;color:var(--dim);margin-top:8px}
+  @media(max-width:740px){.mechanism{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-
 <nav aria-label="Chapters"><div class="wrap">
   <a href="index.html"><b>Neural nets</b>&nbsp;hub</a>
   <a href="09-cross-entropy.html">←&nbsp;Page&nbsp;9</a>
@@ -118,242 +199,164 @@
   <a href="#ch5"><b>5</b>&nbsp;Latents</a>
   <a href="#recap">Recap</a>
 </div></nav>
-
 <main>
-
 <header class="hero-head" id="top">
-  <div class="kicker">Neural nets path · page 10 of 10 · video: "But how do AI images actually work?" (Welch Labs)</div>
+  <div class="kicker">Neural nets path · page 10 of 10 · Welch Labs: “But how do AI images actually work?”</div>
   <h1>Diffusion:<br>pictures condense out of noise</h1>
-  <p class="sub">Every AI image starts as <b>pure random static</b>. A trained network then walks it
-  backwards, step by tiny step, along a learned "which way is home" arrow — until a picture
-  condenses out. This page: why that works, and how a sentence steers the walk.</p>
-  <div class="legend" aria-hidden="true">
-    <span class="lg-a">clean images / real data</span><span class="lg-c">noise</span>
-    <span class="lg-g">the learned way back</span><span class="lg-o">text steering</span>
-    <span class="lg-e">latent space</span>
-  </div>
+  <p class="sub">Every AI image starts as pure random static; learned backward steps find a picture, guided by a sentence.</p>
+  <nav class="series-ribbon" aria-label="Neural nets series">
+    <ol>
+      <li><a href="index.html">0 · Index</a></li>
+      <li><a href="01-what-is-a-neural-network.html">1 · Neurons</a></li>
+      <li><a href="02-gradient-descent.html">2 · Descent</a></li>
+      <li><a href="03-backpropagation-intuition.html">3 · Backprop</a></li>
+      <li><a href="04-backpropagation-calculus.html">4 · Calculus</a></li>
+      <li><a href="05-llms-explained.html">5 · LLMs</a></li>
+      <li><a href="06-transformers.html">6 · Transformers</a></li>
+      <li><a href="07-attention.html">7 · Attention</a></li>
+      <li><a href="08-how-llms-store-facts.html">8 · Facts</a></li>
+      <li><a href="09-cross-entropy.html">9 · Cross-entropy</a></li>
+      <li><a href="10-diffusion-image-generation.html" aria-current="page">10 · Diffusion</a></li>
+    </ol>
+    <div class="route-context"><a href="02-gradient-descent.html">you bring: downhill learning</a><a href="07-attention.html">you bring: attention</a><a href="index.html">next: revisit the path</a></div>
+  </nav>
+  <div class="legend" aria-label="Shared color key"><span class="lg-a">clean images / real data</span><span class="lg-c">noise</span><span class="lg-g">learned way back</span><span class="lg-o">text steering</span><span class="lg-e">latent space</span></div>
 </header>
-
-<div class="figure">
-  <div class="fighead"><h3>Play: generate a picture from static</h3>
-    <span class="credit">a real reverse-diffusion replay · seeded &amp; repeatable</span></div>
-  <canvas id="heroCan" aria-label="A 16 by 16 pixel image gradually condensing out of pure random noise as the noise level slides from 1 to 0, with a filmstrip of intermediate stages" role="img"></canvas>
+<div class="figure" role="group" aria-labelledby="heroTitle">
+  <div class="fighead"><h3 id="heroTitle">Play: a picture emerges from static</h3><span class="credit">stored-sprite illustration · seeded &amp; repeatable</span></div>
+  <div class="figure-body"><div><canvas id="heroCan" aria-label="A 16 by 16 pixel image gradually condensing out of pure random noise as the noise level slides from 1 to 0, with a filmstrip of intermediate stages" aria-describedby="heroNote" role="img"></canvas></div><ol class="callouts" id="heroNote">
+    <li><span class="stepno">①</span><b>t = 1:</b> 100% noise. Lower t: the 16×16 picture takes over; five stops show the trip.</li>
+    <li><span class="stepno">②</span>This illustration varies noise around a stored sprite; it does not run a trained denoiser.</li>
+    <li><span class="stepno">③</span>A trained model’s picture is not looked up — it condenses out of the noise.</li>
+  </ol></div>
   <div class="controls">
-    <span class="ctl">noise level t <input type="range" id="hT" min="0" max="1" step="0.01" value="0.42"><output id="hTO">0.42</output></span>
-    <button class="play" id="hGen" type="button">▶ generate (t: 1 → 0)</button>
-    <button class="play" id="hSeed" type="button">🎲 new noise</button>
+    <label class="ctl" for="hT">noise level t <input type="range" id="hT" min="0" max="1" step="0.01" value="0.42"><output id="hTO">0.42</output></label>
+    <button class="play" id="hGen" type="button">▶ generate (t: 1 → 0)</button><button class="play" id="hSeed" type="button">🎲 new noise</button>
+    <span class="hint">Slide or generate; new noise selects a different picture and static.</span>
   </div>
-  <div class="readout" id="hRead"></div>
-  <p class="caption">Slide t (or press <b>generate</b>): at t = 1 the image is 100% <b class="c-c">noise</b>;
-  as t falls, the <b class="c-a">picture</b> underneath takes over. Press <b>🎲 new noise</b> — a
-  different static lands on a <b>different picture</b>. That is the whole product: the image was
-  never stored anywhere; it condensed out of that exact noise.</p>
+  <div class="readout" id="hRead" role="status" aria-live="polite" aria-atomic="true">Seed #7 → stored smiley. At t = 0.42: 62% picture / 38% noise; ᾱ = 0.624, weights √ᾱ = 0.79, √(1−ᾱ) = 0.61.</div>
 </div>
-
 <section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Four things that are secretly this page</h2>
+  <div class="kicker">Why this is everywhere</div><h2>Four things that are secretly this page</h2>
   <div class="cards">
-    <div class="card"><div class="big">🎨</div><h3>Text-to-image apps</h3>
-      <p>Midjourney, DALL·E, Stable Diffusion: type a sentence, get a picture. All of them are chapter 3's walk plus chapter 4's steering.</p></div>
-    <div class="card"><div class="big">🌙</div><h3>Phone night mode</h3>
-      <p>Denoising a dark photo is literally one step of this page: look at noise, guess what the clean image was.</p></div>
-    <div class="card"><div class="big">🎬</div><h3>AI video (Sora &amp; co.)</h3>
-      <p>Same trick with time as one more axis — chapter 5. A video is denoised as one block, so frames agree with each other.</p></div>
-    <div class="card"><div class="big">🩻</div><h3>Cleaning up MRI scans</h3>
-      <p>Hospitals shorten scan times by capturing noisy data and letting a diffusion model walk it back to a clean image.</p></div>
+    <div class="card"><h3>Text-to-image apps</h3><div class="mini" aria-label="Text-to-image flow"><div class="node">Midjourney · DALL·E · Stable Diffusion</div><div class="arrow">↓</div><div class="node">Sentence → walk + steering → picture</div></div><p>Chapters 3 + 4.</p></div>
+    <div class="card"><h3>Phone night mode</h3><div class="mini" aria-label="Night mode flow"><div class="node">Noisy dark photo</div><div class="arrow">↓ one step of this page</div><div class="node">Guess the clean image</div></div></div>
+    <div class="card"><h3>AI video: Sora &amp; co.</h3><div class="mini" aria-label="Video mechanism"><div class="node">Frames + time axis</div><div class="arrow">↓ denoise one block</div><div class="node">Frames agree</div></div><p>Same trick, chapter 5.</p></div>
+    <div class="card"><h3>Cleaning MRI scans</h3><div class="mini" aria-label="MRI denoising flow"><div class="node">Hospitals: shorter scans → noisy data</div><div class="arrow">↓ diffusion walk</div><div class="node">Clean image</div></div></div>
   </div>
 </section>
-
 <section id="warmup">
-  <div class="kicker"><span class="swatch" style="background:var(--wt)"></span>Warm-up · the one thing to know first</div>
-  <h2>A net can learn any mapping — give it examples and a loss</h2>
-  <p class="lead">The whole series in one line: show a network inputs and desired outputs, score it
-  with a <b class="c-c">loss</b>, nudge the <b class="c-w">knobs</b> downhill (page 02). Diffusion
-  just picks a clever mapping to learn: <b>"here's a noisy image — guess the noise in it."</b></p>
-  <div class="figure">
-    <div class="fighead"><h3>The one job the network trains on</h3><span class="credit">noisy in → noise-guess out · loss = how wrong the guess is</span></div>
-    <canvas id="wuCan" aria-label="A noisy image enters a network box with knobs; the network outputs a guess of the noise; the guess is compared to the true noise to make a loss that nudges the knobs" role="img"></canvas>
-    <p class="caption">Training data is free: take any photo, add known noise, ask the net to
-    recover the noise you just added. Loss = mean (guess − truth)². Billions of photos, no labels
-    needed. Once the net can point from "noisy" back toward "clean", generation falls out — chapters 2–3.</p>
+  <div class="kicker">Warm-up · the training job</div><h2>A net can learn any mapping — give it examples and a loss</h2>
+  <p class="lead">Diffusion’s mapping: noisy image → guess its noise.</p>
+  <div class="figure" role="group" aria-labelledby="wuTitle"><div class="fighead"><h3 id="wuTitle">Examples → loss → better knobs</h3><span class="credit">noisy in → noise-guess out</span></div>
+    <div class="figure-body"><div><canvas id="wuCan" aria-label="A noisy image enters a network box with knobs; the network outputs a guess of the noise; the guess is compared to the true noise to make a loss that nudges the knobs" aria-describedby="wuNote" role="img"></canvas></div><ol class="callouts" id="wuNote">
+      <li><span class="stepno">①</span><b>Free training data:</b> add known noise to any photo. Billions of photos, no labels needed.</li>
+      <li><span class="stepno">②</span>Compare guess with true noise; nudge millions of knobs downhill (<a href="02-gradient-descent.html">page 02</a>).</li>
+      <li><span class="stepno">③</span>Learn noisy → clean; generation follows in chapters 2–3.</li>
+    </ol></div>
+    <div class="formula">loss = mean (guess − truth)² = mean (ε̂ − ε)²</div>
+    <div class="fnote"><span>ε̂: noise guess · ε: added noise · loss computed from the two panels</span></div>
   </div>
 </section>
-
 <section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Chapter 1 · images are points</div>
-  <h2>Every image is a point; real photos are a thin island</h2>
-  <p class="lead">A 2-pixel image is just 2 numbers → a point in a 2D plane. A photo is a million
-  numbers → a point in million-D space. Same idea, more axes. <b>Almost every point in that space is
-  static</b>; real photos huddle on a tiny structured island.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The 2-pixel universe — drag the point</h3><span class="credit">left: the "image" · right: the same image as a point</span></div>
-    <div class="duo">
-      <div><canvas id="pxCan" aria-label="A two-pixel image shown as two gray squares whose brightness follows the sliders" role="img"></canvas></div>
-      <div><canvas id="spCan" aria-label="A 2D plane with pixel one on the x axis and pixel two on the y axis; a cyan island of realistic images along the diagonal, faint pink random-static points everywhere, and a draggable point" role="img" style="cursor:crosshair; touch-action:none"></canvas></div>
-    </div>
+  <div class="chapnum" aria-hidden="true">1</div><div class="kicker">Chapter 1 · images are points</div><h2>Every image is a point; real photos are a thin island</h2>
+  <p class="lead">Generating an image = finding your way onto the island.</p>
+  <div class="figure" role="group" aria-labelledby="pointTitle"><div class="fighead"><h3 id="pointTitle">The 2-pixel universe — drag the point</h3><span class="credit">image ↔ coordinates</span></div>
+    <div class="figure-body"><div class="duo"><div><canvas id="pxCan" aria-label="A two-pixel image shown as two gray squares whose brightness follows the sliders" aria-describedby="pointNote" role="img"></canvas></div><div><canvas id="spCan" aria-label="Arrow keys adjust the two pixels. A 2D plane with pixel one on the x axis and pixel two on the y axis; a cyan island of realistic images along the diagonal, faint pink random-static points everywhere, and a draggable point" aria-describedby="pointNote" tabindex="0" role="group" style="cursor:crosshair; touch-action:none"></canvas></div></div><ol class="callouts" id="pointNote">
+      <li><span class="stepno">①</span><b>2 pixels = 2 numbers → 2D point.</b> A megapixel photo: a million numbers → million-D space.</li>
+      <li><span class="stepno">②</span>Neighboring pixels usually agree → real photos form a vanishingly thin, structured <b class="c-a">island</b>.</li>
+      <li><span class="stepno">③</span>Almost every other point: <b class="c-c">random static</b>, the pink dust in this million-dimensional haystack.</li>
+    </ol></div>
     <div class="controls">
-      <span class="ctl">pixel 1 <input type="range" class="t-a" id="p1S" min="0" max="1" step="0.01" value="0.62"><output id="p1O">0.62</output></span>
-      <span class="ctl">pixel 2 <input type="range" class="t-a" id="p2S" min="0" max="1" step="0.01" value="0.66"><output id="p2O">0.66</output></span>
+      <label class="ctl" for="p1S">pixel 1 <input type="range" class="t-a" id="p1S" min="0" max="1" step="0.01" value="0.62"><output id="p1O">0.62</output></label>
+      <label class="ctl" for="p2S">pixel 2 <input type="range" class="t-a" id="p2S" min="0" max="1" step="0.01" value="0.66"><output id="p2O">0.66</output></label>
+      <span class="hint">Drag, slide, or focus the plane and use arrow keys.</span>
     </div>
-    <div class="readout" id="ch1Read"></div>
-    <p class="caption">In real photos, neighboring pixels usually agree — that constraint is the
-    <b class="c-a">island</b>. The <b class="c-c">pink dust</b> is what almost all of the space
-    looks like: random static. For a megapixel photo the island is a vanishingly thin sheet inside a
-    million-dimensional haystack. <b>Generating an image = finding your way onto the island.</b></p>
+    <div class="readout" id="ch1Read" role="status" aria-live="polite" aria-atomic="true">Point = (0.62, 0.66); distance to island ≈ 0.05 → on the island.</div>
   </div>
 </section>
-
 <section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--cost)"></span>Chapter 2 · the forward trip</div>
-  <h2>Drown it in noise, one step at a time</h2>
-  <p class="lead">Take a real image, mix in a pinch of noise, repeat. After enough steps <b>every</b>
-  image becomes the same featureless static — and the island of data melts into one round
-  <b class="c-c">noise blob</b>. One slider drives both views below.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Same slider, two views of the same drowning</h3><span class="credit">left: one image · right: the whole island (each dot = one image)</span></div>
-    <div class="duo">
-      <div><canvas id="fwImgCan" aria-label="A 16 by 16 heart pixel image getting noisier as t rises" role="img"></canvas></div>
-      <div><canvas id="fwCloudCan" aria-label="A cyan crescent of data points diffusing outward into a round pink noise blob as t rises" role="img"></canvas></div>
-    </div>
-    <div class="controls">
-      <span class="ctl">noise level t <input type="range" id="fT" min="0" max="1" step="0.01" value="0.45"><output id="fTO">0.45</output></span>
-    </div>
+  <div class="chapnum" aria-hidden="true">2</div><div class="kicker">Chapter 2 · the forward trip</div><h2>Drown it in noise, one step at a time</h2>
+  <p class="lead">Repeated pinches of noise turn every image to static; the data island melts into one known blob.</p>
+  <div class="figure" role="group" aria-labelledby="fwTitle"><div class="fighead"><h3 id="fwTitle">Same slider, two views</h3><span class="credit">one image · whole island</span></div>
+    <div class="figure-body"><div class="duo"><div><canvas id="fwImgCan" aria-label="A 16 by 16 heart pixel image getting noisier as t rises" aria-describedby="fwNote" role="img"></canvas></div><div><canvas id="fwCloudCan" aria-label="A cyan crescent of data points diffusing outward into a round pink noise blob as t rises" aria-describedby="fwNote" role="img"></canvas></div></div><ol class="callouts" id="fwNote">
+      <li><span class="stepno">①</span><b>Every pixel:</b> clean value + its own Gaussian noise ε, weighted below; a million pixels at once.</li>
+      <li><span class="stepno">②</span><b>Every dot:</b> one image. At t = 1 all reach the same known noise blob — a destination to walk backward from.</li>
+      <li><span class="stepno">③</span>Table and picture are the same event. Values beyond −1…1 clamp only on screen.</li>
+    </ol></div>
+    <div class="controls"><label class="ctl" for="fT">noise level t <input type="range" id="fT" min="0" max="1" step="0.01" value="0.45"><output id="fTO">0.45</output></label><span class="hint">One slider updates both views and the pixel calculations.</span></div>
     <div class="formula">x<sub>t</sub> = <span class="c-a">√ᾱ<sub>t</sub> · x₀</span> + <span class="c-c">√(1−ᾱ<sub>t</sub>) · ε</span></div>
-    <div class="fnote"><span><span class="c-a">keep-fraction of the picture</span></span>
-      <span><span class="c-c">fill the rest with fresh gaussian noise ε</span></span>
-      <span>ᾱ goes 1 → 0 on a fixed schedule as t goes 0 → 1</span></div>
-    <div class="tablewrap"><table aria-label="Live values of three pixels under the noising formula">
-      <thead><tr><th>pixel</th><th>x₀ (clean)</th><th>ε (its noise)</th><th class="c-a">√ᾱ·x₀</th><th class="c-c">√(1−ᾱ)·ε</th><th>x_t (shown)</th></tr></thead>
-      <tbody>
-        <tr><td>bright ■</td><td id="tb0a"></td><td id="tb0b"></td><td id="tb0c" class="c-a"></td><td id="tb0d" class="c-c"></td><td id="tb0e"></td></tr>
-        <tr><td>mid ▪</td><td id="tb1a"></td><td id="tb1b"></td><td id="tb1c" class="c-a"></td><td id="tb1d" class="c-c"></td><td id="tb1e"></td></tr>
-        <tr><td>dark ·</td><td id="tb2a"></td><td id="tb2b"></td><td id="tb2c" class="c-a"></td><td id="tb2d" class="c-c"></td><td id="tb2e"></td></tr>
-      </tbody>
-    </table></div>
-    <p class="caption">The picture and the numbers are the <b>same event</b>: every pixel is a
-    weighted blend of its clean value and its own random ε — recomputed live from the slider
-    (values pushed past the −1…1 display range simply clamp on screen).
-    Nothing is lost gradually and mysteriously; it's one clean formula, applied to a million pixels
-    at once. The right panel shows why this matters: at t = 1 <b>all images end up in the same
-    known blob</b> — and a known destination can be walked backwards from.</p>
+    <div class="fnote"><span class="c-a">√ᾱ: keep-fraction of picture x₀</span><span class="c-c">√(1−ᾱ): fresh Gaussian noise ε</span><span>fixed schedule: ᾱ 1 → 0 as t 0 → 1</span></div>
+    <div class="tablewrap"><table class="pixel-table" aria-label="Three pixels under the noising formula"><caption>Live pixels; fixed starting example t = 0.45 without JavaScript.</caption><thead><tr><th scope="col">pixel</th><th scope="col">x₀</th><th scope="col">ε</th><th scope="col">√ᾱ·x₀</th><th scope="col">√(1−ᾱ)·ε</th><th scope="col">x_t</th></tr></thead><tbody>
+      <tr><th scope="row">bright ■</th><td id="tb0a">0.90</td><td id="tb0b">0.80</td><td id="tb0c" class="c-a">0.68</td><td id="tb0d" class="c-c">0.52</td><td id="tb0e">1.20</td></tr>
+      <tr><th scope="row">mid ▪</th><td id="tb1a">0.15</td><td id="tb1b">−0.81</td><td id="tb1c" class="c-a">0.11</td><td id="tb1d" class="c-c">−0.52</td><td id="tb1e">−0.41</td></tr>
+      <tr><th scope="row">dark ·</th><td id="tb2a">−0.85</td><td id="tb2b">−1.14</td><td id="tb2c" class="c-a">−0.65</td><td id="tb2d" class="c-c">−0.74</td><td id="tb2e">−1.38</td></tr>
+    </tbody></table></div>
   </div>
 </section>
-
 <section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--grad)"></span>Chapter 3 · the way back</div>
-  <h2>Learn one arrow at every point: "which way is home?"</h2>
-  <p class="lead">The trained net from the warm-up ("guess the noise") is secretly a <b>vector field</b>:
-  at any point in image-space it points back toward the island. Generation = drop a random point,
-  follow the <b class="c-g">arrows</b> in <b>many small steps</b> — never one big jump.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Tap anywhere: drop a walker, it finds the island</h3><span class="credit">the learned field over image-space · trails drawn live</span></div>
-    <canvas id="vfCan" aria-label="A field of small green arrows all pointing toward a cyan crescent of data; tapping drops a particle that follows the arrows into the crescent leaving a trail" role="img" style="cursor:crosshair; touch-action:none"></canvas>
-    <div class="controls">
-      <button class="play" id="vfDrop" type="button">🎲 drop 3 random walkers</button>
-      <button class="play" id="vfClear" type="button">✕ clear trails</button>
-    </div>
-    <div class="readout" id="vfRead"></div>
-    <p class="caption">Every <b class="c-g">arrow</b> is the net's answer to "if an image sat here,
-    which way is clean?" — near the island the arrows are confident and short; far away they point
-    at the island as a whole. A walker takes ~200 <b>small</b> steps: early steps fix the rough
-    layout, late steps fix fine detail. One giant jump would land on the island's <i>average</i> —
-    a gray mush — which is why real samplers loop 20–1000 times.</p>
+  <div class="chapnum" aria-hidden="true">3</div><div class="kicker">Chapter 3 · the way back</div><h2>Learn one arrow at every point: “which way is home?”</h2>
+  <p class="lead">Guess-the-noise training gives a vector field: drop a random point and follow its arrows.</p>
+  <div class="figure" role="group" aria-labelledby="vfTitle"><div class="fighead"><h3 id="vfTitle">Tap anywhere: drop a walker</h3><span class="credit">learned field over image-space · live trails</span></div>
+    <div class="figure-body"><div><canvas id="vfCan" aria-label="Arrow keys move a drop point; Enter or Space drops a walker. A field of small green arrows all pointing toward a cyan crescent of data; tapping drops a particle that follows the arrows into the crescent leaving a trail" aria-describedby="vfNote vfKeys" tabindex="0" role="group" style="cursor:crosshair; touch-action:none"></canvas></div><ol class="callouts" id="vfNote">
+      <li><span class="stepno">①</span><b>“Which way is clean?”</b> Near the island: confident, short arrows. Far away: toward the whole island.</li>
+      <li><span class="stepno">②</span><b>~200 small steps:</b> early layout → late fine detail.</li>
+      <li><span class="stepno">③</span>One giant jump → island’s average, gray mush. Real samplers loop 20–1000 times.</li>
+    </ol></div>
+    <div class="controls"><button class="play" id="vfDrop" type="button">🎲 drop 3 random walkers</button><button class="play" id="vfClear" type="button">✕ clear trails</button><span class="hint" id="vfKeys">Tap, or focus the field: arrows move the drop point; Enter/Space drops.</span></div>
+    <div class="readout" id="vfRead" role="status" aria-live="polite" aria-atomic="true">3 walkers: random-static start → new-image arrival. Each step: x ← x + 0.055 · arrow + a whisper of noise, ~200 times; seeded trails repeat on reload.</div>
   </div>
 </section>
-
 <section class="chapter" id="ch4">
-  <div class="chapnum" aria-hidden="true">4</div>
-  <div class="kicker"><span class="swatch" style="background:var(--attn)"></span>Chapter 4 · text steers the walk</div>
-  <h2>Guidance: exaggerate the difference the caption makes</h2>
-  <p class="lead">Train the net both <b>with</b> and <b>without</b> the caption. At each step, take the
-  difference between the two arrows — that difference is <b>pure "caption-ness"</b> — and turn it up:
-  <em class="m">arrow = plain + g · (captioned − plain)</em>.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Two islands, one prompt, a guidance dial</h3><span class="credit">classifier-free guidance on a toy field · 7 fixed walkers</span></div>
-    <canvas id="cfgCan" aria-label="Two islands labeled cat and dog; seven walkers start from fixed points and their trails bend toward the prompted island more strongly as the guidance scale rises" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">prompt:
-        <label style="cursor:pointer"><input type="radio" name="cfgP" value="cat" checked> "a cat"</label>
-        <label style="cursor:pointer"><input type="radio" name="cfgP" value="dog"> "a dog"</label></span>
-      <span class="ctl">guidance g <input type="range" class="t-o" id="gS" min="0" max="3" step="0.1" value="1"><output id="gO">1.0</output></span>
-    </div>
-    <div class="readout" id="cfgRead"></div>
-    <p class="caption">At <b>g = 0</b> the caption is ignored — walkers split between islands by
-    luck. At <b>g = 1</b> they follow the captioned arrow. Crank g higher and the
-    <b class="c-o">steering</b> is exaggerated: everyone converges on the most caption-typical spot —
-    obedient, but same-y and over-saturated. That trade-off is the "guidance scale" knob in every
-    image app.</p>
+  <div class="chapnum" aria-hidden="true">4</div><div class="kicker">Chapter 4 · text steers the walk</div><h2>Guidance: exaggerate the difference the caption makes</h2>
+  <p class="lead">Train with and without captions; their arrow difference is pure “caption-ness”.</p>
+  <div class="figure" role="group" aria-labelledby="cfgTitle"><div class="fighead"><h3 id="cfgTitle">Two islands, one prompt, one dial</h3><span class="credit">classifier-free guidance · toy field · 7 fixed walkers</span></div>
+    <div class="figure-body"><div><canvas id="cfgCan" aria-label="Two islands labeled cat and dog; seven walkers start from fixed points and their trails bend toward the prompted island more strongly as the guidance scale rises" aria-describedby="cfgNote" role="img"></canvas></div><ol class="callouts" id="cfgNote">
+      <li><span class="stepno">①</span><b>Same seven starts:</b> cat ● / dog ○ islands.</li>
+      <li><span class="stepno">②</span>Turn up the caption’s difference-arrow; compare arrivals below.</li>
+      <li><span class="stepno">③</span>Every image app’s guidance knob trades variety for obedience.</li>
+    </ol></div>
+    <div class="controls"><span class="ctl">prompt: <label><input type="radio" name="cfgP" value="cat" checked> “a cat”</label><label><input type="radio" name="cfgP" value="dog"> “a dog”</label></span><label class="ctl" for="gS">guidance g <input type="range" class="t-o" id="gS" min="0" max="3" step="0.1" value="1"><output id="gO">1.0</output></label></div>
+    <div class="formula">arrow = plain + g · (captioned − plain)</div>
+    <div class="tablewrap"><table aria-label="Fixed guidance comparison"><caption>Fixed comparison; the live selection remains above.</caption><thead><tr><th scope="col">g = 0</th><th scope="col">g = 1</th><th scope="col">Higher g</th></tr></thead><tbody><tr><td>Caption ignored; islands split by luck</td><td>Follow captioned arrow</td><td>All converge on the most caption-typical spot: obedient, same-y, over-saturated</td></tr></tbody></table></div>
+    <div class="readout" id="cfgRead" role="status" aria-live="polite" aria-atomic="true">Pink start → orange arrival. Readouts compare prompted-island arrivals / 7 and variety: average distance between arrivals.</div>
   </div>
 </section>
-
 <section class="chapter" id="ch5">
-  <div class="chapnum" aria-hidden="true">5</div>
-  <div class="kicker"><span class="swatch" style="background:var(--emb)"></span>Chapter 5 · making it practical</div>
-  <h2>Do the walk in a small latent space; video = one more axis</h2>
-  <p class="lead">Walking a million-pixel point 1000 times is brutal. So an autoencoder first
-  squeezes images into a small <b class="c-e">latent space</b> (~48× fewer numbers); diffusion walks
-  <b>there</b>, and a decoder paints the final pixels once at the end.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The full pipeline of a modern image generator</h3><span class="credit">latent diffusion, e.g. Stable Diffusion</span></div>
-    <canvas id="pipeCan" aria-label="Pipeline diagram: a text prompt is encoded into an embedding that steers a denoising loop running on a small noisy latent; the clean latent is decoded into the final image; below, video is the same with frames stacked as one more axis" role="img"></canvas>
-    <p class="caption">Everything on this page happens inside the <b class="c-e">purple box</b> —
-    just in a compressed space. <b>Video</b> adds nothing new: stack the frames into one block
-    (time = one more axis) and denoise the whole block together, so frame 12 knows what frame 11
-    is doing. That's the whole distance from this toy page to Sora.</p>
+  <div class="chapnum" aria-hidden="true">5</div><div class="kicker">Chapter 5 · making it practical</div><h2>Do the walk in a small latent space; video = one more axis</h2>
+  <p class="lead">A million-pixel point × 1000 steps is brutal; an autoencoder compresses to ~48× fewer numbers.</p>
+  <div class="figure" role="group" aria-labelledby="pipeTitle"><div class="fighead"><h3 id="pipeTitle">A modern image generator</h3><span class="credit">latent diffusion · e.g. Stable Diffusion</span></div>
+    <div class="figure-body"><div><canvas id="pipeCan" aria-label="Pipeline diagram: a text prompt is encoded into an embedding that steers a denoising loop running on a small noisy latent; the clean latent is decoded into the final image; below, video is the same with frames stacked as one more axis" aria-describedby="pipeNote" role="img"></canvas></div><ol class="callouts" id="pipeNote">
+      <li><span class="stepno">①</span><b>“a mushroom” → text encoder → meaning vectors:</b> steer every step.</li>
+      <li><span class="stepno">②</span><b>Compressed purple space:</b> random latent (e.g. 64×64) → 30 denoising steps → clean latent → decode once → final pixels (e.g. 1024×1024).</li>
+      <li><span class="stepno">③</span><b>Video adds nothing new:</b> time is another axis; denoise stacked frames together so frame 12 knows frame 11. The whole distance to Sora.</li>
+    </ol></div>
   </div>
-
-  <div class="bridge">
-    <p class="big">A space where every image is a point · an island of real pictures ·
-    a learned arrow at every point saying "this way home".<br>
-    <b>Generating an image = dropping a random point and following the arrows.</b></p>
-    <p style="margin-top:14px; color:var(--dim); font-size:14px">That's the series: nets (01) trained by
-    gradient descent (02–04) on cross-entropy or noise-guessing losses (09, 10), with attention
-    routing information (06–08) — one toolbox, many products.</p>
-  </div>
-
-  <div class="decoder">
-    <h3>Jargon decoder — different costumes, one idea</h3>
-    <div class="grid">
-      <div class="row"><b>Diffusion model</b> — the whole scheme: noise images forward on a schedule, train a net to step backward. Named after ink diffusing in water.</div>
-      <div class="row"><b>Denoising / ε-prediction</b> — the network's one trained job: look at x_t, output its guess of the noise ε inside it. Subtracting the guess = pointing toward clean.</div>
-      <div class="row"><b>Score / vector field</b> — chapter 3's arrows. Papers call it the score, ∇ log p(x): the direction of "more like real data". Same arrows, fancier name.</div>
-      <div class="row"><b>Noise schedule, ᾱ_t</b> — the fixed recipe for how much picture survives at each t (our √ᾱ keep-fraction). Cosine and linear are the common flavors.</div>
-      <div class="row"><b>Sampler / steps</b> — the loop that follows the arrows (DDPM, DDIM, Euler…). "Steps: 30" in your image app = 30 arrow-follows.</div>
-      <div class="row"><b>Guidance scale (CFG)</b> — chapter 4's g: how hard to exaggerate the caption's difference-arrow. Low = varied, high = obedient but same-y.</div>
-      <div class="row"><b>Latent diffusion</b> — run the walk in an autoencoder's compressed space instead of raw pixels. Cheaper, sharper; how Stable Diffusion got its name on your laptop.</div>
-      <div class="row"><b>CLIP-style conditioning</b> — how text gets in: a text encoder turns the caption into vectors the denoiser attends to (page 07's attention, reused).</div>
-    </div>
-  </div>
+  <div class="bridge"><p class="big">One toolbox, many products.</p><p><a href="01-what-is-a-neural-network.html">01 nets</a> → <a href="02-gradient-descent.html">02</a>, <a href="03-backpropagation-intuition.html">03</a>, <a href="04-backpropagation-calculus.html">04 downhill training</a> · <a href="09-cross-entropy.html">09 cross-entropy</a> / <a href="#warmup">10 noise-guessing losses</a> · <a href="06-transformers.html">06</a>, <a href="07-attention.html">07</a>, <a href="08-how-llms-store-facts.html">08 attention routing</a>.</p></div>
+  <div class="decoder"><h3>Jargon decoder — different costumes, one idea</h3><dl>
+    <div><dt><a href="#ch2">Diffusion model</a></dt><dd>Scheduled noising + trained backward steps; named after ink diffusing in water.</dd></div>
+    <div><dt><a href="#warmup">Denoising / ε-prediction</a></dt><dd>x_t → guess ε; subtract the guess to point toward clean.</dd></div>
+    <div><dt><a href="#ch3">Score / vector field</a></dt><dd>∇ log p(x): same arrows, direction “more like real data”.</dd></div>
+    <div><dt><a href="#ch2">Noise schedule, ᾱ_t</a></dt><dd>Fixed picture-survival recipe (√ᾱ keep-fraction); commonly cosine or linear.</dd></div>
+    <div><dt><a href="#ch3">Sampler / steps</a></dt><dd>Arrow-following loop: DDPM, DDIM, Euler… “Steps: 30” = 30 follows.</dd></div>
+    <div><dt><a href="#ch4">Guidance scale (CFG)</a></dt><dd>g exaggerates caption’s difference-arrow: low varied; high obedient, same-y.</dd></div>
+    <div><dt><a href="#ch5">Latent diffusion</a></dt><dd>Walk in autoencoder space, not pixels: cheaper, sharper; Stable Diffusion on your laptop.</dd></div>
+    <div><dt><a href="07-attention.html">CLIP-style conditioning</a></dt><dd>Caption → text-encoder vectors → denoiser attention (page 07).</dd></div>
+  </dl></div>
 </section>
-
 <section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>Images are points</b>; real photos are a thin island in an astronomically large static-filled space. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Forward = one formula</b>: x_t = √ᾱ·x₀ + √(1−ᾱ)·ε — every image drowns into the same known blob. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>The net learns the way back</b>: guess-the-noise training gives an arrow at every point; generation = many small steps along it. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-    <li><b>Text steers</b> via the difference between captioned and plain arrows, scaled by g — variety vs obedience. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
-    <li><b>Practical systems walk in latent space</b>; video is the same walk with time as one more axis. (<a href="#ch5" style="color:var(--dim)">ch. 5</a>)</li>
-  </ul>
+  <div class="kicker">Recap</div><h2>What you can now say out loud</h2>
+  <ol class="mechanism" aria-label="Linked diffusion mechanism map">
+    <li><a href="#ch1"><b>1 · Images</b><span>Points; real-photo island</span></a></li><li><a href="#ch2"><b>2 · Forward</b><span>One formula → known noise</span></a></li><li><a href="#ch3"><b>3 · Reverse</b><span>Learn arrows → small steps</span></a></li><li><a href="#ch4"><b>4 · Guide</b><span>Text difference × g</span></a></li><li><a href="#ch5"><b>5 · Scale</b><span>Latents; video’s time axis</span></a></li>
+  </ol>
   <h3 style="margin-top:26px">What this page left out &amp; where to go next</h3>
-  <p class="caption">Left for the papers: the probability math that makes "guess the noise" exactly
-  the right training target (ELBO / score matching), flow matching &amp; consistency models (the
-  fast modern samplers), and the U-Net / DiT architectures doing the guessing. Next: watch the
-  Welch Labs video this page is built on, then revisit <a href="02-gradient-descent.html" style="color:var(--grad)">page 02</a> —
-  training the denoiser is exactly that page's downhill walk, just with this page's loss.</p>
-  <div class="footer">
-    <span class="pill"><a href="index.html" style="color:var(--dim)">neural nets hub</a></span>
-    <span class="pill"><a href="09-cross-entropy.html" style="color:var(--dim)">← page 9</a> · series end</span>
-    <span class="pill">self-contained · works offline</span>
-    <p style="margin-top:10px">Neural nets path · page 10 of 10 · built 2026-08-18.</p>
+  <div class="boundaries">
+    <div><h4>Simplified here</h4><p>Stored-sprite hero; 2-pixel universe and toy guidance field.</p></div>
+    <div><h4>Covered elsewhere</h4><p><a href="02-gradient-descent.html">Page 02: downhill training</a> for this denoiser’s loss. Revisit Welch Labs’ source video.</p></div>
+    <div><h4>Outside this series</h4><p>ELBO / score matching: why guessing noise is exactly right. Flow matching &amp; consistency models: fast modern samplers. U-Net / DiT: guessing architectures.</p></div>
   </div>
+  <div class="footer"><span class="pill"><a href="index.html">neural nets hub</a></span><span class="pill"><a href="09-cross-entropy.html">← page 9</a> · series end</span><span class="pill">self-contained · works offline</span><p style="margin-top:10px">Neural nets path · page 10 of 10 · built 2026-08-18.</p></div>
 </section>
-
 </main>
 <script>
 'use strict';
@@ -516,7 +519,7 @@ function mixVals(x0, eps, t){
   return out;
 }
 
-/* ================= HERO — reverse diffusion replay ================= */
+/* ================= HERO — stored-sprite noise illustration ================= */
 const heroNames = ['heart', 'smiley', 'mushroom'];
 let heroSeed = 7;
 let heroT = 0.42;
@@ -529,7 +532,7 @@ const heroFig = fig('heroCan', 0.42, function(o){
   const mx = pad, my = (o.h - S) / 2 - 6;
   drawPix(ctx, mx, my, S, mixVals(heroX0, heroEps, heroT));
   ctx.strokeStyle = COL.act; ctx.lineWidth = 1.5; ctx.strokeRect(mx, my, S, S);
-  text(ctx, 'now · t = ' + fmt(heroT, 2), mx + S / 2, my + S + 13, COL.text, 12, 'center', true);
+  text(ctx, '① now · t = ' + fmt(heroT, 2), mx + S / 2, my + S + 13, COL.text, 12, 'center', true);
   // filmstrip of 5 stages on the right, vertically centered as a block
   const gap = narrow ? 6 : 10;
   const fx0 = mx + S + (narrow ? 14 : 26), fw = o.w - fx0 - pad;
@@ -552,7 +555,7 @@ const heroFig = fig('heroCan', 0.42, function(o){
   text(ctx, 'pure noise', fx0, ay + 12, COL.cost, narrow ? 10 : 11, 'left', true);
   text(ctx, 'picture', fx0 + stripW, ay + 12, COL.act, narrow ? 10 : 11, 'right', true);
   const ab = alphaBar(heroT);
-  $('hRead').innerHTML = 'seed <b>#' + heroSeed + '</b> → this noise condenses to the <b>' +
+  $('hRead').innerHTML = 'seed <b>#' + heroSeed + '</b> → stored sprite: <b>' +
     heroNames[heroSeed % 3] + '</b> · signal share right now: <b class="c-a">' + fmt(100 * ab, 0) +
     '% picture</b> · <b class="c-c">' + fmt(100 * (1 - ab), 0) + '% noise</b> (ᾱ = ' + fmt(ab, 3) +
     '; the formula’s weights are √ᾱ = ' + fmt(Math.sqrt(ab), 2) + ', √(1−ᾱ) = ' + fmt(Math.sqrt(1 - ab), 2) + ')';
@@ -675,7 +678,7 @@ const pxFig = fig('pxCan', 0.72, function(o){
   ctx.strokeRect(x0, y0, S, S); ctx.strokeRect(x0 + S + gap, y0, S, S);
   text(ctx, 'pixel 1 = ' + fmt(p1, 2), x0 + S / 2, y0 + S + 15, COL.act, 12, 'center', true);
   text(ctx, 'pixel 2 = ' + fmt(p2, 2), x0 + S + gap + S / 2, y0 + S + 15, COL.act, 12, 'center', true);
-  text(ctx, 'the entire "image"', o.w / 2, o.h * 0.09, COL.text, 12.5, 'center', true);
+  text(ctx, '① the entire "image"', o.w / 2, o.h * 0.09, COL.text, 12.5, 'center', true);
   text(ctx, '2 pixels = 2 numbers — that\'s all it is', o.w / 2, o.h - 16, COL.dim, 11, 'center');
 });
 const spFig = fig('spCan', 0.72, function(o){
@@ -696,8 +699,8 @@ const spFig = fig('spCan', 0.72, function(o){
   ctx.beginPath(); ctx.arc(X(p1), Y(p2), 9, 0, TAU); ctx.stroke();
   const flip = p1 > 0.55;
   text(ctx, 'your image', X(p1) + (flip ? -13 : 13), Y(p2) - 11, COL.text, 11, flip ? 'right' : 'left', true);
-  text(ctx, 'island of real images ↖', X(0.72), Y(0.14), COL.act, 11.5, 'center', true);
-  text(ctx, 'random static (most of the space)', L + 8, T + 10, COL.cost, 11, 'left');
+  text(ctx, '② island of real images ↖', X(0.72), Y(0.14), COL.act, 11.5, 'center', true);
+  text(ctx, '③ random static (most of the space)', L + 8, T + 10, COL.cost, 11, 'left');
   // live: distance to island
   let dmin = 1e9;
   for(const [u, v] of ch1Cloud){ const d = Math.hypot(u - p1, v - p2); if(d < dmin) dmin = d; }
@@ -714,6 +717,13 @@ function ch1FromEvent(e){
   $('p1O').value = fmt(u, 2); $('p2O').value = fmt(v, 2);
   pxFig.draw(); spFig.draw();
 }
+spFig.c.addEventListener('keydown', e => {
+  const steps = {ArrowLeft:['p1S',-0.01],ArrowRight:['p1S',0.01],ArrowDown:['p2S',-0.01],ArrowUp:['p2S',0.01]};
+  if(!steps[e.key]) return;
+  e.preventDefault(); const [id, delta] = steps[e.key];
+  $(id).value = Math.max(0, Math.min(1, +$(id).value + delta));
+  $(id).dispatchEvent(new Event('input', {bubbles:true}));
+});
 let ch1Drag = false;
 spFig.c.addEventListener('pointerdown', e => { ch1Drag = true; spFig.c.setPointerCapture(e.pointerId); ch1FromEvent(e); });
 spFig.c.addEventListener('pointermove', e => { if(ch1Drag) ch1FromEvent(e); });
@@ -770,7 +780,7 @@ const fwImgFig = fig('fwImgCan', 0.72, function(o){
   drawPix(ctx, x0, y0, S, mixVals(fwX0, fwEps, t));
   ctx.strokeStyle = COL.axis; ctx.lineWidth = 1.2; ctx.strokeRect(x0, y0, S, S);
   const ab = alphaBar(t);
-  text(ctx, 'one image drowning · t = ' + fmt(t, 2), o.w / 2, y0 + S + 14, COL.text, 12, 'center', true);
+  text(ctx, '① one image · t = ' + fmt(t, 2), o.w / 2, y0 + S + 14, COL.text, 12, 'center', true);
   // signal-share bar (splits at ᾱ, so the two halves sum to 100%)
   const bw = S, bx = x0, by = y0 + S + 24, bh = 8;
   ctx.fillStyle = 'rgba(91,200,245,.6)'; ctx.fillRect(bx, by, bw * ab, bh);
@@ -798,7 +808,7 @@ const fwCloudFig = fig('fwCloudCan', 0.72, function(o){
     dot(ctx, X(x), Y(y), 2.4, t < 0.5 ? 'rgba(91,200,245,.7)' : 'rgba(255,127,178,.65)');
   }
   void mixc;
-  text(ctx, 'every dot = one whole image', 10, 14, COL.dim, 11);
+  text(ctx, '② every dot = one whole image', 10, 14, COL.dim, 11);
   text(ctx, 'island → blob as t → 1', o.w / 2, o.h - 12, COL.text, 11.5, 'center', true);
 });
 function fwTable(){
@@ -822,6 +832,7 @@ fwTable();
 const vfTrails = [];   // each: {pts:[[x,y],...], done}
 let vfSeedCounter = 900;
 const vfBackdrop = sampleCloud(CRESCENT, 80, 700, 0.09);
+const vfCursor = {x:0, y:0};
 const VF = {xr: 1.55, yr: 0}; // world half-extents (yr set from aspect at draw)
 function vfWorld(o){
   const sc = o.w / (2 * VF.xr);
@@ -850,7 +861,7 @@ const vfFig = fig('vfCan', 0.6, function(o){
   const yr = o.h / (2 * sc);
   // data cloud
   for(const [x, y] of vfBackdrop) dot(ctx, X(x), Y(y), 2.2, 'rgba(91,200,245,.5)');
-  text(ctx, 'the island (real images)', X(-0.42), Y(-0.85), COL.act, 11.5, 'center', true);
+  text(ctx, '① the island (real images)', X(-0.42), Y(-0.85), COL.act, 11.5, 'center', true);
   // vector field arrows on a grid
   const nx = 15, ny = 10;
   for(let i = 0; i < nx; i++) for(let j = 0; j < ny; j++){
@@ -873,6 +884,10 @@ const vfFig = fig('vfCan', 0.6, function(o){
     dot(ctx, X(tr.pts[0][0]), Y(tr.pts[0][1]), 4, COL.cost);
     const last = tr.pts[n - 1];
     dot(ctx, X(last[0]), Y(last[1]), 4.5, tr.done || n === tr.pts.length ? COL.act : COL.text);
+  }
+  if(document.activeElement === vfFig.c){
+    lineAt(ctx, X(vfCursor.x)-7, Y(vfCursor.y), X(vfCursor.x)+7, Y(vfCursor.y), COL.text, 2);
+    lineAt(ctx, X(vfCursor.x), Y(vfCursor.y)-7, X(vfCursor.x), Y(vfCursor.y)+7, COL.text, 2);
   }
   text(ctx, 'tap anywhere to drop a walker', o.w - 10, 14, COL.dim, 11, 'right');
 });
@@ -898,6 +913,16 @@ function vfRead(){
     '</b> · each step: x ← x + 0.055 · (arrow) + a whisper of noise, ~200 times · all seeded — reload and you get the same trails';
 }
 vfRead();
+vfFig.c.addEventListener('focus', () => vfFig.draw());
+vfFig.c.addEventListener('blur', () => vfFig.draw());
+vfFig.c.addEventListener('keydown', e => {
+  const d = {ArrowLeft:[-0.1,0],ArrowRight:[0.1,0],ArrowDown:[0,-0.1],ArrowUp:[0,0.1]}[e.key];
+  if(d){
+    e.preventDefault(); const yr = vfFig.h / (2 * vfWorld(vfFig).sc);
+    vfCursor.x = Math.max(-VF.xr, Math.min(VF.xr, vfCursor.x + d[0]));
+    vfCursor.y = Math.max(-yr, Math.min(yr, vfCursor.y + d[1])); vfFig.draw();
+  } else if(e.key === 'Enter' || e.key === ' '){e.preventDefault(); vfAdd(vfCursor.x,vfCursor.y);}
+});
 vfFig.c.addEventListener('pointerdown', e => {
   const r = vfFig.c.getBoundingClientRect();
   const {ux, uy} = vfWorld(vfFig);
@@ -985,7 +1010,7 @@ const cfgFig = fig('cfgCan', 0.62, function(o){
     const e = pts[pts.length - 1]; ends.push(e);
     dot(ctx, X(e[0]), Y(e[1]), 4.5, COL.attn);
   }
-  text(ctx, 'prompt: “a ' + prompt + '” · g = ' + fmt(g, 1), o.w - 10, 14, COL.attn, 11.5, 'right', true);
+  text(ctx, '② prompt: “a ' + prompt + '” · g = ' + fmt(g, 1), o.w - 10, 14, COL.attn, 11.5, 'right', true);
   // live stats: obedience + variety
   const cm = [prompt === 'cat' ? -0.72 : 0.74, prompt === 'cat' ? -0.02 : 0.06];
   const om = [prompt === 'cat' ? 0.74 : -0.72, prompt === 'cat' ? 0.06 : -0.02];

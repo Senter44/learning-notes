@@ -104,194 +104,186 @@
   .legend span::before{content:"●"; margin-right:6px}
   .lg-e::before{color:var(--efield)} .lg-b::before{color:var(--bfield)} .lg-flow::before{color:var(--flow)}
   .lg-med::before{color:var(--med)} .lg-force::before{color:var(--force)}
+/* Pilot: figure-led chapters, readable without script. */
+:root{--faint:#9aa7c4}body{overflow-x:visible}a{color:var(--flow);text-underline-offset:3px}nav{position:static}nav .wrap{flex-wrap:wrap;white-space:normal;overflow:visible;padding:10px 16px}nav a{font-size:.8rem;padding:6px 9px}section,[id]{scroll-margin-top:18px}h1{max-width:15ch}h4{font-size:.85rem;color:var(--dim);margin:16px 0 7px}main{padding-bottom:50px}button,input,a{touch-action:manipulation}:focus-visible{outline:3px solid var(--flow);outline-offset:4px}.skip{position:absolute;left:12px;top:-100px;padding:10px;background:var(--panel);z-index:100}.skip:focus{top:10px}.figure-title{font-size:1.55rem}.figure h3{font-size:1rem}.figure{padding:clamp(12px,2.4vw,24px)}.plot{min-width:0;position:relative}.plot canvas{display:none}.plot.live canvas{display:block}.plot.live>.static{display:none}.static{display:block;width:100%;height:auto;min-height:120px;background:var(--panel2);border-radius:9px}.controls,.presets{min-width:0}.controls legend,.presets legend{font-size:.78rem;color:var(--dim);padding:0 6px}.controls{gap:12px 20px}.ctl{flex-wrap:wrap;min-width:0;max-width:100%;font-size:.84rem}.ctl input{max-width:100%;height:28px}.ctl output{font-size:.84rem}button.play{font-size:.84rem;min-height:36px}button:disabled,fieldset:disabled{opacity:1}.notes{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.notes li{border-top:2px solid var(--line);padding-top:10px;font-size:.86rem;color:var(--dim)}.notes b{display:block;color:var(--text);margin-bottom:3px}.caption,.readout{font-size:.86rem}.key{font-size:.8rem;color:var(--dim);text-align:center;padding:8px 12px 14px}.equation{background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin:12px 0}.equation .formula{padding:12px 8px 4px}.formula{overflow-wrap:anywhere;font-size:1.5rem}.formula.small{font-size:1.2rem}.derivation{list-style:none}.derivation li{padding:8px 0}.operation{text-align:center;color:var(--dim);font-size:.84rem;margin:12px 0 4px}.values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}.values.three{grid-template-columns:repeat(3,minmax(0,1fr))}.values>div{padding:14px;background:var(--panel2);border-radius:9px;font-size:.85rem}.values b,.values span{display:block}.values span{color:var(--dim);margin-top:5px}.card .big{font-size:1.65rem;line-height:1.2;overflow-wrap:anywhere}.card p{font-size:.84rem}.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border:0;margin-top:16px}.preset{font:inherit;text-align:left;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);cursor:pointer}.preset svg{width:100%;height:56px}.preset b,.preset span{display:block;font-size:.85rem}.preset span{color:var(--dim);margin-top:4px}.preset:hover{border-color:var(--med)}.constants{table-layout:fixed}.constants caption{font-size:.85rem;text-align:left;margin:16px 0 8px}.constants th,.constants td{overflow-wrap:anywhere;font-size:.86rem;padding:10px}.symbols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;margin-top:16px}.symbols>div{border-top:1px solid var(--line);padding-top:10px}.symbols dt{font-family:var(--serif);font-size:1.1rem}.symbols dd{font-size:.85rem;color:var(--dim);margin-top:3px}.reference{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}.reference a{display:flex;flex-direction:column;gap:8px;padding:18px;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text)}.reference b{font-size:.86rem;color:var(--dim)}.reference span{font-family:var(--serif);font-size:1.2rem}.reference small{color:var(--dim);font-size:.82rem}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips a{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:7px 12px;font-size:.85rem;text-decoration:none}.footer{font-size:.8rem;line-height:1.8}.offline{padding:12px;border:1px solid var(--med);margin-top:12px}.credit{font-size:.76rem}main *{min-width:0}p,span,dd,dt,b,a{overflow-wrap:anywhere}
+
+@media(max-width:740px){.notes,.reference,.symbols,.values,.values.three{grid-template-columns:1fr}.presets{grid-template-columns:1fr}.chapter{margin-top:40px}.notes{gap:10px}.hero-head{padding-top:32px}.constants th,.constants td{padding:8px 6px}.chapnum{display:none}}
+@media(max-width:400px){main{padding-left:12px;padding-right:12px}.controls{padding:10px}.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%}.ctl input{grid-column:1;width:100%}.ctl output{grid-column:2}.figure{padding:12px}.decoder{padding:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+
+.plot{overflow:hidden}.plot .marker{position:absolute;z-index:2;font-size:.9rem;color:var(--text);background:var(--panel2);border:1px solid var(--dim);border-radius:50%;width:1.5em;height:1.5em;display:grid;place-items:center;line-height:1}.static text{font:16px system-ui,sans-serif;fill:var(--text)}.static{max-height:300px}.mode-controls{display:flex;flex-wrap:wrap;gap:12px 20px}.mode-controls label{font-size:.9rem}.values.three{grid-template-columns:repeat(3,minmax(0,1fr))}.mechanism{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.9rem;margin:8px 0}.cutoffs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}.cutoffs>div{background:var(--panel2);padding:12px;border-radius:8px}.cutoffs dt{font-size:.85rem;color:var(--dim)}.cutoffs dd{font-size:1rem}.symbol-row{display:grid;grid-template-columns:minmax(4em,1fr) minmax(0,4fr) auto;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:.85rem}.symbol-row dt{font-family:var(--serif);font-size:1rem}.symbol-row dd{color:var(--dim)}.symbols{display:block}.reference{grid-template-columns:repeat(3,minmax(0,1fr))}.reference span{font-size:1.1rem}.readout{overflow-wrap:anywhere}.preset:disabled{cursor:default}.fighead h2{margin:0}.static path,.static line{vector-effect:non-scaling-stroke}
+@media(max-width:740px){.values.three,.reference{grid-template-columns:1fr}.cutoffs{grid-template-columns:repeat(2,minmax(0,1fr))}.symbol-row{grid-template-columns:1fr}.symbol-row dt{font-weight:600}.symbol-row{gap:3px}.hero-head .sub{font-size:1rem}.fighead .credit{font-size:.8rem}}
+
+h1,h2,h3{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-
+<a class="skip" href="#top">Skip to lesson</a>
 <nav aria-label="Chapters"><div class="wrap">
-  <a href="index.html"><b>EM</b>&nbsp;hub</a>
-  <a href="stage08-transmission-lines.html">←&nbsp;Stage&nbsp;8</a>
-  <a href="#why">Why care</a>
-  <a href="#warmup">Warm-up</a>
-  <a href="#ch1"><b>1</b>&nbsp;Modes</a>
-  <a href="#ch2"><b>2</b>&nbsp;Cutoff</a>
-  <a href="#ch3"><b>3</b>&nbsp;Dispersion</a>
-  <a href="#recap">Recap</a>
-  <a href="stage10-antennas.html">Stage&nbsp;10&nbsp;→</a>
+  <a href="index.html"><b>EM</b> hub</a><a href="stage08-transmission-lines.html">← Stage 8</a>
+  <a href="#why">Why care</a><a href="#warmup">Warm-up</a><a href="#ch1">1 Modes</a>
+  <a href="#ch2">2 Cutoff</a><a href="#ch3">3 Dispersion</a><a href="#recap">Reference</a>
+  <a href="stage10-antennas.html">Stage 10 →</a>
 </div></nav>
-
 <main>
-
 <header class="hero-head" id="top">
   <div class="kicker">EM wave path · stage 9 of 13</div>
   <h1>Waveguides:<br>throw away the wires, keep the pipe</h1>
-  <p class="sub">At radar frequencies even coax gets lossy. Solution: a <b>hollow metal pipe</b>.
-  The wave bounces down it in fixed patterns called <b>modes</b> — but the pipe is a bouncer too:
-  below its <b>cutoff frequency</b>, nothing propagates at all.</p>
-  <div class="legend" aria-hidden="true">
-    <span class="lg-e">E field</span><span class="lg-b">B field / wave crests</span>
-    <span class="lg-flow">energy travelling</span><span class="lg-med">the pipe geometry</span>
-  </div>
+  <p class="sub">Radar frequencies make coax lossy → use a <b>hollow metal pipe</b>. Fixed bouncing patterns: <b>modes</b>.</p>
+  <div class="legend"><span class="lg-e">E field</span><span class="lg-b">B field / wave crests</span>
+    <span class="lg-flow">energy travelling</span><span class="lg-med">pipe geometry</span></div>
 </header>
-
-<div class="figure">
-  <div class="fighead"><h3>Play: TE₁₀ — the workhorse mode</h3>
-    <span class="credit">rectangular guide, cross-section · f_c = c/2a computed live</span></div>
-  <canvas id="heroCan" aria-label="Cross-section of a rectangular waveguide with vertical electric field arrows, strongest in the center and zero at the side walls" role="img"></canvas>
-  <div class="controls">
-    <span class="ctl">guide width a <input type="range" class="t-med" id="hA" min="10" max="60" step="0.02" value="22.86"><output id="hAO">22.9 mm</output></span>
+<div class="figure" id="hero">
+  <div class="fighead"><h2 class="figure-title">TE₁₀: the workhorse half-sine</h2><span class="credit">rectangular cross-section</span></div>
+  <div class="plot">
+    <canvas id="heroCan" role="img" aria-label="Vertical E arrows: strongest centrally, zero at side walls" aria-describedby="heroNotes"></canvas>
+    <svg class="static" viewBox="0 0 600 220" role="img" aria-label="Half-sine E amplitude across a rectangular metal guide">
+      <rect x="90" y="45" width="420" height="130" fill="none" stroke="#c39bff" stroke-width="3"/>
+      <path d="M125 119V101l-5 7m5-7 5 7M160 129V91l-5 7m5-7 5 7M195 141V79l-5 7m5-7 5 7M230 150V70l-5 7m5-7 5 7M265 157V63l-5 7m5-7 5 7M300 160V60l-5 7m5-7 5 7M335 157V63l-5 7m5-7 5 7M370 150V70l-5 7m5-7 5 7M405 141V79l-5 7m5-7 5 7M440 129V91l-5 7m5-7 5 7M475 119V101l-5 7m5-7 5 7" fill="none" stroke="#ffc94d" stroke-width="2"/>
+    </svg>
+    <span class="marker" style="left:48%;bottom:5%" aria-hidden="true">①</span><span class="marker" style="left:48%;top:5%" aria-hidden="true">②</span><span class="marker" style="left:8%;top:43%" aria-hidden="true">③</span>
+  </div>
+  <fieldset class="controls" disabled><legend>① Guide</legend>
+    <label class="ctl" for="hA">width a<input type="range" class="t-med" id="hA" min="10" max="60" step="0.02" value="22.86" aria-describedby="hAO"><output id="hAO" for="hA">22.9 mm</output></label>
     <button class="play" id="hPlay" type="button">⏸ pause</button>
-  </div>
-  <div class="readout" id="hRead"></div>
-  <p class="caption">One half-sine of <b class="c-e">E</b> across the width: zero at the metal walls
-  (E can't lie along a conductor — stage 3's rule), maximum in the middle. The guide fits exactly
-  <b>half a wavelength</b> across at cutoff — so f_c = c/2a. The default width is the classic WR-90
-  radar guide. Wider pipe → lower cutoff.</p>
+  </fieldset>
+  <div class="readout" id="hRead">cutoff f_c = c/2a = <b>6.56 GHz</b> · WR-90 default</div>
+  <ol class="notes" id="heroNotes">
+    <li><b>① Change</b>Wider pipe → lower cutoff.</li>
+    <li><b>② Observe</b>E: half-sine across width; maximum centrally.</li>
+    <li><b>③ Reason</b>E cannot lie along metal (<a href="stage03-electrostatics.html">stage 3's rule</a>): zero at walls. Exactly half a wavelength fits at cutoff; below, nothing propagates.</li>
+  </ol>
+  <div class="equation"><div class="formula">f_c = c/2a</div><p class="key">f_c — cutoff (Hz) · c — light speed (m/s) · a — width (m)</p></div>
 </div>
-
 <section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Four things that are secretly this page</h2>
+  <div class="kicker">Why this is everywhere</div><h2>Four guided-wave mechanisms</h2>
   <div class="cards">
-    <div class="card"><div class="big">🛩️</div><h3>Radar</h3>
-      <p>X-band radar (8–12 GHz) lives inside WR-90 waveguide — the hero figure's exact geometry, single-mode by design.</p></div>
-    <div class="card"><div class="big">🍿</div><h3>Microwave oven feed</h3>
-      <p>The magnetron pumps 2.45 GHz down a short rectangular guide into the cooking cavity. The mesh door: holes ≪ λ = a waveguide far below cutoff.</p></div>
-    <div class="card"><div class="big">🛰️</div><h3>Satellite feedhorns</h3>
-      <p>Dish antennas end in circular waveguides feeding the receiver. Modes decide what polarizations the horn can catch.</p></div>
-    <div class="card"><div class="big">💡</div><h3>Optical fiber = glass waveguide</h3>
-      <p>Same mode math at 200 THz, with total internal reflection for walls. "Single-mode fiber" means exactly what this page teaches.</p></div>
+    <div class="card"><div class="big c-flow">8–12 GHz</div><h3>X-band radar</h3><p>WR-90: hero geometry, single-mode by design.</p></div>
+    <div class="card"><div class="big c-e">2.45 GHz</div><h3>Microwave oven feed</h3><p>Magnetron → short rectangular guide → cooking cavity. Mesh-door holes ≪ λ: far below cutoff.</p></div>
+    <div class="card" id="feedhorn"><h3>Satellite feedhorns</h3><div class="mechanism"><span>dish</span><span>→</span><span>circular guide</span><span>→</span><span>receiver</span></div><p>Modes select received polarizations.</p></div>
+    <div class="card"><div class="big c-med">200 THz</div><h3>Optical fiber = glass waveguide</h3><p>Same mode math; total internal reflection supplies walls. “Single-mode” means the same here.</p></div>
   </div>
 </section>
-
 <section id="warmup">
-  <div class="kicker"><span class="swatch" style="background:var(--bfield)"></span>Warm-up · the one thing to know first</div>
-  <h2>A mode is just a wave bouncing in sync with itself</h2>
-  <p class="lead">Two identical plane waves crossing at an angle make a pattern that <b>stands still
-  across</b> the pipe and <b>travels along</b> it. If the standing part fits the walls (zero at metal),
-  the pattern survives: that's a mode.</p>
+  <div class="kicker">Warm-up</div><h2>A mode bounces in sync with itself</h2>
   <div class="figure">
-    <div class="fighead"><h3>Two crossed waves = one guided mode</h3><span class="credit">the secret identity of TE₁₀</span></div>
-    <canvas id="crCan" aria-label="Two plane waves crossing at an angle, interfering into a pattern that fits between two walls and travels along them" role="img"></canvas>
-    <div class="controls"><button class="play" id="crPlay" type="button">⏸ pause</button></div>
-    <p class="caption">Watch the checkerboard: along the walls the field is always zero (the two waves
-    cancel there), down the middle the pattern rolls forward. Every waveguide formula on this page is
-    really about the <b>bounce angle</b> of these two waves.</p>
+    <div class="fighead"><h3>Two crossed waves = one guided mode</h3><span class="credit">TE₁₀</span></div>
+    <div class="plot">
+      <canvas id="crCan" role="img" aria-label="Two crossed waves cancel at both walls; their middle pattern travels along the guide" aria-describedby="warmNotes"></canvas>
+      <svg class="static" viewBox="0 0 600 180" role="img" aria-label="Two crossing wave directions between metal walls">
+        <path d="M15 25H585M15 155H585" stroke="#c39bff" stroke-width="3"/>
+        <path d="M30 155L170 25L310 155L450 25L585 150" stroke="#5bc8f5" stroke-width="2" fill="none"/>
+        <path d="M30 25L170 155L310 25L450 155L585 30" stroke="#ffc94d" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+        <path d="M245 90H355l-12-8m12 8-12 8" stroke="#7ee0a3" stroke-width="3" fill="none"/>
+      </svg>
+      <span class="marker" style="left:18%;top:35%" aria-hidden="true">①</span><span class="marker" style="left:48%;top:55%" aria-hidden="true">②</span><span class="marker" style="right:10%;top:9%" aria-hidden="true">③</span>
+    </div>
+    <fieldset class="controls" disabled><legend>① Crossed waves</legend><button class="play" id="crPlay" type="button">⏸ pause</button></fieldset>
+    <ol class="notes" id="warmNotes">
+      <li><b>① Combine</b>Two identical plane waves cross at an angle.</li>
+      <li><b>② Observe</b>Checkerboard stands across, travels along; middle rolls forward.</li>
+      <li><b>③ Reason</b>Cancellation keeps metal walls at zero. A fitting pattern survives: a mode. Every formula here follows its bounce angle.</li>
+    </ol>
   </div>
 </section>
-
 <section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--efield)"></span>Chapter 1 · the mode zoo</div>
-  <h2>TE, TM, and the m,n counting scheme</h2>
-  <p class="lead">Modes are named by how many half-waves fit across each side: TE<sub>mn</sub> = m bumps
-  across the width, n across the height, with E fully transverse. Each has its own cutoff.</p>
+  <div class="chapnum" aria-hidden="true">1</div><div class="kicker">Chapter 1 · mode zoo</div><h2>Count half-waves to name the mode</h2>
   <div class="figure">
-    <div class="fighead"><h3>Field patterns in the WR-90 cross-section</h3><span class="credit">|E| intensity maps + cutoffs, computed live</span></div>
-    <canvas id="mzCan" aria-label="Intensity map of the selected waveguide mode inside a rectangular cross-section" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">mode:
-        <label style="cursor:pointer"><input type="radio" name="mzM" value="10" checked> TE₁₀</label>
-        <label style="cursor:pointer"><input type="radio" name="mzM" value="20"> TE₂₀</label>
-        <label style="cursor:pointer"><input type="radio" name="mzM" value="01"> TE₀₁</label>
-        <label style="cursor:pointer"><input type="radio" name="mzM" value="11"> TE₁₁/TM₁₁</label></span>
+    <div class="fighead"><h3>WR-90 field patterns</h3><span class="credit">|E| intensity + cutoff, computed live</span></div>
+    <div class="plot">
+      <canvas id="mzCan" role="img" aria-label="Selected mode's intensity: brightness means field strength" aria-describedby="modeNotes"></canvas>
+      <svg class="static" viewBox="0 0 600 220" role="img" aria-label="Default TE10: one intensity bump wide, uniform tall">
+        <rect x="110" y="35" width="380" height="150" fill="none" stroke="#c39bff" stroke-width="3"/>
+        <g fill="#ffc94d"><rect x="140" y="36" width="45" height="148" opacity=".15"/><rect x="185" y="36" width="45" height="148" opacity=".3"/><rect x="230" y="36" width="45" height="148" opacity=".45"/><rect x="275" y="36" width="50" height="148" opacity=".55"/><rect x="325" y="36" width="45" height="148" opacity=".45"/><rect x="370" y="36" width="45" height="148" opacity=".3"/><rect x="415" y="36" width="45" height="148" opacity=".15"/></g>
+      </svg>
+      <span class="marker" style="left:19%;bottom:8%" aria-hidden="true">①</span><span class="marker" style="left:48%;top:7%" aria-hidden="true">②</span><span class="marker" style="right:16%;top:43%" aria-hidden="true">③</span>
     </div>
-    <div class="readout" id="mzRead"></div>
-    <div class="formula small" style="font-size:clamp(16px,2.4vw,20px)">f_c(m,n) = (c/2)·√((m/a)² + (n/b)²)</div>
-    <div class="tablewrap"><table aria-label="Cutoff frequencies of the first modes in WR-90">
-      <tr><th>mode</th><td>TE₁₀</td><td>TE₂₀</td><td>TE₀₁</td><td>TE₁₁</td></tr>
-      <tr><th>f_c (WR-90)</th><td id="mzT1" style="color:var(--flow)">·</td><td id="mzT2">·</td><td id="mzT3">·</td><td id="mzT4">·</td></tr>
-    </table></div>
-    <p class="caption">Between TE₁₀'s cutoff and the next mode's lies the <b>single-mode band</b> —
-    the only clean operating zone (X-band radios use 8.2–12.4 GHz for exactly this reason). Run two modes
-    at once and they arrive at different times: signal soup. <b>No TEM mode exists in a hollow pipe</b> —
-    TEM needs two conductors (stage 8's cables) to hold its field lines.</p>
+    <fieldset class="controls mode-controls" disabled><legend>① Mode</legend>
+      <label><input type="radio" name="mzM" value="10" checked> TE₁₀</label><label><input type="radio" name="mzM" value="20"> TE₂₀</label>
+      <label><input type="radio" name="mzM" value="01"> TE₀₁</label><label><input type="radio" name="mzM" value="11"> TE₁₁/TM₁₁</label>
+    </fieldset>
+    <div class="readout" id="mzRead">TE₁₀: <b>1</b> bump across, <b>0</b> up · f_c = <b>6.56 GHz</b> · single-mode band: 6.56–13.11 GHz</div>
+    <ol class="notes" id="modeNotes">
+      <li><b>① Change</b>TE<sub>mn</sub>: m width bumps, n height bumps; E fully transverse.</li>
+      <li><b>② Observe</b>Each mode has its own cutoff.</li>
+      <li><b>③ Reason</b>Between TE₁₀'s cutoff and the next: single-mode band, the only clean zone. Two modes arrive at different times → signal soup.</li>
+    </ol>
+    <div class="equation"><div class="formula small">f_c(m,n) = (c/2)·√((m/a)² + (n/b)²)</div><p class="key">m,n — half-wave counts · a,b — width,height (m)</p></div>
+    <dl class="cutoffs" aria-label="WR-90 mode cutoffs"><div><dt>TE₁₀</dt><dd id="mzT1">6.56 GHz</dd></div><div><dt>TE₂₀</dt><dd id="mzT2">13.11 GHz</dd></div><div><dt>TE₀₁</dt><dd id="mzT3">14.75 GHz</dd></div><div><dt>TE₁₁</dt><dd id="mzT4">16.15 GHz</dd></div></dl>
+    <p class="caption"><b>8.2–12.4 GHz</b>: X-band radios stay single-mode.</p>
   </div>
+  <div class="decoder" id="decoder"><h3>Jargon decoder</h3><dl class="symbols">
+    <div class="symbol-row"><dt>TEM</dt><dd>E, B fully transverse. No cutoff; needs two conductors to hold field lines (<a href="stage08-transmission-lines.html">stage 8's coax</a>). Impossible in hollow pipes.</dd><dd>—</dd></div>
+    <div class="symbol-row"><dt>TE / TM</dt><dd>Hollow-pipe modes: only E transverse (TE; some B along pipe), or only B transverse (TM).</dd><dd>—</dd></div>
+    <div class="symbol-row"><dt>m, n</dt><dd>Half-wave bumps: width, height. TE₁₀: one wide, uniform tall.</dd><dd>counts</dd></div>
+    <div class="symbol-row"><dt>β (beta)</dt><dd>Along-pipe wavenumber; guide wavelength λ_g = 2π/β &gt; free-space λ.</dd><dd>rad/m</dd></div>
+    <div class="symbol-row"><dt>WR-90</dt><dd>“waveguide, rectangular, 0.90 inch”: a = 22.86 mm, b = 10.16 mm. X-band standard.</dd><dd>mm</dd></div>
+  </dl></div>
 </section>
-
 <section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--force)"></span>Chapter 2 · cutoff</div>
-  <h2>The bounce angle steepens until the wave goes nowhere</h2>
-  <p class="lead">Lower the frequency and the zigzag gets steeper — at f_c the wave bounces straight
-  across, making <b>zero forward progress</b>. Below f_c it can't even do that: it just dies out.</p>
+  <div class="chapnum" aria-hidden="true">2</div><div class="kicker">Chapter 2 · cutoff</div><h2>Lower frequency steepens the bounce to a stall</h2>
   <div class="figure">
-    <div class="fighead"><h3>Zigzag, stall, die</h3><span class="credit">cos θ = f_c/f</span></div>
-    <canvas id="zzCan" aria-label="A ray bouncing down a waveguide whose zigzag angle steepens as frequency drops toward cutoff, then becomes an evanescent decaying field below cutoff" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">f / f_c <input type="range" class="t-e" id="zzF" min="0.5" max="3" step="0.02" value="1.5"><output id="zzFO">1.50</output></span>
-      <button class="play" id="zzPlay" type="button">⏸ pause</button>
+    <div class="fighead"><h3>Zigzag, stall, die</h3></div>
+    <div class="plot">
+      <canvas id="zzCan" role="img" aria-label="Zigzag above cutoff; below, exponentially decaying field" aria-describedby="cutoffNotes"></canvas>
+      <svg class="static" viewBox="0 0 600 170" role="img" aria-label="Ray zigzagging forward between two parallel metal walls">
+        <path d="M10 20H590M10 150H590" stroke="#c39bff" stroke-width="3"/><path d="M10 150L155 20L300 150L445 20L590 150" fill="none" stroke="#5bc8f5" stroke-width="3"/><circle cx="155" cy="20" r="6" fill="#ffc94d"/><path d="M240 85H350l-12-8m12 8-12 8" stroke="#7ee0a3" stroke-width="3" fill="none"/>
+      </svg>
+      <span class="marker" style="left:5%;top:9%" aria-hidden="true">①</span><span class="marker" style="left:48%;top:43%" aria-hidden="true">②</span><span class="marker" style="right:5%;bottom:6%" aria-hidden="true">③</span>
     </div>
-    <div class="readout" id="zzRead"></div>
-    <p class="caption">Above cutoff: energy advances at v_g = c·sin θ (the along-pipe share of c).
-    At f = f_c: pure side-to-side sloshing. Below: <b>evanescent</b> — an exponentially dying whisper.
-    That's the microwave-door trick: 2.45 GHz meeting 2 mm holes is at f/f_c ≈ 0.03, deader than dead.</p>
+    <fieldset class="controls" disabled><legend>① Frequency</legend>
+      <label class="ctl" for="zzF">f / f_c<input type="range" class="t-e" id="zzF" min="0.5" max="3" step="0.02" value="1.5" aria-describedby="zzFO"><output id="zzFO" for="zzF">1.50</output></label><button class="play" id="zzPlay" type="button">⏸ pause</button>
+    </fieldset>
+    <div class="readout" id="zzRead">f = <b>1.50×f_c</b> · cosθ = <b>0.67</b> · v_g = <b>0.75c</b> · v_p = <b>1.34c</b> · v_p·v_g = <b>1.00c²</b></div>
+    <ol class="notes" id="cutoffNotes">
+      <li><b>① Change</b>Lower f → steeper zigzag.</li><li><b>② At f = f_c</b>Straight across; pure side-to-side sloshing, zero forward progress.</li>
+      <li><b>③ Below cutoff</b>Evanescent: e^{−αz}, exponential decay without forward oscillation; no real bounce angle, no power. Reflected, not absorbed.</li>
+    </ol>
+    <div class="equation"><div class="formula">cos θ = f_c/f · v_g = c·sin θ</div><p class="key">θ — bounce angle · v_g — along-pipe energy speed (m/s) · α — decay rate (m⁻¹) · z — distance (m)</p></div>
+    <fieldset class="presets" disabled><legend>Cutoff presets</legend>
+      <button class="preset" type="button" data-cutoff="1.5"><svg viewBox="0 0 240 70" aria-hidden="true"><path d="M5 8H235M5 62H235" stroke="#c39bff"/><path d="M5 62L62 8L119 62L176 8L233 62" fill="none" stroke="#5bc8f5" stroke-width="3"/></svg><b>Above cutoff</b><span>Energy advances.</span></button>
+      <button class="preset" type="button" data-cutoff="0.8"><svg viewBox="0 0 240 70" aria-hidden="true"><path d="M5 8H235M5 62H235" stroke="#c39bff"/><path d="M5 10Q30 29 70 34T235 35" fill="none" stroke="#ffc94d" stroke-width="3"/></svg><b>Below cutoff</b><span>Field dies out.</span></button>
+    </fieldset>
+    <p class="caption"><b>Microwave door:</b> 2.45 GHz + 2 mm holes → f/f_c ≈ 0.03.</p>
   </div>
 </section>
-
 <section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--med)"></span>Chapter 3 · dispersion</div>
-  <h2>The ω–β diagram: the guide's speed contract</h2>
-  <p class="lead">Plot frequency against the along-pipe wavenumber β: a hyperbola that starts at f_c and
-  hugs the light line from above. Every waveguide speed fact is a slope on this one curve.</p>
+  <div class="chapnum" aria-hidden="true">3</div><div class="kicker">Chapter 3 · dispersion</div><h2>Speeds are slopes on the ω–β hyperbola</h2>
+  <p class="lead">Frequency versus along-pipe wavenumber: starts at f_c, approaches the light line from above.</p>
   <div class="figure">
-    <div class="fighead"><h3>Read speeds off the curve</h3><span class="credit">ω² = ω_c² + c²β²</span></div>
-    <canvas id="dpCan" aria-label="The waveguide dispersion hyperbola above the light line, with markers showing phase velocity as a chord slope and group velocity as a tangent slope" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">operating f / f_c <input type="range" class="t-e" id="dpF" min="1.02" max="3" step="0.02" value="1.35"><output id="dpFO">1.35</output></span>
+    <div class="fighead"><h3>Read speeds off the curve</h3></div>
+    <div class="plot">
+      <canvas id="dpCan" role="img" aria-label="Solid hyperbola above dashed light line; origin chord and tangent mark phase and group speed" aria-describedby="dispersionNotes slopes"></canvas>
+      <svg class="static" viewBox="0 0 600 280" role="img" aria-label="Dispersion hyperbola with chord from origin and tangent">
+        <path d="M55 15V245H575" stroke="#9aa7c4"/><path d="M55 245L540 20" stroke="#9aa7c4" stroke-dasharray="6 4"/><path d="M55 170C160 170 300 124 540 15" fill="none" stroke="#5bc8f5" stroke-width="3"/><path d="M55 245L220 153" stroke="#c39bff" stroke-dasharray="6 4" stroke-width="2"/><path d="M135 180L305 126" stroke="#7ee0a3" stroke-width="3"/><circle cx="220" cy="153" r="6" fill="#ffc94d"/>
+        <text x="25" y="30">ω</text><text x="560" y="270">β</text>
+      </svg>
+      <span class="marker" style="left:7%;top:9%" aria-hidden="true">①</span><span class="marker" style="left:26%;bottom:27%" aria-hidden="true">②</span><span class="marker" style="right:10%;top:20%" aria-hidden="true">③</span>
     </div>
-    <div class="readout" id="dpRead"></div>
-    <div class="fnote"><span>chord from origin: slope = v_p (&gt; c — allowed, it carries no info)</span>
-      <span>tangent: slope = v_g (&lt; c — the energy speed)</span>
-      <span>v_p · v_g = c², always</span></div>
-    <p class="caption">Near cutoff the tangent flattens — signals crawl and pulses smear (dispersion!).
-    Far above cutoff both slopes converge to c: the pipe stops mattering. This exact diagram, with
-    different axes labels, is how fiber-optic engineers budget data rates.</p>
+    <fieldset class="controls" disabled><legend>① Operating frequency</legend><label class="ctl" for="dpF">f / f_c<input type="range" class="t-e" id="dpF" min="1.02" max="3" step="0.02" value="1.35" aria-describedby="dpFO"><output id="dpFO" for="dpF">1.35</output></label></fieldset>
+    <div class="readout" id="dpRead">ω = <b>1.35 ω_c</b> · v_p = <b>1.49c</b> · v_g = <b>0.67c</b> · product = <b>1.00c²</b></div>
+    <ol class="notes" id="dispersionNotes"><li><b>① Change</b>Move operating frequency.</li><li><b>② Near cutoff</b>Tangent flattens → signals crawl, pulses smear: dispersion.</li><li><b>③ Far above cutoff</b>Both slopes → c; pipe stops mattering.</li></ol>
+    <div class="equation"><div class="formula">ω² = ω_c² + c²β²</div><p class="key">ω,ω_c — angular frequency, cutoff (rad/s) · β — along-pipe wavenumber (rad/m)</p></div>
+    <dl class="values three" id="slopes"><div><dt>Origin chord</dt><dd>v_p &gt; c: phase speed; allowed, no information.</dd></div><div><dt>Tangent</dt><dd>v_g &lt; c: energy speed.</dd></div><div><dt>Always</dt><dd>v_p · v_g = c²</dd></div></dl>
+    <p class="caption">Fiber-optic engineers budget data rates with this exact diagram, relabelled axes.</p>
   </div>
-
-  <div class="bridge">
-    <p class="big">Cables guide waves. Pipes guide waves. Next: <b>stop guiding</b> —
-    shake charges and let the wave off the leash entirely.</p>
-    <p style="margin-top:14px"><a href="stage10-antennas.html" style="color:var(--flow)">Stage 10: antennas →</a></p>
-  </div>
-
-  <div class="decoder">
-    <h3>Jargon decoder — different costumes, one idea</h3>
-    <div class="grid">
-      <div class="row"><b>TEM</b> — E and B both fully transverse. Needs two conductors (coax, stage 8). No cutoff.</div>
-      <div class="row"><b>TE / TM</b> — only E transverse (TE, some B points along the pipe) or only B transverse (TM). What hollow pipes carry.</div>
-      <div class="row"><b>m, n subscripts</b> — half-wave bumps across width and height. TE₁₀ = one bump wide, uniform tall.</div>
-      <div class="row"><b>β (beta)</b> — the along-pipe wavenumber; guide wavelength λ_g = 2π/β &gt; free-space λ.</div>
-      <div class="row"><b>Evanescent</b> — below cutoff: fields decay as e^{−αz} without oscillating forward. Not absorbed — reflected.</div>
-      <div class="row"><b>WR-90</b> — "waveguide, rectangular, 0.90 inch": a = 22.86 mm, b = 10.16 mm. The X-band standard.</div>
-    </div>
-  </div>
+  <div class="bridge"><p class="big">Cables and pipes guide. Shake charges → unguided waves.</p><p><a href="stage10-antennas.html">Stage 10: antennas →</a></p></div>
 </section>
-
 <section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>A mode = two crossed plane waves</b> whose pattern fits the walls: standing across, travelling along. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
-    <li><b>TE₁₀ is a half-sine of E across the guide</b>; f_c = c/2a — 6.56 GHz for WR-90, computed live. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
-    <li><b>Modes are counted by bumps (m,n)</b>; the single-mode band between the first two cutoffs is where engineers live; no TEM without two conductors. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Cutoff = the zigzag stalls</b>; below it the field is evanescent — the microwave-door mesh in action. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>The ω–β hyperbola prices every speed</b>: v_p &gt; c, v_g &lt; c, v_p·v_g = c². (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 9 topics)</span></h3>
-  <p class="caption">Covered: <b>rectangular waveguide</b> · <b>TEM/TE/TM modes</b> (ch. 1 + decoder) ·
-  <b>cutoff frequency</b> (hero, ch. 2) · <b>dispersion</b> (ch. 3). Touched: <b>circular waveguide</b>
-  (feedhorn card — same physics, Bessel functions instead of sines). Left for the books: field-pattern
-  derivations from boundary conditions, wall losses and Q, and cavity resonators (a waveguide with ends).</p>
-  <div class="footer">
-    <span class="pill"><a href="index.html" style="color:var(--dim)">EM wave hub</a></span>
-    <span class="pill"><a href="stage08-transmission-lines.html" style="color:var(--dim)">← stage 8</a> · <a href="stage10-antennas.html" style="color:var(--dim)">stage 10 →</a></span>
-    <span class="pill">self-contained · works offline</span>
-    <p style="margin-top:10px">EM wave path · stage 9 · built 2026-07-11 · all cutoffs computed from geometry.</p>
+  <div class="kicker">Reference</div><h2>Three chapters, one guide</h2>
+  <div class="reference">
+    <a href="#ch1"><b>1 · Modes</b><span>f_c(m,n) = (c/2)·√((m/a)² + (n/b)²)</span><small>Count bumps; stay single-mode.</small></a>
+    <a href="#ch2"><b>2 · Cutoff</b><span>cos θ = f_c/f</span><small>Zigzag → stall → evanescence.</small></a>
+    <a href="#ch3"><b>3 · Dispersion</b><span>v_p·v_g = c²</span><small>Hyperbola slopes set speeds.</small></a>
   </div>
+  <h3 style="margin-top:26px">Roadmap check · ChatGPT stage 9 topics</h3>
+  <h4>Covered</h4><div class="chips"><a href="#hero">Rectangular waveguide</a><a href="#decoder">TEM/TE/TM modes</a><a href="#ch2">Cutoff frequency</a><a href="#ch3">Dispersion</a></div>
+  <h4>Introduced</h4><div class="chips"><a href="#feedhorn">Circular waveguide: same physics, Bessel functions replace sines</a></div>
+  <h4>Further study</h4><div class="chips"><a href="#ch1">Field-pattern derivations from boundary conditions</a><a href="#ch2">Wall losses and Q</a><a href="#ch1">Cavity resonators: waveguides with ends</a></div>
+  <div class="footer"><span class="pill"><a href="index.html">EM wave hub</a></span><span class="pill"><a href="stage08-transmission-lines.html">← stage 8</a> · <a href="stage10-antennas.html">stage 10 →</a></span><span class="pill">self-contained · works offline</span><p>EM wave path · stage 9 · built 2026-07-11 · all cutoffs computed from geometry.</p></div>
 </section>
-
 </main>
 <script>
 'use strict';
@@ -347,9 +339,9 @@ function loop(ts){
 }
 requestAnimationFrame(loop);
 function mkAnim(o, btnId){
-  const a = {o, playing: !reduced, t: reduced ? 0.7 : 0};
+  const a = {o, playing: !reduced, t: reduced ? 0.7 : 0, button: $(btnId)};
   const b = $(btnId);
-  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  const upd = () => { b.textContent = a.playing ? '⏸ pause' : '▶ play'; b.setAttribute('aria-pressed', String(a.playing)); };
   b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
   upd(); anims.push(a); return a;
 }
@@ -550,6 +542,14 @@ const dpFig = fig('dpCan', 0.52, function(o){
 });
 $('dpF').addEventListener('input', () => { $('dpFO').value = fmt(+$('dpF').value, 2); dpFig.draw(); });
 
+for(const preset of document.querySelectorAll('[data-cutoff]')){
+  preset.addEventListener('click', () => { $('zzF').value = preset.dataset.cutoff; $('zzF').dispatchEvent(new Event('input')); });
+}
+window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => {
+  if(e.matches) for(const a of anims) if(a.playing) a.button.click();
+});
+for(const plot of document.querySelectorAll('.plot')) plot.classList.add('live');
+for(const group of document.querySelectorAll('fieldset[disabled]')) group.disabled = false;
 sizeAll();
 })();
 </script>

@@ -126,345 +126,102 @@
   .legend span::before{content:"●"; margin-right:6px}
   .lg-time::before{color:var(--time)} .lg-freq::before{color:var(--freq)} .lg-probe::before{color:var(--probe)}
   .lg-decay::before{color:var(--decay)} .lg-good::before{color:var(--good)} .lg-pole::before{color:var(--pole)}
+
+  /* Operation-led pilot: semantic labels remain readable without scripting. */
+  a{color:var(--freq)}
+  :focus-visible{outline:3px solid var(--freq); outline-offset:4px}
+  [id]{scroll-margin-top:70px}
+  .figure,.visuals,.duo>div{min-width:0}
+  .operation-layout{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:18px;align-items:center}
+  .operations{list-style:none;counter-reset:operation;display:flex;flex-direction:column;gap:18px;font-size:13px;color:var(--dim)}
+  .operations li{counter-increment:operation;position:relative;padding:10px 10px 10px 40px;background:var(--panel2);border:1px solid var(--line);border-radius:9px}
+  .operations li::before{content:counter(operation);position:absolute;left:10px;top:9px;border:1px solid var(--probe);color:var(--probe);border-radius:50%;width:21px;height:21px;text-align:center;line-height:19px}
+  .operations li+li::after{content:'↓';position:absolute;top:-21px;left:19px;color:var(--dim)}
+  .note{font-size:12.5px;color:var(--dim);margin-top:10px}
+  .note b{color:var(--text)}
+  .try{flex-basis:100%;font-size:12px;color:var(--dim)}
+  .ctl{flex-wrap:wrap;max-width:100%}
+  .ctl input{max-width:100%;min-width:0}
+  button[aria-pressed=true]{border-color:var(--freq);background:#213750;color:var(--text)}
+  .fallback{padding:16px;background:var(--panel2);border:1px dashed var(--line);border-radius:9px;font-size:13px;color:var(--dim)}
+  .example-tag{display:block;color:var(--freq);font-size:11px;margin-bottom:6px}
+  canvas,.controls{display:none}
+  .interactive-ready canvas{display:block}
+  .interactive-ready .controls{display:flex}
+  .interactive-ready .fallback{display:none}
+  .anatomy{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:12px;padding:22px 4px 8px}
+  .term{display:inline-flex;flex-direction:column;align-items:center;position:relative}
+  .anatomy{font-family:var(--serif);font-size:19px}
+  .term sup{font-size:.65em}
+  .term small{font:11px var(--sans);color:var(--dim);margin-top:17px;position:relative;white-space:nowrap}
+  .term small::before{content:'';position:absolute;left:50%;top:-13px;height:9px;border-left:1px solid currentColor}
+
+  .tablewrap{max-width:100%}
+  .sketch{width:100%;max-height:130px;display:block;margin-bottom:8px}
+  .plot-label{font-size:12px;color:var(--dim);margin-bottom:6px}
+  .width-key{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:12px;margin-top:10px}
+  .reverse-pair{margin-top:18px}
+  @media(max-width:480px){.width-key{flex-direction:column;align-items:center}}
+  @media(max-width:740px){.operation-layout{grid-template-columns:1fr}.operations{gap:16px}.duo,.duo.wide-right{grid-template-columns:1fr}}
+  @media(max-width:480px){main{padding-left:12px;padding-right:12px}.figure{padding:12px}.controls{gap:12px}.ctl{width:100%}.ctl input{flex:1 1 110px}.tablewrap table{font-size:11px}.tablewrap th,.tablewrap td{padding:6px 3px}.credit{overflow-wrap:anywhere}.formula{overflow-wrap:anywhere}}
 </style>
-</head>
+<style>
+  /* Compact reference blocks; text remains semantic and visible without JavaScript. */
+  .application-chain{list-style:none;display:grid;gap:14px;margin-top:10px;font-size:13px;color:var(--dim)}
+  .application-chain li+li{position:relative}
+  .application-chain li+li::before{content:'↓';position:absolute;top:-17px;left:0;color:var(--freq)}
+  .symbol-table{table-layout:fixed;font-size:12.5px}
+  .symbol-table th,.symbol-table td{text-align:left;vertical-align:top;overflow-wrap:anywhere;padding:9px}
+  .symbol-table tbody th{color:var(--text);font-weight:500}
+  .recap-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+  .recap-tile{display:flex;flex-direction:column;gap:5px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;text-decoration:none;font-size:12.5px;color:var(--dim);min-width:0}
+  .recap-tile:hover{border-color:var(--freq)}
+  .recap-tile b{color:var(--text);font-size:14px}
+  .recap-tile svg{width:100%;height:72px;fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+  .recap-route{font-size:11px;color:var(--freq)}
+  .reference-origin{font-size:12px;color:var(--dim)}
+  .coverage-strip{list-style:none;display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+  .coverage-strip li{display:flex;flex-direction:column;gap:3px;flex:1 1 190px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:12px;color:var(--dim)}
+  .coverage-strip b{color:var(--text)}
+  .source-rows{list-style:none;counter-reset:source;margin-top:10px;font-size:12.5px;color:var(--dim)}
+  .source-rows li{counter-increment:source;display:grid;grid-template-columns:24px minmax(0,1fr) minmax(130px,.4fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .source-rows li::before{content:counter(source);color:var(--freq)}
+  .source-rows div>span{display:block;color:var(--text)}
+  .source-rows b{color:var(--text)}
+  @media(max-width:740px){.recap-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.symbol-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.symbol-table,.symbol-table tbody,.symbol-table tr,.symbol-table th,.symbol-table td{display:block;width:100%}.symbol-table tbody tr{border-bottom:1px solid var(--line);padding:8px 0}.symbol-table th,.symbol-table td{border:0;padding:3px 0;background:none}.symbol-table tbody th{color:var(--freq)}.source-rows li{grid-template-columns:20px minmax(0,1fr)}.source-rows li>span{grid-column:2}}
+  @media(max-width:380px){.recap-strip{grid-template-columns:1fr}.recap-tile{display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:12px}.recap-tile svg{grid-column:1;grid-row:1 / 4}.recap-tile>span,.recap-tile>b{grid-column:2}}
+</style>
+<style>
+body{overflow-x:visible}.recap-strip{grid-template-columns:repeat(3,minmax(0,1fr))}.formula{overflow-wrap:anywhere}.term{max-width:100%;overflow-wrap:anywhere}.term small{white-space:normal;text-align:center;max-width:28ch}.controls .ctl{min-width:0}.controls input[type=radio]{flex:0 0 auto}.figure>table{width:100%}.tablewrap table{table-layout:fixed}.tablewrap th,.tablewrap td{overflow-wrap:anywhere}.interactive-ready .readout:empty{display:none}.sketch path{fill:none}
+@media(max-width:740px){.recap-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.ctl input[type=range]{flex:1 1 100px}.ctl label{display:inline-flex;align-items:center;gap:5px}.bridge{padding:18px 12px}.formula{font-size:18px}.tablewrap th,.tablewrap td{font-size:10.5px}.anatomy{font-size:17px}}
+@media(max-width:380px){.recap-strip{grid-template-columns:1fr}}
+</style></head>
 <body>
-
-<nav aria-label="Chapters"><div class="wrap">
-  <a href="#top"><b>Laplace</b></a>
-  <a href="fourier.html">←&nbsp;Fourier</a>
-  <a href="#mountain">3D&nbsp;map</a>
-  <a href="#why">Why care</a>
-  <a href="#warmup">Warm-up</a>
-  <a href="#lch1"><b>1</b>&nbsp;Spiral</a>
-  <a href="#lch2"><b>2</b>&nbsp;Peaks 3D</a>
-  <a href="#lch3"><b>3</b>&nbsp;Cheat code</a>
-  <a href="#rootlocus"><b>4</b>&nbsp;Root locus</a>
-  <a href="#ch5"><b>5</b>&nbsp;One family</a>
-  <a href="#recap">Recap</a>
-</div></nav>
-
-<main>
-
-<!-- ============================================================ HERO -->
-<header class="hero-head" id="top">
-  <div class="kicker">A visual field guide · part 2 of 2</div>
-  <h1>The Laplace transform:<br>motion becomes geography</h1>
-  <p class="sub"><a href="fourier.html" style="color:var(--freq)">Part 1 (Fourier)</a> hears the notes in a
-  signal that plays forever. Laplace maps everything that <b>starts, fades, rings down or blows up</b> —
-  and turns calculus into algebra on the way. Built from 3Blue1Brown’s 2025 video and MLHF’s
-  <span style="color:var(--faint)">สูตรโกงฟิสิกส์ ที่คุณคู่ควร (“the physics cheat code you deserve”)</span>.</p>
-  <div class="legend" aria-hidden="true">
-    <span class="lg-time">signal in time</span><span class="lg-freq">Fourier line</span>
-    <span class="lg-probe">spinning probe</span><span class="lg-decay">decay / growth</span>
-    <span class="lg-pole">poles</span>
-  </div>
-</header>
-
-<div class="figure" id="mountain">
-  <div class="fighead"><h3>Play: every motion owns a mountain</h3>
-    <span class="credit">from: 3B1B (2025) — pole surfaces · MLHF — “ยอดภูเขา”</span></div>
-  <canvas id="hm3d" aria-label="A 3D landscape over the s plane with a single mountain peak at the pole of 1 over s minus a" role="img"></canvas>
-  <div class="controls">
-    <span class="ctl">the motion’s rate a&nbsp;&nbsp;·&nbsp;&nbsp;<span style="white-space:nowrap">f&nbsp;=&nbsp;e<sup>at</sup></span> <input type="range" class="t-decay" id="hmA" min="-1" max="1.5" step="0.05" value="-0.5"><output id="hmAO">−0.50</output></span>
-    <span class="ctl">spin the view <input type="range" class="t-freq" id="hmYaw" min="-180" max="180" step="1" value="-18"><output id="hmYO">−18°</output></span>
-  </div>
-  <p class="caption">Height = |F(s)|, the size of the transform at every point s — <b>drag the landscape to
-  rotate it</b>. The signal e<sup>at</sup> raises one infinite peak exactly at s = a: the <b>pole</b>. Slide the
-  motion’s rate and the mountain walks; push it past the cyan <b>Fourier line</b> and you’re in runaway
-  territory. Reading a system = reading where its mountains stand. That’s the whole page.
-  (Played with part 1’s <a href="fourier.html#bridge3d" style="color:var(--freq)">3-D bridge</a>? Its wall of
-  spikes is this cyan line — Laplace grows a whole landscape behind that wall.)</p>
-</div>
-<!-- ============================================================ WHY -->
-<section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Four things that are secretly this page</h2>
-  <div class="cards">
-    <div class="card"><div class="big">🚗</div><h3>Car suspension</h3>
-      <p>“Comfortable” means two poles parked at the sweet spot — enough damping to not bounce, not so much it feels dead. (MLHF’s spring.)</p></div>
-    <div class="card"><div class="big">🚁</div><h3>Drones &amp; rockets</h3>
-      <p>Autopilot gain drags poles along a root locus. Cross the Fourier line and it shakes itself apart — chapter 4 shows the exact knob position.</p></div>
-    <div class="card"><div class="big">🔌</div><h3>Circuits</h3>
-      <p>RC, RL, RLC — every one is the same spring story. Engineers solve them by division, not calculus, thanks to the cheat code.</p></div>
-    <div class="card"><div class="big">🔢</div><h3>Even prime numbers</h3>
-      <p>3B1B’s wild detour: apply the same pole-reading to ζ′(s)/ζ(s) and the mountain peaks count the primes. Same geography, deepest math.</p></div>
-  </div>
-</section>
-<!-- ============================================================ WARM-UP -->
-<section id="warmup">
-  <div class="kicker"><span class="swatch" style="background:var(--decay)"></span>Warm-up · the one thing to know first</div>
-  <h2>The one function calculus can’t ruffle</h2>
-  <p class="lead">Everything here is built from <em class="m">e<sup>st</sup></em>. Its superpower:
-  <b>taking its derivative just multiplies it by s</b> — the shape never changes. Describe the world in
-  e<sup>st</sup>-language, and calculus turns into multiplication.</p>
-  <div class="figure">
-    <div class="fighead"><h3>e<sup>st</sup>: a whole family in one knob</h3><span class="credit">from: 3B1B (2025) — the opening move</span></div>
-    <canvas id="estCan" aria-label="The curve e to the s t for an adjustable real s, from decay to growth" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">s (real) <input type="range" class="t-decay" id="estS" min="-0.8" max="0.8" step="0.05" value="0.5"><output id="estO">0.50</output></span>
-    </div>
-    <div class="formula"><span class="c-time">e<sup>st</sup></span> &nbsp;⟶ d/dt ⟶&nbsp; <span class="c-decay">s</span>·<span class="c-time">e<sup>st</sup></span></div>
-    <div class="fnote"><span>differentiate it…</span><span>…and it only gets <b>scaled</b>. Same shape.</span>
-      <span>with s = a + iω it’s part 1’s spinning arrow, growing or shrinking</span></div>
-    <p class="caption">s &lt; 0: decay. s &gt; 0: growth. s = 0: flat. Add an imaginary part and it spins while it
-    does so — the corkscrew from <a href="fourier.html#warmup" style="color:var(--freq)">part 1’s warm-up</a>, now with a
-    volume knob. These are the LEGO bricks of every motion.</p>
-  </div>
-</section>
-<!-- ============================================================ CH 1 -->
-<section class="chapter" id="lch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--decay)"></span>Chapter 1 · the s-plane</div>
-  <h2>Every point is a motion — and a settling spiral finds yours</h2>
-  <p class="lead">Lay all values of s = a + iω out as a plane: a catalog of every possible “wiggle with an
-  attitude”. Laplace asks, for each point: <b>how much of that motion lives in my signal?</b></p>
-<div class="figure">
-    <div class="fighead"><h3>The s-plane: every point is a motion</h3><span class="credit">from: MLHF “Laplace Transform explained”</span></div>
-    <div class="duo">
-      <div><canvas id="sPlane" aria-label="The s plane with a movable point at decay a and spin omega" role="img"></canvas></div>
-      <div><canvas id="sWave" aria-label="The waveform for the chosen point: a spinning, decaying or growing wave" role="img"></canvas></div>
-    </div>
-    <div class="controls">
-      <span class="ctl">decay a <input type="range" class="t-decay" id="sA" min="-1.2" max="1.2" step="0.05" value="-0.35"><output id="sAO">−0.35</output></span>
-      <span class="ctl">spin ω (rad/s) <input type="range" class="t-freq" id="sW" min="0" max="10" step="0.1" value="6"><output id="sWO">6.0</output></span>
-    </div>
-    <div class="readout" id="sRead"></div>
-    <p class="caption">Drag around (or use the sliders): left half = motions that die out, right half = motions
-    that explode, and the vertical axis — pure spin, no decay — <b>is exactly where Fourier lives</b>.
-    The s-plane is a catalog of every possible “wiggle with an attitude.”</p>
-  </div>
-
-    <div class="figure">
-    <div class="fighead"><h3>The transform itself: a spiral that settles on the answer</h3>
-      <span class="credit">from: 3B1B (2025) — the integral as a settling point</span></div>
-    <div class="duo">
-      <div><canvas id="spProbe" aria-label="The probe e to the minus s t drawn as a shrinking spiral in the complex plane" role="img"></canvas></div>
-      <div><canvas id="spPath" aria-label="The running total of the integral spiraling into the transform value" role="img"></canvas></div>
-    </div>
-    <div class="controls">
-      <span class="ctl">f(t): <label style="cursor:pointer"><input type="radio" name="spF" value="1" checked> 1 (switch-on)</label>
-        <label style="cursor:pointer"><input type="radio" name="spF" value="e"> e<sup>0.5t</sup> (growing)</label></span>
-      <span class="ctl">decay a <input type="range" class="t-decay" id="spA" min="-0.4" max="1.6" step="0.02" value="0.5"><output id="spAO">0.50</output></span>
-      <span class="ctl">spin ω <input type="range" class="t-freq" id="spW" min="0" max="3" step="0.05" value="1.2"><output id="spWO">1.20</output></span>
-    </div>
-    <div class="readout" id="spRead"></div>
-    <div class="formula">F(<span class="c-decay">s</span>) = ∫₀<sup>∞</sup> <span class="c-time">f(t)</span>·<span class="c-probe">e<sup>−st</sup></span> dt</div>
-    <div class="fnote"><span>starts at 0 — Laplace ignores the past</span>
-      <span><span class="c-probe">e<sup>−st</sup></span> a probe that spins <i>and</i> shrinks</span>
-      <span>the running total spirals into <b>F(s)</b></span></div>
-    <p class="caption">Left: the probe corkscrew seen end-on. Right: <b>the integral, live</b> — the running
-    total of f(t)·e<sup>−st</sup> as t grows. When the probe shrinks faster than the signal grows, the spiral
-    <b>settles on a point: that point is F(s)</b> (the white ring is the textbook answer — the spiral lands in it).
-    Slide a too far left and it never settles: you’ve left the <b>region of convergence</b>. Same winding as
-    part 1’s machine — but tracking the running total of a decaying probe instead of the average.</p>
-  </div>
-</section>
-<!-- ============================================================ CH 2 -->
-<section class="chapter" id="lch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--pole)"></span>Chapter 2 · poles in 3D</div>
-  <h2>ยอดภูเขา — poles are mountain peaks, literally</h2>
-  <p class="lead">Do chapter 1 at <b>every</b> point s and plot |F(s)| as height: motions become geography.
-  At exactly <b>one point</b> the ground rips up to infinity — the <b>pole</b>: there the probe exactly cancels
-  the signal, the integrand freezes at a constant, and a constant added up forever blows up.
-  (Fine print: the spiral only settles <b>right</b> of the pole; the map left of that is the unique smooth
-  <b>continuation</b> of those values — finite everywhere except the pole itself.)</p>
-  <div class="figure">
-    <div class="fighead"><h3>The mountain range of a wave</h3><span class="credit">from: 3B1B’s surfaces + MLHF’s ยอดภูเขา</span></div>
-    <canvas id="pk3d" aria-label="A rotatable 3D surface of the transform magnitude with twin peaks, and a highlighted ridge along the Fourier line" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">signal: <label style="cursor:pointer"><input type="radio" name="pkM" value="note" checked> pure note cos(ωt)</label>
-        <label style="cursor:pointer"><input type="radio" name="pkM" value="spring"> damped spring</label></span>
-      <span class="ctl"><span id="pkSlLab">note speed ω</span> <input type="range" class="t-pole" id="pkP" min="0.6" max="2.2" step="0.05" value="1.4"><output id="pkPO">1.40</output></span>
-      <span class="ctl">spin the view <input type="range" class="t-freq" id="pkYaw" min="-180" max="180" step="1" value="-20"><output id="pkYO">−20°</output></span>
-      <button class="play" id="pkMap">⛰ map view</button>
-      <button class="play" id="pkCliff">📊 cliff face — what Fourier sees</button>
-    </div>
-    <div class="readout" id="pkRead"></div>
-    <p class="caption">A pure note is <b>twin peaks pinned ON the cyan ridge</b> — cos ωt = ½·arrow at +iω + ½·arrow
-    at −iω, exactly part 1’s negative-frequency pair. Now press <b>📊 cliff face</b>: the camera swings edge-on and
-    the ridge profile you see <b>is part 1’s spectrum</b> — the wall of spikes from the
-    <a href="fourier.html#bridge3d" style="color:var(--freq)">3-D bridge</a>, revealed as the cliff face of a
-    landscape. Switch to the damped spring and the peaks step <b>left off the ridge</b>: from the cliff you now see
-    only foothills — the summits stand behind it, where only Laplace goes. Position of the peak = speed and decay
-    of the motion. Geography <b>is</b> dynamics.</p>
-  </div>
-</section>
-<!-- ============================================================ CH 3 -->
-<section class="chapter" id="lch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--decay)"></span>Chapter 3 · สูตรโกง — the cheat code</div>
-  <h2>Calculus in, algebra out</h2>
-  <p class="lead">Warm-up fact: d/dt only <b>scales</b> e<sup>st</sup> by s. So translate a differential equation
-  into s-language: every derivative becomes “× s”, the equation becomes division — and the poles you
-  get are exactly chapter 2’s mountain peaks.</p>
-<div class="figure">
-    <div class="fighead"><h3>The cheat code: calculus in, algebra out</h3><span class="credit">from: MLHF — ΣF = ma, spring + damper</span></div>
-    <div class="formula"><span class="c-time">ẍ + b ẋ + x</span> = f(t)
+<nav aria-label="Chapters"><div class="wrap"><a href="fourier-and-laplace.html">Start</a><a href="#top"><b>Laplace</b></a><a href="fourier.html">← Fourier</a><a href="#mountain">3D map</a><a href="#why">Why care</a><a href="#warmup">Warm-up</a><a href="#lch1"><b>1</b> Spiral</a><a href="#lch2"><b>2</b> Peaks 3D</a><a href="#lch3"><b>3</b> Cheat code</a><a href="#rootlocus"><b>4</b> Root locus</a><a href="#ch5"><b>5</b> One family</a><a href="#recap">Recap</a></div></nav>
+<main><header class="hero-head" id="top"><div class="kicker">A visual field guide · part 2 of 2</div><h1>The Laplace transform:<br>motion becomes geography</h1><p class="sub"><a href="fourier.html">Part 1: Fourier</a> un-mixes frequencies. Laplace maps what starts, fades, rings down or blows up — and turns calculus into algebra. สูตรโกงฟิสิกส์ ที่คุณคู่ควร: “the physics cheat code you deserve”.</p><div class="legend" aria-label="Shared colour key"><span class="lg-time">signal in time</span><span class="lg-freq">Fourier line</span><span class="lg-probe">spinning probe</span><span class="lg-decay">decay / growth</span><span class="lg-pole">poles</span></div></header>
+<div class="figure" id="mountain"><div class="fighead"><h3>Move a motion’s rate → move its mountain</h3><span class="credit">from: 3B1B (2025) — pole surfaces · MLHF — “ยอดภูเขา”</span></div><div class="operation-layout"><div class="visuals"><canvas id="hm3d" aria-label="A 3D landscape over the s plane with a single mountain peak at the pole of 1 over s minus a" role="img"></canvas><div class="fallback"><span class="example-tag">Static example · JavaScript off</span><svg class="sketch" viewBox="0 0 240 90" role="img" aria-label="One infinite pole peak at s equals a"><path d="M10 75H230" stroke="var(--dim)" fill="none"/><path d="M20 75L120 12L220 75" stroke="var(--pole)" stroke-width="2" fill="none"/></svg><p>f(t) = e<sup>−0.5t</sup> → F(s) = 1/(s + 0.5); pole at −0.5.</p></div></div><ol class="operations" aria-label="Figure operations"><li>Choose <span class="c-time">f(t) = e<sup>at</sup></span></li><li>Transform → <span class="c-decay">F(s) = 1/(s − a)</span></li><li>Height = |F(s)|; infinite <span class="c-pole">peak at s = a</span></li></ol></div><div class="controls"><label class="ctl"><span>motion’s rate a · f = e<sup>at</sup></span> <input type="range" class="t-decay" id="hmA" min="-1" max="1.5" step="0.05" value="-0.5"><output id="hmAO">−0.50</output></label><label class="ctl">spin the view <input type="range" class="t-freq" id="hmYaw" min="-180" max="180" step="1" value="-18"><output id="hmYO">−18°</output></label><label class="ctl">tilt the view <input type="range" class="t-freq" id="hmTilt" min="0.25" max="1.35" step="0.01" value="0.62"><output id="hmTO">36°</output></label><p class="try">Try: move a past the cyan Fourier line → runaway growth; drag to orbit a full circle.</p></div><p class="note">Integral converges only for Re s &gt; a. Elsewhere this is its <b>analytic continuation</b>, finite except at the pole; peak heights are capped for display. At s = a the probe cancels the signal: a constant accumulated forever diverges. <a href="fourier.html#bridge3d">Part 1’s 3D spectrum wall</a> follows the cyan line.</p></div>
+<section id="why"><div class="kicker">Why this is everywhere</div><h2>Four uses, one map</h2><div class="cards">
+<div class="card"><div class="big" aria-hidden="true">🚗</div><h3>Car suspension</h3><ol class="application-chain"><li>Road bump · MLHF’s spring</li><li>Damping → park two poles</li><li>Comfort: less bounce, without sluggish settling</li></ol></div>
+<div class="card"><div class="big" aria-hidden="true">🚁</div><h3>Drones &amp; rockets</h3><ol class="application-chain"><li>Autopilot gain</li><li>Drag poles along root locus</li><li>Cross Fourier line → unstable shaking (<a href="#rootlocus">exact threshold</a>)</li></ol></div>
+<div class="card"><div class="big" aria-hidden="true">🔌</div><h3>Circuits · RC / RL / RLC</h3><ol class="application-chain"><li>Same differential-equation story</li><li>Cheat code → divide in s</li><li>Circuit motion from poles</li></ol></div>
+<div class="card"><div class="big" aria-hidden="true">🔢</div><h3>Even prime numbers</h3><ol class="application-chain"><li>3B1B’s ζ′(s)/ζ(s) detour</li><li>Read pole geography</li><li>Connect peaks to prime counting</li></ol></div></div></section>
+<section id="warmup"><div class="kicker"><span class="swatch" style="background:var(--decay)"></span>Warm-up · the one thing to know first</div><h2>The one function calculus can’t ruffle</h2><p class="lead">e<sup>st</sup> keeps its shape when differentiated. This is why calculus becomes multiplication.</p><div class="figure"><div class="fighead"><h3>Differentiate e<sup>st</sup> → scale by s</h3><span class="credit">from: 3B1B (2025) — the opening move</span></div><div class="operation-layout"><div class="visuals"><canvas id="estCan" aria-label="The curve e to the s t for an adjustable real s, from decay to growth" role="img"></canvas><div class="fallback"><span class="example-tag">Static example · JavaScript off</span><svg class="sketch" viewBox="0 0 240 90" role="img" aria-label="An exponential decays toward zero without oscillating"><path d="M10 75H230" stroke="var(--dim)" fill="none"/><path d="M10 12C35 45 70 65 125 71S200 75 230 75" stroke="var(--time)" stroke-width="2" fill="none"/></svg><p>s = −0.4 → decay; s = 0 → flat; s = 0.4 → growth.</p></div></div><ol class="operations" aria-label="Figure operations"><li><span class="c-decay">s &lt; 0</span>: decay · <b>s = 0</b>: flat · <b>s &gt; 0</b>: growth</li><li>Add imaginary part: <b>s = a + iω</b> → spin while shrinking / growing</li></ol></div><div class="controls"><label class="ctl">s (real) <input type="range" class="t-decay" id="estS" min="-0.8" max="0.8" step="0.05" value="0.5"><output id="estO">0.50</output></label><p class="try">Try: cross s = 0; compare the family’s shapes.</p></div><div class="formula"><span class="c-time">e<sup>st</sup></span> &nbsp;⟶ d/dt ⟶&nbsp; <span class="c-decay">s</span>·<span class="c-time">e<sup>st</sup></span></div><div class="fnote"><span>differentiate → same shape, scaled</span><span>s = a + iω: <a href="fourier.html#warmup">part 1’s corkscrew</a> + volume envelope</span></div></div></section>
+<section class="chapter" id="lch1"><div class="chapnum" aria-hidden="true">1</div><div class="kicker">Chapter 1 · the s-plane</div><h2>Pick a motion, then find its settling point</h2><p class="lead">s = a + iω catalogs every “wiggle with an attitude”. Each point chooses a probe.</p>
+<div class="figure"><div class="fighead"><h3>Horizontal = decay / growth; vertical = spin</h3><span class="credit">from: MLHF “Laplace Transform explained”</span></div><div class="operation-layout"><div class="visuals"><div class="duo"><div><p class="plot-label">Choose s = a + iω</p><canvas id="sPlane" aria-label="The s plane with a movable point at decay a and spin omega" role="img"></canvas></div><div><p class="plot-label">See e<sup>at</sup> cos(ωt) · 4 seconds</p><canvas id="sWave" aria-label="The waveform for the chosen point: a spinning, decaying or growing wave" role="img"></canvas></div></div><div class="fallback"><span class="example-tag">Static example · JavaScript off</span><svg class="sketch" viewBox="0 0 240 90" role="img" aria-label="A damped wave settles toward zero"><path d="M8 50H232" stroke="var(--dim)"/><path d="M10 50 Q22 0 35 50 T60 50 Q72 20 85 50 T110 50 Q122 32 135 50 T160 50 Q180 44 200 50 T230 50" stroke="var(--time)" fill="none" stroke-width="2"/></svg><p>a = −0.35, ω = 6 rad/s → 0.95 turns/sec; amplitude halves every 2.0 s.</p></div></div><ol class="operations" aria-label="Figure operations"><li>Move horizontally: <span class="c-decay">a &lt; 0 dies out</span>; a &gt; 0 grows</li><li>Move vertically: <span class="c-freq">ω sets spin (rad/s)</span></li><li><span class="c-freq">Fourier line: a = 0</span> → pure spin, no decay</li></ol></div><div class="controls"><label class="ctl">decay a <input type="range" class="t-decay" id="sA" min="-1.2" max="1.2" step="0.05" value="-0.35"><output id="sAO">−0.35</output></label><label class="ctl">spin ω (rad/s) <input type="range" class="t-freq" id="sW" min="0" max="10" step="0.1" value="6"><output id="sWO">6.0</output></label><p class="try">Try: drag the point or use either slider; the dashed envelope is e<sup>at</sup>.</p></div><div class="readout" id="sRead"></div></div>
+<div class="figure"><div class="fighead"><h3>Multiply → accumulate → settle at F(s)</h3><span class="credit">from: 3B1B (2025) — the integral as a settling point</span></div><div class="operation-layout"><div class="visuals"><div class="duo"><div><p class="plot-label">Probe e<sup>−st</sup> · end-on corkscrew</p><canvas id="spProbe" aria-label="The probe e to the minus s t drawn as a shrinking spiral in the complex plane" role="img"></canvas></div><div><p class="plot-label">Running integral · white ring = exact answer</p><canvas id="spPath" aria-label="The running total of the integral spiraling into the transform value" role="img"></canvas></div></div><div class="fallback"><span class="example-tag">Static example · JavaScript off</span><svg class="sketch" viewBox="0 0 240 90" role="img" aria-label="A running integral spirals toward its limit"><path d="M10 55C40 -15 215 -15 220 45S65 100 60 52S180 20 180 53S100 75 105 51S150 40 150 53S125 60 128 53" stroke="var(--decay)" fill="none" stroke-width="2"/><circle cx="132" cy="52" r="8" stroke="var(--text)" fill="none"/></svg><p>f = 1, s = 0.5 + 1.2i → F(s) ≈ 0.296 − 0.710i; Re s &gt; 0.</p></div></div><ol class="operations" aria-label="Figure operations"><li><span class="c-time">f(t)</span> × <span class="c-probe">e<sup>−st</sup></span></li><li>Accumulate from 0 as t grows</li><li>Probe shrinks faster than signal grows → <span class="c-decay">settles at F(s)</span></li></ol></div><div class="controls"><span class="ctl">f(t): <label><input type="radio" name="spF" value="1" checked>1 (switch-on)</label><label><input type="radio" name="spF" value="e">e<sup>0.5t</sup> (growing)</label></span><label class="ctl">probe decay a <input type="range" class="t-decay" id="spA" min="-0.4" max="1.6" step="0.02" value="0.5"><output id="spAO">0.50</output></label><label class="ctl">probe spin ω <input type="range" class="t-freq" id="spW" min="0" max="3" step="0.05" value="1.2"><output id="spWO">1.20</output></label><p class="try">Try: move a left of the convergence boundary; the running total never settles.</p></div><div class="readout" id="spRead"></div><p class="note"><b>Region of convergence (ROC):</b> Re s &gt; 0 for f = 1; Re s &gt; 0.5 for f = e<sup>0.5t</sup>. Near the boundary, settling is slow.</p><div class="formula">F(<span class="c-decay">s</span>) = ∫₀<sup>∞</sup> <span class="c-time">f(t)</span>·<span class="c-probe">e<sup>−st</sup></span> dt</div><div class="fnote"><span>starts at 0 — Laplace ignores the past</span><span>one-sided transform</span><span>part 1 winds and averages; here the shrinking probe is accumulated</span></div></div></section>
+<section class="chapter" id="lch2"><div class="chapnum" aria-hidden="true">2</div><div class="kicker">Chapter 2 · poles in 3D</div><h2>ยอดภูเขา — poles are mountain peaks</h2><p class="lead">Position encodes motion: real part = decay / growth; imaginary part = ringing speed. Height = transform magnitude |F(s)|.</p><div class="figure"><div class="fighead"><h3>A pure note makes twin peaks on the Fourier ridge</h3><span class="credit">from: 3B1B’s surfaces + MLHF’s ยอดภูเขา</span></div><div class="operation-layout"><div class="visuals"><canvas id="pk3d" aria-label="A rotatable 3D surface of the transform magnitude with twin peaks, and a highlighted ridge along the Fourier line" role="img"></canvas><div class="fallback"><span class="example-tag">Static example · JavaScript off</span><svg class="sketch" viewBox="0 0 240 90" role="img" aria-label="Pole peaks rise over the complex plane"><path d="M15 72L85 52L145 72L225 52 M120 84V8" stroke="var(--freq)" fill="none"/><path d="M30 70L70 12L110 70 M130 65L165 12L205 65" stroke="var(--pole)" fill="none" stroke-width="2"/></svg><p>cos(1.4t) → poles ±1.40i on the ridge; damping b = 0.5 → poles −0.25 ± 0.97i.</p></div></div><ol class="operations" aria-label="Figure operations"><li>cos ωt = ½·arrow at +iω + ½·arrow at −iω</li><li><b>Map view</b>: twin peaks on the cyan ridge; part 1’s negative-frequency pair</li><li><b>Cliff face</b>: ridge profile → <a href="fourier.html#bridge3d">part 1’s spectrum view</a></li><li>Damped spring → peaks left of ridge; cliff shows foothills</li></ol></div><div class="controls"><span class="ctl">signal: <label><input type="radio" name="pkM" value="note" checked>pure note cos(ωt)</label><label><input type="radio" name="pkM" value="spring">damped spring</label></span><label class="ctl"><span id="pkSlLab">note speed ω</span> <input type="range" class="t-pole" id="pkP" min="0.6" max="2.2" step="0.05" value="1.4"><output id="pkPO">1.40</output></label><label class="ctl">spin the view <input type="range" class="t-freq" id="pkYaw" min="-180" max="180" step="1" value="-20"><output id="pkYO">−20°</output></label><label class="ctl">tilt the view <input type="range" class="t-freq" id="pkTilt" min="0.25" max="1.35" step="0.01" value="0.6"><output id="pkTO">34°</output></label><button class="play" id="pkMap" aria-pressed="true">① ⛰ map view</button><button class="play" id="pkCliff" aria-pressed="false">② 📊 cliff face</button><p class="try">Try: map → cliff face, then switch to damped spring. Drag to orbit.</p></div><div class="readout" id="pkRead"></div><p class="note"><b>Analytic continuation:</b> the integral converges right of the rightmost pole; the rest of this surface continues its formula. Pure-note peaks are boundary singularities, the analogue of Fourier’s frequency spikes; this one-sided magnitude is not part 1’s finite-window spectrum. Fourier fully describes integrable ring-downs along the ridge; Laplace additionally locates their off-axis poles.</p></div></section>
+<section class="chapter" id="lch3"><div class="chapnum" aria-hidden="true">3</div><div class="kicker">Chapter 3 · สูตรโกง — the cheat code</div><h2>Calculus in, algebra out</h2><p class="lead">Describe motion in e<sup>st</sup>-language: derivatives become multiplication, solving becomes division.</p><div class="figure"><div class="fighead"><h3>Move the poles → change the ring-down</h3><span class="credit">from: MLHF — ΣF = ma, spring + damper</span></div><div class="formula"><span class="c-time">ẍ + b ẋ + x</span> = f(t)
       &nbsp;&nbsp;⟶&nbsp;&nbsp; (<span class="c-decay">s² + b s + 1</span>) X(s) = F(s)
-      &nbsp;&nbsp;⟶&nbsp;&nbsp; X(s) = <span class="c-freq">F(s)</span> / (<span class="c-decay">s² + bs + 1</span>)</div>
-    <div class="fnote"><span>a mass on a spring with damping b</span>
-      <span>every d/dt just became “× s”</span><span>solve by dividing. done.</span></div>
-    <div class="duo">
-      <div><canvas id="poleCan" aria-label="Poles of the spring system moving in the s plane as damping changes" role="img"></canvas></div>
-      <div><canvas id="respCan" aria-label="The spring's ring-down motion for the chosen damping" role="img"></canvas></div>
-    </div>
-    <div class="controls">
-      <span class="ctl">damping b <input type="range" class="t-pole" id="pB" min="0" max="3" step="0.02" value="0.4"><output id="pBO">0.40</output></span>
-    </div>
-    <div class="readout" id="pRead"></div>
-    <p class="caption">The denominator hits zero at two points — the <b>poles</b> (MLHF: “ยอดภูเขา”, mountain
-    peaks). Poles <b>are</b> the motion: height = ringing speed, distance left = how fast it calms.
-    Slide b: poles drift left along the orange rail, ringing dies quicker; at <b>b = 2</b> they meet on the
-    axis — no overshoot at all (what car suspension aims for); past it, two sluggish decays. You just read a
-    differential equation’s whole personality <b>without solving it</b>. That’s the cheat. And that faint
-    rail the poles slide on (here: a perfect circle, then the split) is your first <b>root locus</b> — the
-    subject of part 2 below.</p>
-    <div class="tablewrap"><table aria-label="Tiny Laplace transform cheat sheet">
-      <tr><th>in time t</th><td>ẋ(t)</td><td>e<sup>−at</sup></td><td>sin ωt</td></tr>
-      <tr><th>in s</th><td>s·X(s) − x(0)</td><td>1/(s+a)</td><td>ω/(s²+ω²)</td></tr>
-    </table></div>
-    <p class="caption">Bonus in the first column: Laplace carries your <b>starting position x(0)</b> for free.
-    Fourier can’t do that — it’s another reason engineers reach for Laplace when things switch on at t = 0.</p>
-  </div>
-
-  <div class="figure" id="driven">
-    <div class="fighead"><h3>Now push it: the wobbly start, explained by four poles</h3>
-      <span class="credit">from: 3B1B — “Why Laplace transforms are so useful” (2025)</span></div>
-    <div class="duo wide-right">
-      <div><canvas id="drPoles" aria-label="s-plane with the spring's own pole pair left of the Fourier line and the force's pole pair on the line" role="img"></canvas></div>
-      <div><canvas id="drResp" aria-label="The pushed spring's motion: a messy start that settles into the steady rhythm of the force" role="img"></canvas></div>
-    </div>
-    <div class="controls">
-      <span class="ctl">pushing rhythm ω<sub>f</sub> <input type="range" class="t-freq" id="drW" min="0.3" max="2.6" step="0.02" value="1.8"><output id="drWO">1.80</output></span>
-      <span class="ctl">damping b <input type="range" class="t-pole" id="drB" min="0.1" max="2" step="0.02" value="0.3"><output id="drBO">0.30</output></span>
-    </div>
-    <div class="readout" id="drRead"></div>
-    <div class="formula"><span class="c-time">ẍ + b ẋ + x</span> = cos(ω<sub>f</sub>t)
+      &nbsp;&nbsp;⟶&nbsp;&nbsp; X(s) = <span class="c-freq">F(s)</span> / (<span class="c-decay">s² + bs + 1</span>)</div><div class="anatomy"><span class="term c-time"><span>ẍ + bẋ + x</span><small>mass + damper + spring</small></span><span aria-hidden="true">→</span><span class="term c-decay"><span>(s² + bs + 1)X</span><small>d/dt → ×s</small></span><span aria-hidden="true">→</span><span class="term c-freq"><span>X = F/(s²+bs+1)</span><small>divide by system polynomial</small></span></div><p class="note">Pipeline assumes x(0) = ẋ(0) = 0. The plot is the unit-impulse response: kick the mass once.</p><div class="operation-layout"><div class="visuals"><div class="duo"><div><p class="plot-label">Pole location · orange rail = root locus</p><canvas id="poleCan" aria-label="Poles of the spring system moving in the s plane as damping changes" role="img"></canvas></div><div><p class="plot-label">Resulting motion x(t) · 24 seconds</p><canvas id="respCan" aria-label="The spring's ring-down motion for the chosen damping" role="img"></canvas></div></div><div class="fallback"><span class="example-tag">Static example · JavaScript off</span><svg class="sketch" viewBox="0 0 240 90" role="img" aria-label="Critical impulse response rises once and settles without crossing zero"><path d="M10 75H230" stroke="var(--dim)" fill="none"/><path d="M10 75C35 12 52 14 75 40S155 74 230 75" stroke="var(--time)" stroke-width="2" fill="none"/></svg><p>b = 2 → repeated pole −1; impulse response x(t) = t e<sup>−t</sup>, no oscillation.</p></div></div><ol class="operations" aria-label="Figure operations"><li>Solve <span class="c-decay">s² + bs + 1 = 0</span> → two poles</li><li>Higher imaginary part → faster ringing; farther left → faster calming</li><li>Sweep b: unit-circle rail → <b>b = 2 collision</b> → two sluggish real decays</li></ol></div><div class="controls"><label class="ctl">damping b <input type="range" class="t-pole" id="pB" min="0" max="3" step="0.02" value="0.4"><output id="pBO">0.40</output></label><button class="play" id="pLight" aria-pressed="false">① light · b = 0.4</button><button class="play" id="pCritical" aria-pressed="false">② critical · b = 2</button><button class="play" id="pHeavy" aria-pressed="false">③ heavy · b = 3</button><p class="try">Try: light → critical (no ringing / overshoot) → heavy; b = 0 rings forever. Suspension balances bounce and sluggishness.</p></div><div class="readout" id="pRead"></div><table class="symbol-table" aria-label="Time and s-domain pairs"><thead><tr><th>Time t</th><th>s-domain</th><th>Operation</th></tr></thead><tbody><tr><th>ẋ(t)</th><td>s·X(s) − x(0)</td><td>Derivative → multiply; starting position x(0) rides “for free”.</td></tr><tr><th>e<sup>−at</sup></th><td>1/(s+a)</td><td>Exponential → one pole</td></tr><tr><th>sin ωt</th><td>ω/(s²+ω²)</td><td>Spin → paired poles</td></tr></tbody></table><p class="note">This explicit initial-condition term is why engineers use one-sided Laplace for switch-on at t = 0; the usual whole-line Fourier derivative rule has no separate x(0) term.</p></div>
+<div class="figure" id="driven"><div class="fighead"><h3>Transient fades; the forced rhythm survives</h3><span class="credit">from: 3B1B — “Why Laplace transforms are so useful” (2025)</span></div><div class="operation-layout"><div class="visuals"><div class="duo"><div><p class="plot-label">Spring poles + forcing poles</p><canvas id="drPoles" aria-label="s-plane with the spring's own pole pair left of the Fourier line and the force's pole pair on the line" role="img"></canvas></div><div><p class="plot-label">Solid: full response · dashed: steady state · 28 s</p><canvas id="drResp" aria-label="The pushed spring's motion: a messy start that settles into the steady rhythm of the force" role="img"></canvas></div></div><div class="fallback"><span class="example-tag">Static example · JavaScript off</span><svg class="sketch" viewBox="0 0 240 90" role="img" aria-label="Transient motion settles into a persistent forced oscillation"><path d="M10 75H230" stroke="var(--dim)" fill="none"/><path d="M10 55C16 8 28 84 40 50S58 18 70 50S88 82 100 50S118 18 130 50S148 82 160 50S178 18 190 50S208 82 220 50" stroke="var(--time)" stroke-width="2" fill="none"/></svg><p>ω<sub>f</sub> = 1.8, b = 0.3 → amplitude 0.43; transient halves every 4.6 s.</p></div></div><ol class="operations" aria-label="Figure operations"><li>Push a spring with <span class="c-time">cos(ω<sub>f</sub>t)</span> → wobbly start</li><li>Spring pair <span class="c-pole">left of line</span> → transient fades</li><li>Force pair <span class="c-freq">on line</span> → steady rhythm survives</li></ol></div><div class="controls"><label class="ctl"><span>pushing rhythm ω<sub>f</sub></span> <input type="range" class="t-freq" id="drW" min="0.3" max="2.6" step="0.02" value="1.8"><output id="drWO">1.80</output></label><label class="ctl">damping b <input type="range" class="t-pole" id="drB" min="0.1" max="2" step="0.02" value="0.3"><output id="drBO">0.30</output></label><p class="try">Try: ω<sub>f</sub> = 1.00, the spring’s undamped natural speed, with light damping → resonance: large amplitude, like pushing a child’s swing. Bridges are checked against marching feet.</p></div><div class="readout" id="drRead"></div><div class="formula"><span class="c-time"><span style="font-family:Cambria,serif">ẍ</span> + b ẋ + x</span> = cos(ω<sub>f</sub>t)
       &nbsp;⟶&nbsp; X(s) = <span class="c-decay">s/(s² + ω<sub>f</sub>²)</span> / (<span class="c-decay">s² + bs + 1</span>)
-      &nbsp;— <b>four</b> poles</div>
-    <div class="fnote"><span>two poles from the spring (left of the line)</span>
-      <span>two poles from the force (ON the line)</span></div>
-    <p class="caption">Push the spring in a rhythm it doesn’t like and the start looks <b>wobbly</b> — then it
-    surrenders and follows the force exactly. The poles say why: the spring’s own pair sits <b>left of the line</b>,
-    so its part of the motion <b>fades away</b> (the transient). The force’s pair sits <b>ON the line</b>, so its
-    part <b>never fades</b> (the steady state, dashed). Kid-on-a-swing bonus: slide ω<sub>f</sub> to
-    <b>1.00</b> — pushing at the spring’s own speed — and watch <b>resonance</b> swing the amplitude huge.
-    This is why bridges get wobble-checked against marching feet.</p>
-  </div>
-
-  <div class="kicker" id="rootlocus" style="margin-top:44px; scroll-margin-top:70px"><span class="swatch" style="background:var(--pole)"></span>Chapter 4 · the design tool</div>
-  <h2 style="font-size:clamp(23px,3.2vw,31px)">Root locus: watch a knob drag the poles</h2>
-  <p class="lead">You just saw it: sweep the damper and the poles <b>trace a path</b>. That path has a name —
-  the <b>root locus</b> — and it’s the control engineer’s main map. Real machines aren’t re-built to move
-  their poles; they’re <b>tuned in software</b> with one knob: the gain <em class="m">K</em> — how hard the
-  controller pushes per unit of error.</p>
-
-  <div class="figure">
-    <div class="fighead"><h3>A feedback loop: steer a motor to a target</h3>
-      <span class="credit">the standard control setup (Evans, 1948)</span></div>
-    <canvas id="fbCan" aria-label="Block diagram: target enters a comparator, error times gain K drives the motor, position is measured and fed back" role="img"></canvas>
-    <p class="caption">The motor alone is <em class="m">G(s) = 1/(s(s+1)(s+2))</em> — three poles of its own.
-    Close the loop and the poles of the <b>whole system</b> solve <em class="m">s³ + 3s² + 2s + K = 0</em>.
-    One knob, three poles moving at once. Where can they go? Sweep K below.</p>
-    <div class="duo">
-      <div><canvas id="rlCan" aria-label="The s plane showing the root locus paths and the current three closed-loop poles" role="img"></canvas></div>
-      <div><canvas id="rlResp" aria-label="Step response of the closed loop for the chosen gain" role="img"></canvas></div>
-    </div>
-    <div class="controls">
-      <span class="ctl">gain K <input type="range" class="t-pole" id="rlK" min="0.1" max="9" step="0.05" value="2"><output id="rlKO">2.00</output></span>
-    </div>
-    <div class="readout" id="rlRead"></div>
-    <p class="caption"><b>Read the map:</b> at K ≈ 0 the poles sit where the motor’s own poles are (hollow
-    circles). Turn the knob and they slide along the orange rails — collide near −0.42, break away, and curve
-    toward the Fourier line. <b>K = 6: they touch it</b> (at ±1.41i — the system rings forever). Past 6 they
-    cross into the growth side: the motor <b>shakes itself apart</b>. Every drone, elevator and cruise control
-    is tuned by reading exactly this picture: fast enough, but poles safely left of the line.</p>
-  </div>
-
-  <div class="figure">
-    <div class="fighead"><h3>The root locus in 3D: mountains on rails</h3>
-      <span class="credit">3B1B’s surfaces × Evans’ rails</span></div>
-    <canvas id="rl3d" aria-label="A rotatable 3D landscape of the closed-loop transform: three mountain peaks slide along the root-locus rails as the gain changes" role="img"></canvas>
-    <canvas id="rl3resp" style="margin-top:10px" aria-label="The step response of the system for the chosen gain" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">gain K <input type="range" class="t-pole" id="rl3K" min="0.1" max="9" step="0.05" value="2"><output id="rl3KO">2.00</output></span>
-      <span class="ctl">spin the view <input type="range" class="t-freq" id="rl3Yaw" min="-180" max="180" step="1" value="-22"><output id="rl3YO">−22°</output></span>
-    </div>
-    <div class="readout" id="rl3Read"></div>
-    <p class="caption">The same knob, in relief — this landscape is the loop’s denominator flipped upside-down,
-    |1/(s³+3s²+2s+K)|, and its <b>three mountains are the closed-loop poles</b> (the loop’s true response is K ×
-    this same shape — same mountains, same rails). Slide K: the peaks ride the <b>orange rails draped over the terrain</b>.
-    Two of them climb toward the cyan cliff (the Fourier line), <b>touch it at K = 6</b> (red dots) — past that
-    they cross into the growth side and the signal underneath stops settling. Drag to orbit. The gain knob here
-    and in the flat map above are the same knob — geography and motion move together.</p>
-  </div>
-</section>
-<!-- ============================================================ CH 5 -->
-<section class="chapter" id="ch5">
-  <div class="chapnum" aria-hidden="true">5</div>
-  <div class="kicker"><span class="swatch" style="background:var(--freq)"></span>Chapter 5 · the payoff</div>
-  <h2>One family, one move</h2>
-  <p class="lead">Everything on this page is a single idea wearing three costumes. The map below is the
-  whole story: Laplace owns the plane, Fourier owns one line of it, and the series owns dots on that line.</p>
-
-  <div class="figure">
-    <div class="fighead"><h3>The family map</h3><span class="credit">synthesis of all 5 videos</span></div>
-    <canvas id="mapCan" aria-label="The s plane showing Laplace as the whole plane, Fourier as the vertical axis, and Fourier series as dots on that axis, with sample waveforms" role="img"></canvas>
-  </div>
-
-  <div class="tablewrap"><table aria-label="Comparison of Fourier series, Fourier transform and Laplace transform">
-    <tr><th></th><th>Fourier series</th><th>Fourier transform</th><th>Laplace transform</th></tr>
-    <tr><th>eats</th><td>repeating signals</td><td>any finite signal</td><td>signals from t = 0, even growing ones</td></tr>
-    <tr><th>recipe looks like</th><td>spikes at whole numbers</td><td>a smooth curve over all f</td><td>a whole plane of values</td></tr>
-    <tr><th>answers</th><td>“what’s the recipe?”</td><td>“which frequencies are inside?”</td><td>“will it settle, ring, or explode?”</td></tr>
-    <tr><th>probe</th><td><em class="m">e<sup>−2πint</sup></em></td><td><em class="m">e<sup>−2πift</sup></em></td><td><em class="m">e<sup>−st</sup>, s = a + iω</em></td></tr>
-  </table></div>
-
-  <div class="bridge">
-    <p class="big">Multiply your signal by a test arrow — spinning for Fourier, spinning <i>and shrinking</i>
-    for Laplace — average it all, and read off how much of that motion lives inside.</p>
-    <div class="kernels"><span class="c-good">e<sup>−2πint</sup></span><span class="c-freq">e<sup>−2πift</sup></span><span class="c-decay">e<sup>−st</sup></span></div>
-    <div class="fnote" style="padding-top:10px"><span>whole-number spins</span><span>all spins</span><span>spins that fade or grow</span></div>
-  </div>
-</section>
-
-<!-- ============================================================ RECAP -->
-<section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>e<sup>st</sup> is calculus-proof:</b> d/dt just scales it — that one fact powers everything here. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
-    <li><b>The transform is a settling spiral.</b> Multiply by a shrinking spinning probe and track the running total; where it settles is F(s), and where it can’t settle is outside the region of convergence. (<a href="#lch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Poles are mountain peaks</b> — ยอดภูเขา. A pure note = twin peaks ON the Fourier ridge; damping slides them left. Fourier is Laplace read along one line. (<a href="#lch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>สูตรโกง:</b> derivatives → ×s, the spring becomes X = F/(s²+bs+1), and pole positions read out the whole motion — x(0) rides along for free. (<a href="#lch3" style="color:var(--dim)">ch. 3</a>)</li>
-    <li><b>Tuning = dragging poles.</b> Gain K drags poles along the root locus; K = 6 touches the line, past it the motor shakes itself apart. (<a href="#rootlocus" style="color:var(--dim)">ch. 4</a>)</li>
-    <li><b>One family:</b> series ⊂ transform ⊂ Laplace — dots on a line, the line, the plane. (<a href="#ch5" style="color:var(--dim)">ch. 5</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">Deliberately left out (next rabbit holes)</h3>
-  <p class="caption"><b>Partial fractions</b> (the standard route back from s-land) · <b>region of convergence</b> fine print ·
-  <b>transfer functions</b> as first-class objects · <b>final/initial value theorems</b> · <b>Bode &amp; Nyquist</b> plots ·
-  Evans’ hand-sketching rules · and 3B1B’s prime-counting ζ′/ζ detour, which deserves its own evening.</p>
-  <h3 style="margin-top:22px">Roadmap check <span style="color:var(--faint); font-weight:400">(from the ChatGPT learning roadmap)</span></h3>
-  <p class="caption">This page covers roadmap step <b>5 (Laplace)</b>, the spring half of <b>6 (solving ODEs)</b>,
-  the stability core of <b>7 (control systems)</b>, and <b>9 (Fourier vs Laplace)</b> via the family map.
-  Circuits (RC/RLC) would slot straight into chapter 3’s cheat code.</p>
-  <h3 style="margin-top:22px">Sources behind this page</h3>
-  <ol class="src">
-    <li>3Blue1Brown — <b>But what is a Laplace Transform?</b> (2025-10-12) — e<sup>st</sup>, the settling spiral, pole surfaces, ζ detour.</li>
-    <li>3Blue1Brown — <b>Why Laplace transforms are so useful</b> (2025-11-05) — the driven spring: transient vs steady state, resonance.</li>
-    <li>MLHF — <b>สูตรโกงฟิสิกส์ ที่คุณคู่ควร | Laplace Transform explained</b> (2024-03-01) — the spring, ยอดภูเขา, the damping sweep.</li>
-    <li>Part 1’s four Fourier videos — <a href="fourier.html" style="color:var(--freq)">the Fourier page</a>.</li>
-  </ol>
-  <div class="footer">
-    <span class="pill">part 2 of 2 · <a href="fourier.html" style="color:var(--dim)">← Fourier</a></span>
-    <span class="pill">self-contained · works offline</span><span class="pill">conventions: s = a + iω · one-sided ∫₀<sup>∞</sup></span>
-    <p style="margin-top:10px">Built for the learning-workspace wiki · 2026-07-11 · cliff-face view + driven spring added 2026-07-23 · figures re-derived from the videos’ ideas, not copied frames.</p>
-  </div>
-</section>
-
-</main>
+      &nbsp;— <b>four</b> poles</div><div class="anatomy"><span class="term c-freq"><span>s/(s² + ω<sub>f</sub>²)</span><small>forcing transform: two poles</small></span><span aria-hidden="true">→</span><span class="term c-pole"><span>÷ (s² + bs + 1)</span><small>spring: two more poles</small></span></div><p class="note">Starts at rest: x(0) = ẋ(0) = 0. With light damping, peak amplitude lies slightly below ω<sub>f</sub> = 1. The readout flags this natural-speed neighborhood; strong damping can remove the resonance peak.</p></div>
+<div class="kicker" id="rootlocus" style="margin-top:44px">Chapter 4 · the design tool</div><h2>Root locus: a gain knob drags the poles</h2><p class="lead">Tune in software: gain K = controller push per unit of error. Root locus = the path the poles trace.</p>
+<div class="figure"><div class="fighead"><h3>Measure → subtract → push → measure again</h3><span class="credit">standard control setup · Evans, 1948</span></div><div class="operation-layout"><div class="visuals"><canvas id="fbCan" aria-label="Block diagram: target enters a comparator, error times gain K drives the motor, position is measured and fed back" role="img"></canvas><div class="fallback"><span class="example-tag">Static example · JavaScript off</span><svg class="sketch" viewBox="0 0 240 90" role="img" aria-label="Target, gain and motor feed back a measured position"><path d="M10 25H230 M210 25V70H35V25" stroke="var(--dim)" fill="none"/><rect x="60" y="10" width="55" height="30" fill="var(--panel)" stroke="var(--pole)"/><rect x="140" y="10" width="60" height="30" fill="var(--panel)" stroke="var(--time)"/><circle cx="35" cy="25" r="10" fill="var(--panel)" stroke="var(--freq)"/></svg><p>Target 1 → error (target − measured position) → gain K → motor → position.</p></div></div><ol class="operations" aria-label="Figure operations"><li>Target − measured position → error</li><li>Error × <span class="c-pole">K</span> → motor <span class="c-time">G(s) = 1/[s(s+1)(s+2)]</span></li><li>Feed position back → three closed-loop poles</li></ol></div><div class="formula">s³ + 3s² + 2s + <span class="c-pole">K</span> = 0</div><div class="anatomy"><span class="term c-time"><span>s(s+1)(s+2)</span><small>motor denominator</small></span><span aria-hidden="true">→</span><span class="term c-pole"><span>+ K</span><small>close the feedback loop</small></span><span aria-hidden="true">→</span><span class="term c-decay"><span>= 0</span><small>locate the system poles</small></span></div><div class="operation-layout"><div class="visuals"><div class="duo"><div><p class="plot-label">Orange rails = allowed pole locations</p><canvas id="rlCan" aria-label="The s plane showing the root locus paths and the current three closed-loop poles" role="img"></canvas></div><div><p class="plot-label">Step command 1 → motor response · 20 seconds</p><canvas id="rlResp" aria-label="Step response of the closed loop for the chosen gain" role="img"></canvas></div></div><div class="fallback"><span class="example-tag">Static example · JavaScript off</span><p>K = 6 → poles −3, ±√2 i ≈ ±1.41i: sustained ringing.</p></div></div><ol class="operations" aria-label="Figure operations"><li><b>K ≈ 0</b>: approach motor poles 0, −1, −2 (hollow circles)</li><li>Collide at s ≈ <b>−0.42</b>; break away toward the Fourier line</li><li><b>K = 6</b>: ±1.41i touch line → rings forever; past 6 → unstable</li></ol></div><div class="controls"><label class="ctl">gain K <input type="range" class="t-pole" id="rlK" min="0.1" max="9" step="0.05" value="2"><output id="rlKO">2.00</output></label><button class="play" id="rlNearZero" aria-pressed="false">① K ≈ 0 · 0.10</button><button class="play" id="rlBreak" aria-pressed="false">② near break-away · 0.40</button><button class="play" id="rlEdge" aria-pressed="false">③ edge · K = 6</button><p class="try">Try: follow the three stops; either gain slider changes all four plots.</p></div><div class="readout" id="rlRead"></div><p class="note">Exact collision: s = −1 + 1/√3 ≈ −0.42265; <b>K = 2/(3√3) ≈ 0.38490</b>. The 0.05-step slider’s nearest stop is <b>0.40, just after collision</b>; 0.10 is its nearest-to-zero setting. Drone, elevator and cruise-control tuning seeks speed with poles safely left.</p></div>
+<div class="figure"><div class="fighead"><h3>The same poles rise as mountains on rails</h3><span class="credit">3B1B’s surfaces × Evans’ rails</span></div><div class="operation-layout"><div class="visuals"><canvas id="rl3d" aria-label="A rotatable 3D landscape of the closed-loop transform: three mountain peaks slide along the root-locus rails as the gain changes" role="img"></canvas><p class="plot-label">Actual step response below · command 1 · 20 seconds</p><canvas id="rl3resp" style="margin-top:10px" aria-label="The step response of the system for the chosen gain" role="img"></canvas><div class="fallback"><span class="example-tag">Static example · JavaScript off</span><p>K = 6: two mountains touch the Fourier line at ±1.41i; response keeps ringing.</p></div></div><ol class="operations" aria-label="Figure operations"><li>Change the shared K → peaks ride orange rails</li><li>Two peaks touch the cyan cliff at <b>K = 6</b> (red dots)</li><li>Cross into growth side → response stops settling</li></ol></div><div class="controls"><label class="ctl">gain K <input type="range" class="t-pole" id="rl3K" min="0.1" max="9" step="0.05" value="2"><output id="rl3KO">2.00</output></label><label class="ctl">spin the view <input type="range" class="t-freq" id="rl3Yaw" min="-180" max="180" step="1" value="-22"><output id="rl3YO">−22°</output></label><label class="ctl">tilt the view <input type="range" class="t-freq" id="rl3Tilt" min="0.25" max="1.35" step="0.01" value="0.62"><output id="rl3TO">36°</output></label><p class="try">Try: drag to orbit; compare the landscape with the flat map and response.</p></div><div class="readout" id="rl3Read"></div><div class="anatomy"><span class="term c-decay"><span>|1/(s³+3s²+2s+K)|</span><small>landscape height, not the response</small></span><span class="term c-time"><span>H(s) = K/(s³+3s²+2s+K)</span><small>closed-loop transfer function</small></span></div><p class="note">|H(s)| is K × this landscape: same poles and rails. The time-domain step response comes from H(s)/s. The displayed landscape uses analytic continuation outside its ROC, with capped peaks.</p></div></section>
+<section class="chapter" id="ch5"><div class="chapnum" aria-hidden="true">5</div><div class="kicker">Chapter 5 · the payoff</div><h2>One family, one move</h2><p class="lead">Series → dots; Fourier transform → line; Laplace → plane.</p><div class="figure"><div class="fighead"><h3>Choose the probe family → choose the map</h3><span class="credit">synthesis of all 5 videos</span></div><div class="operation-layout"><div class="visuals"><canvas id="mapCan" aria-label="The s plane showing Laplace as the whole plane, Fourier as the vertical axis, and Fourier series as dots on that axis, with sample waveforms" role="img"></canvas><div class="fallback"><span class="example-tag">Static example · JavaScript off</span><svg class="sketch" viewBox="0 0 240 90" role="img" aria-label="Series dots lie on the Fourier line within the Laplace plane"><rect x="20" y="8" width="200" height="74" fill="var(--panel)" stroke="var(--decay)"/><path d="M120 8V82" stroke="var(--freq)" stroke-width="3"/><g fill="var(--good)"><circle cx="120" cy="20" r="4"/><circle cx="120" cy="38" r="4"/><circle cx="120" cy="56" r="4"/><circle cx="120" cy="74" r="4"/></g></svg><p>Green dots: whole-number spins. Cyan line: all pure spins. Violet plane: spin plus decay / growth.</p></div></div><ol class="operations" aria-label="Figure operations"><li><span class="c-good">Series</span>: repeating signal → whole-number spins</li><li><span class="c-freq">Fourier</span>: every frequency → vertical line a = 0</li><li><span class="c-decay">Laplace</span>: a + iω → whole plane; values where convergent, continued elsewhere</li></ol></div></div><p class="note">Time examples: dying ring-down · steady spin (pure note) · growing motion (unstable) · pure decay without spin.</p><div class="tablewrap"><table aria-label="Comparison of Fourier series, Fourier transform and Laplace transform"><tr><th></th><th>Fourier series</th><th>Fourier transform</th><th>Laplace transform</th></tr><tr><th>eats</th><td>repeating signals</td><td>finite signals (integrable); more via generalized transforms</td><td>signals from t = 0, even growing ones within a ROC</td></tr><tr><th>recipe looks like</th><td>spikes at whole numbers</td><td>a curve over all f</td><td>a plane of values</td></tr><tr><th>answers</th><td>“what’s the recipe?”</td><td>“which frequencies are inside?”</td><td>“will it settle, ring, or explode?”</td></tr><tr><th>probe</th><td>e<sup>−2πint</sup></td><td>e<sup>−2πift</sup></td><td>e<sup>−st</sup>, s = a + iω</td></tr></table></div><div class="bridge"><p class="big">Multiply by a test arrow → accumulate → read the motion’s contribution.</p><div class="kernels"><span class="c-good">e<sup>−2πint</sup></span><span class="c-freq">e<sup>−2πift</sup></span><span class="c-decay">e<sup>−st</sup></span></div><div class="fnote" style="padding-top:10px"><span>whole-number spins</span><span>all spins</span><span>spins that fade or grow</span></div><p class="note">Series coefficients average over one period; transforms integrate. For causal signals, Fourier is the a = 0 slice where the transform exists (or a suitable boundary limit). “Series ⊂ transform ⊂ Laplace” is a probe-family map, not an unconditional convergence claim.</p></div></section>
+<section class="chapter" id="recap"><div class="kicker">Recap</div><h2>Six pictures to take away</h2><div class="recap-strip"><a class="recap-tile" href="#warmup"><svg class="sketch" viewBox="0 0 240 90" aria-hidden="true"><path d="M10 75H230" stroke="var(--dim)" fill="none"/><path d="M10 12C35 45 70 65 125 71S200 75 230 75" stroke="var(--time)" stroke-width="2" fill="none"/></svg><span class="recap-route">Warm-up</span><b>e<sup>st</sup> is calculus-proof</b><span>Differentiate → scale by s.</span></a><a class="recap-tile" href="#lch1"><svg class="sketch" viewBox="0 0 240 90" aria-hidden="true"><path d="M10 55C40 -15 215 -15 220 45S65 100 60 52S180 20 180 53S100 75 105 51S150 40 150 53S125 60 128 53" stroke="var(--decay)" fill="none" stroke-width="2"/><circle cx="132" cy="52" r="8" stroke="var(--text)" fill="none"/></svg><span class="recap-route">Chapter 1</span><b>The transform settles</b><span>Probe × signal → running total → F(s), within the ROC.</span></a><a class="recap-tile" href="#lch2"><svg class="sketch" viewBox="0 0 240 90" aria-hidden="true"><path d="M15 72L85 52L145 72L225 52 M120 84V8" stroke="var(--freq)" fill="none"/><path d="M30 70L70 12L110 70 M130 65L165 12L205 65" stroke="var(--pole)" fill="none" stroke-width="2"/></svg><span class="recap-route">Chapter 2</span><b>Poles are peaks · ยอดภูเขา</b><span>Pure note: twins on ridge; damping: poles move left.</span></a><a class="recap-tile" href="#lch3"><svg class="sketch" viewBox="0 0 240 90" aria-hidden="true"><path d="M8 50H232" stroke="var(--dim)"/><path d="M10 50 Q22 0 35 50 T60 50 Q72 20 85 50 T110 50 Q122 32 135 50 T160 50 Q180 44 200 50 T230 50" stroke="var(--time)" fill="none" stroke-width="2"/></svg><span class="recap-route">Chapter 3</span><b>สูตรโกง: divide to solve</b><span>X = F/(s²+bs+1); x(0) comes along for free.</span></a><a class="recap-tile" href="#rootlocus"><svg class="sketch" viewBox="0 0 240 90" aria-hidden="true"><path d="M190 5V85" stroke="var(--freq)"/><path d="M70 45H15 M120 45H140 M185 45H140 Q160 20 190 10 M140 45Q160 70 190 80" stroke="var(--pole)" fill="none"/><g stroke="var(--dim)" fill="none"><circle cx="70" cy="45" r="4"/><circle cx="120" cy="45" r="4"/><circle cx="185" cy="45" r="4"/></g><path d="M155 23L165 33 M155 33L165 23 M155 57L165 67 M155 67L165 57 M35 40L45 50 M35 50L45 40" stroke="var(--pole)"/></svg><span class="recap-route">Chapter 4</span><b>Tuning drags poles</b><span>K = 6 touches the line; beyond it, unstable.</span></a><a class="recap-tile" href="#ch5"><svg class="sketch" viewBox="0 0 240 90" aria-hidden="true"><rect x="20" y="8" width="200" height="74" fill="var(--panel)" stroke="var(--decay)"/><path d="M120 8V82" stroke="var(--freq)" stroke-width="3"/><g fill="var(--good)"><circle cx="120" cy="20" r="4"/><circle cx="120" cy="38" r="4"/><circle cx="120" cy="56" r="4"/><circle cx="120" cy="74" r="4"/></g></svg><span class="recap-route">Chapter 5</span><b>One family</b><span>Series ⊂ transform ⊂ Laplace: dots / line / plane.</span></a></div><h3 style="margin-top:26px">Deliberately left out · next rabbit holes</h3><ul class="coverage-strip"><li><b>Partial fractions</b><span>Standard route back from s-land</span></li><li><b>ROC fine print</b><span>Convergence conditions in depth</span></li><li><b>Transfer functions</b><span>As first-class objects</span></li><li><b>Final / initial value theorems</b></li><li><b>Bode &amp; Nyquist plots</b></li><li><b>Evans’ hand-sketching rules</b></li><li><b>Prime counting via ζ′/ζ</b><span>3B1B’s detour deserves its own evening</span></li></ul><h3 style="margin-top:22px">Roadmap check</h3><p class="reference-origin">From the ChatGPT learning roadmap</p><ul class="coverage-strip"><li><b>5 · Laplace</b><span>Visual core covered</span></li><li><b>6 · Solving ODEs · partial</b><span>Spring covered; circuits RC/RL/RLC fit ch. 3 next</span></li><li><b>7 · Control systems · partial</b><span>Stability core covered</span></li><li><b>9 · Fourier vs Laplace</b><span>Family map covered</span></li></ul><h3 style="margin-top:22px">Sources behind this page</h3><ol class="source-rows"><li><div><span>3Blue1Brown · <b>But what is a Laplace Transform?</b></span>2025-10-12</div><span>e<sup>st</sup>, settling spiral, pole surfaces, ζ detour</span></li><li><div><span>3Blue1Brown · <b>Why Laplace transforms are so useful</b></span>2025-11-05</div><span>Driven spring, transient vs steady state, resonance</span></li><li><div><span>MLHF · <b>สูตรโกงฟิสิกส์ ที่คุณคู่ควร | Laplace Transform explained</b></span>2024-03-01</div><span>Spring, ยอดภูเขา, damping sweep</span></li><li><div><a href="fourier.html">Part 1’s four Fourier videos</a></div><span>Fourier foundations</span></li></ol><div class="footer"><span class="pill">part 2 of 2 · <a href="fourier.html">← Fourier</a></span><span class="pill">self-contained · works offline</span><span class="pill">conventions: s = a + iω · one-sided ∫₀<sup>∞</sup></span><p style="margin-top:10px">Built for the learning-workspace wiki · 2026-07-11 · cliff-face view + driven spring added 2026-07-23 · figures re-derived from the videos’ ideas, not copied frames.</p></div></section></main>
 <script>
 'use strict';
 (function(){
@@ -477,6 +234,15 @@ const COL = {
 };
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);
+function clearStops(ids){ ids.forEach(id => $(id).setAttribute('aria-pressed','false')); }
+function wireStops(control, stops, update){
+  control.addEventListener('input', () => clearStops(stops.map(s => s[0])));
+  stops.forEach(([id,value]) => $(id).addEventListener('click', () => {
+    control.value=value; update(); clearStops(stops.map(s => s[0])); $(id).setAttribute('aria-pressed','true');
+  }));
+}
+function syncTilt(prefix, state){ const control=$(prefix+'Tilt'); control.value=state.tilt; $(prefix+'TO').textContent=Math.round(state.tilt*180/Math.PI)+'°'; control.setAttribute('aria-valuetext',Math.round(state.tilt*180/Math.PI)+' degrees'); }
+
 
 /* ---------- canvas registry ---------- */
 const figs = [];
@@ -488,7 +254,8 @@ function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
     const w = o.c.clientWidth || 300;
-    const h = Math.max(120, Math.round(w * o.aspect));
+    const minHeight = o.c.id === 'fbCan' ? (w < 380 ? 160 : 120) : o.c.id === 'mapCan' ? 250 : 150;
+    const h = Math.max(minHeight, Math.round(w * o.aspect));
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
     o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -502,7 +269,16 @@ function text(ctx, s, x, y, color, size, align, bold){
   ctx.fillStyle = color || COL.dim;
   ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
   ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
-  ctx.fillText(s, x, y);
+  // Keep canvas labels inside the figure, including moving answers near the ROC.
+  const available = Math.max(40, ctx.canvas.width / Math.min(window.devicePixelRatio || 1, 2) - 16);
+  const metrics = ctx.measureText(s);
+  const width = Math.min(metrics.width, available);
+  const a = align || 'left';
+  const left = a === 'right' ? x-width : a === 'center' ? x-width/2 : x;
+  const shift = left < 8 ? 8-left : left+width > available+8 ? available+8-left-width : 0;
+  const height = ctx.canvas.height / Math.min(window.devicePixelRatio || 1, 2);
+  const baseline = Math.max(4 + metrics.actualBoundingBoxAscent, Math.min(height - 4 - metrics.actualBoundingBoxDescent, y));
+  ctx.fillText(s, x+shift, baseline, available);
 }
 function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
   ctx.strokeStyle = color; ctx.lineWidth = width || 1;
@@ -553,6 +329,8 @@ function drawSurface(o, Fmag, cfg){
   const diag = Math.hypot(x1 - x0, y1 - y0);
   const sc = Math.min(w * 0.92 / diag, h / 3.7);
   const cx = w * 0.5, cy = h * 0.58;
+  const labels = [];
+  const label = (...args) => labels.push(args);
   function P(x, y, z){
     const xr = x - xm, yr = y - ym;
     const x1r = xr * cyw - yr * syw, y1r = xr * syw + yr * cyw;
@@ -618,7 +396,7 @@ function drawSurface(o, Fmag, cfg){
     const q = P(m.x, m.y, Math.min(Fmag(m.x, m.y), clip) * hs + 0.03);
     ctx.fillStyle = m.color;
     ctx.beginPath(); ctx.arc(q[0], q[1], 3.2, 0, TAU); ctx.fill();
-    if(m.label && q[1] > 26 && w >= 640) text(ctx, m.label, q[0] + 9, q[1] - 12, m.color, 10.5, 'left', true);
+    if(m.label) label(m.label, q[0] + 9, q[1] - 12, m.color, 10.5, 'left', true);
   }
   // pole spikes
   for(const pl of poles){
@@ -627,16 +405,65 @@ function drawSurface(o, Fmag, cfg){
     lineAt(ctx, base[0], base[1], tip[0], tip[1], COL.pole, 2);
     ctx.fillStyle = COL.pole;
     ctx.beginPath(); ctx.arc(tip[0], tip[1], 3.6, 0, TAU); ctx.fill();
-    if(tip[1] > 30 && w >= 520) text(ctx, 'pole', tip[0] + 8, tip[1] - 4, COL.pole, 11, 'left', true);
+    if(tip[1] > 30 && w >= 520) label('pole', tip[0] + 8, tip[1] - 4, COL.pole, 11, 'left', true);
   }
   const rl = P(0, y1, 0);
-  text(ctx, 'Fourier line', rl[0], rl[1] + 13, COL.freq, 11, 'center', true);
-  text(ctx, 'height = |F(s)| — drag to rotate (full circle)', 14, 12, COL.dim, 11, 'left');
+  label('Fourier line', rl[0], rl[1] + 13, COL.freq, 11, 'center', true);
+  const heading = w < 520 ? 'height = magnitude · drag to orbit' : 'height = |F(s)| — drag to rotate (full circle)';
   // side labels ride on the floor so they stay truthful at any rotation
   const gd = P(x0 / 2, y0 + (y1 - y0) * 0.10, 0.03);
-  text(ctx, 'decay side', gd[0], gd[1], COL.decay, 11, 'center');
+  label('decay side', gd[0], gd[1], COL.decay, 11, 'center');
   const gg = P(x1 / 2, y0 + (y1 - y0) * 0.10, 0.03);
-  text(ctx, 'growth side', gg[0], gg[1], '#ff9a9a', 11, 'center');
+  label('growth side', gg[0], gg[1], '#ff9a9a', 11, 'center');
+  // Place projected labels after the geometry, with room for the heading and inset.
+  const occupied = [{left: 0, top: 0, right: w, bottom: 23}, ...(cfg.labelObstacles || [])];
+  const placedLabels = [];
+  for(const [s, x, y, color, size, align, bold] of labels){
+    ctx.font = (bold ? '600 ' : '') + size + 'px system-ui, sans-serif';
+    const metrics = ctx.measureText(s), width = Math.min(metrics.width, w - 16);
+    const ascent = metrics.actualBoundingBoxAscent, descent = metrics.actualBoundingBoxDescent;
+    const offset = align === 'center' ? width / 2 : align === 'right' ? width : 0;
+    const left = Math.max(8, Math.min(w - 8 - width, x - offset));
+    const base = Math.max(27 + ascent, Math.min(h - 4 - descent, y));
+    let placed;
+    for(let step = 0; step <= Math.ceil(h / 8); step++){
+      const dy = step === 0 ? 0 : Math.ceil(step / 2) * 16 * (step % 2 ? -1 : 1);
+      const yy = base + dy;
+      const box = {left, top: yy - ascent, right: left + width, bottom: yy + descent};
+      if(box.top < 27 || box.bottom > h - 4) continue;
+      if(occupied.some(b => box.left < b.right + 4 && box.right > b.left - 4 && box.top < b.bottom + 4 && box.bottom > b.top - 4)) continue;
+      placed = {...box, y: yy}; break;
+    }
+    // Labels are few; a second column handles a crowded projected pole cluster.
+    if(!placed){
+      for(let yy = 27 + ascent; yy <= h - 4 - descent && !placed; yy += 16){
+        for(const xx of [8, w - 8 - width]){
+          const box = {left: xx, top: yy - ascent, right: xx + width, bottom: yy + descent};
+          if(!occupied.some(b => box.left < b.right + 4 && box.right > b.left - 4 && box.top < b.bottom + 4 && box.bottom > b.top - 4)){
+            placed = {...box, y: yy}; break;
+          }
+        }
+      }
+    }
+    const box = placed || {left, top: base - ascent, right: left + width, bottom: base + descent, y: base};
+    placedLabels.push({s, x, y, color, size, align, bold, offset, box});
+    occupied.push(box);
+  }
+  // Paint leaders first so none can stroke across another label's lettering.
+  for(const {x, y, color, offset, box} of placedLabels){
+    if(Math.abs(box.left + offset - x) > 1 || Math.abs(box.y - y) > 1){
+      lineAt(ctx, x, y, Math.max(box.left, Math.min(box.right, x)), box.y, color, 0.7);
+    }
+  }
+  for(const {s, color, size, align, bold, offset, box} of placedLabels){
+    ctx.fillStyle = '#0f1626';
+    ctx.fillRect(box.left - 2, box.top - 2, box.right - box.left + 4, box.bottom - box.top + 4);
+    text(ctx, s, box.left + offset, box.y, color, size, align, bold);
+  }
+  ctx.font = '11px system-ui, sans-serif';
+  ctx.fillStyle = '#0f1626';
+  ctx.fillRect(12, 3, Math.min(ctx.measureText(heading).width, w - 16) + 4, 18);
+  text(ctx, heading, 14, 12, COL.dim, 11, 'left');
 }
 function addOrbit(figObj, st, slider, redraw){
   let drag = null;
@@ -663,7 +490,8 @@ const hmFig = fig('hm3d', 0.62, function(){
   const a = +hmA.value;
   drawSurface(this, (x, y) => 1 / Math.max(Math.hypot(x - a, y), 0.02), {
     x0: -1.6, x1: 2.4, y0: -1.7, y1: 1.7, nx: 46, ny: 34,
-    yaw: hmSt.yaw, tilt: hmSt.tilt, clip: 3, hs: 0.58, poles: [[a, 0]]
+    yaw: hmSt.yaw, tilt: hmSt.tilt, clip: 3, hs: 0.58, poles: [[a, 0]],
+    labelObstacles: this.w >= 520 ? [{left: this.w - 172, top: 8, right: this.w - 12, bottom: 74}] : []
   });
   // inset: the motion in time (desktop only — covers the canvas at phone width)
   const {ctx, w} = this;
@@ -681,12 +509,13 @@ const hmFig = fig('hm3d', 0.62, function(){
   }
 });
 function hmUpdate(){
-  hmAO.textContent = fmt(+hmA.value); hmYO.textContent = degTxt(+hmYaw.value);
+  hmAO.textContent = fmt(+hmA.value); hmYO.textContent = degTxt(+hmYaw.value); syncTilt('hm',hmSt);
   hmFig.draw();
 }
 hmA.addEventListener('input', hmUpdate);
 hmYaw.addEventListener('input', () => { hmSt.yaw = +hmYaw.value * RAD; hmUpdate(); });
 addOrbit(hmFig, hmSt, hmYaw, hmUpdate);
+$('hmTilt').addEventListener('input',()=>{hmSt.tilt=+$('hmTilt').value;hmUpdate();});
 
 /* ============================================================ WARM-UP: e^st family */
 const estS = $('estS'), estO = $('estO');
@@ -759,8 +588,8 @@ const spProbe = fig('spProbe', 1, function(){
   }
   curve(ctx, pts, COL.probe, 1.6);
   ctx.fillStyle = COL.probe; ctx.beginPath(); ctx.arc(pts[0], pts[1], 4, 0, TAU); ctx.fill();
-  text(ctx, 'the probe e^(−st), seen end-on', 12, 12, COL.probe, 12, 'left', true);
-  text(ctx, a > 0 ? 'spins while shrinking' : (a < 0 ? 'spins while GROWING (trouble)' : 'pure spin — no shrink'), 12, h - 12, COL.dim, 11.5, 'left');
+  text(ctx, 'probe e^(−st)', 12, 12, COL.probe, 12, 'left', true);
+  text(ctx, a > 0 ? 'shrinking spin' : (a < 0 ? 'growing spin' : 'pure spin · no shrink'), 12, h - 12, COL.dim, 11.5, 'left');
 });
 const spPath = fig('spPath', 1, function(){
   const {ctx, w, h} = this;
@@ -788,8 +617,8 @@ const spPath = fig('spPath', 1, function(){
   }
   ctx.fillStyle = COL.freq;
   ctx.beginPath(); ctx.arc(pts[pts.length - 2], pts[pts.length - 1], 5, 0, TAU); ctx.fill();
-  text(ctx, 'running total of ∫ f·e^(−st) dt', 12, 12, COL.decay, 12, 'left', true);
-  if(C.g <= 0.001) text(ctx, 'never settles — outside the region of convergence', w / 2, h - 14, '#ff9a9a', 12.5, 'center', true);
+  text(ctx, 'running ∫ f·e^(−st) dt', 12, 12, COL.decay, 12, 'left', true);
+  if(C.g <= 0.001) text(ctx, 'never settles · outside ROC', w / 2, h - 14, '#ff9a9a', 12.5, 'center', true);
 });
 function spUpdate(){
   spAO.textContent = fmt(+spA.value); spWO.textContent = fmt(+spW.value);
@@ -848,12 +677,12 @@ function pkApplyMode(){
 }
 function pkUpdate(){
   const P = +pkP.value;
-  pkPO.textContent = fmt(P); pkYO.textContent = degTxt(+pkYaw.value);
+  pkPO.textContent = fmt(P); pkYO.textContent = degTxt(+pkYaw.value); syncTilt('pk',pkSt);
   if(pkMode() === 'note'){
-    pkRead.innerHTML = 'cos(' + fmt(P) + 't) → twin peaks at <b>±' + fmt(P) + 'i, ON the ridge</b> — Fourier sees this note perfectly.';
+    pkRead.innerHTML = 'cos(' + fmt(P) + 't) → twin peaks at <b>±' + fmt(P) + 'i, ON the ridge</b> — paired frequency singularities on the Fourier line.';
   } else if(P < 2){
     const wd = Math.sqrt(1 - P * P / 4);
-    pkRead.innerHTML = 'damping b = <b>' + fmt(P) + '</b> → peaks at <b>−' + fmt(P / 2) + ' ± ' + fmt(wd) + 'i</b>, stepped left off the ridge — a ring-down Fourier only half-sees.';
+    pkRead.innerHTML = 'damping b = <b>' + fmt(P) + '</b> → peaks at <b>−' + fmt(P / 2) + ' ± ' + fmt(wd) + 'i</b>, stepped left off the ridge — Fourier reads the ridge; Laplace locates the off-axis poles.';
   } else {
     pkRead.innerHTML = 'damping b = <b>' + fmt(P) + '</b> → both peaks flat on the floor axis: no ringing at all.';
   }
@@ -861,7 +690,7 @@ function pkUpdate(){
   if(Math.abs(yd + 90) < 9 && pkSt.tilt < 0.42){
     pkRead.innerHTML += '<br><b>📊 cliff-face view</b> — this profile is what Fourier sees: ' +
       (pkMode() === 'note'
-        ? 'part 1’s two-spike spectrum (the −ω twin is the negative-frequency pair).'
+        ? 'the analogue of part 1’s two frequency spikes (−ω is the negative-frequency twin).'
         : 'only the foothills — the summits stand behind the cliff.');
   }
   pkFig.draw();
@@ -880,12 +709,15 @@ function pkGlide(ty, tt){
   };
   pkAnimId = requestAnimationFrame(step);
 }
-$('pkMap').addEventListener('click', () => pkGlide(-20 * RAD, 0.6));
-$('pkCliff').addEventListener('click', () => pkGlide(-90 * RAD, 0.27));
-pkP.addEventListener('input', pkUpdate);
-pkYaw.addEventListener('input', () => { cancelAnimationFrame(pkAnimId); pkSt.yaw = +pkYaw.value * RAD; pkUpdate(); });
-for(const r of document.querySelectorAll('input[name="pkM"]')) r.addEventListener('change', pkApplyMode);
-addOrbit(pkFig, pkSt, pkYaw, () => { cancelAnimationFrame(pkAnimId); pkUpdate(); });
+const pkStops = ['pkMap','pkCliff'];
+function pkManual(){cancelAnimationFrame(pkAnimId);clearStops(pkStops);}
+$('pkMap').addEventListener('click', () => {clearStops(pkStops);$('pkMap').setAttribute('aria-pressed','true');pkGlide(-20 * RAD, 0.6);});
+$('pkCliff').addEventListener('click', () => {clearStops(pkStops);$('pkCliff').setAttribute('aria-pressed','true');pkGlide(-90 * RAD, 0.27);});
+pkP.addEventListener('input', () => {pkManual();pkUpdate();});
+pkYaw.addEventListener('input', () => {pkManual();pkSt.yaw=+pkYaw.value*RAD;pkUpdate();});
+$('pkTilt').addEventListener('input',()=>{pkManual();pkSt.tilt=+$('pkTilt').value;pkUpdate();});
+for(const r of document.querySelectorAll('input[name="pkM"]')) r.addEventListener('change', () => {pkManual();pkApplyMode();});
+addOrbit(pkFig, pkSt, pkYaw, () => {pkManual();pkUpdate();});
 /* ============================================================ CH4 A: s-plane probe */
 const sA = $('sA'), sW = $('sW'), sAO = $('sAO'), sWO = $('sWO'), sRead = $('sRead');
 const sPlane = fig('sPlane', 0.68, function(){
@@ -902,15 +734,15 @@ const sPlane = fig('sPlane', 0.68, function(){
   lineAt(ctx, X(0), pt, X(0), h - pb, COL.freq, 2);
   text(ctx, 'dies out', X(-0.78), pt + 10, COL.decay, 11.5, 'center', true);
   text(ctx, 'blows up', X(0.78), pt + 10, '#ff9a9a', 11.5, 'center', true);
-  text(ctx, 'pure spin = Fourier', X(0) + 6, h - pb - 10, COL.freq, 11.5, 'left', true);
+  text(ctx, 'Fourier: a = 0', X(0), h - 10, COL.freq, 10.5, 'center', true);
   text(ctx, 'decay a →', w - pr, Y(0) - 8, COL.dim, 10.5, 'right');
-  text(ctx, 'spin ω', X(0) - 8, pt + 8, COL.dim, 10.5, 'right');
+  if(w >= 480) text(ctx, 'spin ω', X(0) - 8, pt + 8, COL.dim, 10.5, 'right');
   // point s
   ctx.fillStyle = COL.decay; ctx.beginPath(); ctx.arc(X(a), Y(om), 6.5, 0, TAU); ctx.fill();
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(X(a), Y(om), 6.5, 0, TAU); ctx.stroke();
   lineAt(ctx, X(a), Y(0), X(a), Y(om), COL.grid, 1, [3, 3]);
   lineAt(ctx, X(0), Y(om), X(a), Y(om), COL.grid, 1, [3, 3]);
-  text(ctx, 's = ' + fmt(a) + ' + ' + fmt(om, 1) + 'i', X(a) + 10, Y(om) - 10, COL.text, 12, 'left', true);
+  text(ctx, 's = ' + fmt(a) + ' + ' + fmt(om, 1) + 'i', w / 2, h - 26, COL.text, 11, 'center', true);
 });
 const sWave = fig('sWave', 0.62, function(){
   const {ctx, w, h} = this;
@@ -935,7 +767,7 @@ const sWave = fig('sWave', 0.62, function(){
     pts.push(X(t), Y(Math.exp(a * t) * Math.cos(om * t)));
   }
   curve(ctx, pts, COL.time, 2);
-  text(ctx, 'the motion this point describes:  e^(at)·cos(ωt)', px + 4, 10, COL.text, 12, 'left', true);
+  text(ctx, 'e^(at)·cos(ωt)', px + 4, 10, COL.text, 12, 'left', true);
   if(w >= 380) text(ctx, 'envelope e^(at)', w - pr - 4, 24, COL.decay, 11.5, 'right');
   text(ctx, 'seconds →', w - pr, h - 9, COL.dim, 10.5, 'right');
 });
@@ -1007,7 +839,7 @@ const poleFig = fig('poleCan', 0.62, function(){
       ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 1.3, 0, TAU); ctx.fill();
     }
   }
-  text(ctx, "poles' path, b: 0→3", X(-1), Y(1.13), 'rgba(255,160,110,.75)', 10.5, 'center');
+  if(w >= 480) text(ctx, "poles' path, b: 0→3", X(-1), Y(1.13), 'rgba(255,160,110,.75)', 10.5, 'center');
   function cross(x, y){
     ctx.strokeStyle = COL.pole; ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -1017,8 +849,7 @@ const poleFig = fig('poleCan', 0.62, function(){
   }
   if(P.complex){
     cross(X(P.re), Y(P.im)); cross(X(P.re), Y(-P.im));
-    text(ctx, 'pole', X(P.re) - 11, Y(P.im), COL.pole, 11, 'right', true);
-    text(ctx, 'pole', X(P.re) - 11, Y(-P.im), COL.pole, 11, 'right', true);
+    if(w >= 480){text(ctx, 'pole', X(P.re) - 11, Y(P.im), COL.pole, 11, 'right', true);text(ctx, 'pole', X(P.re) - 11, Y(-P.im), COL.pole, 11, 'right', true);}
   } else {
     cross(X(P.s1), Y(0)); cross(X(P.s2), Y(0));
     text(ctx, 'poles', (X(P.s1) + X(P.s2)) / 2, Y(0) - 16, COL.pole, 11, 'center', true);
@@ -1036,7 +867,7 @@ const respFig = fig('respCan', 0.62, function(){
   const pts = [];
   for(let i = 0; i <= 900; i++){ const t = TT * i / 900; pts.push(X(t), Y(impulseResp(b, t))); }
   curve(ctx, pts, COL.time, 2);
-  text(ctx, 'kick the mass once → its motion x(t)', px + 4, 10, COL.time, 12, 'left', true);
+  text(ctx, 'one kick → x(t)', px + 4, 10, COL.time, 12, 'left', true);
   text(ctx, '24 seconds →', w - pr, h - 9, COL.dim, 10.5, 'right');
 });
 function pUpdate(){
@@ -1049,6 +880,7 @@ function pUpdate(){
   poleFig.draw(); respFig.draw();
 }
 pB.addEventListener('input', pUpdate);
+wireStops(pB,[['pLight',.4],['pCritical',2],['pHeavy',3]],pUpdate);
 
 /* ============================================================ CH3 B: the driven spring (transient vs steady state) */
 const drW = $('drW'), drB = $('drB'), drWO = $('drWO'), drBO = $('drBO'), drRead = $('drRead');
@@ -1128,10 +960,10 @@ function drUpdate(){
   const wf = +drW.value, b = +drB.value;
   drWO.textContent = fmt(wf); drBO.textContent = fmt(b);
   const S = drSS(wf, b), half = 2 * Math.LN2 / b;
-  const res = Math.abs(wf - 1) < 0.06;
-  drRead.innerHTML = 'pushing at ω<sub>f</sub> = <b>' + fmt(wf) + '</b> → the wobble halves every <b>' +
-    fmt(half, 1) + ' s</b>; what survives: x = <b>' + fmt(S.A) + '</b>·cos(' + fmt(wf) + 't − φ)' +
-    (res ? ' — <b style="color:#ff9a9a">⚠ resonance!</b> pushing at the spring’s own speed: the on-line poles sit right where the spring wants to ring.' : '.');
+  const nearNatural = Math.abs(wf - 1) < 0.06;
+  const fading = b < 2 ? 'underdamped transient envelope halves every <b>'+fmt(half,1)+' s</b>' : 'critical transient: (A + Bt)e<sup>−t</sup>; no fixed halving time';
+  drRead.innerHTML='ω<sub>f</sub> = <b>'+fmt(wf)+'</b> → '+fading+'; steady state: x = <b>'+fmt(S.A)+'</b>·cos('+fmt(wf)+'t − φ)'+
+    (nearNatural ? (b < Math.SQRT2 ? ' — near the <b>undamped natural speed</b>; damping shifts the resonance peak.' : ' — near the natural speed; strong damping suppresses the resonant peak.') : '.');
   drPolesFig.draw(); drRespFig.draw();
 }
 drW.addEventListener('input', drUpdate);
@@ -1175,6 +1007,20 @@ function rlStep(K){ // step response of K/(s³+3s²+2s+K): RK4 on y‴+3y″+2y�
 fig('fbCan', 0.2, function(){
   const {ctx, w, h} = this;
   ctx.clearRect(0, 0, w, h);
+  if(w < 380){
+    const sum=w*.26, gain=w*.50, motor=w*.80, y=38, back=124;
+    text(ctx,'target',8,y,COL.text,10,'left',true); arrow(ctx,43,y,sum-12,y,COL.dim,1);
+    ctx.strokeStyle=COL.text;ctx.beginPath();ctx.arc(sum,y,10,0,TAU);ctx.stroke();
+    text(ctx,'+',sum,y,COL.good,12,'center'); text(ctx,'error',sum+15,18,COL.dim,10,'center');
+    arrow(ctx,sum+11,y,gain-24,y,COL.dim,1);
+    for(const [x,label,col] of [[gain,'gain K',COL.pole],[motor,'motor',COL.time]]){
+      ctx.strokeStyle=col;ctx.strokeRect(x-24,y-14,48,28);text(ctx,label,x,y,col,10,'center',true);
+    }
+    arrow(ctx,gain+24,y,motor-25,y,COL.dim,1);arrow(ctx,motor,y+15,motor,90,COL.dim,1);
+    text(ctx,'position',motor,100,COL.freq,11,'center',true);
+    lineAt(ctx,motor,110,motor,back,COL.dim,1);lineAt(ctx,motor,back,sum,back,COL.dim,1);arrow(ctx,sum,back,sum,y+11,COL.dim,1);
+    text(ctx,'−',sum+10,y+17,'#ff9a9a',12,'center');text(ctx,'measure & subtract',(sum+motor)/2,back+15,COL.dim,10,'center');return;
+  }
   const narrow = w < 640;
   const cy = h * 0.40, fy = h * 0.78;
   function box(x0, x1, label, color){
@@ -1218,20 +1064,20 @@ const rlFig = fig('rlCan', 0.72, function(){
   lineAt(ctx, px, Y(0), w - pr, Y(0), COL.axis, 1);
   lineAt(ctx, X(0), pt, X(0), h - pb2, COL.freq, 1.6);
   if(w >= 380) text(ctx, 'the s-plane', px + 4, pt + 8, COL.dim, 11, 'left');
-  text(ctx, 'Fourier line', X(0) + 6, h - pb2 - 8, COL.freq, 10.5, 'left');
+  text(ctx, 'Fourier line', X(0) - 5, h - pb2 - 8, COL.freq, 10.5, 'right');
   // rails
   ctx.fillStyle = 'rgba(255,160,110,.32)';
   for(const p of rlLocus){
     if(p[0] < -3.55 || p[0] > 0.95) continue;
     ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 1.3, 0, TAU); ctx.fill();
   }
-  text(ctx, 'the rails: everywhere the knob can put the poles', X(-1.28), Y(1.9), 'rgba(255,160,110,.8)', 10.5, 'center');
+  if(w >= 480) text(ctx, 'orange rails: pole paths', X(-1.28), Y(1.9), 'rgba(255,160,110,.8)', 10.5, 'center');
   // open-loop poles = K→0 start points
   for(const a of [0, -1, -2]){
     ctx.strokeStyle = COL.text; ctx.lineWidth = 1.3;
     ctx.beginPath(); ctx.arc(X(a), Y(0), 4, 0, TAU); ctx.stroke();
   }
-  text(ctx, "○ = the motor's own poles (K = 0)", X(-1), Y(0) + 17, COL.dim, 10.5, 'center');
+  if(w >= 480) text(ctx, "○ motor poles: K = 0", X(-1), Y(0) + 17, COL.dim, 10.5, 'center');
   // K = 6 crossing
   for(const s of [Math.SQRT2, -Math.SQRT2]){
     ctx.fillStyle = '#ff9a9a'; ctx.beginPath(); ctx.arc(X(0), Y(s), 3.4, 0, TAU); ctx.fill();
@@ -1267,21 +1113,22 @@ const rlRespFig = fig('rlResp', 0.72, function(){
     pts.push(X(TT * i / (yy.length - 1)), Y(yy[i]));
   }
   curve(ctx, pts, COL.time, 2);
-  text(ctx, 'where the motor actually goes', px + 4, 10, COL.time, 12, 'left', true);
-  if(blew) text(ctx, 'UNSTABLE — poles crossed the line!', w / 2, pt + 18, '#ff9a9a', 12.5, 'center', true);
+  text(ctx, 'motor position x(t)', px + 4, 10, COL.time, 12, 'left', true);
+  if(blew) text(ctx, 'UNSTABLE: poles crossed', w / 2, pt + 18, '#ff9a9a', 12.5, 'center', true);
   text(ctx, '20 seconds →', w - pr, h - 9, COL.dim, 10.5, 'right');
 });
 function rlUpdate(){
   const K = +rlK.value; rlKO.textContent = fmt(K);
+  const rootFmt = v => fmt(Math.abs(v)<1e-9 ? 0 : v, Math.abs(v)>1e-9 && Math.abs(v)<.01 ? 4 : 2);
   const P = cubicPoles(K);
   let verdict;
   if(P.real) verdict = 'all real — settles with no ringing, but slowly.';
-  else if(P.cre < -0.01) verdict = 'rings at <b>' + fmt(P.cim, 2) + ' rad/s</b> while calming at rate <b>' + fmt(-P.cre, 2) + '</b> — stable.';
-  else if(P.cre <= 0.01) verdict = 'poles sitting ON the Fourier line — rings forever. The edge.';
+  else if(K < 6 - 1e-9) verdict = 'rings at <b>' + fmt(P.cim, 2) + ' rad/s</b> while calming at rate <b>' + rootFmt(-P.cre) + '</b> — stable.';
+  else if(Math.abs(K-6) <= 1e-9) verdict = 'poles sitting ON the Fourier line — rings forever. The edge.';
   else verdict = 'poles on the growth side — <b>UNSTABLE</b>.';
   rlRead.innerHTML = 'K = <b>' + fmt(K) + '</b> → poles at ' + (P.real
     ? fmt(P.r) + ', ' + fmt(P.real[0]) + ' and ' + fmt(P.real[1])
-    : fmt(P.r) + ' and ' + fmt(P.cre) + ' ± ' + fmt(P.cim) + 'i') + ' — ' + verdict;
+    : fmt(P.r) + ' and ' + rootFmt(P.cre) + ' ± ' + fmt(P.cim) + 'i') + ' — ' + verdict;
   rlFig.draw(); rlRespFig.draw();
   // keep the 3D mountains-on-rails view on the same knob
   rl3K.value = K; rl3KO.textContent = fmt(K);
@@ -1289,11 +1136,24 @@ function rlUpdate(){
   rl3Fig.draw(); rl3Resp.draw();
 }
 rlK.addEventListener('input', rlUpdate);
+const rlStops=[['rlNearZero',.1],['rlBreak',.4],['rlEdge',6]];
+wireStops(rlK,rlStops,rlUpdate);
 
 /* ============================================================ CH5: family map */
 fig('mapCan', 0.62, function(){
   const {ctx, w, h} = this;
   ctx.clearRect(0, 0, w, h);
+  if(w < 560){
+    const mid=w/2;
+    ctx.fillStyle='rgba(195,155,255,.07)';ctx.fillRect(10,28,w-20,h-68);
+    lineAt(ctx,mid,30,mid,h-45,COL.freq,2);
+    text(ctx,'Laplace: whole plane',12,14,COL.decay,12,'left',true);
+    for(let y=45;y<h-50;y+=28){ctx.fillStyle=COL.good;ctx.beginPath();ctx.arc(mid,y,4,0,TAU);ctx.fill();}
+    text(ctx,'Fourier',mid+12,55,COL.freq,11,'left',true);text(ctx,'this line',mid+12,71,COL.freq,10,'left');
+    text(ctx,'Series',mid+12,108,COL.good,11,'left',true);text(ctx,'these dots',mid+12,124,COL.good,10,'left');
+    text(ctx,'decay',22,h-72,COL.decay,11,'left');text(ctx,'growth',w-22,h-72,'#ff9a9a',11,'right');
+    text(ctx,'a = 0: steady spin',w/2,h-20,COL.dim,11,'center');return;
+  }
   const px = 26, pr = 14, pt = 14, pb = 30;
   const X = a => px + (w - px - pr) * (a + 2.4) / 4.8;
   const Y = o => pt + (h - pt - pb) * (1 - (o + 10) / 20);
@@ -1309,8 +1169,8 @@ fig('mapCan', 0.62, function(){
   // labels
   const narrow = w < 560;
   text(ctx, narrow ? 'LAPLACE: whole plane' : 'LAPLACE: the whole plane (s = a + iω)', X(-1.2), pt + 10, COL.decay, 12.5, 'center', true);
-  if(!narrow) text(ctx, 'decay side — things that settle', X(-1.2), pt + 26, COL.dim, 11, 'center');
-  if(!narrow) text(ctx, 'growth side — things that explode', X(1.2), pt + 10, '#ff9a9a', 11.5, 'center');
+  if(!narrow) text(ctx, 'decay side — things that settle', X(-1.2), h - 14, COL.dim, 11, 'center');
+  if(!narrow) text(ctx, 'growth side — things that explode', X(1.2), h - 14, '#ff9a9a', 11.5, 'center');
   text(ctx, narrow ? 'FOURIER: this line' : 'FOURIER TRANSFORM: this line', X(0) + 8, Y(9), COL.freq, 12.5, 'left', true);
   text(ctx, narrow ? 'SERIES: these dots' : 'FOURIER SERIES: these dots', X(0) + 8, Y(2), COL.good, 12.5, 'left', true);
   if(!narrow) text(ctx, '(whole-number spins of a repeating signal)', X(0) + 8, Y(2) + 15, COL.dim, 10.5, 'left');
@@ -1332,7 +1192,7 @@ fig('mapCan', 0.62, function(){
     curve(ctx, pts, COL.time, 1.4);
     text(ctx, lab, bx + bw / 2, labUp ? by - 9 : by + bh + 9, COL.dim, 10.5, 'center');
   }
-  thumb(-1.7, 6, X(-2.25), Y(8) , 'dying ring-down', 1.45, -0.75, true);
+  thumb(-1.7, 6, X(-2.25), Y(8) , 'dying ring-down', 1.45, -0.75, false);
   if(!narrow) thumb(0, 4.5, X(0.35), Y(6.5) - 26, 'steady spin (pure note)');
   thumb(1.55, 6, X(1.05), Y(-2.5), 'growing — unstable!', 0.22, 0.55);
   if(!narrow) thumb(-1.7, 0, X(-2.25), Y(-3.5), 'pure decay, no spin', 1.5, -0.9);
@@ -1380,16 +1240,20 @@ const rl3Resp = fig('rl3resp', 0.26, function(){
     pts.push(X(TT * i / (yy.length - 1)), Y(yy[i]));
   }
   curve(ctx, pts, COL.time, 2);
-  text(ctx, 'the signal underneath: command 1 → motor x(t)', px + 4, 9, COL.time, 11.5, 'left', true);
-  if(blew) text(ctx, 'UNSTABLE — a peak crossed the cliff', w / 2, pt + 14, '#ff9a9a', 12, 'center', true);
+  text(ctx, 'command 1 → motor x(t)', px + 4, 9, COL.time, 11.5, 'left', true);
+  if(blew) text(ctx, 'UNSTABLE: peak crossed', w / 2, pt + 14, '#ff9a9a', 12, 'center', true);
   text(ctx, '20 s →', w - pr, h - 8, COL.dim, 10, 'right');
 });
-rl3K.addEventListener('input', () => { rlK.value = rl3K.value; rlUpdate(); });
-rl3Yaw.addEventListener('input', () => { rl3St.yaw = +rl3Yaw.value * RAD; rl3YO.textContent = degTxt(+rl3Yaw.value); rl3Fig.draw(); });
-addOrbit(rl3Fig, rl3St, rl3Yaw, () => { rl3YO.textContent = degTxt(Math.round(rl3St.yaw / RAD)); rl3Fig.draw(); });
+rl3K.addEventListener('input', () => { clearStops(rlStops.map(s=>s[0])); rlK.value = rl3K.value; rlUpdate(); });
+function rl3ViewUpdate(){syncTilt('rl3',rl3St);rl3YO.textContent=degTxt(Math.round(rl3St.yaw/RAD));rl3Fig.draw();}
+rl3Yaw.addEventListener('input',()=>{rl3St.yaw=+rl3Yaw.value*RAD;rl3ViewUpdate();});
+$('rl3Tilt').addEventListener('input',()=>{rl3St.tilt=+$('rl3Tilt').value;rl3ViewUpdate();});
+addOrbit(rl3Fig,rl3St,rl3Yaw,rl3ViewUpdate);
 
 /* ============================================================ init */
 function start(){
+  document.documentElement.classList.add('interactive-ready');
+  syncTilt('rl3',rl3St);
   sizeAll();
   estUpdate(); sUpdate(); spUpdate(); pkUpdate(); hmUpdate(); pUpdate(); drUpdate(); rlUpdate();
 }

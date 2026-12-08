@@ -63,6 +63,97 @@
   .footer a{color:var(--dim)}
   .conv{display:flex; gap:8px 22px; flex-wrap:wrap; font-size:13px; color:var(--dim); margin-top:14px}
   .conv span b{color:var(--text)}
+/* Accepted pilot components, with route-map layout. */
+
+  :focus-visible{outline:3px solid var(--volt);outline-offset:4px}
+  [id]{scroll-margin-top:82px}
+  nav a{min-height:44px;display:inline-flex;align-items:center}
+  .figure-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(240px,1fr);gap:20px;align-items:start}
+  .figure-grid>*{min-width:0}
+  .callouts{counter-reset:note;list-style:none;padding:0;display:grid;gap:12px}
+  .callouts li{counter-increment:note;position:relative;padding-left:34px;color:var(--dim);font-size:14px}
+  .callouts li::before{content:counter(note);position:absolute;left:0;top:0;width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--dim);border-radius:50%;color:var(--text);font:600 12px var(--sans)}
+  .callouts b{color:var(--text)}
+  .try{border-left:3px solid var(--sig);padding:10px 12px;margin-top:14px;font-size:14px;color:var(--dim)}
+  .try b{color:var(--sig);margin-right:8px}
+  .settings{font-size:12px;color:var(--dim);margin:8px 0}
+  .ctl{flex-wrap:wrap;min-width:0;max-width:100%;gap:4px 9px}
+  .ctl label{color:var(--text)}
+  input[type=range]{min-height:44px;max-width:100%;margin:0}
+  button.play{min-height:44px;min-width:74px}
+  .formula{overflow-wrap:anywhere;padding-bottom:14px}
+  .tablewrap{max-width:100%;border-radius:9px}
+  .tablewrap table{min-width:620px}
+  th[scope=row]{text-align:left}
+  .mini{display:block;width:100%;max-width:240px;height:auto;margin:8px auto;color:var(--text)}
+  .mini text{font-family:var(--sans);fill:var(--text);font-size:12px}
+  .mini .wire{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .mini .signal{fill:none;stroke:var(--sig);stroke-width:2}
+  .mini .current{fill:none;stroke:var(--curr);stroke-width:2}
+  .mini .voltage{fill:none;stroke:var(--volt);stroke-width:2}
+  .region-sketch{width:118px;height:48px;margin:5px 0}
+  .badge,.chip{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px;color:var(--dim)}
+  .chain{display:grid;gap:5px;margin-top:10px;font-size:14px;color:var(--dim)}
+  .chain .step{border-top:1px solid var(--line);padding-top:7px}
+  .card{display:block;color:var(--text);text-decoration:none}
+  .card:hover,.recall-tile:hover{border-color:var(--dim)}
+  .card .badge{margin-bottom:10px;color:var(--volt)}
+  .filmstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+  .frame,.definition{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
+  .frame strong{display:block;font-size:13px;color:var(--dim)}
+  .frame p{font-size:13px;color:var(--dim)}
+  .definition dt{font-weight:600;color:var(--text);margin-bottom:6px}
+  .definition dd{color:var(--dim)}
+  .warning{border:1px solid var(--ptype);border-left:4px solid var(--ptype);border-radius:10px;padding:14px;margin-top:14px;font-size:14px}
+  .warning strong{color:var(--ptype)}
+  .recall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+  .recall-tile{display:block;min-width:0;padding:16px;border:1px solid var(--line);background:var(--panel);border-radius:12px;color:var(--text);text-decoration:none}
+  .recall-tile h3{font-size:14px;color:var(--dim)}
+  .recall-tile .equation{font-family:var(--serif);font-size:19px;overflow-wrap:anywhere}
+  .recall-tile p{font-size:13px;color:var(--dim)}
+  .coverage{margin-top:18px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .bridge-pair{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:14px 0}
+  .bridge-pair p{font-size:14px;color:var(--dim)}
+  .stage-strip{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:18px;flex-wrap:wrap}
+  .stage-strip a,.bridge>a,.footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--pwr)}
+  .stage-strip strong{border:1px solid var(--curr);padding:8px 12px;border-radius:9px}
+  .noscript{padding:12px;border:1px solid var(--line);color:var(--dim);font-size:14px}
+  .legend{color:var(--dim)}
+  .credit,.footer{color:var(--dim)}
+  .tablewrap th .mini{min-width:170px}
+  #warmup .mini{width:118px;min-width:118px}
+  @media(max-width:760px){.figure-grid{grid-template-columns:1fr}.recall-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:480px){main{padding-inline:14px}.figure{padding:12px}.filmstrip,.recall-grid{grid-template-columns:1fr}.bridge{padding:18px 12px}.bridge-pair{grid-template-columns:1fr}.bridge-pair>.direction{transform:rotate(90deg)}.credit{border-radius:8px;overflow-wrap:anywhere}.controls{padding:8px;gap:8px}.ctl{width:100%}.ctl label{flex-basis:100%}.ctl input{flex:1;min-width:0}.chapnum{font-size:64px}.footer .pill{border-radius:9px}}
+
+.route-group{margin-top:24px;padding:18px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;min-width:0}.route-group h2{margin:0 0 14px}.route{list-style:none;display:grid;gap:26px;padding:0;margin:14px 0}.route>li{position:relative;min-width:0}.route>li+li::before{content:'↓';position:absolute;top:-27px;left:22px;color:var(--curr);font-size:22px}.branches{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:16px}.trilogy{border:1px solid var(--imp);border-radius:12px;padding:14px}.applications{margin:18px 0 12px}.applications-grid,.deep-grid{display:grid;gap:14px}.deep-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.deep-grid>div{min-width:0}.stage .chips{margin:8px 0}.stage .chip{font-size:12px;padding:3px 7px}.stage .badge{margin:6px 0 0;color:var(--volt)}a.stage .num{position:static;float:right;font-size:30px;color:var(--curr);margin-left:8px}a.stage{padding:14px;overflow-wrap:anywhere}.spur{border-left:2px dashed var(--imp);padding:8px 12px;margin-top:14px;font-size:12px}.spur-label{display:block;color:var(--dim)}.spur a{display:flex;align-items:center;min-height:44px;color:var(--imp)}.tablewrap a{display:inline-flex;align-items:center;min-height:44px}.color-key{display:flex;gap:12px 20px;flex-wrap:wrap;margin:16px 0}.color-key span{font-size:13px;display:flex;align-items:center;gap:8px}.color-key i{width:14px;height:14px;border-radius:3px}.routebox h2{margin:0 0 10px}.settings{margin-top:12px}@media(max-width:760px){.branches,.deep-grid{grid-template-columns:1fr}}@media(max-width:480px){.route-group{padding:12px}.trilogy{padding:10px}a.stage .course{border-radius:8px}.routebox{padding:16px}.hero-head{padding-top:32px}}
+/* Compact overview; the detailed station cards remain below. */
+.path-map{margin-top:28px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.path-map h2{margin:0;font-size:28px}.path-map h3,.path-map h4{font:600 12px var(--sans);color:var(--dim);margin:0 0 8px}
+.map-key{font-size:12px;color:var(--dim);margin:6px 0 14px}
+.map-alt{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.map-list{list-style:none;display:grid;gap:18px;margin:0;padding:0;min-width:0}
+.map-list>li{position:relative;min-width:0}
+.map-trunk{grid-template-columns:repeat(5,minmax(0,1fr))}
+.map-sequence>li+li::before{content:'→';position:absolute;left:-16px;top:22px;color:var(--dim)}
+.map-node{display:flex;align-items:center;gap:8px;min-width:44px;min-height:64px;height:100%;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);text-decoration:none}
+.map-node:hover{border-color:var(--dim)}
+.map-number{display:grid;place-items:center;flex:0 0 28px;height:28px;border:1px solid var(--curr);border-radius:50%;font-size:13px;color:var(--curr)}
+.map-label{min-width:0;font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.map-label strong{font-weight:600}.map-label small{display:block;font-size:11px;color:var(--dim);margin-top:3px}
+.map-label .map-course{color:var(--pwr)}.map-label .map-beyond{color:var(--volt)}
+.map-branches{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:18px;margin-top:14px;padding-top:10px;border-top:1px solid var(--dim)}
+.map-branches>div{min-width:0}.map-digital{gap:18px}
+.map-digital>li+li::before{content:'↓';top:-19px;left:21px;color:var(--dim);position:absolute}
+.map-trilogy{border:1px solid var(--imp);border-radius:10px;padding:10px}
+.map-trilogy .map-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+.map-applications{margin-top:10px}.map-applications .map-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.map-deep{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.map-deep .map-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+.map-spurs{margin-top:12px}.map-spurs .map-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.map-spurs a{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:52px;padding:6px 10px;border:1px dashed var(--imp);border-radius:8px;color:var(--imp);text-decoration:none;font-size:12px}
+.map-spurs a:hover{text-decoration:underline}.map-spurs small{color:var(--dim);font-size:11px}
+@media(max-width:760px){.map-branches{grid-template-columns:1fr}.map-digital{grid-template-columns:repeat(2,minmax(0,1fr))}.map-digital>li+li::before{content:'→';left:-16px;top:22px}.map-trunk{grid-template-columns:1fr}.map-trunk>li+li::before{content:'↓';left:21px;top:-19px}.map-spurs .map-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.path-map{padding:12px}.map-digital,.map-trilogy .map-list,.map-applications .map-list,.map-deep .map-list,.map-spurs .map-list{grid-template-columns:1fr}.map-sequence>li+li::before,.map-digital>li+li::before{content:'↓';left:21px;top:-19px}}
 </style>
 </head>
 <body>
@@ -71,23 +162,116 @@
 <header class="hero-head">
   <div class="kicker">A visual field guide · 15 interactive pages · aligned with your course syllabus</div>
   <h1>The electronic circuits path:<br>from Ohm's line to analog design</h1>
-  <p class="sub">Following the ChatGPT roadmap, stages 1–15: circuit grammar → semiconductor physics →
-  diodes, BJTs, MOSFETs → CMOS logic → op-amps, feedback, oscillators → power, IC blocks, the lab,
-  and the professional summit. Every page is self-contained, offline, and playable — and the stages
-  matching your <b>university course syllabus</b> carry a green 📚 badge.</p>
+  <p class="sub">ChatGPT roadmap · stages 1–15. Self-contained, offline, playable pages; <b>📚 marks your university course syllabus.</b></p>
 </header>
 
-<div class="banner">
+<noscript><p class="sub">Small input signal → transistor amplifier → large output signal.</p></noscript><div class="banner">
   <canvas id="bnCan" aria-label="An animated banner: a small input sine being amplified into a large output sine through a transistor symbol" role="img"></canvas>
-  <div class="legend" aria-hidden="true">
+  <div class="legend" >
     <span class="lg-s">signal in</span><span class="lg-w">signal out</span>
     <span class="lg-v">voltage</span><span class="lg-i">current</span>
   </div>
 </div>
 
-<h2>Your course syllabus → the stages</h2>
-<div class="tablewrap"><table aria-label="Mapping from the university course syllabus modules to the stages of this path">
-  <tr><th>course module</th><th>where it lives here</th></tr>
+<nav class="path-map" aria-labelledby="path-title" aria-describedby="path-alt">
+  <h2 id="path-title">The whole path at a glance</h2>
+  <p class="map-key">📚 course syllabus · ↗ beyond the course · arrows show the reading route</p>
+  <p class="map-alt" id="path-alt">Start with the device ladder, stages 1 through 5. From 5, fork to digital: 6 then 7; or analog: the trilogy 8, 9, 10, then applications 11 and 12. The deep end groups 13, 14 and 15 in any order; do 14 alongside everything. Stage 1 is the assumed prerequisite. Course stages are 2–6, 8, 11 and 12; 7 and 13–15 go beyond the course. Dashed sibling-guide spurs feed stages 1 and 9 from Fourier and Laplace, and stage 15 from stochastic calculus and the EM wave path.</p>
+  <h3>Start · device ladder</h3>
+  <ol class="map-list map-trunk map-sequence" role="list">
+    <li><a class="map-node" href="stage01-circuit-theory.html"><span class="map-number">1</span><span class="map-label"><strong>Circuit theory</strong><small>Prerequisite</small></span></a></li>
+    <li><a class="map-node" href="stage02-semiconductors.html"><span class="map-number">2</span><span class="map-label"><strong>Semiconductors</strong><small class="map-course">📚 course</small></span></a></li>
+    <li><a class="map-node" href="stage03-diodes.html"><span class="map-number">3</span><span class="map-label"><strong>Diodes</strong><small class="map-course">📚 course</small></span></a></li>
+    <li><a class="map-node" href="stage04-bjt.html"><span class="map-number">4</span><span class="map-label"><strong>BJT</strong><small class="map-course">📚 course</small></span></a></li>
+    <li><a class="map-node" href="stage05-mosfet.html"><span class="map-number">5</span><span class="map-label"><strong>MOSFET</strong><small class="map-course">📚 course · FET</small></span></a></li>
+  </ol>
+  <div class="map-branches">
+    <div>
+      <h3>↳ From 5 · digital</h3>
+      <ol class="map-list map-digital" start="6" role="list">
+        <li><a class="map-node" href="stage06-cmos.html"><span class="map-number">6</span><span class="map-label"><strong>CMOS</strong><small class="map-course">📚 course · digital</small></span></a></li>
+        <li><a class="map-node" href="stage07-bicmos.html"><span class="map-number">7</span><span class="map-label"><strong>BiCMOS</strong><small class="map-beyond">↗ beyond the course</small></span></a></li>
+      </ol>
+    </div>
+    <div>
+      <h3>↳ From 5 · analog</h3>
+      <div class="map-trilogy">
+        <h4>Trilogy · read together</h4>
+        <ol class="map-list map-sequence" start="8" role="list">
+          <li><a class="map-node" href="stage08-opamps.html"><span class="map-number">8</span><span class="map-label"><strong>Op-amps</strong><small class="map-course">📚 course</small></span></a></li>
+          <li><a class="map-node" href="stage09-frequency-response.html"><span class="map-number">9</span><span class="map-label"><strong>Frequency response</strong></span></a></li>
+          <li><a class="map-node" href="stage10-feedback.html"><span class="map-number">10</span><span class="map-label"><strong>Feedback</strong></span></a></li>
+        </ol>
+      </div>
+      <div class="map-applications">
+        <h4>↓ From 10 · applications</h4>
+        <ol class="map-list" start="11" role="list">
+          <li><a class="map-node" href="stage11-oscillators.html"><span class="map-number">11</span><span class="map-label"><strong>Oscillators</strong><small class="map-course">📚 course</small></span></a></li>
+          <li><a class="map-node" href="stage12-power-supplies.html"><span class="map-number">12</span><span class="map-label"><strong>Power supplies</strong><small class="map-course">📚 course · regulators</small></span></a></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <div class="map-deep">
+    <h3>The deep end · any order</h3>
+    <ol class="map-list" start="13" role="list">
+      <li><a class="map-node" href="stage13-analog-ic.html"><span class="map-number">13</span><span class="map-label"><strong>Analog IC blocks</strong><small class="map-beyond">↗ beyond the course</small></span></a></li>
+      <li><a class="map-node" href="stage14-lab-skills.html"><span class="map-number">14</span><span class="map-label"><strong>Lab skills</strong><small class="map-beyond">↗ beyond the course</small><small>Alongside everything</small></span></a></li>
+      <li><a class="map-node" href="stage15-advanced-analog.html"><span class="map-number">15</span><span class="map-label"><strong>Advanced analog</strong><small class="map-beyond">↗ beyond the course</small></span></a></li>
+    </ol>
+  </div>
+  <div class="map-spurs">
+    <h3>Sibling-guide spurs · dashed links feed the numbered stations</h3>
+    <ul class="map-list" role="list">
+      <li><a href="../infographics/fourier.html">Fourier<small>→ 1 &amp; 9 · phasors</small></a></li>
+      <li><a href="../infographics/laplace.html">Laplace<small>→ 1 &amp; 9 · poles / Bode</small></a></li>
+      <li><a href="../infographics/stochastic.html">Stochastic calculus<small>→ 15 · noise</small></a></li>
+      <li><a href="../EM%20wave/index.html">EM wave path<small>→ 15 · matching / Friis</small></a></li>
+    </ul>
+  </div>
+</nav>
+
+<section aria-labelledby="routes"><h2 id="routes">Reading routes</h2><p class="sub">Comfortable algebra first. Each device builds on the previous page’s physics.</p><div class="route-group"><h3>Device ladder · course core</h3><ol class="route"><li><a id="station1" class="stage" href="stage01-circuit-theory.html"><span class="num">1</span>
+    <h3><span class="tag">the grammar</span>Basic circuit theory</h3>
+    <span class="chips"><span class="chip">Ohm</span><span class="chip">KVL/KCL audited live</span><span class="chip">dividers</span><span class="chip">Thévenin &amp; max power</span><span class="chip">phasors &amp; impedance</span><span class="chip">RC clocks &amp; RLC bells</span></span><span class="badge">Assumed prerequisite</span></a><aside class="spur"><span class="spur-label">Sibling guide · feeds stage 1 · phasors / poles</span><a href="../infographics/fourier.html">Fourier · phasors</a><a href="../infographics/laplace.html">Laplace · poles / Bode</a></aside></li><li><a id="station2" class="stage" href="stage02-semiconductors.html"><span class="num">2</span>
+    <h3><span class="tag">the material</span>Semiconductor physics</h3>
+    <span class="chips"><span class="chip">Bands &amp; the 1.12 eV gap</span><span class="chip">electron-hole pairs, live</span><span class="chip">doping</span><span class="chip">drift vs diffusion</span><span class="chip">the PN junction building its own valve</span></span>
+    <span class="course">📚 in your course</span></a></li><li><a id="station3" class="stage" href="stage03-diodes.html"><span class="num">3</span>
+    <h3><span class="tag">the valve</span>Diodes</h3>
+    <span class="chips"><span class="chip">The exponential I–V explorer</span><span class="chip">four models</span><span class="chip">rectifiers with live ripple</span><span class="chip">clip &amp; clamp</span><span class="chip">Zener &amp; LED rites of passage</span></span>
+    <span class="course">📚 in your course</span></a></li><li><a id="station4" class="stage" href="stage04-bjt.html"><span class="num">4</span>
+    <h3><span class="tag">the tap · current-operated</span>BJT</h3>
+    <span class="chips"><span class="chip">β amplification animated</span><span class="chip">load lines &amp; the Q point</span><span class="chip">the bias lottery</span><span class="chip">hybrid-π computed live</span><span class="chip">CE/CC/CB</span><span class="chip">gain-bandwidth</span></span>
+    <span class="course">📚 in your course</span></a></li><li><a id="station5" class="stage" href="stage05-mosfet.html"><span class="num">5</span>
+    <h3><span class="tag">the tap · voltage-operated</span>MOSFET</h3>
+    <span class="chips"><span class="chip">Conjuring the channel</span><span class="chip">triode/saturation curves</span><span class="chip">the square law &amp; g_m</span><span class="chip">CS amplifier</span><span class="chip">the great "saturation" naming trap</span></span>
+    <span class="course">📚 in your course (FET)</span></a></li></ol></div><h2>Pick your branch</h2><div class="branches"><div class="route-group"><h3>Digital</h3><ol class="route"><li><a id="station6" class="stage" href="stage06-cmos.html"><span class="num">6</span>
+    <h3><span class="tag">the digital turn</span>CMOS</h3>
+    <span class="chips"><span class="chip">The inverter VTC solved live</span><span class="chip">noise margins</span><span class="chip">P = CV²f</span><span class="chip">a clickable 4-transistor NAND</span></span>
+    <span class="course">📚 in your course (digital)</span></a></li><li><a id="station7" class="stage" href="stage07-bicmos.html"><span class="num">7</span>
+    <h3><span class="tag">interlude</span>BiCMOS</h3>
+    <span class="chips"><span class="chip">CMOS brains + BJT muscles:</span> <span class="chip">the delay-vs-load crossover,</span> <span class="chip">the hybrid inverter,</span> <span class="chip">where SiGe lives today</span></span><span class="badge">Beyond the course</span></a></li></ol></div><div class="route-group"><div class="trilogy"><h3>Analog trilogy · read together</h3><ol class="route"><li><a id="station8" class="stage" href="stage08-opamps.html"><span class="num">8</span>
+    <h3><span class="tag">the toolkit</span>Op-amps</h3>
+    <span class="chips"><span class="chip">Golden rules</span><span class="chip">inverting/non-inverting live</span><span class="chip">integrator, comparator, Schmitt</span><span class="chip">slew rate &amp; GBW taxes</span></span>
+    <span class="course">📚 in your course</span></a></li><li><a id="station9" class="stage" href="stage09-frequency-response.html"><span class="num">9</span>
+    <h3><span class="tag">the s-plane returns</span>Frequency response</h3>
+    <span class="chips"><span class="chip">Bode builder (pole + zero)</span><span class="chip">phase margin vs ringing, live</span><span class="chip">dominant-pole compensation — your Laplace page, employed</span></span></a><aside class="spur"><span class="spur-label">Sibling guide · feeds stage 9 · phasors / poles / Bode</span><a href="../infographics/fourier.html">Fourier · phasors</a><a href="../infographics/laplace.html">Laplace · poles / Bode</a></aside></li><li><a id="station10" class="stage" href="stage10-feedback.html"><span class="num">10</span>
+    <h3><span class="tag">the big idea</span>Feedback</h3>
+    <span class="chips"><span class="chip">The desensitivity machine</span><span class="chip">four gifts of (1+Aβ)</span><span class="chip">the Barkhausen knife-edge, integrated live</span></span></a></li></ol></div><h3 class="applications">↓ Applications</h3><div class="applications-grid"><a id="station11" class="stage" href="stage11-oscillators.html"><span class="num">11</span>
+    <h3><span class="tag">self-singing circuits</span>Oscillators</h3>
+    <span class="chips"><span class="chip">A Wien bridge born from noise</span><span class="chip">Hartley vs Colpitts</span><span class="chip">relaxation charge-trip-flip</span><span class="chip">the crystal's absurd Q</span></span>
+    <span class="course">📚 in your course</span></a><a id="station12" class="stage" href="stage12-power-supplies.html"><span class="num">12</span>
+    <h3><span class="tag">feeding everything</span>Power supplies</h3>
+    <span class="chips"><span class="chip">The full AC→DC pipeline with live ripple</span><span class="chip">linear regulators &amp; their heat bill</span><span class="chip">the buck converter chopping at 92%</span></span>
+    <span class="course">📚 in your course (regulators)</span></a></div></div></div><div class="route-group deep"><h2>The deep end · any order</h2><div class="deep-grid"><div><a id="station13" class="stage" href="stage13-analog-ic.html"><span class="num">13</span>
+    <h3><span class="tag">silicon lego</span>Analog IC blocks</h3>
+    <span class="chips"><span class="chip">The diff pair see-saw (CMRR born)</span><span class="chip">current mirrors</span><span class="chip">the cascode gain ladder</span><span class="chip">mixing a bandgap to flat 1.22 V</span></span><span class="badge">Beyond the course</span></a></div><div><a id="station14" class="stage" href="stage14-lab-skills.html"><span class="num">14</span>
+    <h3><span class="tag">theory meets smoke</span>Laboratory skills</h3>
+    <span class="chips"><span class="chip">An unbreakable oscilloscope simulator</span><span class="chip">the bench tour</span><span class="chip">breadboard secrets</span><span class="chip">measuring a Bode plot</span><span class="chip">SPICE netlists</span></span><span class="badge">Beyond the course</span><span class="badge">Do this alongside everything</span></a></div><div><a id="station15" class="stage" href="stage15-advanced-analog.html"><span class="num">15</span>
+    <h3><span class="tag">the summit</span>Advanced analog</h3>
+    <span class="chips"><span class="chip">The √(4kTRB) noise floor</span><span class="chip">Friis' LNA rule</span><span class="chip">a PLL locking before your eyes</span><span class="chip">the speed-precision-power triangle</span></span><span class="badge">Beyond the course</span></a><aside class="spur"><span class="spur-label">Sibling guide · feeds the summit</span><a href="../infographics/stochastic.html">Stochastic calculus · noise</a><a href="../EM%20wave/index.html">EM wave path · impedance matching / Friis</a></aside></div></div><p class="settings">13 · inside ICs &nbsp; 14 · the bench &nbsp; 15 · the outlook</p></div></section><h2>Your course syllabus → the stages</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Course mapping; scroll horizontally"><table aria-label="Mapping from the university course syllabus modules to the stages of this path">
+  <tr><th scope="col">course module</th><th scope="col">where it lives here</th></tr>
   <tr><td>Semiconductor device physics — materials, P-N junction, I-V, models</td>
       <td><a href="stage02-semiconductors.html">stage 2</a> · <a href="stage03-diodes.html">stage 3</a></td></tr>
   <tr><td>Transistors &amp; small-signal analysis — BJT, FET, single-stage amplifiers</td>
@@ -102,87 +286,7 @@
 <p class="sub" style="font-size:13.5px">Stage 1 is the prerequisite your course assumes; stages 7, 13–15 are the
 "beyond the course" enrichment.</p>
 
-<h2>The stages</h2>
-<div class="stages">
-  <a class="stage" href="stage01-circuit-theory.html"><span class="num">1</span>
-    <h3><span class="tag">the grammar</span>Basic circuit theory</h3>
-    <p>Ohm · KVL/KCL audited live · dividers · Thévenin &amp; max power · phasors &amp; impedance · RC clocks &amp; RLC bells.</p></a>
-  <a class="stage" href="stage02-semiconductors.html"><span class="num">2</span>
-    <h3><span class="tag">the material</span>Semiconductor physics</h3>
-    <p>Bands &amp; the 1.12 eV gap · electron-hole pairs, live · doping · drift vs diffusion · the PN junction building its own valve.</p>
-    <span class="course">📚 in your course</span></a>
-  <a class="stage" href="stage03-diodes.html"><span class="num">3</span>
-    <h3><span class="tag">the valve</span>Diodes</h3>
-    <p>The exponential I–V explorer · four models · rectifiers with live ripple · clip &amp; clamp · Zener &amp; LED rites of passage.</p>
-    <span class="course">📚 in your course</span></a>
-  <a class="stage" href="stage04-bjt.html"><span class="num">4</span>
-    <h3><span class="tag">the tap · current-operated</span>BJT</h3>
-    <p>β amplification animated · load lines &amp; the Q point · the bias lottery · hybrid-π computed live · CE/CC/CB · gain-bandwidth.</p>
-    <span class="course">📚 in your course</span></a>
-  <a class="stage" href="stage05-mosfet.html"><span class="num">5</span>
-    <h3><span class="tag">the tap · voltage-operated</span>MOSFET</h3>
-    <p>Conjuring the channel · triode/saturation curves · the square law &amp; g_m · CS amplifier · the great "saturation" naming trap.</p>
-    <span class="course">📚 in your course (FET)</span></a>
-  <a class="stage" href="stage06-cmos.html"><span class="num">6</span>
-    <h3><span class="tag">the digital turn</span>CMOS</h3>
-    <p>The inverter VTC solved live · noise margins · P = CV²f · a clickable 4-transistor NAND.</p>
-    <span class="course">📚 in your course (digital)</span></a>
-  <a class="stage" href="stage07-bicmos.html"><span class="num">7</span>
-    <h3><span class="tag">interlude</span>BiCMOS</h3>
-    <p>CMOS brains + BJT muscles: the delay-vs-load crossover, the hybrid inverter, where SiGe lives today.</p></a>
-  <a class="stage" href="stage08-opamps.html"><span class="num">8</span>
-    <h3><span class="tag">the toolkit</span>Op-amps</h3>
-    <p>Golden rules · inverting/non-inverting live · integrator, comparator, Schmitt · slew rate &amp; GBW taxes.</p>
-    <span class="course">📚 in your course</span></a>
-  <a class="stage" href="stage09-frequency-response.html"><span class="num">9</span>
-    <h3><span class="tag">the s-plane returns</span>Frequency response</h3>
-    <p>Bode builder (pole + zero) · phase margin vs ringing, live · dominant-pole compensation — your Laplace page, employed.</p></a>
-  <a class="stage" href="stage10-feedback.html"><span class="num">10</span>
-    <h3><span class="tag">the big idea</span>Feedback</h3>
-    <p>The desensitivity machine · four gifts of (1+Aβ) · the Barkhausen knife-edge, integrated live.</p></a>
-  <a class="stage" href="stage11-oscillators.html"><span class="num">11</span>
-    <h3><span class="tag">self-singing circuits</span>Oscillators</h3>
-    <p>A Wien bridge born from noise · Hartley vs Colpitts · relaxation charge-trip-flip · the crystal's absurd Q.</p>
-    <span class="course">📚 in your course</span></a>
-  <a class="stage" href="stage12-power-supplies.html"><span class="num">12</span>
-    <h3><span class="tag">feeding everything</span>Power supplies</h3>
-    <p>The full AC→DC pipeline with live ripple · linear regulators &amp; their heat bill · the buck converter chopping at 92%.</p>
-    <span class="course">📚 in your course (regulators)</span></a>
-  <a class="stage" href="stage13-analog-ic.html"><span class="num">13</span>
-    <h3><span class="tag">silicon lego</span>Analog IC blocks</h3>
-    <p>The diff pair see-saw (CMRR born) · current mirrors · the cascode gain ladder · mixing a bandgap to flat 1.22 V.</p></a>
-  <a class="stage" href="stage14-lab-skills.html"><span class="num">14</span>
-    <h3><span class="tag">theory meets smoke</span>Laboratory skills</h3>
-    <p>An unbreakable oscilloscope simulator · the bench tour · breadboard secrets · measuring a Bode plot · SPICE netlists.</p></a>
-  <a class="stage" href="stage15-advanced-analog.html"><span class="num">15</span>
-    <h3><span class="tag">the summit</span>Advanced analog</h3>
-    <p>The √(4kTRB) noise floor · Friis' LNA rule · a PLL locking before your eyes · the speed-precision-power triangle.</p></a>
-  <a class="stage" href="../infographics/fourier.html"><span class="num">✦</span>
-    <h3><span class="tag">siblings · earlier journeys</span>Fourier · Laplace · Stochastic · EM wave</h3>
-    <p>The other field guides: transforms (phasors and poles feed stages 1 &amp; 9 directly), stochastic calculus (noise!), and the EM wave path (impedance matching, Friis).</p></a>
-</div>
-
-<h2>How to walk it</h2>
-<div class="routebox">
-  <p><b>Prerequisites:</b> comfortable algebra; the <a href="../infographics/fourier.html" style="color:var(--curr)">Fourier</a>
-  and <a href="../infographics/laplace.html" style="color:var(--imp)">Laplace</a> pages pay off directly in
-  stages 1 and 9 (phasors, poles, Bode).</p>
-  <ol>
-    <li><b>The device ladder (in order):</b> 1 → 2 → 3 → 4 → 5. Each device is built from the previous page's physics. This is also your course's core.</li>
-    <li><b>Pick your branch:</b> digital → 6 (→ 7); analog → 8 → 9 → 10 (a trilogy — read together), then 11 and 12 as applications.</li>
-    <li><b>The deep end (any order):</b> 13 (inside ICs), 14 (the bench — do this alongside everything), 15 (the outlook).</li>
-  </ol>
-  <p style="margin-top:10px">Suite conventions: <b>same colors mean the same things on every page</b> —
-  yellow voltage, cyan current, orange holes/P, slate electrons/N, pink AC signal, purple impedance/frequency,
-  green power/output. All numbers computed live; ▶/🎲 buttons animate and re-roll.</p>
-  <div class="conv">
-    <span>built: <b>2026-07-12</b></span>
-    <span>sources: <b>ChatGPT circuits roadmap (stages 1–15) + university course syllabus</b></span>
-    <span><b>works offline</b> — every page self-contained</span>
-  </div>
-</div>
-
-<div class="footer">
+<section class="routebox"><h2>Suite conventions</h2><p>Same colors, same meanings on every page.</p><div class="color-key"><span><i style="background:var(--volt)"></i>yellow · voltage</span><span><i style="background:var(--curr)"></i>cyan · current</span><span><i style="background:var(--ptype)"></i>orange · holes/P</span><span><i style="background:var(--ntype)"></i>slate · electrons/N</span><span><i style="background:var(--sig)"></i>pink · AC signal</span><span><i style="background:var(--imp)"></i>purple · impedance/frequency</span><span><i style="background:var(--pwr)"></i>green · power/output</span></div><p>All numbers computed live · ▶ animate · 🎲 re-roll.</p><div class="conv"><span>built: <b>2026-07-12</b></span><span>sources: <b>ChatGPT circuits roadmap (stages 1–15) + university course syllabus</b></span><span><b>works offline</b> · every page self-contained</span></div></section><div class="footer">
   <span class="pill"><a href="../infographics/fourier.html">Fourier</a></span>
   <span class="pill"><a href="../infographics/laplace.html">Laplace</a></span>
   <span class="pill"><a href="../infographics/stochastic.html">Stochastic calculus</a></span>

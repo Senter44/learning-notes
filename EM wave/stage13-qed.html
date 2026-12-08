@@ -98,193 +98,101 @@
   .legend span::before{content:"●"; margin-right:6px}
   .lg-e::before{color:var(--efield)} .lg-b::before{color:var(--bfield)} .lg-flow::before{color:var(--flow)}
   .lg-med::before{color:var(--med)} .lg-force::before{color:var(--force)}
+/* Pilot: figure-led chapters, readable without script. */
+:root{--faint:#9aa7c4}body{overflow-x:visible}a{color:var(--flow);text-underline-offset:3px}nav{position:static}nav .wrap{flex-wrap:wrap;white-space:normal;overflow:visible;padding:10px 16px}nav a{font-size:.8rem;padding:6px 9px}section,[id]{scroll-margin-top:18px}h1{max-width:15ch}h4{font-size:.85rem;color:var(--dim);margin:16px 0 7px}main{padding-bottom:50px}button,input,a{touch-action:manipulation}:focus-visible{outline:3px solid var(--flow);outline-offset:4px}.skip{position:absolute;left:12px;top:-100px;padding:10px;background:var(--panel);z-index:100}.skip:focus{top:10px}.figure-title{font-size:1.55rem}.figure h3{font-size:1rem}.figure{padding:clamp(12px,2.4vw,24px)}.plot{min-width:0;position:relative}.plot canvas{display:none}.plot.live canvas{display:block}.plot.live>.static{display:none}.static{display:block;width:100%;height:auto;min-height:120px;background:var(--panel2);border-radius:9px}.controls,.presets{min-width:0}.controls legend,.presets legend{font-size:.78rem;color:var(--dim);padding:0 6px}.controls{gap:12px 20px}.ctl{flex-wrap:wrap;min-width:0;max-width:100%;font-size:.84rem}.ctl input{max-width:100%;height:28px}.ctl output{font-size:.84rem}button.play{font-size:.84rem;min-height:36px}button:disabled,fieldset:disabled{opacity:1}.notes{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.notes li{border-top:2px solid var(--line);padding-top:10px;font-size:.86rem;color:var(--dim)}.notes li>b:first-child{display:block;color:var(--text);margin-bottom:3px}.caption,.readout{font-size:.86rem}.key{font-size:.8rem;color:var(--dim);text-align:center;padding:8px 12px 14px}.equation{background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin:12px 0}.equation .formula{padding:12px 8px 4px}.formula{overflow-wrap:anywhere;font-size:1.5rem}.formula.small{font-size:1.2rem}.derivation{list-style:none}.derivation li{padding:8px 0}.operation{text-align:center;color:var(--dim);font-size:.84rem;margin:12px 0 4px}.values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}.values.three{grid-template-columns:repeat(3,minmax(0,1fr))}.values>div{padding:14px;background:var(--panel2);border-radius:9px;font-size:.85rem}.values b,.values span{display:block}.values span{color:var(--dim);margin-top:5px}.card .big{font-size:1.65rem;line-height:1.2;overflow-wrap:anywhere}.card p{font-size:.84rem}.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border:0;margin-top:16px}.preset{font:inherit;text-align:left;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);cursor:pointer}.preset svg{width:100%;height:56px}.preset b,.preset span{display:block;font-size:.85rem}.preset span{color:var(--dim);margin-top:4px}.preset:hover{border-color:var(--med)}.constants{table-layout:fixed}.constants caption{font-size:.85rem;text-align:left;margin:16px 0 8px}.constants th,.constants td{overflow-wrap:anywhere;font-size:.86rem;padding:10px}.symbols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;margin-top:16px}.symbols>div{border-top:1px solid var(--line);padding-top:10px}.symbols dt{font-family:var(--serif);font-size:1.1rem}.symbols dd{font-size:.85rem;color:var(--dim);margin-top:3px}.reference{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}.reference a{display:flex;flex-direction:column;gap:8px;padding:18px;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text)}.reference b{font-size:.86rem;color:var(--dim)}.reference span{font-family:var(--serif);font-size:1.2rem}.reference small{color:var(--dim);font-size:.82rem}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips a{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:7px 12px;font-size:.85rem;text-decoration:none}.footer{font-size:.8rem;line-height:1.8}.offline{padding:12px;border:1px solid var(--med);margin-top:12px}.credit{font-size:.76rem}main *{min-width:0}p,span,dd,dt,b,a{overflow-wrap:anywhere}
+
+@media(max-width:740px){.notes,.reference,.symbols,.values,.values.three{grid-template-columns:1fr}.presets{grid-template-columns:1fr}.chapter{margin-top:40px}.notes{gap:10px}.hero-head{padding-top:32px}.constants th,.constants td{padding:8px 6px}.chapnum{display:none}}
+@media(max-width:400px){main{padding-left:12px;padding-right:12px}.controls{padding:10px}.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%}.ctl input{grid-column:1;width:100%}.ctl output{grid-column:2}.figure{padding:12px}.decoder{padding:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+.notes .mark{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border:1px solid var(--dim);border-radius:50%;margin-right:.4em;font-size:.8rem}.notes li>b:first-child{display:flex;align-items:center}.presets.three{grid-template-columns:repeat(3,minmax(0,1fr))}.preset svg{height:70px}.values.two{grid-template-columns:repeat(2,minmax(0,1fr))}.values b{font-size:1.25rem;color:var(--efield)}.score{table-layout:fixed}.score th,.score td{overflow-wrap:anywhere}.key span{display:inline-block;margin:2px 6px}.plot{margin-top:8px}.plot canvas{min-height:160px}.hero-head h1{max-width:20ch}.reference{grid-template-columns:repeat(3,minmax(0,1fr))}.card .mechanism{font-size:1.1rem;color:var(--flow)}.tablewrap{overflow:visible}@media(max-width:740px){.presets.three,.reference,.values.two{grid-template-columns:1fr}}@media(max-width:400px){.score th,.score td{padding:7px 4px}.formula{font-size:1.25rem}}
 </style>
 </head>
 <body>
-
+<a class="skip" href="#top">Skip to lesson</a>
 <nav aria-label="Chapters"><div class="wrap">
-  <a href="index.html"><b>EM</b>&nbsp;hub</a>
-  <a href="stage12-computational.html">←&nbsp;Stage&nbsp;12</a>
-  <a href="#why">Why care</a>
-  <a href="#warmup">Warm-up</a>
-  <a href="#ch1"><b>1</b>&nbsp;E&nbsp;=&nbsp;hf</a>
-  <a href="#ch2"><b>2</b>&nbsp;The ladder</a>
-  <a href="#ch3"><b>3</b>&nbsp;QED</a>
-  <a href="#recap">Recap</a>
+<a href="index.html"><b>EM</b> hub</a><a href="stage12-computational.html">← Stage 12</a><a href="#top">Clicks</a><a href="#why">Why care</a><a href="#warmup">Photoelectric</a><a href="#ch1">1 E = hf</a><a href="#ch2">2 Ladder</a><a href="#ch3">3 QED</a><a href="#recap">Reference</a>
 </div></nav>
-
 <main>
-
 <header class="hero-head" id="top">
-  <div class="kicker">EM wave path · stage 13 of 13 · optional outlook</div>
-  <h1>QED:<br>when the wave becomes clicks</h1>
-  <p class="sub">Dim any light source far enough and it stops being a wave and starts being
-  <b>clicks</b> — photons, indivisible packets of E = hf. Yet the fringes survive. Holding both facts
-  at once is quantum electrodynamics: the most precisely tested theory humans have.</p>
-  <div class="legend" aria-hidden="true">
-    <span class="lg-e">photons / light</span><span class="lg-b">the wave (amplitude)</span>
-    <span class="lg-flow">detections</span><span class="lg-force">electrons</span>
-  </div>
+<div class="kicker">EM wave path · stage 13 of 13 · optional outlook · whenever</div>
+<h1>QED:<br>when the wave becomes clicks</h1>
+<p class="sub">Dim any light far enough: it stops being a wave and becomes <b>photons, indivisible E = hf packets</b>, yet fringes survive. Quantum electrodynamics holds both facts: our most precisely tested theory.</p>
+<div class="legend"><span class="lg-e">photons / light</span><span class="lg-b">wave amplitude</span><span class="lg-flow">detections</span><span class="lg-force">electrons</span></div>
 </header>
-
 <div class="figure">
-  <div class="fighead"><h3>Play: the double slit, one photon at a time</h3>
-    <span class="credit">the closer — stage 11's fringes rebuilt click by click</span></div>
-  <canvas id="heroCan" aria-label="Photons arriving one at a time as dots on a screen, gradually accumulating into the double slit interference fringes" role="img"></canvas>
-  <div class="controls">
-    <span class="ctl">photon rate <input type="range" class="t-e" id="hR" min="1" max="60" step="1" value="15"><output id="hRO">15</output>/s</span>
-    <button class="play" id="hPlay" type="button">⏸ pause</button>
-    <button class="play" id="hReset" type="button">↺ clear screen</button>
-  </div>
-  <div class="readout" id="hRead"></div>
-  <p class="caption">Each dot is <b>one whole photon</b> — it lands in one place, never half here, half
-  there. But watch the crowd build: the dots <b>refuse to land in the dark fringes</b>. The wave you
-  derived in stage 6 hasn't gone anywhere — it has become the <b>probability amplitude</b> for where each
-  click happens. |E|² tells the photons where they're allowed to be. This experiment has been done with
-  photons, electrons, atoms and molecules of 2000 atoms. Same result.</p>
+<div class="fighead"><h3>Double slit: one photon at a time</h3><span class="credit">stage 11's fringes</span></div>
+<div class="plot"><canvas id="heroCan" aria-label="Single photon detections build double slit fringes" aria-describedby="heroNotes" role="img"></canvas>
+<svg class="static" viewBox="0 0 600 190" role="img" aria-label="A source and two slits face a screen with separated bands of photon dots">
+<circle cx="40" cy="95" r="5" fill="#ffc94d"/><path d="M110 15V60M110 72V118M110 130V175" stroke="#e9edf6" stroke-width="4"/><rect x="170" y="15" width="410" height="160" fill="none" stroke="#9aa7c4"/>
+<g fill="#7ee0a3"><circle cx="237.4" cy="51.0" r="1.6"/><circle cx="348.3" cy="54.9" r="1.6"/><circle cx="400.0" cy="93.1" r="1.6"/><circle cx="444.0" cy="129.8" r="1.6"/><circle cx="231.0" cy="109.8" r="1.6"/><circle cx="271.9" cy="93.7" r="1.6"/><circle cx="341.3" cy="114.5" r="1.6"/><circle cx="512.9" cy="137.4" r="1.6"/><circle cx="233.4" cy="77.5" r="1.6"/><circle cx="410.6" cy="111.4" r="1.6"/><circle cx="313.1" cy="75.3" r="1.6"/><circle cx="268.0" cy="120.8" r="1.6"/><circle cx="181.2" cy="73.0" r="1.6"/><circle cx="363.3" cy="108.6" r="1.6"/><circle cx="381.5" cy="94.5" r="1.6"/><circle cx="295.7" cy="91.4" r="1.6"/><circle cx="259.5" cy="59.2" r="1.6"/><circle cx="335.1" cy="74.1" r="1.6"/><circle cx="481.8" cy="109.0" r="1.6"/><circle cx="331.5" cy="55.6" r="1.6"/><circle cx="521.8" cy="75.5" r="1.6"/><circle cx="493.4" cy="99.9" r="1.6"/><circle cx="181.9" cy="101.4" r="1.6"/><circle cx="492.7" cy="77.0" r="1.6"/><circle cx="233.5" cy="150.7" r="1.6"/><circle cx="555.1" cy="99.7" r="1.6"/><circle cx="463.5" cy="32.3" r="1.6"/><circle cx="300.3" cy="131.7" r="1.6"/><circle cx="191.4" cy="88.0" r="1.6"/><circle cx="403.4" cy="91.7" r="1.6"/><circle cx="409.7" cy="50.0" r="1.6"/><circle cx="505.5" cy="94.6" r="1.6"/><circle cx="554.1" cy="115.9" r="1.6"/><circle cx="280.4" cy="95.1" r="1.6"/><circle cx="275.0" cy="93.1" r="1.6"/><circle cx="355.3" cy="99.2" r="1.6"/><circle cx="266.0" cy="131.4" r="1.6"/><circle cx="536.5" cy="128.7" r="1.6"/><circle cx="430.3" cy="108.5" r="1.6"/><circle cx="341.4" cy="94.9" r="1.6"/><circle cx="186.1" cy="54.7" r="1.6"/><circle cx="270.3" cy="122.8" r="1.6"/><circle cx="484.9" cy="97.6" r="1.6"/><circle cx="405.8" cy="59.3" r="1.6"/><circle cx="299.1" cy="138.1" r="1.6"/><circle cx="180.8" cy="71.4" r="1.6"/><circle cx="219.4" cy="149.2" r="1.6"/><circle cx="383.0" cy="44.5" r="1.6"/><circle cx="533.2" cy="59.1" r="1.6"/><circle cx="498.8" cy="93.9" r="1.6"/><circle cx="188.0" cy="111.7" r="1.6"/><circle cx="347.3" cy="135.6" r="1.6"/><circle cx="389.2" cy="134.6" r="1.6"/><circle cx="349.5" cy="51.4" r="1.6"/><circle cx="196.6" cy="94.8" r="1.6"/><circle cx="359.0" cy="73.9" r="1.6"/><circle cx="401.3" cy="133.0" r="1.6"/><circle cx="521.1" cy="110.7" r="1.6"/><circle cx="491.1" cy="96.2" r="1.6"/><circle cx="224.3" cy="114.5" r="1.6"/><circle cx="237.6" cy="94.9" r="1.6"/><circle cx="277.0" cy="94.2" r="1.6"/><circle cx="461.0" cy="90.5" r="1.6"/><circle cx="423.7" cy="32.9" r="1.6"/><circle cx="234.5" cy="114.1" r="1.6"/><circle cx="356.0" cy="59.4" r="1.6"/><circle cx="352.5" cy="130.2" r="1.6"/><circle cx="389.8" cy="55.5" r="1.6"/><circle cx="527.4" cy="86.9" r="1.6"/><circle cx="405.4" cy="52.6" r="1.6"/><circle cx="299.3" cy="78.8" r="1.6"/><circle cx="420.6" cy="54.4" r="1.6"/><circle cx="549.0" cy="119.6" r="1.6"/><circle cx="518.0" cy="119.2" r="1.6"/><circle cx="217.6" cy="97.1" r="1.6"/><circle cx="528.4" cy="55.8" r="1.6"/><circle cx="467.8" cy="113.3" r="1.6"/><circle cx="260.5" cy="150.1" r="1.6"/><circle cx="215.5" cy="71.7" r="1.6"/><circle cx="254.0" cy="116.8" r="1.6"/><circle cx="445.7" cy="97.1" r="1.6"/><circle cx="249.6" cy="76.3" r="1.6"/><circle cx="236.6" cy="92.1" r="1.6"/><circle cx="406.1" cy="112.6" r="1.6"/><circle cx="263.3" cy="157.3" r="1.6"/><circle cx="400.9" cy="97.8" r="1.6"/><circle cx="506.8" cy="51.7" r="1.6"/><circle cx="270.5" cy="37.1" r="1.6"/><circle cx="214.7" cy="107.2" r="1.6"/><circle cx="187.7" cy="74.2" r="1.6"/><circle cx="498.2" cy="58.4" r="1.6"/><circle cx="486.1" cy="110.6" r="1.6"/><circle cx="362.7" cy="92.2" r="1.6"/><circle cx="303.5" cy="98.9" r="1.6"/><circle cx="367.1" cy="115.9" r="1.6"/><circle cx="554.7" cy="95.9" r="1.6"/><circle cx="222.0" cy="160.0" r="1.6"/><circle cx="296.3" cy="95.8" r="1.6"/><circle cx="525.0" cy="93.0" r="1.6"/><circle cx="220.6" cy="98.0" r="1.6"/><circle cx="385.3" cy="119.0" r="1.6"/><circle cx="261.6" cy="112.1" r="1.6"/><circle cx="195.3" cy="35.8" r="1.6"/><circle cx="422.3" cy="60.7" r="1.6"/><circle cx="431.7" cy="152.4" r="1.6"/><circle cx="338.1" cy="73.8" r="1.6"/><circle cx="362.4" cy="55.6" r="1.6"/><circle cx="406.7" cy="76.0" r="1.6"/><circle cx="509.6" cy="79.7" r="1.6"/><circle cx="265.7" cy="152.8" r="1.6"/><circle cx="441.1" cy="117.9" r="1.6"/><circle cx="438.9" cy="96.6" r="1.6"/><circle cx="303.6" cy="115.7" r="1.6"/><circle cx="248.9" cy="130.4" r="1.6"/><circle cx="433.0" cy="99.5" r="1.6"/><circle cx="524.3" cy="77.3" r="1.6"/><circle cx="271.1" cy="95.0" r="1.6"/><circle cx="536.9" cy="50.1" r="1.6"/><circle cx="405.4" cy="55.1" r="1.6"/><circle cx="374.8" cy="95.3" r="1.6"/><circle cx="203.0" cy="40.4" r="1.6"/><circle cx="524.7" cy="119.4" r="1.6"/><circle cx="199.8" cy="149.6" r="1.6"/><circle cx="517.4" cy="59.9" r="1.6"/><circle cx="549.5" cy="94.6" r="1.6"/><circle cx="278.7" cy="40.2" r="1.6"/><circle cx="552.1" cy="76.9" r="1.6"/><circle cx="568.5" cy="95.5" r="1.6"/><circle cx="200.5" cy="114.5" r="1.6"/><circle cx="455.4" cy="92.4" r="1.6"/><circle cx="465.7" cy="57.4" r="1.6"/><circle cx="409.7" cy="112.1" r="1.6"/><circle cx="543.9" cy="136.0" r="1.6"/><circle cx="415.3" cy="95.8" r="1.6"/><circle cx="469.9" cy="101.4" r="1.6"/><circle cx="209.5" cy="140.9" r="1.6"/><circle cx="364.1" cy="92.1" r="1.6"/><circle cx="565.8" cy="40.8" r="1.6"/><circle cx="378.6" cy="99.5" r="1.6"/><circle cx="550.5" cy="71.1" r="1.6"/><circle cx="495.8" cy="133.7" r="1.6"/><circle cx="284.0" cy="49.4" r="1.6"/><circle cx="500.6" cy="116.5" r="1.6"/><circle cx="491.2" cy="91.5" r="1.6"/><circle cx="408.0" cy="73.2" r="1.6"/><circle cx="445.6" cy="95.9" r="1.6"/><circle cx="445.3" cy="129.0" r="1.6"/><circle cx="517.9" cy="117.2" r="1.6"/><circle cx="449.2" cy="74.0" r="1.6"/><circle cx="259.3" cy="99.1" r="1.6"/><circle cx="480.7" cy="70.9" r="1.6"/><circle cx="519.6" cy="76.7" r="1.6"/><circle cx="197.0" cy="119.6" r="1.6"/><circle cx="462.4" cy="78.5" r="1.6"/><circle cx="492.5" cy="71.9" r="1.6"/><circle cx="291.2" cy="77.2" r="1.6"/><circle cx="342.1" cy="120.3" r="1.6"/><circle cx="451.3" cy="95.7" r="1.6"/><circle cx="413.9" cy="95.2" r="1.6"/><circle cx="481.4" cy="117.4" r="1.6"/><circle cx="337.8" cy="36.3" r="1.6"/><circle cx="436.6" cy="97.6" r="1.6"/><circle cx="466.0" cy="97.5" r="1.6"/><circle cx="294.3" cy="96.7" r="1.6"/><circle cx="413.8" cy="92.8" r="1.6"/><circle cx="564.7" cy="76.2" r="1.6"/><circle cx="438.4" cy="93.0" r="1.6"/><circle cx="547.9" cy="37.8" r="1.6"/><circle cx="232.0" cy="118.4" r="1.6"/><circle cx="425.7" cy="70.8" r="1.6"/><circle cx="510.9" cy="59.1" r="1.6"/><circle cx="204.7" cy="99.1" r="1.6"/><circle cx="439.7" cy="136.1" r="1.6"/><circle cx="333.1" cy="77.4" r="1.6"/><circle cx="310.7" cy="137.7" r="1.6"/><circle cx="293.8" cy="126.0" r="1.6"/><circle cx="544.9" cy="91.1" r="1.6"/><circle cx="480.4" cy="122.6" r="1.6"/><circle cx="219.1" cy="80.3" r="1.6"/><circle cx="380.2" cy="101.7" r="1.6"/><circle cx="543.8" cy="96.7" r="1.6"/><circle cx="500.5" cy="95.0" r="1.6"/><circle cx="521.8" cy="93.7" r="1.6"/><circle cx="435.3" cy="93.4" r="1.6"/><circle cx="506.9" cy="73.2" r="1.6"/><circle cx="486.0" cy="147.8" r="1.6"/><circle cx="492.0" cy="74.4" r="1.6"/><circle cx="355.6" cy="117.2" r="1.6"/><circle cx="319.6" cy="141.8" r="1.6"/><circle cx="512.8" cy="75.8" r="1.6"/><circle cx="316.4" cy="77.0" r="1.6"/><circle cx="245.9" cy="70.4" r="1.6"/><circle cx="447.6" cy="71.8" r="1.6"/><circle cx="536.6" cy="129.5" r="1.6"/><circle cx="524.8" cy="137.2" r="1.6"/><circle cx="290.9" cy="73.1" r="1.6"/><circle cx="347.5" cy="137.5" r="1.6"/><circle cx="543.9" cy="72.9" r="1.6"/><circle cx="366.2" cy="137.6" r="1.6"/><circle cx="530.5" cy="103.1" r="1.6"/><circle cx="536.6" cy="112.6" r="1.6"/><circle cx="267.3" cy="94.7" r="1.6"/><circle cx="201.3" cy="88.9" r="1.6"/><circle cx="444.0" cy="111.2" r="1.6"/><circle cx="373.1" cy="56.7" r="1.6"/><circle cx="505.3" cy="81.9" r="1.6"/><circle cx="532.7" cy="80.0" r="1.6"/><circle cx="442.4" cy="92.2" r="1.6"/><circle cx="285.2" cy="114.6" r="1.6"/><circle cx="196.6" cy="89.2" r="1.6"/><circle cx="374.9" cy="92.0" r="1.6"/><circle cx="243.8" cy="75.1" r="1.6"/><circle cx="307.3" cy="122.0" r="1.6"/><circle cx="500.7" cy="140.1" r="1.6"/><circle cx="565.5" cy="54.7" r="1.6"/><circle cx="308.0" cy="117.5" r="1.6"/><circle cx="560.3" cy="35.1" r="1.6"/><circle cx="318.5" cy="138.6" r="1.6"/><circle cx="349.7" cy="89.0" r="1.6"/><circle cx="500.0" cy="58.1" r="1.6"/><circle cx="200.4" cy="70.4" r="1.6"/><circle cx="464.6" cy="77.3" r="1.6"/><circle cx="284.9" cy="116.6" r="1.6"/><circle cx="519.8" cy="91.7" r="1.6"/><circle cx="399.9" cy="51.2" r="1.6"/><circle cx="433.2" cy="57.5" r="1.6"/><circle cx="544.1" cy="149.2" r="1.6"/><circle cx="325.8" cy="152.3" r="1.6"/><circle cx="518.6" cy="94.1" r="1.6"/><circle cx="223.6" cy="135.6" r="1.6"/><circle cx="325.5" cy="114.7" r="1.6"/><circle cx="400.3" cy="96.1" r="1.6"/><circle cx="491.1" cy="117.8" r="1.6"/><circle cx="413.1" cy="30.7" r="1.6"/><circle cx="531.6" cy="77.7" r="1.6"/><circle cx="330.8" cy="54.4" r="1.6"/><circle cx="320.2" cy="55.9" r="1.6"/><circle cx="377.1" cy="77.9" r="1.6"/><circle cx="514.0" cy="77.2" r="1.6"/><circle cx="519.4" cy="120.9" r="1.6"/><circle cx="211.6" cy="136.9" r="1.6"/><circle cx="260.2" cy="97.0" r="1.6"/><circle cx="221.1" cy="131.2" r="1.6"/><circle cx="488.6" cy="110.5" r="1.6"/><circle cx="436.6" cy="69.8" r="1.6"/><circle cx="339.9" cy="109.8" r="1.6"/><circle cx="249.1" cy="78.4" r="1.6"/><circle cx="253.9" cy="131.6" r="1.6"/><circle cx="542.0" cy="118.3" r="1.6"/><circle cx="192.3" cy="117.6" r="1.6"/><circle cx="252.8" cy="61.7" r="1.6"/><circle cx="221.4" cy="96.1" r="1.6"/><circle cx="272.1" cy="78.1" r="1.6"/><circle cx="316.2" cy="152.7" r="1.6"/><circle cx="569.8" cy="94.4" r="1.6"/><circle cx="383.9" cy="108.3" r="1.6"/><circle cx="421.7" cy="151.2" r="1.6"/><circle cx="180.4" cy="119.1" r="1.6"/><circle cx="306.6" cy="117.5" r="1.6"/><circle cx="226.4" cy="75.5" r="1.6"/><circle cx="417.0" cy="160.1" r="1.6"/><circle cx="530.5" cy="117.5" r="1.6"/><circle cx="303.4" cy="91.7" r="1.6"/><circle cx="195.8" cy="113.2" r="1.6"/><circle cx="259.9" cy="117.0" r="1.6"/><circle cx="396.8" cy="136.5" r="1.6"/><circle cx="206.9" cy="109.4" r="1.6"/><circle cx="302.9" cy="128.8" r="1.6"/><circle cx="414.1" cy="37.5" r="1.6"/><circle cx="386.1" cy="94.0" r="1.6"/><circle cx="486.6" cy="159.8" r="1.6"/><circle cx="463.8" cy="79.9" r="1.6"/><circle cx="461.4" cy="98.7" r="1.6"/><circle cx="380.0" cy="149.2" r="1.6"/><circle cx="513.5" cy="76.6" r="1.6"/><circle cx="523.1" cy="75.0" r="1.6"/><circle cx="554.2" cy="112.2" r="1.6"/><circle cx="418.7" cy="158.2" r="1.6"/><circle cx="308.1" cy="77.7" r="1.6"/><circle cx="344.3" cy="121.9" r="1.6"/><circle cx="447.4" cy="87.5" r="1.6"/><circle cx="518.0" cy="72.2" r="1.6"/><circle cx="323.3" cy="50.4" r="1.6"/><circle cx="347.4" cy="96.2" r="1.6"/><circle cx="350.1" cy="77.3" r="1.6"/><circle cx="192.9" cy="96.6" r="1.6"/><circle cx="206.8" cy="56.9" r="1.6"/><circle cx="512.2" cy="133.0" r="1.6"/><circle cx="301.1" cy="134.9" r="1.6"/><circle cx="485.3" cy="138.3" r="1.6"/><circle cx="208.3" cy="101.6" r="1.6"/><circle cx="311.8" cy="98.0" r="1.6"/><circle cx="269.1" cy="75.0" r="1.6"/><circle cx="323.6" cy="115.0" r="1.6"/><circle cx="471.3" cy="70.1" r="1.6"/><circle cx="225.8" cy="151.7" r="1.6"/><circle cx="495.1" cy="77.9" r="1.6"/><circle cx="217.4" cy="71.8" r="1.6"/><circle cx="562.1" cy="111.3" r="1.6"/><circle cx="342.5" cy="78.6" r="1.6"/><circle cx="521.0" cy="61.7" r="1.6"/><circle cx="402.6" cy="95.6" r="1.6"/><circle cx="187.6" cy="111.3" r="1.6"/><circle cx="488.9" cy="79.8" r="1.6"/><circle cx="282.4" cy="153.0" r="1.6"/><circle cx="193.4" cy="95.9" r="1.6"/><circle cx="321.6" cy="117.1" r="1.6"/><circle cx="378.0" cy="53.0" r="1.6"/><circle cx="346.7" cy="113.7" r="1.6"/><circle cx="297.1" cy="74.0" r="1.6"/><circle cx="318.3" cy="108.9" r="1.6"/><circle cx="194.4" cy="75.9" r="1.6"/><circle cx="535.1" cy="55.6" r="1.6"/><circle cx="334.9" cy="72.5" r="1.6"/><circle cx="260.6" cy="112.9" r="1.6"/><circle cx="294.2" cy="94.8" r="1.6"/><circle cx="440.6" cy="52.7" r="1.6"/><circle cx="333.5" cy="96.4" r="1.6"/><circle cx="363.4" cy="139.0" r="1.6"/><circle cx="508.6" cy="79.6" r="1.6"/><circle cx="402.0" cy="118.2" r="1.6"/><circle cx="272.2" cy="34.7" r="1.6"/><circle cx="334.2" cy="97.9" r="1.6"/><circle cx="395.7" cy="73.2" r="1.6"/><circle cx="502.6" cy="113.4" r="1.6"/><circle cx="317.4" cy="155.9" r="1.6"/><circle cx="543.4" cy="140.3" r="1.6"/><circle cx="536.4" cy="92.4" r="1.6"/><circle cx="525.6" cy="56.3" r="1.6"/><circle cx="361.0" cy="75.3" r="1.6"/><circle cx="547.4" cy="56.5" r="1.6"/><circle cx="234.0" cy="153.7" r="1.6"/><circle cx="360.6" cy="67.0" r="1.6"/><circle cx="276.2" cy="97.3" r="1.6"/><circle cx="181.7" cy="149.0" r="1.6"/><circle cx="442.8" cy="115.1" r="1.6"/><circle cx="419.0" cy="136.3" r="1.6"/><circle cx="461.6" cy="110.6" r="1.6"/><circle cx="438.7" cy="95.4" r="1.6"/><circle cx="463.7" cy="51.3" r="1.6"/><circle cx="390.6" cy="99.1" r="1.6"/><circle cx="318.6" cy="98.7" r="1.6"/><circle cx="210.6" cy="110.7" r="1.6"/><circle cx="288.3" cy="100.4" r="1.6"/><circle cx="429.1" cy="50.2" r="1.6"/><circle cx="561.1" cy="72.4" r="1.6"/><circle cx="486.0" cy="58.7" r="1.6"/><circle cx="189.9" cy="38.8" r="1.6"/><circle cx="509.2" cy="75.0" r="1.6"/><circle cx="199.7" cy="113.9" r="1.6"/><circle cx="567.8" cy="57.8" r="1.6"/><circle cx="258.2" cy="109.1" r="1.6"/><circle cx="274.3" cy="132.5" r="1.6"/><circle cx="434.6" cy="73.5" r="1.6"/><circle cx="412.2" cy="118.6" r="1.6"/><circle cx="199.7" cy="77.2" r="1.6"/><circle cx="191.7" cy="99.3" r="1.6"/><circle cx="384.8" cy="76.6" r="1.6"/><circle cx="461.2" cy="117.8" r="1.6"/><circle cx="253.8" cy="57.7" r="1.6"/><circle cx="442.9" cy="95.1" r="1.6"/><circle cx="204.1" cy="110.0" r="1.6"/><circle cx="305.8" cy="99.7" r="1.6"/><circle cx="445.9" cy="136.3" r="1.6"/><circle cx="277.0" cy="58.2" r="1.6"/><circle cx="355.2" cy="136.6" r="1.6"/><circle cx="202.3" cy="117.0" r="1.6"/><circle cx="566.9" cy="113.5" r="1.6"/><circle cx="388.2" cy="55.1" r="1.6"/><circle cx="538.0" cy="40.5" r="1.6"/><circle cx="408.2" cy="115.5" r="1.6"/><circle cx="376.7" cy="79.2" r="1.6"/><circle cx="247.1" cy="91.3" r="1.6"/><circle cx="537.3" cy="54.0" r="1.6"/><circle cx="309.2" cy="140.5" r="1.6"/><circle cx="397.6" cy="131.6" r="1.6"/><circle cx="217.3" cy="60.0" r="1.6"/><circle cx="323.0" cy="54.1" r="1.6"/><circle cx="232.3" cy="107.7" r="1.6"/><circle cx="274.5" cy="153.8" r="1.6"/><circle cx="308.2" cy="93.4" r="1.6"/><circle cx="559.4" cy="92.6" r="1.6"/><circle cx="481.5" cy="55.1" r="1.6"/><circle cx="265.3" cy="40.3" r="1.6"/><circle cx="542.0" cy="90.4" r="1.6"/><circle cx="424.4" cy="134.6" r="1.6"/><circle cx="533.8" cy="117.8" r="1.6"/><circle cx="188.7" cy="63.2" r="1.6"/><circle cx="415.2" cy="129.7" r="1.6"/><circle cx="414.5" cy="54.2" r="1.6"/><circle cx="293.8" cy="38.5" r="1.6"/><circle cx="409.3" cy="39.2" r="1.6"/><circle cx="198.6" cy="53.1" r="1.6"/><circle cx="281.3" cy="76.8" r="1.6"/><circle cx="285.2" cy="78.6" r="1.6"/><circle cx="302.4" cy="118.0" r="1.6"/><circle cx="502.1" cy="89.1" r="1.6"/><circle cx="188.0" cy="71.6" r="1.6"/><circle cx="377.4" cy="114.4" r="1.6"/><circle cx="442.9" cy="131.3" r="1.6"/></g><path d="M42 95H100M120 66L165 35M120 124L165 155" fill="none" stroke="#ffc94d" stroke-dasharray="3 5"/><g><circle cx="36.0" cy="41.8" r="10" fill="#131b2e" stroke="#9aa7c4"/><text x="36.0" y="45.8" fill="#e9edf6" text-anchor="middle" font-size="12">1</text></g><g><circle cx="300.0" cy="142.5" r="10" fill="#131b2e" stroke="#9aa7c4"/><text x="300.0" y="146.5" fill="#e9edf6" text-anchor="middle" font-size="12">2</text></g><g><circle cx="564.0" cy="142.5" r="10" fill="#131b2e" stroke="#9aa7c4"/><text x="564.0" y="146.5" fill="#e9edf6" text-anchor="middle" font-size="12">3</text></g></svg></div>
+<fieldset class="controls" disabled><legend>Photon controls</legend>
+<label class="ctl" for="hR">photon rate <input type="range" class="t-e" id="hR" aria-describedby="hRead" min="1" max="60" step="1" value="15"><output id="hRO" for="hR">15</output>/s</label>
+<button class="play" id="hPlay" aria-describedby="hRead" type="button">▶ play</button><button class="play" id="hReset" aria-describedby="hRead" type="button">↺ clear screen</button></fieldset>
+<div class="readout" id="hRead"><b>400</b> photons detected · dark fringes stay empty: the wave steers the clicks</div>
+<ol class="notes" id="heroNotes"><li><b><span class="mark">1</span>Change</b>Rate changes how quickly dots accumulate.</li><li><b><span class="mark">2</span>Observe</b>Each whole photon lands once, never half here, half there.</li><li><b><span class="mark">3</span>Reason</b>Stage 6's wave becomes <b>probability amplitude</b>; |E|² sets click locations.</li></ol>
+<p class="caption">Same experimental result: photons, electrons, atoms, molecules of <b>2000 atoms</b>.</p>
 </div>
-
-<section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Four things that are secretly this page</h2>
-  <div class="cards">
-    <div class="card"><div class="big">📸</div><h3>Every camera sensor</h3>
-      <p>A pixel counts photons (one photoelectron per click — the warm-up's effect). "Noise" in low light is literally √N counting statistics — your stochastic page!</p></div>
-    <div class="card"><div class="big">🌱</div><h3>Photosynthesis &amp; sunburn</h3>
-      <p>Chemistry cares about energy per photon, not total power. UV (4 eV) breaks DNA bonds; a barn-full of radio photons (10⁻⁹ eV) can't. E = hf decides.</p></div>
-    <div class="card"><div class="big">🔐</div><h3>Quantum communication</h3>
-      <p>Single photons can't be copied (no-cloning) — eavesdropping leaves fingerprints. QKD networks already run on this.</p></div>
-    <div class="card"><div class="big">💻</div><h3>LEDs &amp; solar cells</h3>
-      <p>Photon in, electron out (solar); electron in, photon out (LED). Band gap = photon energy = color. E = hf is the datasheet.</p></div>
-  </div>
+<section id="why"><div class="kicker">Why this is everywhere</div><h2>Four things that are secretly this page</h2>
+<div class="cards">
+<div class="card"><div class="big c-flow">√N</div><h3>Camera counting noise</h3><p>Low-light statistics: pixels count photons, one photoelectron per click (warm-up; your stochastic page).</p></div>
+<div class="card"><div class="big c-e">4 eV / 10⁻⁹ eV</div><h3>Photosynthesis &amp; sunburn</h3><p>UV breaks DNA bonds; even a barn-full of radio photons cannot. Chemistry needs photon energy, not total power.</p></div>
+<div class="card"><div class="mechanism">No-cloning → fingerprints</div><h3>Quantum communication</h3><p>Single photons cannot be copied; eavesdropping leaves traces. QKD networks already use this.</p></div>
+<div class="card"><div class="mechanism">Photon ⇄ electron</div><h3>LEDs &amp; solar cells</h3><p>Solar: photon in, electron out. LED: reverse. Band gap = photon energy = color; E = hf sets datasheets.</p></div>
+</div></section>
+<section id="warmup"><div class="kicker">Warm-up</div><h2>The photoelectric effect: brightness doesn't help</h2>
+<p class="lead">Metal emits electrons only above a frequency threshold. Waves cannot explain it; packets can. Einstein's 1905 Nobel work.</p>
+<div class="figure"><div class="fighead"><h3>Eject electrons from sodium</h3><span class="credit">work function W = 2.28 eV → threshold 544 nm</span></div>
+<div class="plot"><canvas id="peCan" role="img" aria-label="Adjustable light hits sodium; electrons emerge only above threshold" aria-describedby="peNotes"></canvas>
+<svg class="static" viewBox="0 0 600 160" role="img" aria-label="Red light reaches a sodium plate; no electrons leave"><path d="M25 45H210M25 80H210M25 115H210" stroke="#ffa06e" stroke-width="3"/><path d="M195 37L210 45L195 53M195 72L210 80L195 88M195 107L210 115L195 123" fill="none" stroke="#ffa06e" stroke-width="3"/><rect x="220" y="15" width="22" height="130" fill="#8fa3c8"/><path d="M380 65L410 95M410 65L380 95" stroke="#9aa7c4" stroke-width="3"/><g><circle cx="72.0" cy="32.0" r="10" fill="#131b2e" stroke="#9aa7c4"/><text x="72.0" y="36.0" fill="#e9edf6" text-anchor="middle" font-size="12">1</text></g><g><circle cx="408.0" cy="48.0" r="10" fill="#131b2e" stroke="#9aa7c4"/><text x="408.0" y="52.0" fill="#e9edf6" text-anchor="middle" font-size="12">2</text></g><g><circle cx="192.0" cy="131.2" r="10" fill="#131b2e" stroke="#9aa7c4"/><text x="192.0" y="135.2" fill="#e9edf6" text-anchor="middle" font-size="12">3</text></g></svg></div>
+<fieldset class="controls" disabled><legend>Light controls</legend>
+<label class="ctl" for="peL">wavelength λ <input type="range" class="t-e" id="peL" aria-describedby="peRead" min="300" max="700" step="5" value="620"><output id="peLO" for="peL">620 nm</output></label>
+<label class="ctl" for="peI">brightness <input type="range" class="t-flow" id="peI" aria-describedby="peRead" min="1" max="5" step="1" value="2"><output id="peIO" for="peI">2×</output></label><button class="play" id="pePlay" aria-describedby="peRead" type="button">▶ play</button></fieldset>
+<div class="readout" id="peRead">photon energy = 1240/λ = <b>2.00 eV</b> vs W = <b>2.28 eV</b> → <b>below threshold</b> (need λ ≤ 544 nm)</div>
+<fieldset class="presets three" disabled><legend>Threshold presets</legend>
+<button class="preset" type="button" aria-describedby="peRead" data-lambda="620" data-brightness="1"><svg viewBox="0 0 220 70" aria-hidden="true"><path d="M10 35H95" stroke="#ffa06e" stroke-width="2"/><rect x="100" y="8" width="10" height="54" fill="#8fa3c8"/><path d="M155 25L175 45M175 25L155 45" stroke="#9aa7c4" stroke-width="2"/></svg><b>620 nm · dim → none</b><span>1× brightness</span></button>
+<button class="preset" type="button" aria-describedby="peRead" data-lambda="620" data-brightness="5"><svg viewBox="0 0 220 70" aria-hidden="true"><path d="M10 15H95M10 25H95M10 35H95M10 45H95M10 55H95" stroke="#ffa06e" stroke-width="2"/><rect x="100" y="8" width="10" height="54" fill="#8fa3c8"/><path d="M155 25L175 45M175 25L155 45" stroke="#9aa7c4" stroke-width="2"/></svg><b>620 nm · bright → none</b><span>5× photons: still individually too weak.</span></button>
+<button class="preset" type="button" aria-describedby="peRead" data-lambda="500" data-brightness="2"><svg viewBox="0 0 220 70" aria-hidden="true"><path d="M10 25H95M10 45H95" stroke="#c39bff" stroke-width="2"/><rect x="100" y="8" width="10" height="54" fill="#8fa3c8"/><circle cx="145" cy="25" r="4" fill="#ff7fb2"/><circle cx="175" cy="45" r="4" fill="#ff7fb2"/><path d="M126 35H200l-8 -5m8 5l-8 5" stroke="#ff7fb2" fill="none"/></svg><b>Shorter than ≈544 nm → emission</b><span>500 nm · 2× brightness</span></button></fieldset>
+<ol class="notes" id="peNotes"><li><b><span class="mark">1</span>Change</b>Red → violet crosses 544 nm: each photon carries ≥ 2.28 eV.</li><li><b><span class="mark">2</span>Observe</b>Above threshold, brightness adds electrons, never speed.</li><li><b><span class="mark">3</span>Reason</b>One photon frees one electron, or none.</li></ol>
+<div class="equation"><div class="formula">KE of electron = h&thinsp;f − W</div><div class="key">KE · kinetic energy (eV); h · Planck constant; f · frequency (Hz); W · work function (eV)</div></div>
+</div></section>
+<section class="chapter" id="ch1"><div class="chapnum" aria-hidden="true">1</div><div class="kicker">Chapter 1 · E = hf</div><h2>The price of one photon, across the whole dial</h2>
+<p class="lead">Tiny h: nano-eV radio waves → MeV gamma-ray shrapnel.</p>
+<div class="figure"><div class="fighead"><h3>Photon-o-meter</h3><span class="credit">computed live</span></div>
+<div class="plot"><canvas id="phCan" role="img" aria-label="Spectrum marker reports photon energy and photons per second at one milliwatt" aria-describedby="phNotes"></canvas>
+<svg class="static" viewBox="0 0 600 130" role="img" aria-label="Energy increases along the electromagnetic spectrum; marker at visible light"><rect x="25" y="40" width="550" height="40" fill="#334969"/><rect x="385" y="40" width="15" height="40" fill="#7ee0a3"/><path d="M25 100H570L555 91M570 100L555 109" stroke="#ffc94d" fill="none" stroke-width="2"/><path d="M391 20V90" stroke="#ffc94d" stroke-width="3"/><g><circle cx="36.0" cy="104.0" r="10" fill="#131b2e" stroke="#9aa7c4"/><text x="36.0" y="108.0" fill="#e9edf6" text-anchor="middle" font-size="12">1</text></g><g><circle cx="402.0" cy="104.0" r="10" fill="#131b2e" stroke="#9aa7c4"/><text x="402.0" y="108.0" fill="#e9edf6" text-anchor="middle" font-size="12">2</text></g><g><circle cx="540.0" cy="104.0" r="10" fill="#131b2e" stroke="#9aa7c4"/><text x="540.0" y="108.0" fill="#e9edf6" text-anchor="middle" font-size="12">3</text></g></svg></div>
+<fieldset class="controls" disabled><legend>Frequency control</legend><label class="ctl" for="phF">log₁₀(f / Hz) <input type="range" class="t-e" id="phF" aria-describedby="phRead" min="6" max="19" step="0.1" value="14.75"><output id="phFO" for="phF">f = 10^14.8</output></label></fieldset>
+<div class="readout" id="phRead">f = <b>10^14.8 Hz</b> → energy per photon E = hf = <b>2.61 eV</b> · a 1 mW beam = <b>2.4×10¹⁵</b> photons/s</div>
+<ol class="notes" id="phNotes"><li><b><span class="mark">1</span>Change</b>Radio → µwave → IR → visible → UV → X-ray → γ.</li><li><b><span class="mark">2</span>Observe</b>Higher frequency: pricier photons.</li><li><b><span class="mark">3</span>Reason</b>Classical EM's 10 stages describe the <b>large-N limit</b>: graininess vanishes.</li></ol>
+<div class="equation"><div class="formula">E = hf = 1240 eV·nm / λ</div><div class="key">h = 6.63×10⁻³⁴ J·s; E · photon energy; λ · wavelength (nm)</div></div>
+<div class="values"><div><b>4×10⁻⁷ eV</b><span>FM radio · pure wave</span></div><div><b>10⁻⁵ eV</b><span>Wi-Fi · pure wave</span></div><div><b>2.3 eV</b><span>Green light · both!</span></div><div><b>~10 keV</b><span>X-ray · pure bullet</span></div></div>
+<div class="values two"><div><b>~10¹⁵ photons/s</b><span>1 mW green laser: stage 6's smooth wave is perfect.</span></div><div><b>10²⁶ photons/s</b><span>FM antenna, one watt: quantumness invisible.</span></div></div>
+</div></section>
+<section class="chapter" id="ch2"><div class="chapnum" aria-hidden="true">2</div><div class="kicker">Chapter 2 · quantized field</div><h2>Each wave mode is a ladder; a photon is one rung</h2>
+<p class="lead">One stage 6 mode = one f, direction, polarization. Quantum mechanics allows only these energies:</p>
+<div class="figure"><div class="fighead"><h3>The mode ladder</h3><span class="credit">n photons = n rungs up</span></div>
+<div class="plot"><canvas id="ldCan" role="img" aria-label="Equally spaced mode energies start half a quantum above zero" aria-describedby="ldNotes"></canvas>
+<svg class="static" viewBox="0 0 600 180" role="img" aria-label="Three energy rungs start above a dashed zero line, with equal spacing"><path d="M100 155H500" stroke="#9aa7c4" stroke-dasharray="5 4"/><path d="M150 135H450" stroke="#7ee0a3" stroke-width="3"/><path d="M150 95H450M150 55H450M150 15H450" stroke="#c39bff" stroke-width="3"/><path d="M120 95V135M112 103L120 95L128 103M112 127L120 135L128 127" stroke="#ffc94d" fill="none" stroke-width="2"/><g><circle cx="60.0" cy="95.4" r="10" fill="#131b2e" stroke="#9aa7c4"/><text x="60.0" y="99.4" fill="#e9edf6" text-anchor="middle" font-size="12">1</text></g><g><circle cx="228.0" cy="55.8" r="10" fill="#131b2e" stroke="#9aa7c4"/><text x="228.0" y="59.8" fill="#e9edf6" text-anchor="middle" font-size="12">2</text></g><g><circle cx="228.0" cy="142.2" r="10" fill="#131b2e" stroke="#9aa7c4"/><text x="228.0" y="146.2" fill="#e9edf6" text-anchor="middle" font-size="12">3</text></g></svg></div>
+<fieldset class="controls" disabled><legend>Mode control</legend><label class="ctl" for="ldW">mode frequency ω <input type="range" class="t-med" id="ldW" aria-describedby="ldNotes" min="0.6" max="2" step="0.05" value="1"><output id="ldWO" for="ldW">1.0×</output></label></fieldset>
+<ol class="notes" id="ldNotes"><li><b><span class="mark">1</span>Change</b>Raise ω → wider ħω spacing, pricier photons.</li><li><b><span class="mark">2</span>Observe</b>Emission: mode up one rung; absorption: down one.</li><li><b><span class="mark">3</span>Reason</b>Vacuum n = 0 has a real ½ħω floor, not E = 0. Stage 3's “empty” space was never empty; now it isn't quiet.</li></ol>
+<div class="equation"><div class="formula">E<sub>n</sub> = (n + ½)ħω</div><div class="key">n · integer photon count; ħ · reduced Planck constant; ω · angular frequency (rad/s)</div></div>
+<div class="values three"><div><b>Lamb shift</b><span>Vacuum fluctuations shift atomic levels.</span></div><div><b>Casimir</b><span>Push metal plates together.</span></div><div><b>Spontaneous emission</b><span>Seed the light in every LED.</span></div></div>
+</div></section>
+<section class="chapter" id="ch3"><div class="chapnum" aria-hidden="true">3</div><div class="kicker">Chapter 3 · QED proper</div><h2>Charges talk by trading photons</h2>
+<div class="figure"><div class="fighead"><h3>One diagram, twelve digits</h3><span class="credit">electron–electron scattering · g−2</span></div>
+<div class="plot"><canvas id="fyCan" role="img" aria-label="Two electrons exchange a virtual photon" aria-describedby="fyNotes"></canvas>
+<svg class="static" viewBox="0 0 600 170" role="img" aria-label="Electron paths meet a wavy virtual-photon exchange line"><path d="M100 150L240 85L100 20M500 150L360 85L500 20" stroke="#ff7fb2" fill="none" stroke-width="3"/><path d="M240 85q10 -18 20 0t20 0t20 0t20 0t20 0t20 0" stroke="#ffc94d" fill="none" stroke-width="3"/><g><circle cx="96.0" cy="113.9" r="10" fill="#131b2e" stroke="#9aa7c4"/><text x="96.0" y="117.9" fill="#e9edf6" text-anchor="middle" font-size="12">1</text></g><g><circle cx="300.0" cy="34.0" r="10" fill="#131b2e" stroke="#9aa7c4"/><text x="300.0" y="38.0" fill="#e9edf6" text-anchor="middle" font-size="12">2</text></g><g><circle cx="492.0" cy="113.9" r="10" fill="#131b2e" stroke="#9aa7c4"/><text x="492.0" y="117.9" fill="#e9edf6" text-anchor="middle" font-size="12">3</text></g></svg></div>
+<ol class="notes" id="fyNotes"><li><b><span class="mark">1</span>Exchange</b>Stage 3's Coulomb push: charges trade virtual photons; throwing one and recoiling gives repulsion.</li><li><b><span class="mark">2</span>Bookkeeping</b>Feynman's wiggly line: γ, a photon “borrowed” briefly. Sum thousands of diagrams.</li><li><b><span class="mark">3</span>Observe</b>Electron magnetic strength agrees to twelve digits.</li></ol>
+<table class="score" aria-label="Electron g factor comparison"><tr><th scope="col">electron g/2</th><th scope="col">value</th></tr><tr><th scope="row">QED prediction</th><td>1.001 159 652 18…</td></tr><tr><th scope="row">measurement</th><td>1.001 159 652 18…</td></tr><tr><th scope="row">agreement</th><td>~12 significant digits — best in science</td></tr></table>
+<p class="caption"><b>Gauge symmetry:</b> quantum phase can be re-zeroed independently at every point → forces a field exactly like stage 4's vector potential A to exist. EM is symmetry's bill.</p>
+</div><div class="bridge"><p class="big">Coulomb's pith balls → Maxwell's four rules → one wave → guided, launched, focused, computed, counted. One field, different scales. <b>The EM roadmap ends here.</b></p><p><a href="index.html">↩ the whole journey</a></p></div>
 </section>
-
-<section id="warmup">
-  <div class="kicker"><span class="swatch" style="background:var(--force)"></span>Warm-up · the one thing to know first</div>
-  <h2>The photoelectric effect: brightness doesn't help</h2>
-  <p class="lead">Shine light on metal; electrons pop out — but only if the light's <b>frequency</b>
-  clears a threshold. Below it, no amount of brightness ejects a single electron. Waves can't explain
-  that. Packets can. (Einstein's 1905 Nobel work.)</p>
-  <div class="figure">
-    <div class="fighead"><h3>Try to eject electrons from sodium</h3><span class="credit">work function W = 2.28 eV → threshold 544 nm, computed live</span></div>
-    <canvas id="peCan" aria-label="Light of adjustable color hitting a sodium plate: electrons are ejected only when each photon carries more than the work function" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">wavelength λ <input type="range" class="t-e" id="peL" min="300" max="700" step="5" value="620"><output id="peLO">620 nm</output></span>
-      <span class="ctl">brightness <input type="range" class="t-flow" id="peI" min="1" max="5" step="1" value="2"><output id="peIO">2×</output></span>
-      <button class="play" id="pePlay" type="button">⏸ pause</button>
-    </div>
-    <div class="readout" id="peRead"></div>
-    <div class="formula">KE of electron = h&thinsp;f − W</div>
-    <div class="fnote"><span>each electron is freed by <b>one</b> photon — or not at all</span>
-      <span>brightness = more photons = more electrons, but <b>never faster ones</b></span></div>
-    <p class="caption">Slide λ from red toward violet: at <b>544 nm</b> the electrons suddenly start
-    (each photon now carries ≥ 2.28 eV). Now crank the brightness at 620 nm: five times more photons,
-    all still individually too weak — still <b>zero</b> electrons. Energy comes in packets of hf. Full stop.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--efield)"></span>Chapter 1 · E = hf</div>
-  <h2>The price of one photon, across the whole dial</h2>
-  <p class="lead">Planck's constant h is tiny (6.63×10⁻³⁴ J·s), so photon energies span nano-eV whispers
-  to MeV bullets. That's why radio feels like a wave and gamma rays feel like shrapnel.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Photon-o-meter</h3><span class="credit">E = hf = 1240 eV·nm / λ — computed live</span></div>
-    <canvas id="phCan" aria-label="A slider across the electromagnetic spectrum showing the energy per photon and the photon count per second in one milliwatt" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">log₁₀(f / Hz) <input type="range" class="t-e" id="phF" min="6" max="19" step="0.1" value="14.75"><output id="phFO">·</output></span>
-    </div>
-    <div class="readout" id="phRead"></div>
-    <div class="tablewrap"><table aria-label="Photon energies at landmark frequencies">
-      <tr><th></th><td>FM radio</td><td>Wi-Fi</td><td>green light</td><td>X-ray</td></tr>
-      <tr><th>E per photon</th><td>4×10⁻⁷ eV</td><td>10⁻⁵ eV</td><td>2.3 eV</td><td>~10 keV</td></tr>
-      <tr><th>character</th><td>pure wave</td><td>pure wave</td><td>both!</td><td>pure bullet</td></tr>
-    </table></div>
-    <p class="caption">A 1 mW green laser fires ~10¹⁵ photons per second — so many that the graininess
-    vanishes and stage 6's smooth wave is a perfect description. An FM antenna would need 10²⁶ photons/s
-    for one watt — quantumness utterly invisible. The classical field you spent 10 stages on is the
-    <b>large-N limit</b> of this page.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--med)"></span>Chapter 2 · the quantized field</div>
-  <h2>Each wave mode is a ladder; a photon is one rung</h2>
-  <p class="lead">Take one mode of stage 6's field (one f, one direction, one polarization). Quantum
-  mechanics says its energy can't be anything — only <b>E<sub>n</sub> = (n + ½)ħω</b>. The integer n
-  <b>is</b> the photon count.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The mode ladder</h3><span class="credit">n photons = n rungs up</span></div>
-    <canvas id="ldCan" aria-label="Energy ladder of a quantized field mode with evenly spaced rungs, the photon number labelling each rung, and a half-quantum offset at the bottom" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">mode frequency ω <input type="range" class="t-med" id="ldW" min="0.6" max="2" step="0.05" value="1"><output id="ldWO">1.0×</output></span>
-    </div>
-    <div class="fnote"><span>emission = the mode steps one rung up; absorption = one rung down</span>
-      <span>the bottom rung is NOT zero: the vacuum hums with ½ħω</span></div>
-    <p class="caption">Slide ω: higher-frequency modes have wider rungs (pricier photons — chapter 1
-    again). The <b>½ħω floor</b> is real: vacuum fluctuations shift atomic levels (Lamb shift), push
-    metal plates together (Casimir), and seed the spontaneous emission that lights every LED. "Empty"
-    space, per stage 3, was never empty — now it isn't even quiet.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--bfield)"></span>Chapter 3 · QED proper</div>
-  <h2>Charges talk by trading photons</h2>
-  <p class="lead">In QED, the Coulomb push you met in stage 3 <b>is</b> an exchange of (virtual) photons
-  between charges. Feynman's diagrams are the bookkeeping; the accuracy is the stuff of legend.</p>
-  <div class="figure">
-    <div class="fighead"><h3>One diagram, twelve digits</h3><span class="credit">electron–electron scattering, and the g−2 scoreboard</span></div>
-    <canvas id="fyCan" aria-label="A Feynman diagram of two electrons exchanging a photon" role="img"></canvas>
-    <div class="tablewrap"><table aria-label="The electron g factor: theory versus experiment">
-      <tr><th>electron g/2</th><th>value</th></tr>
-      <tr><th>QED prediction</th><td>1.001 159 652 18…</td></tr>
-      <tr><th>measurement</th><td>1.001 159 652 18…</td></tr>
-      <tr><th>agreement</th><td style="color:var(--flow)">~12 significant digits — the best in all of science</td></tr>
-    </table></div>
-    <p class="caption">The wiggly line is a photon "borrowed" for an instant. Summing thousands of such
-    diagrams predicts the electron's magnetic strength to twelve digits — and the measurement agrees.
-    The deeper why: demanding that quantum phase can be re-zeroed at every point independently
-    (<b>gauge symmetry</b>) <b>forces</b> a field exactly like stage 4's vector potential A to exist.
-    Electromagnetism isn't an add-on to the universe; it's the bill for a symmetry.</p>
-  </div>
-
-  <div class="bridge">
-    <p class="big">Coulomb's pith balls → Maxwell's four rules → one wave → guided, launched, focused,
-    computed — and finally, counted in clicks. <b>The EM roadmap ends here.</b> Everything on this path
-    is the same one field, asked politely at different scales.</p>
-    <p style="margin-top:14px"><a href="index.html" style="color:var(--flow)">↩ back to the hub — see the whole journey</a></p>
-  </div>
-</section>
-
-<section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>Light arrives in indivisible clicks</b>, yet the clicks build wave fringes: the field is the probability amplitude. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
-    <li><b>Photoelectric: frequency gates, brightness only counts</b> — energy comes in hf packets. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
-    <li><b>E = 1240 eV·nm / λ</b>: nano-eV radio to keV X-rays; classical EM is the many-photon limit. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Each mode is a ladder</b> of spacing ħω with a humming ½ħω floor — Casimir, Lamb, spontaneous emission. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>Forces = photon exchange, EM = gauge symmetry's bill</b>, verified to 12 digits. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 13 topics — optional)</span></h3>
-  <p class="caption">Touched, as an outlook: <b>photons</b> (hero, ch. 1) · <b>quantized EM field</b>
-  (ch. 2) · <b>gauge theory</b> (ch. 3, one paragraph of honesty) · <b>quantum optics</b> (cards) ·
-  <b>QED</b> (ch. 3). This page is a trailer, not the movie — the real thing needs quantum mechanics
-  first (a whole separate roadmap). Books when ready: Feynman's <b>QED: The Strange Theory of Light and
-  Matter</b> (no math, all soul), then Griffiths' particle physics, then Peskin &amp; Schroeder.</p>
-  <div class="footer">
-    <span class="pill"><a href="index.html" style="color:var(--dim)">EM wave hub</a></span>
-    <span class="pill"><a href="stage12-computational.html" style="color:var(--dim)">← stage 12</a> · <b style="color:var(--flow)">journey complete</b></span>
-    <span class="pill">self-contained · works offline</span>
-    <p style="margin-top:10px">EM wave path · stage 13 of 13 · built 2026-07-11 · photon energies and thresholds computed live.</p>
-  </div>
-</section>
-
-</main>
+<section class="chapter" id="recap"><div class="kicker">Reference</div><h2>One field, five views</h2>
+<div class="reference"><a href="#top"><b>Clicks</b><span>|E|²</span><small>Whole photons build fringes.</small></a><a href="#warmup"><b>Photoelectric</b><span>KE = hf − W</span><small>Frequency gates; brightness counts.</small></a><a href="#ch1"><b>1 · Photon energy</b><span>E = hf</span><small>Many photons → classical field.</small></a><a href="#ch2"><b>2 · Quantization</b><span>(n + ½)ħω</span><small>Rungs above a humming vacuum.</small></a><a href="#ch3"><b>3 · QED</b><span>g/2</span><small>Photon exchange; gauge symmetry.</small></a></div>
+<div id="roadmap"><h3 style="margin-top:26px">Roadmap check · ChatGPT stage 13 · optional</h3><h4>Introduced · outlook</h4><div class="chips"><a href="#top">Photons</a><a href="#ch2">Quantized EM field</a><a href="#ch3">Gauge theory</a><a href="#why">Quantum optics</a><a href="#ch3">QED</a></div><h4>Further study</h4><p class="caption">Quantum mechanics first: a separate roadmap. Then:</p><div class="chips"><a href="#ch3">Feynman: QED: The Strange Theory of Light and Matter (no math)</a><a href="#ch3">Griffiths: particle physics</a><a href="#ch3">Peskin &amp; Schroeder</a></div></div>
+<div class="footer"><span class="pill"><a href="index.html">EM wave hub</a></span><span class="pill"><a href="stage12-computational.html">← stage 12</a> · journey complete</span><span class="pill">self-contained · works offline</span><p>EM wave path · stage 13 of 13 · built 2026-07-11 · photon energies and thresholds computed live.</p></div>
+</section></main>
 <script>
 'use strict';
 (function(){
@@ -297,7 +205,20 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const figs = [];
 function fig(id, aspect, drawFn){
   const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
-  o.draw = () => drawFn(o); figs.push(o); return o;
+  o.draw = () => { drawFn(o); drawMarkers(o, id); }; figs.push(o); return o;
+}
+function drawMarkers(o, id){
+  const positions = {
+    heroCan:[[.06,.22],[.5,.75],[.94,.75]], peCan:[[.12,.20],[.68,.30],[.32,.82]],
+    phCan:[[.06,.80],[.67,.80],[.90,.80]], ldCan:[[.10,.53],[.38,.31],[.38,.79]],
+    fyCan:[[.16,.67],[.50,.20],[.82,.67]]
+  };
+  (positions[id] || []).forEach(([x,y],i) => {
+    const px=x*o.w, py=y*o.h;
+    dot(o.ctx,px,py,9,'#131b2e'); o.ctx.strokeStyle=COL.dim; o.ctx.lineWidth=1;
+    o.ctx.beginPath();o.ctx.arc(px,py,9,0,TAU);o.ctx.stroke();
+    text(o.ctx,String(i+1),px,py,COL.text,11,'center',true);
+  });
 }
 function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -351,7 +272,7 @@ requestAnimationFrame(loop);
 function mkAnim(o, btnId, stepFn){
   const a = {o, playing: !reduced, t: 0, step: stepFn};
   const b = $(btnId);
-  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  const upd = () => { b.textContent = a.playing ? '⏸ pause' : '▶ play'; b.setAttribute('aria-label', (a.playing ? 'Pause ' : 'Play ') + (btnId === 'hPlay' ? 'photon arrivals' : 'photoelectric effect')); b.setAttribute('aria-pressed', String(a.playing)); };
   b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
   upd(); anims.push(a); return a;
 }
@@ -407,7 +328,7 @@ const heroFig = fig('heroCan', 0.46, function(o){
     ctx.fillRect(o.w - 18, py, 8, 2);
   }
   text(ctx, '|E|²', o.w - 14, 20, COL.e, 10.5, 'center');
-  text(ctx, 'detection screen — each dot: one click', scX0 + 8, 22, COL.flow, 11.5, 'left', true);
+  text(ctx, 'screen: one dot = one click', scX0 + 8, 22, COL.flow, o.w < 400 ? 9 : 11.5, 'left', true);
   $('hRead').innerHTML = '<b>' + hDots.length + '</b> photons detected · dark fringes stay empty: the wave steers the clicks';
 });
 hPrefill();                      // meaningful static default: the pattern is already forming
@@ -442,7 +363,7 @@ const peFig = fig('peCan', 0.4, function(o){
   // sodium plate
   ctx.fillStyle = 'rgba(143,163,200,.3)';
   ctx.fillRect(plateX - 16, 12, 16, o.h - 24);
-  text(ctx, 'sodium · W = 2.28 eV', plateX - 24, o.h / 2, COL.minus, 11, 'right');
+  text(ctx, 'sodium', plateX - 20, o.h / 2 - 9, COL.minus, 11, 'right'); text(ctx, 'W = 2.28 eV', plateX - 20, o.h / 2 + 9, COL.minus, o.w < 400 ? 9 : 11, 'right');
   // incoming light rays
   const [cr, cg, cb] = waveRGB(lam);
   for(let i = 0; i < I * 2; i++){
@@ -461,11 +382,16 @@ const peFig = fig('peCan', 0.4, function(o){
   for(const e of peEls){
     dot(ctx, plateX + e.x * (o.w - plateX - 20), 16 + e.y * (o.h - 32), 3.5, COL.force);
   }
-  if(!out) text(ctx, 'nothing. not one electron. no matter how bright.', (plateX + o.w) / 2, o.h / 2, COL.dim, 12, 'center', true);
+  if(!out) { text(ctx, 'no electrons', (plateX + o.w) / 2, o.h / 2, COL.dim, 12, 'center', true); text(ctx, 'at any brightness', (plateX + o.w) / 2, o.h / 2 + 17, COL.dim, 11, 'center'); }
   $('peRead').innerHTML = 'photon energy = 1240/λ = <b>' + fmt(Eph, 2) + ' eV</b> vs W = <b>2.28 eV</b> → ' +
     (out ? 'electrons fly with KE = <b>' + fmt(KE, 2) + ' eV</b> each' : '<b>below threshold</b> (need λ ≤ 544 nm)');
 });
 const peAnim = mkAnim(peFig, 'pePlay', peStep);
+document.querySelectorAll('[data-lambda]').forEach(button => button.addEventListener('click', () => {
+  $('peL').value = button.dataset.lambda; $('peI').value = button.dataset.brightness;
+  peEls = [];
+  $('peL').dispatchEvent(new Event('input')); $('peI').dispatchEvent(new Event('input'));
+}));
 $('peL').addEventListener('input', () => { $('peLO').value = $('peL').value + ' nm'; peFig.draw(); });
 $('peI').addEventListener('input', () => { $('peIO').value = $('peI').value + '×'; peFig.draw(); });
 
@@ -479,9 +405,9 @@ const phFig = fig('phCan', 0.3, function(o){
   const barY = o.h * 0.42, barH = o.h * 0.24;
   ctx.fillStyle = 'rgba(58,79,120,.5)';
   ctx.fillRect(20, barY, o.w - 40, barH);
-  for(const [l, name] of bands){
+  for(const [index, [l, name]] of bands.entries()){
     if(l > 6) lineAt(ctx, X(l), barY, X(l), barY + barH, COL.grid, 1);
-    text(ctx, name, X(l) - 4, barY - 10, COL.dim, 10.5, l > 17 ? 'right' : 'left');
+    text(ctx, name, X(l) - 4, barY - 10 - (o.w < 400 && index % 2 ? 14 : 0), COL.dim, 10.5, l > 17 ? 'right' : 'left');
   }
   // visible sliver
   const vx0 = X(14.58), vx1 = X(14.88);
@@ -508,23 +434,23 @@ $('phF').addEventListener('input', () => phFig.draw());
 const ldFig = fig('ldCan', 0.42, function(o){
   const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
   const wf = +$('ldW').value;
-  const cx = o.w / 2, baseY = o.h - 26;
+  const cx = o.w * 0.38, baseY = o.h - 26; const rung = o.w * 0.21, labelX = cx + rung + 7;
   const sp = o.h * 0.16 * wf;
   const half = sp / 2;
-  lineAt(ctx, cx - 130, baseY, cx + 130, baseY, COL.axis, 1);
-  text(ctx, 'E = 0 (nothing at all)', cx + 138, baseY, COL.dim, 10.5, 'left');
+  lineAt(ctx, cx - rung - 10, baseY, cx + rung + 10, baseY, COL.axis, 1);
+  text(ctx, 'E = 0', labelX, baseY, COL.dim, 10.5, 'left');
   let n = 0;
   for(let y = baseY - half; y > 18; y -= sp){
-    lineAt(ctx, cx - 100, y, cx + 100, y, n === 0 ? COL.flow : COL.med, 2.2);
-    text(ctx, n === 0 ? 'n = 0 · vacuum · ½ħω' : 'n = ' + n + ' · ' + n + ' photon' + (n > 1 ? 's' : ''),
-      cx + 108, y, n === 0 ? COL.flow : COL.med, 11, 'left');
+    lineAt(ctx, cx - rung, y, cx + rung, y, n === 0 ? COL.flow : COL.med, 2.2);
+    text(ctx, n === 0 ? 'n = 0 · ½ħω' : 'n = ' + n + ' · ' + n + ' photon' + (n > 1 ? 's' : ''),
+      labelX, y, n === 0 ? COL.flow : COL.med, 11, 'left');
     if(n === 1){
-      arrow(ctx, cx - 116, baseY - half, cx - 116, y, COL.e, 1.8);
-      text(ctx, 'ħω', cx - 128, (baseY - half + y) / 2, COL.e, 11.5, 'right', true);
+      arrow(ctx, cx - rung - 12, baseY - half, cx - rung - 12, y, COL.e, 1.8);
+      text(ctx, 'ħω', cx - rung - 17, (baseY - half + y) / 2, COL.e, 11.5, 'right', true);
     }
     n++;
   }
-  text(ctx, 'one mode of the field (one f, one direction, one polarization)', cx, 12, COL.dim, 11, 'center');
+  text(ctx, 'one mode: f · direction · polarization', o.w / 2, 12, COL.dim, o.w < 400 ? 10 : 11, 'center');
 });
 $('ldW').addEventListener('input', () => { $('ldWO').value = fmt(+$('ldW').value, 1) + '×'; ldFig.draw(); });
 
@@ -551,9 +477,11 @@ fig('fyCan', 0.34, function(o){
   text(ctx, 'e⁻', cx + sp * 2 - 14, cy + o.h * 0.3 - 12, COL.force, 13, 'right', true);
   text(ctx, 'γ (virtual photon)', cx, cy - 18, COL.e, 12, 'center', true);
   text(ctx, 'time →', o.w - 16, o.h - 14, COL.dim, 11, 'right');
-  text(ctx, '“repulsion” = throwing a photon and recoiling', cx, o.h - 14, COL.dim, 11.5, 'center');
+  text(ctx, 'throw a photon → recoil', cx, o.h - 30, COL.dim, 11.5, 'center');
 });
 
+document.querySelectorAll('.plot').forEach(p => p.classList.add('live'));
+document.querySelectorAll('fieldset[disabled]').forEach(f => f.disabled = false);
 sizeAll();
 })();
 </script>

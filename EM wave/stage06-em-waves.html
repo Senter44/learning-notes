@@ -105,273 +105,620 @@
   .legend span::before{content:"●"; margin-right:6px}
   .lg-e::before{color:var(--efield)} .lg-b::before{color:var(--bfield)} .lg-flow::before{color:var(--flow)}
   .lg-med::before{color:var(--med)}
+
+/* Pilot: figure-led chapters, readable without script. */
+:root{--faint:#9aa7c4}body{overflow-x:visible}a{color:var(--flow);text-underline-offset:3px}nav{position:static}nav .wrap{flex-wrap:wrap;white-space:normal;overflow:visible;padding:10px 16px}nav a{font-size:.8rem;padding:6px 9px}section,[id]{scroll-margin-top:18px}h1{max-width:15ch}h4{font-size:.85rem;color:var(--dim);margin:16px 0 7px}main{padding-bottom:50px}button,input,a{touch-action:manipulation}:focus-visible{outline:3px solid var(--flow);outline-offset:4px}.skip{position:absolute;left:12px;top:-100px;padding:10px;background:var(--panel);z-index:100}.skip:focus{top:10px}.figure-title{font-size:1.55rem}.figure h3{font-size:1rem}.figure{padding:clamp(12px,2.4vw,24px)}.plot{min-width:0;position:relative}.plot canvas{display:none}.plot.live canvas{display:block}.plot.live>.static{display:none}.static{display:block;width:100%;height:auto;min-height:120px;background:var(--panel2);border-radius:9px}.controls,.presets{min-width:0}.controls legend,.presets legend{font-size:.78rem;color:var(--dim);padding:0 6px}.controls{gap:12px 20px}.ctl{flex-wrap:wrap;min-width:0;max-width:100%;font-size:.84rem}.ctl input{max-width:100%;height:28px}.ctl output{font-size:.84rem}button.play{font-size:.84rem;min-height:36px}button:disabled,fieldset:disabled{opacity:1}.notes{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.notes li{border-top:2px solid var(--line);padding-top:10px;font-size:.86rem;color:var(--dim)}.notes b{display:block;color:var(--text);margin-bottom:3px}.caption,.readout{font-size:.86rem}.key{font-size:.8rem;color:var(--dim);text-align:center;padding:8px 12px 14px}.equation{background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin:12px 0}.equation .formula{padding:12px 8px 4px}.formula{overflow-wrap:anywhere;font-size:1.5rem}.formula.small{font-size:1.2rem}.derivation{list-style:none}.derivation li{padding:8px 0}.operation{text-align:center;color:var(--dim);font-size:.84rem;margin:12px 0 4px}.values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}.values.three{grid-template-columns:repeat(3,minmax(0,1fr))}.values>div{padding:14px;background:var(--panel2);border-radius:9px;font-size:.85rem}.values b,.values span{display:block}.values span{color:var(--dim);margin-top:5px}.card .big{font-size:1.65rem;line-height:1.2;overflow-wrap:anywhere}.card p{font-size:.84rem}.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border:0;margin-top:16px}.preset{font:inherit;text-align:left;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);cursor:pointer}.preset svg{width:100%;height:56px}.preset b,.preset span{display:block;font-size:.85rem}.preset span{color:var(--dim);margin-top:4px}.preset:hover{border-color:var(--med)}.constants{table-layout:fixed}.constants caption{font-size:.85rem;text-align:left;margin:16px 0 8px}.constants th,.constants td{overflow-wrap:anywhere;font-size:.86rem;padding:10px}.symbols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;margin-top:16px}.symbols>div{border-top:1px solid var(--line);padding-top:10px}.symbols dt{font-family:var(--serif);font-size:1.1rem}.symbols dd{font-size:.85rem;color:var(--dim);margin-top:3px}.reference{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}.reference a{display:flex;flex-direction:column;gap:8px;padding:18px;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text)}.reference b{font-size:.86rem;color:var(--dim)}.reference span{font-family:var(--serif);font-size:1.2rem}.reference small{color:var(--dim);font-size:.82rem}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips a{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:7px 12px;font-size:.85rem;text-decoration:none}.footer{font-size:.8rem;line-height:1.8}.offline{padding:12px;border:1px solid var(--med);margin-top:12px}.credit{font-size:.76rem}main *{min-width:0}p,span,dd,dt,b,a{overflow-wrap:anywhere}
+
+@media(max-width:740px){.notes,.reference,.symbols,.values,.values.three{grid-template-columns:1fr}.presets{grid-template-columns:1fr}.chapter{margin-top:40px}.notes{gap:10px}.hero-head{padding-top:32px}.constants th,.constants td{padding:8px 6px}.chapnum{display:none}}
+@media(max-width:400px){main{padding-left:12px;padding-right:12px}.controls{padding:10px}.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%}.ctl input{grid-column:1;width:100%}.ctl output{grid-column:2}.figure{padding:12px}.decoder{padding:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.spatial{margin-bottom:20px}.camera{border-color:rgba(126,224,163,.25)}canvas{min-height:180px}.duo>div{min-width:0}
 </style>
 </head>
 <body>
-
-<nav aria-label="Chapters"><div class="wrap">
-  <a href="index.html"><b>EM</b>&nbsp;hub</a>
-  <a href="stage05-maxwell.html">←&nbsp;Stage&nbsp;5</a>
-  <a href="#why">Why care</a>
-  <a href="#warmup">Warm-up</a>
-  <a href="#ch1"><b>1</b>&nbsp;Derivation</a>
-  <a href="#ch2"><b>2</b>&nbsp;v&nbsp;=&nbsp;fλ</a>
-  <a href="#ch3"><b>3</b>&nbsp;Wave shapes</a>
-  <a href="#ch4"><b>4</b>&nbsp;Group&nbsp;v</a>
-  <a href="#ch5"><b>5</b>&nbsp;Polarization</a>
-  <a href="#ch6"><b>6</b>&nbsp;Energy</a>
-  <a href="#recap">Recap</a>
-  <a href="stage07-propagation.html">Stage&nbsp;7&nbsp;→</a>
-</div></nav>
-
-<main>
-
-<header class="hero-head" id="top">
-  <div class="kicker">EM wave path · stage 6 of 13 · the payoff</div>
-  <h1>The EM wave:<br>light falls out of the algebra</h1>
-  <p class="sub">Grind Maxwell's two swirl equations together and out drops a wave equation whose speed is
-  <b>1/√(μ₀ε₀)</b>. Put in the two lab-measured constants… and get the speed of light. Maxwell, 1865:
-  <i>"light itself is an electromagnetic disturbance."</i> This page is that moment, playable.</p>
-  <div class="legend" aria-hidden="true">
-    <span class="lg-e">E field</span><span class="lg-b">B field</span>
-    <span class="lg-flow">propagation / energy</span><span class="lg-med">the medium</span>
-  </div>
-</header>
-
-<div class="figure">
-  <div class="fighead"><h3>Play: the plane wave — E ⊥ B ⊥ direction</h3>
-    <span class="credit">the picture behind every photon</span></div>
-  <canvas id="heroCan" aria-label="A three-dimensional view of an electromagnetic plane wave: vertical E arrows and horizontal B arrows leapfrogging along the propagation axis" role="img"></canvas>
-  <div class="controls">
-    <span class="ctl">frequency f <input type="range" class="t-e" id="hF" min="50" max="400" step="10" value="100"><output id="hFO">100</output> MHz</span>
-    <span class="ctl">medium ε_r <input type="range" class="t-med" id="hEr" min="1" max="9" step="0.5" value="1"><output id="hErO">1.0</output></span>
-    <button class="play" id="hPlay" type="button">⏸ pause</button>
-  </div>
-  <div class="readout" id="hRead"></div>
-  <p class="caption"><b class="c-e">E</b> wiggles vertically, <b class="c-b">B</b> wiggles horizontally,
-  the wave runs along the <b class="c-flow">green axis</b> — three directions, mutually perpendicular,
-  locked in phase. Nothing material moves: it's the <b>fields themselves</b> leapfrogging (Faraday: B→E,
-  Maxwell: E→B). Slide ε_r up (glass ≈ 2.25, water ≈ 81 at low f): the wave <b>slows</b> and the
-  wavelength <b>shrinks</b> — same f, smaller λ.</p>
+<a class="skip" href="#top">Skip to lesson</a>
+<nav aria-label="Chapters">
+<div class="wrap">
+<a href="index.html">
+<b>EM</b> hub</a>
+<a href="stage05-maxwell.html">← Stage 5</a>
+<a href="#why">Why care</a>
+<a href="#warmup">Warm-up</a>
+<a href="#ch1">1 Derivation</a>
+<a href="#ch2">2 v = fλ</a>
+<a href="#ch3">3 Shapes</a>
+<a href="#ch4">4 Group speed</a>
+<a href="#ch5">5 Polarization</a>
+<a href="#ch6">6 Energy</a>
+<a href="#recap">Reference</a>
+<a href="stage07-propagation.html">Stage 7 →</a>
 </div>
-
+</nav>
+<main>
+<header class="hero-head" id="top">
+<div class="kicker">EM wave path · stage 6 of 13 · the payoff</div>
+<h1>The EM wave: light falls out of the algebra</h1>
+<p class="sub">Two laboratory constants → light’s speed, <b>1/√(μ₀ε₀)</b>. Maxwell, 1865: <i>“light itself is an electromagnetic disturbance.”</i>
+</p>
+<div class="legend">
+<span class="lg-e">E electric field</span>
+<span class="lg-b">B magnetic field</span>
+<span class="lg-flow">propagation / energy</span>
+<span class="lg-med">medium</span>
+</div>
+</header>
+<div class="figure" id="hero">
+<div class="fighead">
+<h2 class="figure-title">E ⊥ B ⊥ propagation</h2>
+<span class="credit">the picture behind every photon</span>
+</div>
+<div class="plot">
+<canvas id="heroCan" role="img" aria-label="Plane wave: E solid, B dashed, z propagation" aria-describedby="heroNotes">
+</canvas>
+<svg class="static" viewBox="0 0 600 160" role="img" aria-label="Electric and magnetic waves in perpendicular planes, propagating along z in phase">
+<path d="M20 105H575 M45 145V15 M15 75L100 140" stroke="#9aa7c4"/>
+<path d="M45 105 Q90 0 135 105 T225 105 T315 105 T405 105 T495 105" fill="none" stroke="#ffc94d" stroke-width="3"/>
+<path d="M45 105 Q110 155 135 105 T225 105 T315 105 T405 105 T495 105" fill="none" stroke="#5bc8f5" stroke-width="3" stroke-dasharray="7 3"/>
+</svg>
+</div>
+<fieldset class="controls" disabled>
+<legend>① Wave controls</legend>
+<label class="ctl" for="hF">Frequency f (MHz)<input id="hF" type="range" class="t-e" min="50" max="400" step="10" value="100" aria-describedby="hFO">
+<output id="hFO" for="hF">100</output>
+</label>
+<label class="ctl" for="hEr">Medium ε_r<input id="hEr" type="range" class="t-med" min="1" max="9" step="0.5" value="1" aria-describedby="hErO">
+<output id="hErO" for="hEr">1.0</output>
+</label>
+<button type="button" class="play" id="hPlay">⏸ pause</button>
+</fieldset>
+<fieldset class="controls camera" disabled>
+<legend>Wave camera</legend>
+<label class="ctl" for="hYaw">Yaw (°)<input id="hYaw" type="range" class="t-flow" min="-180" max="180" step="1" value="28" aria-describedby="hYawO">
+<output id="hYawO" for="hYaw">28°</output>
+</label>
+<label class="ctl" for="hPitch">Pitch (°)<input id="hPitch" type="range" class="t-flow" min="-89" max="89" step="1" value="18" aria-describedby="hPitchO">
+<output id="hPitchO" for="hPitch">18°</output>
+</label>
+<button class="play" type="button" id="hFront">Front</button>
+<button class="play" type="button" id="hSide">Side</button>
+<button class="play" type="button" id="hReset">Reset</button>
+</fieldset>
+<div class="readout" id="hRead">f = <b>100 MHz</b> · ε_r = <b>1.0</b> → v = c/√ε_r = <b>300×10⁶ m/s</b> · λ = v/f = <b>3.00 m</b> · check: fλ = <b>2.998×10⁸ m/s</b> ✓</div>
+<ol class="notes" id="heroNotes">
+<li>
+<b>① Change</b> Raise ε_r: v, λ shrink; f unchanged.</li>
+<li>
+<b>② Observe</b> In-phase E (vertical), B (horizontal); propagation along z.</li>
+<li>
+<b>③ Reason</b> Fields propagate; no material moves. Faraday B→E; Maxwell E→B.</li>
+</ol>
+<p class="caption">Glass ε_r ≈ 2.25; water ≈ 81 at low f.</p>
+</div>
 <section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Four things that are secretly this page</h2>
-  <div class="cards">
-    <div class="card"><div class="big">🌞</div><h3>Sunlight</h3>
-      <p>1361 W/m² of exactly this figure, at ~500 THz. Chapter 6 computes the actual E field on your skin: ~1000 V/m.</p></div>
-    <div class="card"><div class="big">📶</div><h3>Wi-Fi &amp; 5G</h3>
-      <p>2.4 GHz → λ = 12.5 cm. Antenna sizes, router placement, why walls hurt — all start at v = fλ.</p></div>
-    <div class="card"><div class="big">🔭</div><h3>Astronomy's only messenger</h3>
-      <p>Radio to gamma: one equation, 20 orders of magnitude of f. Everything we know beyond the solar system arrived as this wave.</p></div>
-    <div class="card"><div class="big">🍿</div><h3>Microwave ovens</h3>
-      <p>2.45 GHz, λ ≈ 12 cm. The "rotate your food" rule exists because of standing-wave nulls — stage 8's picture.</p></div>
-  </div>
+<div class="kicker">Why this is everywhere</div>
+<h2>Four familiar scales</h2>
+<div class="cards">
+<div class="card">
+<div class="big c-flow">1361 W/m²</div>
+<h3>Sunlight · above atmosphere</h3>
+<p>~500 THz; ~1000 V/m on your skin. <a href="#ch6">Calculation ↓</a>
+</p>
+</div>
+<div class="card">
+<div class="big c-e">2.4 GHz</div>
+<h3>Wi-Fi &amp; 5G</h3>
+<p>→ λ = 12.5 cm. v = fλ → antenna sizes, router placement, wall attenuation.</p>
+</div>
+<div class="card">
+<div class="big c-b">🔭</div>
+<h3>Astronomy's only messenger</h3>
+<p>Radio to gamma: one equation, 20 orders of magnitude of f. Everything we know beyond the solar system arrived as this wave.</p>
+</div>
+<div class="card">
+<div class="big c-med">2.45 GHz</div>
+<h3>Microwave ovens</h3>
+<p>λ ≈ 12 cm. Rotate food through standing-wave nulls: <a href="stage08-transmission-lines.html">stage 8</a>.</p>
+</div>
+</div>
 </section>
-
 <section id="warmup">
-  <div class="kicker"><span class="swatch" style="background:var(--flow)"></span>Warm-up · the one thing to know first</div>
-  <h2>What a wave equation says: curvature pulls you back</h2>
-  <p class="lead">∂²y/∂t² = v²&thinsp;∂²y/∂x² reads: <b>where the shape curves, it accelerates toward
-  straight</b>. That one rule makes any disturbance glide at speed v without changing shape.</p>
-  <div class="figure">
-    <div class="fighead"><h3>A pulse on a string</h3><span class="credit">the wave equation, live-integrated</span></div>
-    <canvas id="wCan" aria-label="A bump travelling along a string, simulated from the wave equation" role="img"></canvas>
-    <div class="controls">
-      <button class="play" id="wPlay" type="button">⏸ pause</button>
-      <button class="play" id="wKick" type="button">✋ pluck again</button>
-    </div>
-    <div class="formula small">∂²y/∂t² = v² ∂²y/∂x²</div>
-    <div class="fnote"><span>curvy → accelerate</span><span>the bump splits and glides both ways at exactly v</span></div>
-    <p class="caption">This is a real simulation of the equation (not a drawing): each point only knows its
-    neighbors' curvature, yet the pulse travels. Stage 6's job: show E and B obey <b>this same equation</b>.</p>
-  </div>
+<div class="kicker">Warm-up</div>
+<h2>Curvature accelerates toward straightness</h2>
+<div class="figure">
+<div class="fighead">
+<h3>A pulse on a string</h3>
+<span class="credit">numerically integrated wave equation</span>
+</div>
+<div class="plot">
+<canvas id="wCan" role="img" aria-label="Plucked string with fixed ends" aria-describedby="warmNotes">
+</canvas>
+<svg class="static" viewBox="0 0 600 160" role="img" aria-label="A plucked bump splits into left and right travelling pulses">
+<path d="M15 120H210 Q250 120 270 65 Q300 -15 330 65 Q350 120 390 120 H585" fill="none" stroke="#ffc94d" stroke-width="3"/>
+<path d="M140 70H70 M460 70H530 M70 70L85 60 M70 70L85 80 M530 70L515 60 M530 70L515 80" stroke="#7ee0a3" fill="none"/>
+</svg>
+</div>
+<fieldset class="controls" disabled>
+<legend>① String controls</legend>
+<button type="button" class="play" id="wPlay">⏸ pause</button>
+<button class="play" id="wKick" type="button">Pluck again</button>
+</fieldset>
+<ol class="notes" id="warmNotes">
+<li>
+<b>① Change</b> Pluck adds a bump.</li>
+<li>
+<b>② Observe</b> Disturbances glide at v unchanged; bump splits both ways.</li>
+<li>
+<b>③ Reason</b> Neighbour curvature accelerates each point; E and B obey too.</li>
+</ol>
+<div class="equation">
+<div class="formula">③ ∂²y/∂t² = v² ∂²y/∂x²</div>
+<p class="key">y displacement · x position · t time · v speed</p>
+</div>
+</div>
 </section>
-
 <section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--efield)"></span>Chapter 1 · the derivation</div>
-  <h2>Two swirls in, one wave out</h2>
-  <p class="lead">In empty space (no charge, no current) take Maxwell's two curl equations and eliminate B:
-  three moves, no tricks.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The three-move derivation</h3><span class="credit">Maxwell (1865) — the punchline of physics</span></div>
-    <div class="formula small" style="padding-top:10px">① ∇×<span class="c-e">E</span> = −∂<span class="c-b">B</span>/∂t &nbsp;&nbsp;&nbsp; ② ∇×<span class="c-b">B</span> = μ₀ε₀&thinsp;∂<span class="c-e">E</span>/∂t</div>
-    <div class="fnote"><span>the vacuum swirl pair from stage 5</span></div>
-    <div class="formula small">take ∇× of ①: &nbsp; ∇×(∇×<span class="c-e">E</span>) = −∂(∇×<span class="c-b">B</span>)/∂t &nbsp;
-      <span style="color:var(--faint)">…insert ②…</span> &nbsp;= −μ₀ε₀&thinsp;∂²<span class="c-e">E</span>/∂t²</div>
-    <div class="formula small">use the identity ∇×(∇×E) = ∇(∇·E) − ∇²E, and ∇·E = 0 in vacuum:</div>
-    <div class="formula">∇²<span class="c-e">E</span> = μ₀ε₀ ∂²<span class="c-e">E</span>/∂t²</div>
-    <div class="fnote"><span>the warm-up's equation in 3D — with v² = 1/μ₀ε₀</span><span>the same steps give ∇²B = μ₀ε₀∂²B/∂t²</span></div>
-    <div class="tablewrap"><table aria-label="Computing the wave speed from the two static constants">
-      <tr><th>μ₀ (from stage 4's forces)</th><td>1.2566×10⁻⁶ T·m/A</td></tr>
-      <tr><th>ε₀ (from stage 3's forces)</th><td>8.854×10⁻¹² F/m</td></tr>
-      <tr><th>v = 1/√(μ₀ε₀)</th><td id="cCell" style="color:var(--flow); font-weight:600">·</td></tr>
-      <tr><th>measured speed of light (1860s)</th><td>≈ 3.1×10⁸ m/s (Fizeau, Foucault)</td></tr>
-    </table></div>
-    <p class="caption">Read that table slowly. Two constants measured with <b>batteries, pith balls and
-    wires</b> — nothing optical — combine into the measured speed of <b>light</b>. That coincidence is how
-    humanity learned what light is. (The cell above is computed live from μ₀ and ε₀, not typed in.)</p>
-  </div>
+<div class="chapnum" aria-hidden="true">1</div>
+<div class="kicker">Chapter 1 · derivation</div>
+<h2>Two curls give the wave equation</h2>
+<p class="lead">Vacuum: no charge/current. Eliminate B from stage 5’s swirl pair.</p>
+<div class="figure">
+<h3>The three-move derivation</h3>
+<div class="equation">
+<div class="formula small">① ∇×<span class="c-e">E</span> = −∂<span class="c-b">B</span>/∂t</div>
+<div class="formula small">② ∇×<span class="c-b">B</span> = μ₀ε₀ ∂<span class="c-e">E</span>/∂t</div>
+</div>
+<ol class="derivation">
+<li>
+<p class="operation">↓ 1 · Take ∇× of ①</p>
+<div class="formula small">∇×(∇×E) = −∂(∇×B)/∂t</div>
+</li>
+<li>
+<p class="operation">↓ 2 · Vector identity</p>
+<div class="formula small">∇×(∇×E) = ∇(∇·E) − ∇²E</div>
+<p class="operation">↓ Use ∇·E = 0 in vacuum</p>
+<div class="formula small">−∇²E = −∂(∇×B)/∂t</div>
+</li>
+<li>
+<p class="operation">↓ 3 · Insert ②</p>
+<div class="formula small">−∇²E = −μ₀ε₀ ∂²E/∂t²</div>
+<p class="operation">↓ Cancel minus signs</p>
+<div class="formula c-e">∇²E = μ₀ε₀ ∂²E/∂t²</div>
+</li>
+</ol>
+<p class="operation">↓ Compare warm-up in 3D</p>
+<div class="formula small">v² = 1/(μ₀ε₀)</div>
+<p class="operation">↓ Positive square root</p>
+<div class="formula c-flow">v = 1/√(μ₀ε₀) = c</div>
+<p class="key">∇× curl · ∇· divergence · ∇² spatial curvature · t time</p>
+<p class="caption">Same steps: <b>∇²B = μ₀ε₀∂²B/∂t²</b>.</p>
+<table class="constants">
+<caption>Static-force constants → predicted light speed</caption>
+<tbody>
+<tr>
+<th scope="row">μ₀ · stage 4 forces</th>
+<td>1.2566×10⁻⁶ T·m/A</td>
+</tr>
+<tr>
+<th scope="row">ε₀ · stage 3 forces</th>
+<td>8.854×10⁻¹² F/m</td>
+</tr>
+<tr>
+<th scope="row">1/√(μ₀ε₀) · computed</th>
+<td id="cCell">2.9980×10⁸ m/s</td>
+</tr>
+<tr>
+<th scope="row">Measured light speed · 1860s</th>
+<td>≈ 3.1×10⁸ m/s<br>Fizeau, Foucault</td>
+</tr>
+</tbody>
+</table>
+<p class="caption">Batteries, pith balls, wires → nonoptical constants → measured light speed: light is electromagnetic.</p>
+</div>
 </section>
-
 <section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--flow)"></span>Chapter 2 · v = fλ</div>
-  <h2>The wave-speed relation you'll use forever</h2>
-  <p class="lead">Crests pass the post f times per second, each λ apart — so the pattern moves at
-  <b>v = fλ</b>. One line, no exceptions, radio to gamma.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Count crests past the post</h3><span class="credit">the roadmap's own example: f = 2 Hz, λ = 3 m</span></div>
-    <canvas id="vflCan" aria-label="A moving wave passing a fixed post, with wavelength marked and crests counted" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">frequency f <input type="range" class="t-e" id="vF" min="0.5" max="4" step="0.1" value="2"><output id="vFO">2.0 Hz</output></span>
-      <span class="ctl">wavelength λ <input type="range" class="t-med" id="vL" min="1" max="6" step="0.1" value="3"><output id="vLO">3.0 m</output></span>
-      <button class="play" id="vPlay" type="button">⏸ pause</button>
-    </div>
-    <div class="readout" id="vRead"></div>
-    <div class="tablewrap"><table aria-label="v equals f lambda across the electromagnetic spectrum">
-      <tr><th></th><th>AM radio</th><th>Wi-Fi</th><th>green light</th><th>dental X-ray</th></tr>
-      <tr><th>f</th><td>1 MHz</td><td>2.4 GHz</td><td>560 THz</td><td>3×10¹⁸ Hz</td></tr>
-      <tr><th>λ = c/f</th><td>300 m</td><td>12.5 cm</td><td>536 nm</td><td>0.1 nm</td></tr>
-    </table></div>
-    <p class="caption">Same equation, 12 orders of magnitude apart — only λ and f trade places while
-    v stays c. In a medium, v drops (hero figure) and λ shrinks with it; <b>f never changes</b> when a wave
-    crosses into glass — remember that for stage 7.</p>
-  </div>
+<div class="chapnum" aria-hidden="true">2</div>
+<div class="kicker">Chapter 2 · speed</div>
+<h2>Crests per second × spacing = speed</h2>
+<div class="figure">
+<h3>Count crests past the post</h3>
+<div class="plot">
+<canvas id="vflCan" role="img" aria-label="Travelling wave, fixed post and crest spacing" aria-describedby="vNotes">
+</canvas>
+<svg class="static" viewBox="0 0 600 160" role="img" aria-label="Wave crests separated by one wavelength; dashed line marks a fixed position">
+<path d="M15 80H580" stroke="#7ee0a3"/>
+<path d="M20 80 C45 10 70 10 95 80 S145 150 170 80 S220 10 245 80 S295 150 320 80 S370 10 395 80 S445 150 470 80 S520 10 545 80" fill="none" stroke="#ffc94d" stroke-width="3"/>
+<path d="M300 10V145" stroke="#9aa7c4" stroke-dasharray="4 4"/>
+</svg>
+</div>
+<fieldset class="controls" disabled>
+<legend>① Speed controls</legend>
+<label class="ctl" for="vF">Frequency f<input id="vF" type="range" class="t-e" min="0.5" max="4" step="0.1" value="2" aria-describedby="vFO">
+<output id="vFO" for="vF">2.0 Hz</output>
+</label>
+<label class="ctl" for="vL">Wavelength λ<input id="vL" type="range" class="t-med" min="1" max="6" step="0.1" value="3" aria-describedby="vLO">
+<output id="vLO" for="vL">3.0 m</output>
+</label>
+<button type="button" class="play" id="vPlay">⏸ pause</button>
+</fieldset>
+<div class="readout" id="vRead">v = fλ = 2.0 × 3.0 = <b>6.0 m/s</b> — the pattern slides 6.0 m every second</div>
+<ol class="notes" id="vNotes">
+<li>
+<b>① Change</b> Adjust f or λ.</li>
+<li>
+<b>② Observe</b> f crests/second, spacing λ.</li>
+<li>
+<b>③ Reason</b> Radio–gamma: v = fλ. Glass: v, λ shrink; f unchanged (stage 7).</li>
+</ol>
+<div class="equation">
+<div class="formula">v = fλ · λ = c/f in vacuum</div>
+<p class="key">v speed (m/s) · f frequency (Hz) · λ wavelength (m)</p>
+</div>
+<div class="values spectrum">
+<div>
+<b>AM radio</b>
+<span>1 MHz → 300 m</span>
+</div>
+<div>
+<b>Wi-Fi</b>
+<span>2.4 GHz → 12.5 cm</span>
+</div>
+<div>
+<b>Green light</b>
+<span>560 THz → 536 nm</span>
+</div>
+<div>
+<b>Dental X-ray</b>
+<span>3×10¹⁸ Hz → 0.1 nm</span>
+</div>
+</div>
+<p class="caption">12 orders of magnitude: f and λ trade; v stays c.</p>
+</div>
 </section>
-
 <section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--bfield)"></span>Chapter 3 · wave shapes</div>
-  <h2>Plane, cylindrical, spherical — geometry sets the fade</h2>
-  <p class="lead">Far from any source, waves look flat (plane). Near a line source they're cylinders; near
-  a point source, spheres. Energy conservation fixes how each fades.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Three wavefront geometries</h3><span class="credit">amplitude ∝ 1, 1/√r, 1/r</span></div>
-    <canvas id="shCan" aria-label="Three panels showing plane wavefronts, cylindrical wavefronts fading slowly, and spherical wavefronts fading faster" role="img"></canvas>
-    <div class="fnote"><span><b>plane</b>: same energy per slab → amplitude constant</span>
-      <span><b>cylinder</b>: energy over 2πr → amplitude ∝ 1/√r</span>
-      <span><b>sphere</b>: energy over 4πr² → amplitude ∝ 1/r</span></div>
-    <p class="caption">This is why your phone's signal dies with distance (1/r in amplitude, 1/r² in power —
-    the antenna is a point-ish source) while a laser barely fades (it manufactures near-plane waves).
-    Every "far-field" formula in stage 10 starts with the 1/r sphere.</p>
-  </div>
+<div class="chapnum" aria-hidden="true">3</div>
+<div class="kicker">Chapter 3 · wave shapes</div>
+<h2>Geometry sets the fade</h2>
+<p class="lead">Far from any source: fronts look plane. Energy conservation sets the fade.</p>
+<div class="figure">
+<h3>Three wavefront geometries</h3>
+<div class="plot">
+<canvas id="shCan" role="img" aria-label="Plane, cylinder and sphere wavefronts" aria-describedby="shapeNotes">
+</canvas>
+<svg class="static" viewBox="0 0 600 160" role="img" aria-label="Left: plane slabs. Middle: cylindrical fronts around a line. Right: spherical fronts around a point.">
+<g stroke="#5bc8f5" fill="none" stroke-width="2">
+<path d="M30 25V140 M60 25V140 M90 25V140 M120 25V140 M150 25V140"/>
+<circle cx="300" cy="80" r="20"/>
+<circle cx="300" cy="80" r="40" opacity=".7"/>
+<circle cx="300" cy="80" r="60" opacity=".58"/>
+<circle cx="495" cy="80" r="20"/>
+<circle cx="495" cy="80" r="40" opacity=".5"/>
+<circle cx="495" cy="80" r="60" opacity=".33"/>
+</g>
+<path d="M300 70V90" stroke="#ffa06e" stroke-width="4"/>
+<circle cx="495" cy="80" r="4" fill="#ffa06e"/>
+</svg>
+</div>
+<div class="values three" id="shapeNotes">
+<div>
+<b>① Plane · amplitude ∝ 1</b>
+<span>Same energy per slab.</span>
+</div>
+<div>
+<b>② Cylinder · amplitude ∝ 1/√r</b>
+<span>Near line source: energy over 2πr.</span>
+</div>
+<div>
+<b>③ Sphere · amplitude ∝ 1/r</b>
+<span>Near point source: energy over 4πr².</span>
+</div>
+</div>
+<p class="key">r distance · amplitude: field size</p>
+<p class="caption">Phone antenna ≈ point source: amplitude 1/r, power/area 1/r². Lasers: near-plane waves, barely fading. Stage 10: far-field formulas start with 1/r.</p>
+</div>
 </section>
-
 <section class="chapter" id="ch4">
-  <div class="chapnum" aria-hidden="true">4</div>
-  <div class="kicker"><span class="swatch" style="background:var(--med)"></span>Chapter 4 · phase vs group velocity</div>
-  <h2>The ripples and the envelope can move at different speeds</h2>
-  <p class="lead">Real signals are wave <b>groups</b>. The little crests move at the phase velocity
-  <em class="m">v_p = ω/k</em>; the lump that carries the message moves at the group velocity
-  <em class="m">v_g = dω/dk</em>. In vacuum they agree. In a medium they can split.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Crest-rider vs lump-rider</h3><span class="credit">two waves superposed → beats</span></div>
-    <canvas id="pgCan" aria-label="A wave packet whose internal crests move at one speed while its envelope moves at an adjustable different speed" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">group velocity v_g <input type="range" class="t-med" id="pgG" min="0" max="2" step="0.05" value="0.5"><output id="pgGO">0.50</output> × v_p</span>
-      <button class="play" id="pgPlay" type="button">⏸ pause</button>
-    </div>
-    <p class="caption">The <b class="c-e">yellow dot</b> rides one crest (phase velocity, fixed here).
-    The <b class="c-med">purple marker</b> rides the envelope — drag its speed. At v_g = v_p they travel
-    together (vacuum). Slower envelope = normal dispersion (glass, waveguides — stage 9 lives here).
-    Information and energy travel at <b>v_g</b> — that's the one that must stay ≤ c.</p>
-  </div>
+<div class="chapnum" aria-hidden="true">4</div>
+<div class="kicker">Chapter 4 · phase vs group velocity</div>
+<h2>Crests and their envelope can separate</h2>
+<p class="lead">Signals are wave groups. Two superposed waves make beats.</p>
+<div class="figure">
+<h3>Crest-rider vs lump-rider</h3>
+<div class="plot">
+<canvas id="pgCan" role="img" aria-label="Dot follows a crest; triangle follows the dashed envelope" aria-describedby="pgNotes">
+</canvas>
+<svg class="static" viewBox="0 0 600 160" role="img" aria-label="Beat pattern under its matching dashed envelope; dot marks a crest phase and triangle the envelope maximum">
+<path d="M20.00 34.84 L22.80 34.56 L25.60 34.30 L28.40 34.06 L31.20 33.82 L34.00 33.60 L36.80 33.40 L39.60 33.21 L42.40 33.03 L45.20 32.86 L48.00 32.71 L50.80 32.58 L53.60 32.46 L56.40 32.35 L59.20 32.26 L62.00 32.18 L64.80 32.11 L67.60 32.06 L70.40 32.03 L73.20 32.01 L76.00 32.00 L78.80 32.01 L81.60 32.03 L84.40 32.06 L87.20 32.11 L90.00 32.18 L92.80 32.26 L95.60 32.35 L98.40 32.46 L101.20 32.58 L104.00 32.71 L106.80 32.86 L109.60 33.03 L112.40 33.21 L115.20 33.40 L118.00 33.60 L120.80 33.82 L123.60 34.06 L126.40 34.30 L129.20 34.56 L132.00 34.84 L134.80 35.13 L137.60 35.43 L140.40 35.74 L143.20 36.07 L146.00 36.41 L148.80 36.77 L151.60 37.14 L154.40 37.52 L157.20 37.91 L160.00 38.32 L162.80 38.74 L165.60 39.17 L168.40 39.62 L171.20 40.08 L174.00 40.55 L176.80 41.03 L179.60 41.52 L182.40 42.03 L185.20 42.55 L188.00 43.08 L190.80 43.62 L193.60 44.17 L196.40 44.74 L199.20 45.31 L202.00 45.90 L204.80 46.49 L207.60 47.10 L210.40 47.72 L213.20 48.35 L216.00 48.99 L218.80 49.64 L221.60 50.30 L224.40 50.97 L227.20 51.64 L230.00 52.33 L232.80 53.03 L235.60 53.74 L238.40 54.45 L241.20 55.18 L244.00 55.91 L246.80 56.65 L249.60 57.40 L252.40 58.16 L255.20 58.92 L258.00 59.70 L260.80 60.48 L263.60 61.26 L266.40 62.06 L269.20 62.86 L272.00 63.67 L274.80 64.48 L277.60 65.30 L280.40 66.13 L283.20 66.97 L286.00 67.80 L288.80 68.65 L291.60 69.50 L294.40 70.35 L297.20 71.21 L300.00 72.08 L302.80 72.95 L305.60 73.82 L308.40 74.70 L311.20 75.58 L314.00 76.46 L316.80 77.35 L319.60 78.24 L322.40 79.13 L325.20 80.03 L328.00 80.93 L330.80 81.83 L333.60 82.73 L336.40 83.64 L339.20 84.54 L342.00 85.45 L344.80 86.36 L347.60 87.27 L350.40 88.18 L353.20 89.09 L356.00 90.00 L358.80 89.09 L361.60 88.18 L364.40 87.27 L367.20 86.36 L370.00 85.45 L372.80 84.54 L375.60 83.64 L378.40 82.73 L381.20 81.83 L384.00 80.93 L386.80 80.03 L389.60 79.13 L392.40 78.24 L395.20 77.35 L398.00 76.46 L400.80 75.58 L403.60 74.70 L406.40 73.82 L409.20 72.95 L412.00 72.08 L414.80 71.21 L417.60 70.35 L420.40 69.50 L423.20 68.65 L426.00 67.80 L428.80 66.97 L431.60 66.13 L434.40 65.30 L437.20 64.48 L440.00 63.67 L442.80 62.86 L445.60 62.06 L448.40 61.26 L451.20 60.48 L454.00 59.70 L456.80 58.92 L459.60 58.16 L462.40 57.40 L465.20 56.65 L468.00 55.91 L470.80 55.18 L473.60 54.45 L476.40 53.74 L479.20 53.03 L482.00 52.33 L484.80 51.64 L487.60 50.97 L490.40 50.30 L493.20 49.64 L496.00 48.99 L498.80 48.35 L501.60 47.72 L504.40 47.10 L507.20 46.49 L510.00 45.90 L512.80 45.31 L515.60 44.74 L518.40 44.17 L521.20 43.62 L524.00 43.08 L526.80 42.55 L529.60 42.03 L532.40 41.52 L535.20 41.03 L538.00 40.55 L540.80 40.08 L543.60 39.62 L546.40 39.17 L549.20 38.74 L552.00 38.32 L554.80 37.91 L557.60 37.52 L560.40 37.14 L563.20 36.77 L566.00 36.41 L568.80 36.07 L571.60 35.74 L574.40 35.43 L577.20 35.13 L580.00 34.84" stroke="#c39bff" stroke-dasharray="6 4" fill="none"/>
+<path d="M20.00 134.63 L21.87 129.54 L23.73 123.57 L25.60 116.83 L27.47 109.47 L29.33 101.65 L31.20 93.53 L33.07 85.29 L34.93 77.11 L36.80 69.16 L38.67 61.63 L40.53 54.68 L42.40 48.47 L44.27 43.13 L46.13 38.78 L48.00 35.52 L49.87 33.43 L51.73 32.55 L53.60 32.91 L55.47 34.51 L57.33 37.30 L59.20 41.25 L61.07 46.25 L62.93 52.20 L64.80 58.98 L66.67 66.44 L68.53 74.42 L70.40 82.73 L72.27 91.21 L74.13 99.67 L76.00 107.92 L77.87 115.79 L79.73 123.09 L81.60 129.68 L83.47 135.41 L85.33 140.16 L87.20 143.82 L89.07 146.32 L90.93 147.59 L92.80 147.63 L94.67 146.42 L96.53 144.00 L98.40 140.43 L100.27 135.77 L102.13 130.15 L104.00 123.67 L105.87 116.49 L107.73 108.77 L109.60 100.68 L111.47 92.38 L113.33 84.07 L115.20 75.92 L117.07 68.12 L118.93 60.82 L120.80 54.19 L122.67 48.37 L124.53 43.47 L126.40 39.60 L128.27 36.85 L130.13 35.25 L132.00 34.84 L133.87 35.62 L135.73 37.56 L137.60 40.62 L139.47 44.72 L141.33 49.76 L143.20 55.63 L145.07 62.18 L146.93 69.28 L148.80 76.76 L150.67 84.46 L152.53 92.21 L154.40 99.83 L156.27 107.17 L158.13 114.07 L160.00 120.38 L161.87 125.96 L163.73 130.72 L165.60 134.54 L167.47 137.36 L169.33 139.13 L171.20 139.82 L173.07 139.44 L174.93 137.99 L176.80 135.53 L178.67 132.13 L180.53 127.86 L182.40 122.84 L184.27 117.18 L186.13 111.02 L188.00 104.50 L189.87 97.77 L191.73 90.97 L193.60 84.26 L195.47 77.78 L197.33 71.67 L199.20 66.05 L201.07 61.05 L202.93 56.76 L204.80 53.27 L206.67 50.62 L208.53 48.88 L210.40 48.05 L212.27 48.15 L214.13 49.14 L216.00 51.00 L217.87 53.65 L219.73 57.04 L221.60 61.06 L223.47 65.61 L225.33 70.60 L227.20 75.88 L229.07 81.35 L230.93 86.87 L232.80 92.32 L234.67 97.59 L236.53 102.56 L238.40 107.13 L240.27 111.20 L242.13 114.71 L244.00 117.58 L245.87 119.77 L247.73 121.26 L249.60 122.02 L251.47 122.07 L253.33 121.42 L255.20 120.10 L257.07 118.18 L258.93 115.70 L260.80 112.75 L262.67 109.40 L264.53 105.76 L266.40 101.90 L268.27 97.92 L270.13 93.93 L272.00 90.00 L273.87 86.23 L275.73 82.70 L277.60 79.49 L279.47 76.64 L281.33 74.21 L283.20 72.25 L285.07 70.77 L286.93 69.80 L288.80 69.32 L290.67 69.33 L292.53 69.80 L294.40 70.70 L296.27 71.99 L298.13 73.61 L300.00 75.50 L301.87 77.61 L303.73 79.86 L305.60 82.20 L307.47 84.56 L309.33 86.88 L311.20 89.09 L313.07 91.16 L314.93 93.02 L316.80 94.66 L318.67 96.03 L320.53 97.12 L322.40 97.92 L324.27 98.43 L326.13 98.66 L328.00 98.63 L329.87 98.35 L331.73 97.87 L333.60 97.21 L335.47 96.42 L337.33 95.54 L339.20 94.61 L341.07 93.67 L342.93 92.78 L344.80 91.95 L346.67 91.23 L348.53 90.65 L350.40 90.23 L352.27 89.97 L354.13 89.90 L356.00 90.00 L357.87 90.27 L359.73 90.69 L361.60 91.25 L363.47 91.90 L365.33 92.63 L367.20 93.39 L369.07 94.14 L370.93 94.84 L372.80 95.45 L374.67 95.93 L376.53 96.25 L378.40 96.37 L380.27 96.27 L382.13 95.93 L384.00 95.33 L385.87 94.48 L387.73 93.38 L389.60 92.04 L391.47 90.48 L393.33 88.74 L395.20 86.85 L397.07 84.87 L398.93 82.83 L400.80 80.81 L402.67 78.84 L404.53 77.01 L406.40 75.36 L408.27 73.95 L410.13 72.84 L412.00 72.08 L413.87 71.70 L415.73 71.74 L417.60 72.22 L419.47 73.16 L421.33 74.55 L423.20 76.39 L425.07 78.65 L426.93 81.29 L428.80 84.27 L430.67 87.53 L432.53 91.01 L434.40 94.63 L436.27 98.30 L438.13 101.95 L440.00 105.48 L441.87 108.80 L443.73 111.83 L445.60 114.49 L447.47 116.69 L449.33 118.37 L451.20 119.47 L453.07 119.94 L454.93 119.76 L456.80 118.90 L458.67 117.36 L460.53 115.15 L462.40 112.32 L464.27 108.89 L466.13 104.94 L468.00 100.53 L469.87 95.77 L471.73 90.73 L473.60 85.54 L475.47 80.31 L477.33 75.15 L479.20 70.19 L481.07 65.54 L482.93 61.31 L484.80 57.61 L486.67 54.55 L488.53 52.19 L490.40 50.61 L492.27 49.86 L494.13 49.99 L496.00 51.00 L497.87 52.88 L499.73 55.62 L501.60 59.18 L503.47 63.48 L505.33 68.45 L507.20 73.98 L509.07 79.97 L510.93 86.29 L512.80 92.81 L514.67 99.37 L516.53 105.84 L518.40 112.08 L520.27 117.93 L522.13 123.27 L524.00 127.96 L525.87 131.90 L527.73 134.98 L529.60 137.12 L531.47 138.27 L533.33 138.38 L535.20 137.43 L537.07 135.44 L538.93 132.44 L540.80 128.47 L542.67 123.61 L544.53 117.96 L546.40 111.64 L548.27 104.77 L550.13 97.51 L552.00 90.00 L553.87 82.41 L555.73 74.91 L557.60 67.66 L559.47 60.82 L561.33 54.55 L563.20 48.99 L565.07 44.27 L566.93 40.50 L568.80 37.77 L570.67 36.15 L572.53 35.69 L574.40 36.40 L576.27 38.27 L578.13 41.28 L580.00 45.37" stroke="#ffc94d" stroke-width="2" fill="none"/>
+<circle cx="132" cy="34.84" r="5" fill="#ffc94d"/>
+<path d="M76 21l-7 -12h14z" fill="#c39bff"/>
+</svg>
+</div>
+<fieldset class="controls" disabled>
+<legend>① Packet controls</legend>
+<label class="ctl" for="pgG">Group velocity v_g / v_p<input id="pgG" type="range" class="t-med" min="0" max="2" step="0.05" value="0.5" aria-describedby="pgGO">
+<output id="pgGO" for="pgG">0.50</output>
+</label>
+<button type="button" class="play" id="pgPlay">⏸ pause</button>
+</fieldset>
+<fieldset class="presets" disabled>
+<legend>Presets</legend>
+<button class="preset" id="pgVac" type="button">
+<svg viewBox="0 0 240 56" aria-hidden="true">
+<path d="M15 35H220" stroke="#9aa7c4"/>
+<circle cx="110" cy="35" r="5" fill="#ffc94d"/>
+<path d="M110 23l-7 -12h14z" fill="#c39bff"/>
+<path d="M110 35H155 M110 17h45" stroke="#e9edf6"/>
+</svg>
+<b>v_g = v_p · vacuum</b>
+<span>Crest + envelope together.</span>
+</button>
+<button class="preset" id="pgSlow" type="button">
+<svg viewBox="0 0 240 56" aria-hidden="true">
+<path d="M15 35H220" stroke="#9aa7c4"/>
+<circle cx="110" cy="35" r="5" fill="#ffc94d"/>
+<path d="M55 23l-7 -12h14z" fill="#c39bff"/>
+<path d="M110 35H155 M55 17h22" stroke="#e9edf6"/>
+</svg>
+<b>v_g = 0.5 v_p</b>
+<span>Normal dispersion: glass; waveguides (stage 9).</span>
+</button>
+</fieldset>
+<ol class="notes" id="pgNotes">
+<li>
+<b>① Change</b> Envelope speed varies; crest speed fixed.</li>
+<li>
+<b>② Observe</b> ② Dot: crest; ③ triangle: envelope.</li>
+<li>
+<b>③ Reason</b> Dispersion separates speeds.</li>
+</ol>
+<div class="equation">
+<div class="formula">v_p = ω/k · v_g = dω/dk</div>
+<p class="key">v_p phase speed · v_g group speed · ω angular frequency · k wavenumber</p>
+</div>
+<p class="caption">Information and energy travel at <b>v_g ≤ c</b>.</p>
+</div>
 </section>
-
 <section class="chapter" id="ch5">
-  <div class="chapnum" aria-hidden="true">5</div>
-  <div class="kicker"><span class="swatch" style="background:var(--efield)"></span>Chapter 5 · polarization</div>
-  <h2>Which way does E wiggle? That's a degree of freedom</h2>
-  <p class="lead">The wave moves along z, but E may point anywhere in the x–y plane — and trace a line,
-  a circle, or an ellipse as it goes. Two knobs: the y-amplitude and its phase lag.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Trace what the E tip draws</h3><span class="credit">looking straight down the beam</span></div>
-    <div class="duo">
-      <div><canvas id="polT" aria-label="The x and y components of the electric field over time" role="img"></canvas></div>
-      <div><canvas id="polXY" aria-label="The path traced by the electric field tip in the transverse plane: line, circle, or ellipse" role="img"></canvas></div>
-    </div>
-    <div class="controls">
-      <span class="ctl">E_y amplitude <input type="range" class="t-e" id="polA" min="0" max="1" step="0.05" value="1"><output id="polAO">1.00</output></span>
-      <span class="ctl">phase lag φ <input type="range" class="t-med" id="polP" min="0" max="360" step="5" value="90"><output id="polPO">90°</output></span>
-      <button class="play" id="polPlay" type="button">⏸ pause</button>
-    </div>
-    <div class="readout" id="polRead"></div>
-    <p class="caption">φ = 0 → a tilted <b>line</b> (linear polarization: FM radio, most lasers).
-    φ = 90° with equal amplitudes → a <b>circle</b> (GPS uses circular so your phone's tilt doesn't
-    matter). Anything else → an ellipse. Polarized sunglasses: a filter that only passes one line —
-    stage 7's Brewster angle explains why glare is polarized.</p>
-  </div>
+<div class="chapnum" aria-hidden="true">5</div>
+<div class="kicker">Chapter 5 · polarization</div>
+<h2>Polarization is the E-tip’s drawing</h2>
+<p class="lead">Propagation: z. E’s freedom: x–y plane.</p>
+<div class="figure">
+<div class="spatial">
+<h3>Field along z at one instant</h3>
+<div class="plot">
+<canvas id="polSpace" role="img" aria-label="Spatial E-tip curve; circled P is fixed at z = 0" aria-describedby="polSpatialNote">
+</canvas>
+<svg class="static" viewBox="0 0 600 160" role="img" aria-label="Circular-polarization E-tip curve across z at one instant; P marks z = 0 and its field arrow">
+<path d="M30 85H575" stroke="#7ee0a3"/>
+<path d="M50.00 45.00 L51.90 44.34 L53.81 43.93 L55.73 43.77 L57.67 43.87 L59.64 44.22 L61.64 44.82 L63.69 45.67 L65.77 46.76 L67.91 48.09 L70.10 49.64 L72.35 51.42 L74.67 53.40 L77.06 55.57 L79.53 57.93 L82.07 60.45 L84.69 63.13 L87.39 65.94 L90.17 68.87 L93.04 71.89 L96.00 75.00 L99.04 78.17 L102.17 81.38 L105.39 84.61 L108.69 87.85 L112.07 91.07 L115.53 94.25 L119.06 97.37 L122.67 100.42 L126.35 103.37 L130.10 106.21 L133.91 108.92 L137.77 111.48 L141.69 113.88 L145.64 116.10 L149.64 118.13 L153.67 119.95 L157.73 121.56 L161.81 122.94 L165.90 124.09 L170.00 125.00 L174.10 125.66 L178.19 126.07 L182.27 126.23 L186.33 126.13 L190.36 125.78 L194.36 125.18 L198.31 124.33 L202.23 123.24 L206.09 121.91 L209.90 120.36 L213.65 118.58 L217.33 116.60 L220.94 114.43 L224.47 112.07 L227.93 109.55 L231.31 106.87 L234.61 104.06 L237.83 101.13 L240.96 98.11 L244.00 95.00 L246.96 91.83 L249.83 88.62 L252.61 85.39 L255.31 82.15 L257.93 78.93 L260.47 75.75 L262.94 72.63 L265.33 69.58 L267.65 66.63 L269.90 63.79 L272.09 61.08 L274.23 58.52 L276.31 56.12 L278.36 53.90 L280.36 51.87 L282.33 50.05 L284.27 48.44 L286.19 47.06 L288.10 45.91 L290.00 45.00 L291.90 44.34 L293.81 43.93 L295.73 43.77 L297.67 43.87 L299.64 44.22 L301.64 44.82 L303.69 45.67 L305.77 46.76 L307.91 48.09 L310.10 49.64 L312.35 51.42 L314.67 53.40 L317.06 55.57 L319.53 57.93 L322.07 60.45 L324.69 63.13 L327.39 65.94 L330.17 68.87 L333.04 71.89 L336.00 75.00 L339.04 78.17 L342.17 81.38 L345.39 84.61 L348.69 87.85 L352.07 91.07 L355.53 94.25 L359.06 97.37 L362.67 100.42 L366.35 103.37 L370.10 106.21 L373.91 108.92 L377.77 111.48 L381.69 113.88 L385.64 116.10 L389.64 118.13 L393.67 119.95 L397.73 121.56 L401.81 122.94 L405.90 124.09 L410.00 125.00 L414.10 125.66 L418.19 126.07 L422.27 126.23 L426.33 126.13 L430.36 125.78 L434.36 125.18 L438.31 124.33 L442.23 123.24 L446.09 121.91 L449.90 120.36 L453.65 118.58 L457.33 116.60 L460.94 114.43 L464.47 112.07 L467.93 109.55 L471.31 106.87 L474.61 104.06 L477.83 101.13 L480.96 98.11 L484.00 95.00 L486.96 91.83 L489.83 88.62 L492.61 85.39 L495.31 82.15 L497.93 78.93 L500.47 75.75 L502.94 72.63 L505.33 69.58 L507.65 66.63 L509.90 63.79 L512.09 61.08 L514.23 58.52 L516.31 56.12 L518.36 53.90 L520.36 51.87 L522.33 50.05 L524.27 48.44 L526.19 47.06 L528.10 45.91 L530.00 45.00" fill="none" stroke="#ffc94d" stroke-width="3"/>
+<path d="M50 85V45" stroke="#e9edf6" stroke-width="3"/>
+<circle cx="50" cy="85" r="7" fill="none" stroke="#e9edf6" stroke-width="2"/>
+<circle cx="50" cy="45" r="5" fill="#e9edf6"/>
+<text x="44" y="115" fill="#e9edf6" font-size="16">P</text>
+</svg>
+</div>
+<p class="caption" id="polSpatialNote">
+Not a particle path.</p>
+</div>
+<div class="duo">
+<div>
+<h3>Time · fixed Ⓟ</h3>
+<div class="plot">
+<canvas id="polT" role="img" aria-label="E_x and E_y versus time at fixed z = 0" aria-describedby="polNotes">
+</canvas>
+<svg class="static" viewBox="0 0 600 160" role="img" aria-label="At fixed P: solid E_x cosine and dashed E_y sine in quadrature; right edge is the current instant">
+<path d="M20 80H580 M570 15V145" stroke="#9aa7c4"/>
+<path d="M20.00 32.00 L23.44 32.15 L26.88 32.59 L30.31 33.33 L33.75 34.35 L37.19 35.65 L40.63 37.23 L44.06 39.07 L47.50 41.17 L50.94 43.50 L54.38 46.06 L57.81 48.83 L61.25 51.79 L64.69 54.92 L68.13 58.21 L71.56 61.63 L75.00 65.17 L78.44 68.79 L81.88 72.49 L85.31 76.23 L88.75 80.00 L92.19 83.77 L95.63 87.51 L99.06 91.21 L102.50 94.83 L105.94 98.37 L109.38 101.79 L112.81 105.08 L116.25 108.21 L119.69 111.17 L123.13 113.94 L126.56 116.50 L130.00 118.83 L133.44 120.93 L136.88 122.77 L140.31 124.35 L143.75 125.65 L147.19 126.67 L150.63 127.41 L154.06 127.85 L157.50 128.00 L160.94 127.85 L164.38 127.41 L167.81 126.67 L171.25 125.65 L174.69 124.35 L178.13 122.77 L181.56 120.93 L185.00 118.83 L188.44 116.50 L191.88 113.94 L195.31 111.17 L198.75 108.21 L202.19 105.08 L205.63 101.79 L209.06 98.37 L212.50 94.83 L215.94 91.21 L219.38 87.51 L222.81 83.77 L226.25 80.00 L229.69 76.23 L233.13 72.49 L236.56 68.79 L240.00 65.17 L243.44 61.63 L246.88 58.21 L250.31 54.92 L253.75 51.79 L257.19 48.83 L260.63 46.06 L264.06 43.50 L267.50 41.17 L270.94 39.07 L274.38 37.23 L277.81 35.65 L281.25 34.35 L284.69 33.33 L288.13 32.59 L291.56 32.15 L295.00 32.00 L298.44 32.15 L301.88 32.59 L305.31 33.33 L308.75 34.35 L312.19 35.65 L315.63 37.23 L319.06 39.07 L322.50 41.17 L325.94 43.50 L329.38 46.06 L332.81 48.83 L336.25 51.79 L339.69 54.92 L343.13 58.21 L346.56 61.63 L350.00 65.17 L353.44 68.79 L356.88 72.49 L360.31 76.23 L363.75 80.00 L367.19 83.77 L370.63 87.51 L374.06 91.21 L377.50 94.83 L380.94 98.37 L384.38 101.79 L387.81 105.08 L391.25 108.21 L394.69 111.17 L398.13 113.94 L401.56 116.50 L405.00 118.83 L408.44 120.93 L411.88 122.77 L415.31 124.35 L418.75 125.65 L422.19 126.67 L425.63 127.41 L429.06 127.85 L432.50 128.00 L435.94 127.85 L439.38 127.41 L442.81 126.67 L446.25 125.65 L449.69 124.35 L453.13 122.77 L456.56 120.93 L460.00 118.83 L463.44 116.50 L466.88 113.94 L470.31 111.17 L473.75 108.21 L477.19 105.08 L480.63 101.79 L484.06 98.37 L487.50 94.83 L490.94 91.21 L494.38 87.51 L497.81 83.77 L501.25 80.00 L504.69 76.23 L508.13 72.49 L511.56 68.79 L515.00 65.17 L518.44 61.63 L521.88 58.21 L525.31 54.92 L528.75 51.79 L532.19 48.83 L535.63 46.06 L539.06 43.50 L542.50 41.17 L545.94 39.07 L549.38 37.23 L552.81 35.65 L556.25 34.35 L559.69 33.33 L563.13 32.59 L566.56 32.15 L570.00 32.00" stroke="#ffc94d" stroke-width="3" fill="none"/>
+<path d="M20.00 80.00 L23.44 76.23 L26.88 72.49 L30.31 68.79 L33.75 65.17 L37.19 61.63 L40.63 58.21 L44.06 54.92 L47.50 51.79 L50.94 48.83 L54.38 46.06 L57.81 43.50 L61.25 41.17 L64.69 39.07 L68.13 37.23 L71.56 35.65 L75.00 34.35 L78.44 33.33 L81.88 32.59 L85.31 32.15 L88.75 32.00 L92.19 32.15 L95.63 32.59 L99.06 33.33 L102.50 34.35 L105.94 35.65 L109.38 37.23 L112.81 39.07 L116.25 41.17 L119.69 43.50 L123.13 46.06 L126.56 48.83 L130.00 51.79 L133.44 54.92 L136.88 58.21 L140.31 61.63 L143.75 65.17 L147.19 68.79 L150.63 72.49 L154.06 76.23 L157.50 80.00 L160.94 83.77 L164.38 87.51 L167.81 91.21 L171.25 94.83 L174.69 98.37 L178.13 101.79 L181.56 105.08 L185.00 108.21 L188.44 111.17 L191.88 113.94 L195.31 116.50 L198.75 118.83 L202.19 120.93 L205.63 122.77 L209.06 124.35 L212.50 125.65 L215.94 126.67 L219.38 127.41 L222.81 127.85 L226.25 128.00 L229.69 127.85 L233.13 127.41 L236.56 126.67 L240.00 125.65 L243.44 124.35 L246.88 122.77 L250.31 120.93 L253.75 118.83 L257.19 116.50 L260.63 113.94 L264.06 111.17 L267.50 108.21 L270.94 105.08 L274.38 101.79 L277.81 98.37 L281.25 94.83 L284.69 91.21 L288.13 87.51 L291.56 83.77 L295.00 80.00 L298.44 76.23 L301.88 72.49 L305.31 68.79 L308.75 65.17 L312.19 61.63 L315.63 58.21 L319.06 54.92 L322.50 51.79 L325.94 48.83 L329.38 46.06 L332.81 43.50 L336.25 41.17 L339.69 39.07 L343.13 37.23 L346.56 35.65 L350.00 34.35 L353.44 33.33 L356.88 32.59 L360.31 32.15 L363.75 32.00 L367.19 32.15 L370.63 32.59 L374.06 33.33 L377.50 34.35 L380.94 35.65 L384.38 37.23 L387.81 39.07 L391.25 41.17 L394.69 43.50 L398.13 46.06 L401.56 48.83 L405.00 51.79 L408.44 54.92 L411.88 58.21 L415.31 61.63 L418.75 65.17 L422.19 68.79 L425.63 72.49 L429.06 76.23 L432.50 80.00 L435.94 83.77 L439.38 87.51 L442.81 91.21 L446.25 94.83 L449.69 98.37 L453.13 101.79 L456.56 105.08 L460.00 108.21 L463.44 111.17 L466.88 113.94 L470.31 116.50 L473.75 118.83 L477.19 120.93 L480.63 122.77 L484.06 124.35 L487.50 125.65 L490.94 126.67 L494.38 127.41 L497.81 127.85 L501.25 128.00 L504.69 127.85 L508.13 127.41 L511.56 126.67 L515.00 125.65 L518.44 124.35 L521.88 122.77 L525.31 120.93 L528.75 118.83 L532.19 116.50 L535.63 113.94 L539.06 111.17 L542.50 108.21 L545.94 105.08 L549.38 101.79 L552.81 98.37 L556.25 94.83 L559.69 91.21 L563.13 87.51 L566.56 83.77 L570.00 80.00" stroke="#ffc94d" stroke-width="3" stroke-dasharray="7 4" fill="none"/>
+<circle cx="570" cy="32" r="5" fill="#e9edf6"/>
+<circle cx="570" cy="80" r="5" fill="#e9edf6"/>
+<text x="550" y="150" fill="#e9edf6" font-size="16">P</text>
+</svg>
+</div>
+</div>
+<div>
+<h3>x–y · Ⓟ down the beam</h3>
+<div class="plot">
+<canvas id="polXY" role="img" aria-label="E-tip locus at fixed z = 0" aria-describedby="polNotes">
+</canvas>
+<svg class="static" viewBox="0 0 600 160" role="img" aria-label="Equal perpendicular components with a 90 degree lag trace a circle at a fixed position">
+<path d="M300 10V150 M220 80H380" stroke="#9aa7c4"/>
+<circle cx="300" cy="80" r="60" fill="none" stroke="#ffc94d" stroke-width="3"/>
+<circle cx="360" cy="80" r="5" fill="#ffc94d"/>
+</svg>
+</div>
+</div>
+</div>
+<fieldset class="controls" disabled>
+<legend>① Polarization controls</legend>
+<label class="ctl" for="polA">E_y amplitude A<input id="polA" type="range" class="t-e" min="0" max="1" step="0.05" value="1" aria-describedby="polAO">
+<output id="polAO" for="polA">1.00</output>
+</label>
+<label class="ctl" for="polP">Lag φ (°)<input id="polP" type="range" class="t-med" min="0" max="360" step="5" value="90" aria-describedby="polPO">
+<output id="polPO" for="polP">90°</output>
+</label>
+<button type="button" class="play" id="polPlay">⏸ pause</button>
+</fieldset>
+<fieldset class="controls camera" disabled>
+<legend>Polarization camera</legend>
+<label class="ctl" for="pYaw">Yaw (°)<input id="pYaw" type="range" class="t-flow" min="-180" max="180" step="1" value="28" aria-describedby="pYawO">
+<output id="pYawO" for="pYaw">28°</output>
+</label>
+<label class="ctl" for="pPitch">Pitch (°)<input id="pPitch" type="range" class="t-flow" min="-89" max="89" step="1" value="18" aria-describedby="pPitchO">
+<output id="pPitchO" for="pPitch">18°</output>
+</label>
+<button class="play" type="button" id="pFront">Front</button>
+<button class="play" type="button" id="pSide">Side</button>
+<button class="play" type="button" id="pReset">Reset</button>
+</fieldset>
+<div class="readout" id="polRead">E_y amplitude = <b>1.00</b>, lag φ = <b>90°</b> → the tip draws: <b>CIRCLE</b>
+</div>
+<ol class="notes" id="polNotes">
+<li>
+<b>① Change</b> Amplitude A; lag φ.</li>
+<li>
+<b>② Observe</b> ② E-tip locus.</li>
+<li>
+<b>③ Reason</b> ③ Time components combine.</li>
+</ol>
+<div class="equation">
+<div class="formula small">E_x = cos(ωt) · E_y = A cos(ωt−φ)</div>
+<p class="key">E_x amplitude: 1 · A: relative E_y amplitude · φ: lag · ωt: time phase · solid E_x, dashed E_y</p>
+</div>
+<div class="values three">
+<div>
+<b>Line</b>
+<span>φ = 0°: tilted. Linear polarization: FM radio, most lasers.</span>
+</div>
+<div>
+<b>Circle</b>
+<span>Equal amplitudes, φ = 90°. GPS: phone tilt doesn’t matter.</span>
+</div>
+<div>
+<b>Ellipse</b>
+<span>Anything else.</span>
+</div>
+</div>
+<p class="caption">Polarized sunglasses pass one line; stage 7’s Brewster angle explains polarized glare.</p>
+</div>
 </section>
-
 <section class="chapter" id="ch6">
-  <div class="chapnum" aria-hidden="true">6</div>
-  <div class="kicker"><span class="swatch" style="background:var(--flow)"></span>Chapter 6 · impedance &amp; energy</div>
-  <h2>Space itself has an impedance: 377 Ω</h2>
-  <p class="lead">In every EM wave, E and B keep a fixed ratio — E/H = √(μ₀/ε₀) ≈ 377 Ω, the
-  <b>impedance of free space</b>. And the wave carries power: the Poynting flow S = E×H along the
-  propagation axis.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Sunlight, by the numbers</h3><span class="credit">computed live from S = 1361 W/m²</span></div>
-    <div class="formula small">η₀ = √(μ₀/ε₀) = <span class="c-med" id="etaCell">·</span> &nbsp;·&nbsp; E = η₀H &nbsp;·&nbsp; S = E×H</div>
-    <div class="tablewrap"><table aria-label="The fields inside raw sunlight, computed from the solar constant">
-      <tr><th>solar power density S (above atmosphere)</th><td>1361 W/m²</td></tr>
-      <tr><th>peak electric field E = √(2Sη₀)</th><td id="sunE" style="color:var(--efield)">·</td></tr>
-      <tr><th>peak magnetic field B = E/c</th><td id="sunB" style="color:var(--bfield)">·</td></tr>
-    </table></div>
-    <p class="caption">A kilovolt-per-meter E field is crossing your skin right now in daylight — but at
-    500 THz your nerves can't follow it. The B part is tiny (µT), which is why we call the E direction
-    "the" polarization. <b>Impedance</b> returns with a vengeance in stage 8: when a wave meets a region of
-    different impedance, part of it <b>reflects</b>.</p>
-  </div>
-
-  <div class="bridge">
-    <p class="big">Two swirls → one wave → speed = c. You now own the wave equation.
-    Everything after this page is just <b>what happens when the wave meets stuff</b>.</p>
-    <p style="margin-top:14px"><a href="stage07-propagation.html" style="color:var(--flow)">Stage 7: waves meet matter →</a></p>
-  </div>
-
-  <div class="decoder">
-    <h3>Jargon decoder — different costumes, one idea</h3>
-    <div class="grid">
-      <div class="row"><b>k = 2π/λ</b> — wavelength as an angular rate ("radians per meter"); ω = 2πf is its time twin. v = ω/k = fλ.</div>
-      <div class="row"><b>c, v, v_p, v_g</b> — c: vacuum speed; v = c/n in a medium; v_p: crest speed ω/k; v_g: envelope speed dω/dk.</div>
-      <div class="row"><b>n = √(ε_r μ_r)</b> — refractive index; usually μ_r ≈ 1 so n ≈ √ε_r.</div>
-      <div class="row"><b>H vs B</b> — H = B/μ₀ in vacuum; engineers write impedance as E/H so it comes out in ohms.</div>
-      <div class="row"><b>Poynting vector S = E×H</b> — power per area, pointing where the energy goes. (Yes, it's someone's name.)</div>
-      <div class="row"><b>e^{i(kz−ωt)}</b> — the physicist's cosine: same wave, complex-number costume (your Fourier page's spinning arrow!).</div>
-    </div>
-  </div>
+<div class="chapnum" aria-hidden="true">6</div>
+<div class="kicker">Chapter 6 · impedance &amp; energy</div>
+<h2>Free space has an impedance: 377 Ω</h2>
+<p class="lead">Every EM wave: fixed E/B ratio; Poynting flow follows propagation.</p>
+<div class="figure">
+<h3>Sunlight, by the numbers</h3>
+<div class="equation">
+<div class="formula small">E/H = η₀ = √(μ₀/ε₀) = <span class="c-med" id="etaCell">376.7 Ω</span>
+</div>
+<div class="formula small">E = η₀H · S = E×H</div>
+<p class="key">η₀ free-space impedance · H magnetic field strength · S power per area</p>
+</div>
+<div class="values three">
+<div>
+<b>1361 W/m²</b>
+<span>S · above atmosphere</span>
+</div>
+<div>
+<b id="sunE" class="c-e">1013 V/m (≈ 1 kV/m!)</b>
+<span>Peak E = √(2Sη₀)</span>
+</div>
+<div>
+<b id="sunB" class="c-b">3.4 µT — a tenth of Earth’s field</b>
+<span>Peak B = E/c</span>
+</div>
+</div>
+<p class="caption">In daylight, this E crosses your skin; nerves cannot follow 500 THz. B is tiny (µT), hence E’s direction names polarization.</p>
+<p class="caption">Different impedance → partial reflection (<a href="stage08-transmission-lines.html">stage 8</a>).</p>
+</div>
+<div class="bridge">
+<p class="big">Next: waves meet matter.</p>
+<p><a href="stage07-propagation.html">Stage 7 →</a>
+</p>
+</div>
+<div class="decoder" id="decoder">
+<h3>Decoder · symbol / meaning / unit</h3>
+<dl class="symbols">
+<div>
+<dt>k = 2π/λ</dt>
+<dd>Spatial angular frequency · rad/m</dd>
+</div>
+<div>
+<dt>ω = 2πf</dt>
+<dd>Temporal angular frequency · rad/s; v = ω/k = fλ</dd>
+</div>
+<div>
+<dt>c · v = c/n</dt>
+<dd>Vacuum speed · medium speed · m/s</dd>
+</div>
+<div>
+<dt>v_p · v_g</dt>
+<dd>Crest ω/k · envelope dω/dk · m/s</dd>
+</div>
+<div>
+<dt>n = √(ε_r μ_r)</dt>
+<dd>Refractive index · dimensionless; usually μ_r ≈ 1, so n ≈ √ε_r</dd>
+</div>
+<div>
+<dt>H = B/μ₀ (vacuum)</dt>
+<dd>H: A/m; B: T. Engineers’ E/H: impedance in ohms.</dd>
+</div>
+<div>
+<dt>S = E×H</dt>
+<dd>Poynting vector (a person’s name): directed power/area · W/m²</dd>
+</div>
+<div>
+<dt>e^{i(kz−ωt)}</dt>
+<dd>Cosine in complex notation; Fourier’s spinning arrow.</dd>
+</div>
+</dl>
+</div>
 </section>
-
 <section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>A wave equation = curvature pulls back</b>; disturbances glide at v unchanged. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
-    <li><b>Curl of curl → ∇²E = μ₀ε₀∂²E/∂t²</b>, and 1/√(μ₀ε₀) computes to the speed of light. That's how we learned what light is. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>v = fλ</b> everywhere; in a medium v and λ shrink, f never changes. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>Geometry sets the fade</b>: plane 1, cylinder 1/√r, sphere 1/r. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-    <li><b>Crests move at v_p, the message moves at v_g</b> — they split in dispersive media. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
-    <li><b>Polarization = the E-tip's drawing</b>: line, circle, ellipse from two knobs. (<a href="#ch5" style="color:var(--dim)">ch. 5</a>)</li>
-    <li><b>E/H = 377 Ω and S = E×H</b>: sunlight is ~1 kV/m of wiggling E. (<a href="#ch6" style="color:var(--dim)">ch. 6</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 6 topics)</span></h3>
-  <p class="caption">Covered: <b>wave equation derivation</b> (ch. 1) · <b>plane/spherical/cylindrical waves</b>
-  (ch. 3) · <b>phase &amp; group velocity</b> (ch. 4) · <b>wave impedance</b> (ch. 6) · <b>polarization</b>
-  (ch. 5) · <b>energy transport</b> (ch. 6) · <b>v = fλ</b> (ch. 2, with the roadmap's own 2 Hz × 3 m example).
-  Left for the books: the full vector solution details, complex (phasor) notation practice, and radiation
-  from accelerating charges (previewed in stage 10).</p>
-  <div class="footer">
-    <span class="pill"><a href="index.html" style="color:var(--dim)">EM wave hub</a></span>
-    <span class="pill"><a href="stage05-maxwell.html" style="color:var(--dim)">← stage 5</a> · <a href="stage07-propagation.html" style="color:var(--dim)">stage 7 →</a></span>
-    <span class="pill">self-contained · works offline</span>
-    <p style="margin-top:10px">EM wave path · stage 6 · built 2026-07-11 · c, η₀ and the sunlight fields are computed in your browser from μ₀ and ε₀.</p>
-  </div>
+<h2>Chapter reference</h2>
+<div class="reference">
+<a href="#ch1">
+<b>1 · Predicts c</b>
+<span>∇²E = μ₀ε₀ ∂²E/∂t²</span>
+</a>
+<a href="#ch2">
+<b>2 · f stays fixed</b>
+<span>v = fλ</span>
+</a>
+<a href="#ch3">
+<b>3 · Geometry → fade</b>
+<span>1 · 1/√r · 1/r</span>
+<small>Plane · cylinder · sphere.</small>
+</a>
+<a href="#ch4">
+<b>4 · Dispersion separates speeds</b>
+<span>ω/k · dω/dk</span>
+</a>
+<a href="#ch5">
+<b>5 · E-tip: line/circle/ellipse</b>
+<span>E_y = A cos(ωt−φ)</span>
+</a>
+<a href="#ch6">
+<b>6 · Sunlight E ≈ 1 kV/m</b>
+<span>E/H ≈ 377 Ω · S = E×H</span>
+</a>
+</div>
+<p class="caption">
+<a href="#warmup">Warm-up: curvature pulls back.</a>
+</p>
+<div id="roadmap" class="roadmap">
+<h3>Roadmap check · ChatGPT stage 6</h3>
+<h4>Covered</h4>
+<div class="chips">
+<a href="#ch1">Wave equation derivation</a>
+<a href="#ch3">Plane / spherical / cylindrical</a>
+<a href="#ch4">Phase &amp; group velocity</a>
+<a href="#ch6">Wave impedance</a>
+<a href="#ch5">Polarization</a>
+<a href="#ch6">Energy transport</a>
+<a href="#ch2">v = fλ · 2 Hz × 3 m</a>
+</div>
+<h4>Introduced</h4>
+<div class="chips">
+<a href="#decoder">Complex-wave notation</a>
+<a href="stage10-antennas.html">Stage 10 · radiation preview</a>
+</div>
+<h4>Further study</h4>
+<div class="chips">
+<a href="#ch1">Full vector solution details</a>
+<a href="#decoder">Complex (phasor) notation practice</a>
+<a href="stage10-antennas.html">Radiation from accelerating charges</a>
+</div>
+</div>
+<footer class="footer">
+<a href="index.html">EM wave hub</a> · <a href="stage05-maxwell.html">← Stage 5</a> · <a href="stage07-propagation.html">Stage 7 →</a>
+<p>Self-contained · works offline · built 2026-07-11</p>
+<p>c, η₀, sunlight fields: browser-computed from μ₀ and ε₀.</p>
+</footer>
 </section>
-
 </main>
 <script>
 'use strict';
@@ -385,12 +732,12 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const figs = [];
 function fig(id, aspect, drawFn){
   const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
-  o.draw = () => drawFn(o); figs.push(o); return o;
+  o.draw = () => { drawFn(o); o.c.parentElement.classList.add("live"); }; figs.push(o); return o;
 }
 function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
-    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    const w = o.c.parentElement.clientWidth || 300, h = Math.max(180, Math.round(w * o.aspect));
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
     o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
@@ -428,7 +775,7 @@ function loop(ts){
 requestAnimationFrame(loop);
 function mkAnim(o, btnId, stepFn){
   const a = {o, playing: !reduced, t: reduced ? 0.8 : 0, step: stepFn};
-  const b = $(btnId);
+  const b = $(btnId); a.button=b;
   const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
   b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
   upd(); anims.push(a); return a;
@@ -445,61 +792,53 @@ const E_SUN = Math.sqrt(2 * S_SUN * ETA0);
 $('sunE').textContent = Math.round(E_SUN) + ' V/m  (≈ 1 kV/m!)';
 $('sunB').textContent = (E_SUN / C_LIGHT * 1e6).toFixed(1) + ' µT — a tenth of Earth’s field';
 
+/* Embedded orthographic camera: rotate around vertical (yaw), then horizontal (pitch).
+   World axes: x = E_x, y = E_y/B, z = propagation. No camera auto-spin. */
+function camera(id){
+  const state={yaw:28,pitch:18,draw:()=>{}};
+  function set(yaw,pitch){state.yaw=yaw;state.pitch=pitch;$(id+'Yaw').value=yaw;$(id+'Pitch').value=pitch;$(id+'YawO').value=yaw+'°';$(id+'PitchO').value=pitch+'°';state.draw();}
+  $(id+'Yaw').addEventListener('input',()=>set(+$(id+'Yaw').value,state.pitch));
+  $(id+'Pitch').addEventListener('input',()=>set(state.yaw,+$(id+'Pitch').value));
+  $(id+'Front').addEventListener('click',()=>set(90,0));
+  $(id+'Side').addEventListener('click',()=>set(0,0));
+  $(id+'Reset').addEventListener('click',()=>set(28,18));
+  return state;
+}
+const heroCamera=camera('h'), polCamera=camera('p');
+function scene(o,cam,segments,labels,zMin,zMax){
+  const {ctx,w,h}=o, yaw=cam.yaw*Math.PI/180, pitch=cam.pitch*Math.PI/180;
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),zc=(zMin+zMax)/2;
+  function rotate(p){const x=p[2]-zc,y=p[0],z=p[1];const xx=cy*x+sy*z,zz=-sy*x+cy*z;return [xx,cp*y-sp*zz,sp*y+cp*zz];}
+  const corners=[];for(const x of [-1.5,1.5])for(const y of [-1.5,1.5])for(const z of [zMin,zMax])corners.push(rotate([x,y,z]));
+  const xmin=Math.min(...corners.map(p=>p[0])),xmax=Math.max(...corners.map(p=>p[0]));
+  const ymin=Math.min(...corners.map(p=>p[1])),ymax=Math.max(...corners.map(p=>p[1]));
+  const scale=Math.min((w-44)/(xmax-xmin),(h-44)/(ymax-ymin));
+  const P=p=>{const q=rotate(p);return [w/2+(q[0]-(xmin+xmax)/2)*scale,h/2-(q[1]-(ymin+ymax)/2)*scale,q[2]];};
+  segments.map(s=>({...s,a:P(s.a),b:P(s.b)})).sort((a,b)=>(a.a[2]+a.b[2])-(b.a[2]+b.b[2])).forEach(s=>{
+    lineAt(ctx,s.a[0],s.a[1],s.b[0],s.b[1],s.color,s.width||1.7,s.dash);
+    if(s.arrow && Math.hypot(s.b[0]-s.a[0],s.b[1]-s.a[1])>2)arrow(ctx,s.a[0],s.a[1],s.b[0],s.b[1],s.color,s.width||1.3);
+  });
+  for(const l of labels){const p=P(l.p);text(ctx,l.text,Math.max(18,Math.min(w-18,p[0])),Math.max(15,Math.min(h-15,p[1])),l.color||COL.dim,11,'center',true);}
+  return P;
+}
+function badge(ctx,n,x,y){ctx.fillStyle=COL.text;ctx.beginPath();ctx.arc(x,y,9,0,TAU);ctx.fill();text(ctx,n,x,y,COL.panel||'#0c1322',11,'center',true);}
+function setRead(id,html){if($(id).innerHTML!==html)$(id).innerHTML=html;}
+
 /* ================= HERO — 3D plane wave ================= */
 const heroFig = fig('heroCan', 0.52, function(o){
-  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  const fMHz = +$('hF').value, er = +$('hEr').value;
-  const v = C_LIGHT / Math.sqrt(er);
-  const lam = v / (fMHz * 1e6);
-  // axonometric projection: z right, x up (E), y depth (B)
-  const cx = 60, cy = o.h * 0.52;
-  const Sz = (o.w - 110) / 10;         // 10 z-units across
-  const Sx = o.h * 0.3, Sy = o.h * 0.17;
-  function P(x, y, z){ return [cx + z * Sz + y * Sy * 0.62, cy - x * Sx + y * Sy * 0.5]; }
-  // axes
-  let p0 = P(0, 0, -0.3), p1 = P(0, 0, 10.2);
-  arrow(ctx, p0[0], p0[1], p1[0], p1[1], COL.flow, 1.8);
-  const zl = P(0, 0, 10.2); text(ctx, 'direction', zl[0] - 4, zl[1] + 14, COL.flow, 11.5, 'right', true);
-  p0 = P(-1.15, 0, 0); p1 = P(1.2, 0, 0);
-  arrow(ctx, p0[0], p0[1], p1[0], p1[1], 'rgba(255,201,77,.4)', 1.2);
-  text(ctx, 'E axis', p1[0], p1[1] - 10, COL.e, 11, 'center');
-  p0 = P(0, -1.15, 0); p1 = P(0, 1.25, 0);
-  arrow(ctx, p0[0], p0[1], p1[0], p1[1], 'rgba(91,200,245,.4)', 1.2);
-  text(ctx, 'B axis', p1[0] + 14, p1[1], COL.b, 11, 'left');
-  // wave: k in z-units per world unit — show lam scaled so 100MHz/vac ≈ 3 z-units
-  const lamZ = lam / 1;               // meters → z-units (1 m per unit); clamp for display
-  const k = TAU / Math.max(0.8, Math.min(6, lamZ));
-  const om = heroAnim.t * 2.2;
-  // E curve + arrows
-  const N = 140;
-  ctx.strokeStyle = COL.e; ctx.lineWidth = 2; ctx.beginPath();
-  for(let i = 0; i <= N; i++){
-    const z = 10 * i / N, Ev = Math.cos(k * z - om);
-    const [sx, sy] = P(Ev, 0, z);
-    if(i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-  }
-  ctx.stroke();
-  ctx.strokeStyle = COL.b; ctx.lineWidth = 2; ctx.beginPath();
-  for(let i = 0; i <= N; i++){
-    const z = 10 * i / N, Bv = Math.cos(k * z - om);
-    const [sx, sy] = P(0, Bv, z);
-    if(i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-  }
-  ctx.stroke();
-  for(let i = 0; i <= 20; i++){
-    const z = 10 * i / 20, A = Math.cos(k * z - om);
-    let a0 = P(0, 0, z), a1 = P(A, 0, z);
-    if(Math.abs(A) > 0.08) arrow(ctx, a0[0], a0[1], a1[0], a1[1], 'rgba(255,201,77,.65)', 1.3);
-    a1 = P(0, A, z);
-    if(Math.abs(A) > 0.08) arrow(ctx, a0[0], a0[1], a1[0], a1[1], 'rgba(91,200,245,.65)', 1.3);
-  }
-  text(ctx, 'E (vertical)', o.w - 14, 18, COL.e, 12, 'right', true);
-  text(ctx, 'B (horizontal)', o.w - 14, 34, COL.b, 12, 'right', true);
-  $('hRead').innerHTML = 'f = <b>' + fMHz + ' MHz</b> · ε_r = <b>' + fmt(er, 1) + '</b> → v = c/√ε_r = <b>' +
-    fmt(v / 1e6, 0) + '×10⁶ m/s</b> · λ = v/f = <b>' + fmt(lam, 2) + ' m</b> · check: fλ = <b>' +
-    fmt(fMHz * 1e6 * lam / 1e8, 3) + '×10⁸ m/s</b> ✓';
+  const {ctx} = o;ctx.clearRect(0,0,o.w,o.h);
+  const fMHz=+$('hF').value,er=+$('hEr').value,v=C_LIGHT/Math.sqrt(er),lam=v/(fMHz*1e6);
+  const k=TAU/Math.max(0.8,Math.min(6,lam)),om=heroAnim.t*2.2;
+  const segments=[{a:[0,0,-.3],b:[0,0,10.3],color:COL.flow,arrow:true},{a:[-1.2,0,0],b:[1.25,0,0],color:COL.e,arrow:true},{a:[0,-1.2,0],b:[0,1.25,0],color:COL.b,arrow:true,dash:[4,3]}];
+  const N=180;
+  for(let i=1;i<=N;i++){const z0=10*(i-1)/N,z1=10*i/N,a=Math.cos(k*z0-om),b=Math.cos(k*z1-om);segments.push({a:[a,0,z0],b:[b,0,z1],color:COL.e,width:2.2});segments.push({a:[0,a,z0],b:[0,b,z1],color:COL.b,width:1.8,dash:[3,2]});}
+  for(let i=0;i<=20;i++){const z=10*i/20,A=Math.cos(k*z-om);if(Math.abs(A)>.08){segments.push({a:[0,0,z],b:[A,0,z],color:'rgba(255,201,77,.65)',arrow:true,width:1.3});segments.push({a:[0,0,z],b:[0,A,z],color:'rgba(91,200,245,.65)',arrow:true,width:1.3});}}
+  const P=scene(o,heroCamera,segments,[{p:[1.45,0,0],text:'E · x',color:COL.e},{p:[0,1.45,0],text:'B · y',color:COL.b},{p:[0,0,10.5],text:'z →',color:COL.flow}],-.5,10.6);
+  const crestZ=((om/k)%(TAU/k)+(TAU/k))%(TAU/k);const ep=P([1,0,crestZ]),zp=P([0,0,9.8]);badge(ctx,'2',ep[0],Math.max(12,ep[1]-16));badge(ctx,'3',zp[0],Math.min(o.h-12,zp[1]+20));
+  setRead('hRead','f = <b>'+fMHz+' MHz</b> · ε_r = <b>'+fmt(er,1)+'</b> → v = c/√ε_r = <b>'+fmt(v/1e6,0)+'×10⁶ m/s</b> · λ = v/f = <b>'+fmt(lam,2)+' m</b> · check: fλ = <b>'+fmt(fMHz*1e6*lam/1e8,3)+'×10⁸ m/s</b> ✓');
 });
 const heroAnim = mkAnim(heroFig, 'hPlay');
+heroCamera.draw=()=>heroFig.draw();
 $('hF').addEventListener('input', () => { $('hFO').value = $('hF').value; heroFig.draw(); });
 $('hEr').addEventListener('input', () => { $('hErO').value = fmt(+$('hEr').value, 1); heroFig.draw(); });
 
@@ -523,7 +862,8 @@ const wFig = fig('wCan', 0.34, function(o){
     if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   }
   ctx.stroke();
-  text(ctx, 'y(x, t) — each point pulled by its neighbors’ curvature', 12, 14, COL.dim, 11.5);
+  text(ctx, 'y(x,t)',12,14,COL.dim,11.5);
+  let peak=1;for(let i=2;i<W_N-1;i++)if(Math.abs(wY[i])>Math.abs(wY[peak]))peak=i;badge(ctx,'2',8+(o.w-16)*peak/(W_N-1),Math.max(14,Math.min(o.h-14,mid-wY[peak]*amp-16)));
 });
 function wStep(){
   // wave equation, fixed ends; 3 substeps per frame
@@ -556,7 +896,7 @@ const vflFig = fig('vflCan', 0.36, function(o){
   // post
   const postX = o.w * 0.5;
   lineAt(ctx, postX, mid - amp - 14, postX, o.h - 10, COL.ghost, 1.6, [4, 4]);
-  text(ctx, 'post', postX + 6, o.h - 16, COL.ghost, 11);
+  text(ctx, 'post',postX+15,o.h-16,COL.ghost,11);badge(ctx,'2',postX,o.h-16);
   // λ marker between two crests: crest positions where k x - om t = 2πn → x = (om t)/k mod λ
   let x0 = ((om * t) / k) % lam; if(x0 < 0) x0 += lam;
   while(x0 * sc < o.w * 0.12) x0 += lam;
@@ -565,10 +905,11 @@ const vflFig = fig('vflCan', 0.36, function(o){
     lineAt(ctx, xa, mid - amp - 8, xb, mid - amp - 8, COL.med, 1.6);
     lineAt(ctx, xa, mid - amp - 13, xa, mid - amp - 3, COL.med, 1.6);
     lineAt(ctx, xb, mid - amp - 13, xb, mid - amp - 3, COL.med, 1.6);
+    badge(ctx,'3',Math.min(o.w-12,(xa+xb)/2),Math.max(12,mid-amp-34));
     text(ctx, 'λ = ' + fmt(lam, 1) + ' m', (xa + xb) / 2, mid - amp - 18, COL.med, 11.5, 'center', true);
   }
-  $('vRead').innerHTML = 'v = fλ = ' + fmt(f, 1) + ' × ' + fmt(lam, 1) + ' = <b>' + fmt(v, 1) +
-    ' m/s</b> — the pattern slides ' + fmt(v, 1) + ' m every second';
+  setRead('vRead', 'v = fλ = ' + fmt(f, 1) + ' × ' + fmt(lam, 1) + ' = <b>' + fmt(v, 1) +
+    ' m/s</b> — the pattern slides ' + fmt(v, 1) + ' m every second');
 });
 const vflAnim = mkAnim(vflFig, 'vPlay');
 $('vF').addEventListener('input', () => { $('vFO').value = fmt(+$('vF').value, 1) + ' Hz'; vflFig.draw(); });
@@ -585,7 +926,7 @@ fig('shCan', 0.38, function(o){
     const x = pw * 0.18 + pw * 0.64 * i / 5;
     lineAt(ctx, x, o.h * 0.22, x, o.h * 0.85, COL.b, 2);
   }
-  text(ctx, 'plane · amp constant', pw / 2, 16, COL.b, 11.5, 'center', true);
+  badge(ctx,'1',pw/2,16);
   // cylindrical
   {
     const cx = pw * 1.5, cy = o.h * 0.55;
@@ -596,7 +937,7 @@ fig('shCan', 0.38, function(o){
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
     }
     lineAt(ctx, cx, cy - 8, cx, cy + 8, COL.plus, 3);
-    text(ctx, 'cylindrical · amp ∝ 1/√r', cx, 16, COL.b, 11.5, 'center', true);
+    badge(ctx,'2',cx,16);
     text(ctx, 'line source', cx, o.h - 14, COL.dim, 10.5, 'center');
   }
   // spherical
@@ -609,7 +950,7 @@ fig('shCan', 0.38, function(o){
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
     }
     dot(ctx, cx, cy, 4, COL.plus);
-    text(ctx, 'spherical · amp ∝ 1/r', cx, 16, COL.b, 11.5, 'center', true);
+    badge(ctx,'3',cx,16);
     text(ctx, 'point source', cx, o.h - 14, COL.dim, 10.5, 'center');
   }
 });
@@ -645,8 +986,8 @@ const pgFig = fig('pgCan', 0.4, function(o){
   dot(ctx, xc * sc, mid - amp * Math.cos(dk * (xc - vg * t)) * 1, 5, COL.e);
   ctx.fillStyle = COL.med;
   ctx.beginPath(); ctx.moveTo(xe * sc, mid - amp - 16); ctx.lineTo(xe * sc - 7, mid - amp - 28); ctx.lineTo(xe * sc + 7, mid - amp - 28); ctx.closePath(); ctx.fill();
-  text(ctx, 'crest rider · v_p', Math.min(xc * sc + 10, o.w - 90), mid + amp * 0.7, COL.e, 11.5, 'left', true);
-  text(ctx, 'lump rider · v_g', Math.min(xe * sc + 10, o.w - 96), mid - amp - 22, COL.med, 11.5, 'left', true);
+  badge(ctx,'2',Math.max(12,Math.min(o.w-12,xc*sc)),mid+amp*.7);
+  badge(ctx,'3',Math.max(12,Math.min(o.w-12,xe*sc)),Math.max(12,mid-amp-42));
 });
 const pgAnim = mkAnim(pgFig, 'pgPlay');
 $('pgG').addEventListener('input', () => { $('pgGO').value = fmt(+$('pgG').value, 2); pgFig.draw(); });
@@ -660,18 +1001,19 @@ const polTFig = fig('polT', 0.72, function(o){
   lineAt(ctx, 8, mid, o.w - 8, mid, COL.grid, 1);
   const t0 = polAnim.t * 2;
   function comp(color, fn, lbl, yLbl){
-    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash(lbl.startsWith('E_y') ? [5,3] : []); ctx.beginPath();
     for(let px = 8; px <= o.w - 8; px += 2){
       const t = t0 - (o.w - 8 - px) / 40;
       const y = mid - fn(t) * amp;
       if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
     }
     ctx.stroke();
-    text(ctx, lbl, 12, yLbl, color, 11.5, 'left', true);
+    ctx.setLineDash([]); text(ctx, lbl, 12, yLbl, color, 11.5, 'left', true);
   }
   comp(COL.e, t => Math.cos(t), 'E_x = cos(ωt)', 14);
-  comp(COL.plus, t => A * Math.cos(t - ph), 'E_y = ' + fmt(A, 2) + '·cos(ωt − φ)', 30);
+  comp(COL.e, t => A * Math.cos(t - ph), 'E_y = ' + fmt(A, 2) + '·cos(ωt − φ)', 30);
   text(ctx, 'time →', o.w - 12, o.h - 12, COL.dim, 11, 'right');
+  dot(ctx,o.w-8,mid-Math.cos(t0)*amp,4,COL.e);dot(ctx,o.w-8,mid-A*Math.cos(t0-ph)*amp,4,COL.text);badge(ctx,'P',o.w-14,o.h-30);badge(ctx,'3',14,o.h-14);
 });
 const polXYFig = fig('polXY', 0.72, function(o){
   const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
@@ -680,8 +1022,8 @@ const polXYFig = fig('polXY', 0.72, function(o){
   lineAt(ctx, cx - R - 10, cy, cx + R + 10, cy, COL.grid, 1);
   lineAt(ctx, cx, cy - R - 10, cx, cy + R + 10, COL.grid, 1);
   text(ctx, 'E_x', cx + R + 8, cy - 10, COL.e, 11, 'center');
-  text(ctx, 'E_y', cx + 14, cy - R - 8, COL.plus, 11, 'center');
-  ctx.strokeStyle = COL.med; ctx.lineWidth = 2.2; ctx.beginPath();
+  text(ctx, 'E_y', cx + 14, cy - R - 8, COL.e, 11, 'center');
+  ctx.strokeStyle = COL.e; ctx.lineWidth = 2.2; ctx.beginPath();
   for(let i = 0; i <= 140; i++){
     const t = TAU * i / 140;
     const x = cx + Math.cos(t) * R, y = cy - A * Math.cos(t - ph) * R;
@@ -690,20 +1032,36 @@ const polXYFig = fig('polXY', 0.72, function(o){
   ctx.stroke();
   const t0 = polAnim.t * 2;
   dot(ctx, cx + Math.cos(t0) * R, cy - A * Math.cos(t0 - ph) * R, 6, COL.e);
-  text(ctx, 'the E tip, looking down the beam', 10, 14, COL.dim, 11);
+  badge(ctx,'P',14,o.h-14);badge(ctx,'2',o.w-14,o.h-14);
   const kind = A < 0.04 ? 'LINE (horizontal)' :
     (Math.abs(Math.sin(ph)) < 0.09 ? 'LINE (tilted)' :
     (Math.abs(A - 1) < 0.07 && Math.abs(Math.abs(Math.sin(ph)) - 1) < 0.05 ? 'CIRCLE' : 'ELLIPSE'));
-  $('polRead').innerHTML = 'E_y amplitude = <b>' + fmt(A, 2) + '</b>, lag φ = <b>' + $('polP').value +
-    '°</b> → the tip draws: <b>' + kind + '</b>';
+  setRead('polRead', 'E_y amplitude = <b>' + fmt(A, 2) + '</b>, lag φ = <b>' + $('polP').value +
+    '°</b> → the tip draws: <b>' + kind + '</b>');
 });
+const polSpaceFig=fig('polSpace',.48,function(o){
+  const {ctx}=o;ctx.clearRect(0,0,o.w,o.h);const {A,ph}=polState(),t=polAnim.t*2,k=TAU/3;
+  const segments=[{a:[0,0,-.3],b:[0,0,6.3],color:COL.flow,arrow:true},{a:[-1.25,0,0],b:[1.25,0,0],color:COL.e},{a:[0,-1.25,0],b:[0,1.25,0],color:COL.e,dash:[4,4]}];
+  const point=z=>[Math.cos(k*z-t),A*Math.cos(k*z-t+ph),z];
+  for(let i=1;i<=180;i++)segments.push({a:point(6*(i-1)/180),b:point(6*i/180),color:COL.e,width:2.2});
+  for(let i=0;i<=24;i++){let z=6*i/24;segments.push({a:[0,0,z],b:point(z),color:'rgba(255,201,77,.32)',width:1});}
+  segments.push({a:[0,0,0],b:point(0),color:COL.text,arrow:true,width:2.5});
+  const P=scene(o,polCamera,segments,[{p:[1.45,0,0],text:'x',color:COL.e},{p:[0,1.45,0],text:'y',color:COL.e},{p:[0,0,6.5],text:'z →',color:COL.flow}],-.5,6.6);
+  const base=P([0,0,0]),tip=P(point(0));ctx.strokeStyle=COL.text;ctx.lineWidth=2;ctx.beginPath();ctx.arc(base[0],base[1],7,0,TAU);ctx.stroke();dot(ctx,tip[0],tip[1],5,COL.text);badge(ctx,'P',base[0],base[1]+20);
+});
+polCamera.draw=()=>polSpaceFig.draw();
+
 const polAnim = mkAnim(polTFig, 'polPlay');
 // keep XY in sync with the same clock: piggyback on polAnim by also drawing XY in its draw cycle
 const _oldDraw = polTFig.draw;
-polTFig.draw = () => { _oldDraw(); polXYFig.draw(); };
+polTFig.draw = () => { _oldDraw(); polXYFig.draw(); polSpaceFig.draw(); };
 $('polA').addEventListener('input', () => { $('polAO').value = fmt(+$('polA').value, 2); polTFig.draw(); });
 $('polP').addEventListener('input', () => { $('polPO').value = $('polP').value + '°'; polTFig.draw(); });
 
+$('pgVac').addEventListener('click', () => { $('pgG').value = '1'; $('pgG').dispatchEvent(new Event('input')); });
+$('pgSlow').addEventListener('click', () => { $('pgG').value = '0.5'; $('pgG').dispatchEvent(new Event('input')); });
+window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{if(e.matches){for(const a of anims){if(a.playing)a.button.click();}}});
+document.querySelectorAll('fieldset[disabled]').forEach(f => f.disabled = false);
 sizeAll();
 })();
 </script>

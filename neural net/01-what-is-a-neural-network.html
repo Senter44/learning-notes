@@ -100,6 +100,80 @@
   .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
   .legend span::before{content:"●"; margin-right:6px}
   .lg-a::before{color:var(--act)} .lg-w::before{color:var(--wt)} .lg-n::before{color:var(--neg)}
+
+  /* Series ribbon and teaching components copied from the page 07 pilot. */
+  .series-ribbon{position:static; background:var(--panel2); backdrop-filter:none;
+    border:1px solid var(--line); border-radius:12px; padding:10px; margin-top:18px}
+  .series-ribbon ol{list-style:none; display:flex; flex-wrap:wrap; gap:5px}
+  .series-ribbon a{display:inline-flex; align-items:center; justify-content:center;
+    min-width:44px; min-height:44px; padding:6px 10px; white-space:normal}
+  .series-ribbon [aria-current=page]{color:var(--act); border-color:var(--act); font-weight:600}
+  .series-ribbon .route-context{display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:5px;
+    border-top:1px solid var(--line); padding-top:5px}
+  .series-ribbon .route-context a{justify-content:flex-start; color:var(--dim); font-size:12.5px}
+  body{overflow-x:visible}
+  a{color:var(--act); text-underline-offset:3px}
+  a:focus-visible,button:focus-visible,input:focus-visible,canvas:focus-visible{
+    outline:3px solid var(--act); outline-offset:3px}
+  nav .wrap{flex-wrap:wrap; white-space:normal; overflow:visible}
+  nav a{min-height:44px; display:inline-flex; align-items:center}
+  section,[id]{scroll-margin-top:120px}
+  .figure{min-width:0}
+  .figure-body{display:grid; grid-template-columns:minmax(0,1fr) 255px; gap:18px; align-items:start}
+  .figure-body > *,.duo > *{min-width:0}
+  .callouts{list-style:none; display:grid; gap:12px; font-size:13.5px; color:var(--dim)}
+  .callouts li{border-left:2px solid var(--line); padding:2px 0 2px 12px}
+  .callouts b{color:var(--text)}
+  .stepno{color:var(--act); font-size:19px; margin-right:4px}
+  .callouts a,.fnote a,.lead a{display:inline-flex; align-items:center; min-width:44px; min-height:44px}
+  .controls{gap:8px 16px; padding:8px; align-items:center}
+  .ctl{flex-wrap:wrap; min-width:0; max-width:100%; gap:4px 9px}
+  .ctl label{display:inline-flex; align-items:center; min-height:44px; gap:5px}
+  input[type=range]{height:44px; max-width:100%}
+  input[type=radio],input[type=checkbox]{width:20px; height:20px; margin:12px 0}
+  button.play{min-height:44px}
+  .hint{font-size:12px; color:var(--dim); flex-basis:100%}
+  .credit{color:var(--dim)}
+  .mini{display:grid; gap:8px; margin-top:12px; font-size:13px; color:var(--dim)}
+  .mini .node{border:1px solid var(--line); border-radius:8px; padding:8px; color:var(--text)}
+  .mini .arrow{color:var(--act); text-align:center; line-height:1}
+  .readout{overflow-wrap:anywhere; font-size:12.5px}
+  .tablewrap{overflow:visible}
+  table{table-layout:fixed}
+  th,td{padding:7px 3px; overflow-wrap:anywhere}
+  table caption{text-align:left; font-size:12px; color:var(--dim); padding:8px 0}
+  .decoder dl{display:grid; grid-template-columns:1fr 1fr; gap:12px 20px; margin-top:12px}
+  .decoder dl > div{border-left:2px solid var(--line); padding-left:10px; min-width:0}
+  .decoder dt{font-size:14px; font-weight:600}
+  .decoder dt a{display:inline-flex; align-items:center; min-width:44px; min-height:44px}
+  .decoder dd{font-size:13px; color:var(--dim)}
+  .mechanism{list-style:none; display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-top:14px}
+  .mechanism a{display:block; min-height:44px; height:100%; padding:12px 10px; background:var(--panel2);
+    border:1px solid var(--line); border-radius:9px; text-decoration:none; font-size:13px}
+  .mechanism b{display:block; color:var(--act); margin-bottom:4px}
+  .mechanism span{color:var(--dim)}
+  .boundaries{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:12px}
+  .boundaries > div{padding:12px; border-top:2px solid var(--line); background:var(--panel2)}
+  .boundaries h4{font-size:13px; color:var(--act); margin-bottom:8px}
+  .boundaries p{font-size:13px; color:var(--dim)}
+  .boundaries a,.footer a,.bridge a{display:inline-flex; min-width:44px; min-height:44px; align-items:center}
+  .count-table td:first-child{color:var(--wt)}
+  @media(max-width:900px){.figure-body{grid-template-columns:minmax(0,1fr) 220px}}
+  @media(max-width:740px){
+    body > nav{position:static}
+    section,[id]{scroll-margin-top:15px}
+    .figure-body,.decoder dl,.boundaries,.mechanism{grid-template-columns:1fr}
+    .callouts{margin-top:3px}
+    .mechanism a{display:flex; flex-wrap:wrap; gap:4px 10px}
+  }
+  @media(max-width:400px){
+    main{padding-left:10px; padding-right:10px}
+    .figure{padding:7px}
+    .hero-head{padding-top:30px}
+    nav .wrap{padding:8px; gap:2px}
+    nav a{padding:5px 8px}
+    .decoder{padding:12px}
+  }
 </style>
 </head>
 <body>
@@ -122,62 +196,78 @@
 <header class="hero-head" id="top">
   <div class="kicker">Neural networks · page 1 of 10 · 3Blue1Brown, Deep Learning ch. 1</div>
   <h1>A neural network is<br>just 13,002 numbers</h1>
-  <p class="sub">No rules, no if-statements. Numbers go in, get mixed with other numbers layer
-  by layer, and an answer comes out. Below: a network small enough to see whole — and it
-  genuinely reads digits, live, right here.</p>
-  <div class="legend" aria-hidden="true">
+  <p class="sub">No rules, no if-statements: numbers mix layer by layer into an answer.</p>
+  <nav class="series-ribbon" aria-label="Neural nets series">
+    <ol>
+      <li><a href="index.html">0 · Index</a></li>
+      <li><a href="01-what-is-a-neural-network.html" aria-current="page">1 · Neurons</a></li>
+      <li><a href="02-gradient-descent.html">2 · Descent</a></li>
+      <li><a href="03-backpropagation-intuition.html">3 · Backprop</a></li>
+      <li><a href="04-backpropagation-calculus.html">4 · Calculus</a></li>
+      <li><a href="05-llms-explained.html">5 · LLMs</a></li>
+      <li><a href="06-transformers.html">6 · Transformers</a></li>
+      <li><a href="07-attention.html">7 · Attention</a></li>
+      <li><a href="08-how-llms-store-facts.html">8 · Facts</a></li>
+      <li><a href="09-cross-entropy.html">9 · Cross-entropy</a></li>
+      <li><a href="10-diffusion-image-generation.html">10 · Diffusion</a></li>
+    </ol>
+    <div class="route-context"><a href="#warmup">you bring: numbers in → out</a><a href="02-gradient-descent.html">next: find better knobs</a></div>
+  </nav>
+  <div class="legend" aria-label="Shared color key">
     <span class="lg-a">activation — a number a neuron holds (0–1)</span>
     <span class="lg-w">weight — a knob, positive</span>
     <span class="lg-n">weight — a knob, negative</span>
   </div>
 </header>
 
-<div class="figure">
-  <div class="fighead"><h3>Play: a complete neural network, reading</h3>
-    <span class="credit">35 pixels → 7 hidden neurons → 10 outputs · every value computed live</span></div>
-  <canvas id="heroCan" aria-label="A tiny neural network: a 5 by 7 pixel digit feeds 7 hidden neurons which feed 10 output bars; the bar of the correct digit is highest" role="img"></canvas>
+<div class="figure" role="group" aria-labelledby="heroTitle">
+  <div class="fighead"><h3 id="heroTitle">Play: a complete network, reading digits</h3>
+    <span class="credit">Hand-set toy: 35 → 7 → 10 · computed live</span></div>
+  <canvas id="heroCan" aria-label="A 5 by 7 pixel digit feeds 7 hidden neurons and 10 output bars" aria-describedby="heroNote hRead" role="img"></canvas>
   <div class="controls">
-    <span class="ctl">digit <input type="range" id="hDig" min="0" max="9" step="1" value="3"><output id="hDigO">3</output></span>
-    <span class="ctl">noise (flipped pixels) <input type="range" class="t-c" id="hNoise" min="0" max="10" step="1" value="0"><output id="hNoiseO">0</output></span>
+    <label class="ctl" for="hDig">digit <input type="range" id="hDig" min="0" max="9" step="1" value="3"><output id="hDigO">3</output></label>
+    <label class="ctl" for="hNoise">noise (flipped pixels) <input type="range" class="t-c" id="hNoise" min="0" max="10" step="1" value="0"><output id="hNoiseO">0</output></label>
+    <span class="hint">Slide the digit: the right bar wins. Add noise: confidence drops smoothly; no rule “breaks”.</span>
   </div>
-  <div class="readout" id="hRead"></div>
-  <p class="caption">Each <b class="c-a">blue circle holds one number</b>. The 7 middle neurons
-  each watch one stroke region of the image; the 10 output neurons vote by mixing those 7 numbers
-  with <b class="c-w">+</b>/<b class="c-n">−</b> weights. Slide the digit — the right bar wins.
-  Add noise — confidence drops smoothly, no rule ever "breaks". The big networks below are this,
-  scaled up.</p>
+  <div class="readout" id="hRead" role="status" aria-live="polite" aria-atomic="true">Fixed example: digit 3, no noise → guess 3 (0.75); runner-up 9 (0.15).</div>
+  <p class="caption" id="heroNote"><b>Blue circle = one number.</b> Seven stroke detectors → ten votes, mixing seven numbers with ±1 hand-set weights per output. Larger networks learn theirs.</p>
 </div>
 
 <section id="why">
   <div class="kicker">Why this is everywhere</div>
   <h2>Four things that are secretly this page</h2>
   <div class="cards">
-    <div class="card"><div class="big">✉️</div><h3>Your mail &amp; your checks</h3>
-      <p>Reading sloppy handwritten ZIP codes and check amounts was this exact 784→…→10 network's first real job, decades ago.</p></div>
-    <div class="card"><div class="big">📱</div><h3>Face unlock</h3>
-      <p>Same shape, bigger: pixel numbers in, layers of learned features, a "same person?" number out — many times a day.</p></div>
-    <div class="card"><div class="big">🎙️</div><h3>Voice typing</h3>
-      <p>Swap pixels for slices of sound: numbers in, layers, "which word?" out. The architecture doesn't care what the numbers mean.</p></div>
-    <div class="card"><div class="big">🖼️</div><h3>Photo search "dog"</h3>
-      <p>Your phone runs every photo through a stack of layers like chapter 2's, and stores the output numbers to search later.</p></div>
+    <div class="card"><h3>✉️ Mail &amp; checks</h3><div class="mini">
+      <div class="node">Sloppy handwriting</div><div class="arrow">↓ 784→…→10</div><div class="node">ZIP codes / check amounts</div>
+      <span>This exact network's first real job, decades ago.</span></div></div>
+    <div class="card"><h3>📱 Face unlock</h3><div class="mini">
+      <div class="node">Pixel numbers</div><div class="arrow">↓ learned feature layers</div><div class="node">“Same person?” number</div>
+      <span>Same shape, bigger; many times daily.</span></div></div>
+    <div class="card"><h3>🎙️ Voice typing</h3><div class="mini">
+      <div class="node">Sound slices as numbers</div><div class="arrow">↓ network layers</div><div class="node">“Which word?”</div>
+      <span>Architecture ignores what numbers mean.</span></div></div>
+    <div class="card"><h3>🖼️ Photo search “dog”</h3><div class="mini">
+      <div class="node">Every phone photo</div><div class="arrow">↓ layers like chapter 2</div><div class="node">Stored output numbers → later search</div>
+      </div></div>
   </div>
 </section>
 
 <section id="warmup">
   <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Warm-up · the one thing to know first</div>
   <h2>A function machine: numbers in, numbers out</h2>
-  <p class="lead">A function is a machine with a fixed personality: feed it a number, it hands one
-  back, same input → same output. A neural network is <b>only this</b> — just with 784 inputs
-  and 10 outputs.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Turn the input, watch the output</h3><span class="credit">f(x) = 3x + 1 · the personality is its numbers</span></div>
-    <canvas id="fmCan" aria-label="A machine box takes an input number, multiplies by 3 and adds 1, and outputs the result; below, a bigger machine takes 784 numbers and outputs 10" role="img"></canvas>
+  <p class="lead">Fixed function: <b>same input → same output.</b></p>
+  <div class="figure" role="group" aria-labelledby="fmTitle">
+    <div class="fighead"><h3 id="fmTitle">Turn the input, watch the output</h3><span class="credit">f(x) = 3x + 1</span></div>
+    <div class="figure-body"><div>
+    <canvas id="fmCan" aria-label="Multiply the input by 3 and add 1; a network has more inputs, outputs and dials" aria-describedby="fmNotes fmRead" role="img"></canvas>
     <div class="controls">
-      <span class="ctl">input x <input type="range" id="fmX" min="-3" max="3" step="0.1" value="1.2"><output id="fmXO">1.2</output></span>
+      <label class="ctl" for="fmX">input x <input type="range" id="fmX" min="-3" max="3" step="0.1" value="1.2"><output id="fmXO">1.2</output></label>
     </div>
-    <p class="caption">Note the two little <b class="c-w">dials on the machine</b>: the 3 and the 1.
-    Change them and the machine's whole personality changes. Hold that thought — the network below
-    is one machine with <b>13,002 dials</b>.</p>
+    <div class="readout" id="fmRead" role="status" aria-live="polite">1.2 → 3 × 1.2 + 1 = 4.6</div>
+    </div><ol class="callouts" id="fmNotes">
+      <li><span class="stepno">①</span><b>Two dials: 3 and 1.</b> Change them → change the machine's personality.</li>
+      <li><span class="stepno">②</span><b>Network: same machine, scaled up.</b> 784 inputs → 10 outputs; 13,002 dials.</li>
+    </ol></div>
   </div>
 </section>
 
@@ -185,23 +275,24 @@
   <div class="chapnum" aria-hidden="true">1</div>
   <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Chapter 1 · neurons</div>
   <h2>A neuron holds one number</h2>
-  <p class="lead">Forget brains for a minute. A "neuron" here is <b>a thing that holds one number
-  between 0 and 1</b>, called its <b class="c-a">activation</b>. A 28×28 image of a digit IS 784
-  such numbers — that's the entire first layer.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Paint pixels, read their numbers</h3><span class="credit">the image and the numbers are the same thing</span></div>
-    <canvas id="pCan" aria-label="A 28 by 28 pixel digit you can paint on with a pointer, next to a zoomed 6 by 6 patch showing the numeric value inside each pixel" role="img" style="touch-action:none; cursor:crosshair"></canvas>
+  <p class="lead">A digit image <b>is</b> the first layer's 784 activations.</p>
+  <div class="figure" role="group" aria-labelledby="pTitle">
+    <div class="fighead"><h3 id="pTitle">Paint pixels, read their numbers</h3><span class="credit">28×28 = 784</span></div>
+    <div class="figure-body"><div>
+    <canvas id="pCan" aria-label="Paintable 28 by 28 pixel grid, beside a 6 by 6 numeric zoom" aria-describedby="pHint pNotes pRead" role="img" tabindex="0" style="touch-action:none; cursor:crosshair"></canvas>
     <div class="controls">
-      <span class="ctl">zoom window ↔ <input type="range" id="pZX" min="0" max="22" step="1" value="10"><output id="pZXO">10</output></span>
-      <span class="ctl">zoom window ↕ <input type="range" id="pZY" min="0" max="22" step="1" value="9"><output id="pZYO">9</output></span>
+      <label class="ctl" for="pZX">zoom window ↔ <input type="range" id="pZX" min="0" max="22" step="1" value="10"><output id="pZXO">10</output></label>
+      <label class="ctl" for="pZY">zoom window ↕ <input type="range" id="pZY" min="0" max="22" step="1" value="9"><output id="pZYO">9</output></label>
       <span class="ctl"><label style="cursor:pointer"><input type="checkbox" id="pErase"> erase mode</label></span>
       <button class="play" id="pReset" type="button">↺ reset to a 3</button>
+      <span class="hint" id="pHint">Drag to paint. Keyboard: arrows move; Space/Enter paints or erases.</span>
     </div>
-    <div class="readout" id="pRead"></div>
-    <p class="caption"><b>Draw on the grid</b> (drag with mouse or finger). Left: the picture.
-    Right: a zoomed patch of the <b>same pixels as raw numbers</b> — 0.00 is black ink off, 1.00 is
-    fully lit, and the soft edges of a stroke are the in-between values. The network never sees a
-    "picture". It sees this list of <b>784 activations</b>, nothing more.</p>
+    <div class="readout" id="pRead" role="status" aria-live="polite" aria-atomic="true">784 numbers; each pixel is one neuron's activation.</div>
+    </div><ol class="callouts" id="pNotes">
+      <li><span class="stepno">①</span><b>Neuron = one number, 0–1 here.</b> Left: 28×28 pixels. Right: the same pixels, a 6×6 numeric zoom.</li>
+      <li><span class="stepno">②</span><b>0.00 = black/off; 1.00 = fully lit.</b> Soft stroke edges have in-between values.</li>
+      <li><span class="stepno">③</span><b>No “picture” reaches the network:</b> only 784 numbers.</li>
+    </ol></div>
   </div>
 </section>
 
@@ -209,21 +300,21 @@
   <div class="chapnum" aria-hidden="true">2</div>
   <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Chapter 2 · layers</div>
   <h2>784 → 16 → 16 → 10, and a hope</h2>
-  <p class="lead">Activations flow left to right: each neuron's number is computed from <b>all</b>
-  the numbers in the previous layer. The <b>hope</b> behind the layering: pixels combine into
-  edges, edges into loops and lines, loops and lines into digits.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The forward pass, live</h3><span class="credit">an untrained network: real math, random knobs</span></div>
-    <canvas id="netCan" aria-label="The full network: a 28 by 28 digit image feeding a 16 neuron layer, then another 16 neuron layer, then 10 output neurons, with activations lighting up left to right" role="img"></canvas>
+  <p class="lead">Each neuron mixes <b>all</b> the previous layer's activations, left → right.</p>
+  <div class="figure" role="group" aria-labelledby="netTitle">
+    <div class="fighead"><h3 id="netTitle">The forward pass, live</h3><span class="credit">Untrained: real math, random knobs</span></div>
+    <div class="figure-body"><div>
+    <canvas id="netCan" aria-label="784 pixels feed 16 neurons, another 16, then 10 digit outputs" aria-describedby="netNotes nRead" role="img"></canvas>
     <div class="controls">
-      <span class="ctl">digit <input type="range" id="nDig" min="0" max="9" step="1" value="7"><output id="nDigO">7</output></span>
+      <label class="ctl" for="nDig">digit <input type="range" id="nDig" min="0" max="9" step="1" value="7"><output id="nDigO">7</output></label>
       <button class="play" id="nPlay" type="button">▶ replay the wave</button>
     </div>
-    <div class="readout" id="nRead"></div>
-    <p class="caption">Every activation here is <b>really computed</b> — but the 13,002 knobs were
-    set at <b>random</b>, so the output is confident nonsense. That's the honest starting point of
-    every network ever trained. The column labels "edges?", "loops &amp; lines?" are the <b>hope</b>,
-    not a guarantee; training sometimes finds stranger features that merely work.</p>
+    <div class="readout" id="nRead" role="status" aria-live="polite" aria-atomic="true">Random knobs → confident nonsense. Learning fixes that.</div>
+    </div><ol class="callouts" id="netNotes">
+      <li><span class="stepno">①</span><b>784 → 16 → 16 → 10.</b> Hope: pixels → edges → loops &amp; lines → digits.</li>
+      <li><span class="stepno">②</span><b>13,002 random knobs.</b> Confident nonsense: the starting point of every network ever trained.</li>
+      <li><span class="stepno">③</span><b>Features aren't guaranteed.</b> Training sometimes finds stranger features that merely work.</li>
+    </ol></div>
   </div>
 </section>
 
@@ -231,25 +322,26 @@
   <div class="chapnum" aria-hidden="true">3</div>
   <div class="kicker"><span class="swatch" style="background:var(--wt)"></span>Chapter 3 · weights &amp; bias</div>
   <h2>Weights + bias = what one neuron looks for</h2>
-  <p class="lead">One hidden neuron owns 784 <b class="c-w">weights</b> — one per pixel. It computes
-  the <b>weighted sum</b> Σ&nbsp;w·a: positive weights say "I want ink here", negative say "I don't".
-  The <b>bias</b> sets how hard it is to impress.</p>
-  <div class="figure">
-    <div class="fighead"><h3>One neuron's weight map, over a real digit</h3><span class="credit">z = Σ w·a + b, computed live</span></div>
-    <canvas id="wtCan" aria-label="A digit image overlaid with a colored weight map, feeding one neuron whose activation is shown as a filled circle" role="img"></canvas>
+  <p class="lead">Weights choose <b>what</b> to notice; bias controls <b>how loudly</b> to react.</p>
+  <div class="figure" role="group" aria-labelledby="wtTitle">
+    <div class="fighead"><h3 id="wtTitle">One neuron's weight map</h3><span class="credit">z = Σ w·a + b · computed live</span></div>
+    <div class="figure-body"><div>
+    <canvas id="wtCan" aria-label="White digit under a weight map, feeding one neuron's activation" aria-describedby="wtNotes wRead" role="img"></canvas>
     <div class="controls">
-      <span class="ctl">looks for:
+      <span class="ctl" role="radiogroup" aria-label="Weight map pattern">looks for:
         <label style="cursor:pointer"><input type="radio" name="wMode" value="bar" checked> middle bar</label>
         <label style="cursor:pointer"><input type="radio" name="wMode" value="loop"> top loop</label>
         <label style="cursor:pointer"><input type="radio" name="wMode" value="stroke"> vertical stroke</label></span>
-      <span class="ctl">digit <input type="range" id="wDig" min="0" max="9" step="1" value="3"><output id="wDigO">3</output></span>
-      <span class="ctl">bias b <input type="range" class="t-w" id="wBias" min="-6" max="6" step="0.25" value="-2"><output id="wBiasO">−2.00</output></span>
+      <label class="ctl" for="wDig">digit <input type="range" id="wDig" min="0" max="9" step="1" value="3"><output id="wDigO">3</output></label>
+      <label class="ctl" for="wBias">bias b <input type="range" class="t-w" id="wBias" min="-6" max="6" step="0.25" value="-2"><output id="wBiasO">−2.00</output></label>
+      <span class="hint">Try top loop: digit 9, then 1. Then change bias.</span>
     </div>
-    <div class="readout" id="wRead"></div>
-    <p class="caption"><b class="c-w">Yellow</b> = positive weight, <b class="c-n">slate</b> =
-    negative. Try "top loop" on a <b>9</b>, then on a <b>1</b> — the weighted sum swings. Then drag
-    the <b>bias</b>: a very negative bias means "stay quiet unless the match is strong". Weights say
-    <b>what</b> to look for; bias says <b>how loudly</b> to react.</p>
+    <div class="readout" id="wRead" role="status" aria-live="polite" aria-atomic="true">Σ w·a → add bias b → sigmoid → activation.</div>
+    </div><ol class="callouts" id="wtNotes">
+      <li><span class="stepno">①</span><b>784 weights: one per pixel.</b> Multiply each activation a by w; sum: Σ w·a.</li>
+      <li><span class="stepno">②</span><b class="c-w">Yellow +: “ink here”.</b> Slate −: ink counts against. The weighted sum swings with the digit.</li>
+      <li><span class="stepno">③</span><b>Very negative bias:</b> stay quiet unless the match is strong.</li>
+    </ol></div>
   </div>
 </section>
 
@@ -257,40 +349,48 @@
   <div class="chapnum" aria-hidden="true">4</div>
   <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Chapter 4 · squishification</div>
   <h2>Squish the sum back into 0…1</h2>
-  <p class="lead">A weighted sum can be any size — but a neuron must hold a number in 0…1. So the
-  sum is pushed through a <b>squishing function</b>: classically the <b>sigmoid</b> σ, in modern
-  nets usually <b>ReLU</b>.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Same idea, twice: curve and table</h3><span class="credit">dual view — pick z, read both</span></div>
+  <p class="lead">The sum can be any size; a squishing function makes an activation so layers can stack.</p>
+  <div class="figure" role="group" aria-labelledby="sqTitle">
+    <div class="fighead"><h3 id="sqTitle">Same idea, twice: curve and table</h3><span class="credit">Pick z, read both</span></div>
     <div class="duo">
       <div>
-        <canvas id="sqCan" aria-label="The sigmoid curve and the ReLU curve over z from minus six to six, with a movable point riding the selected curve" role="img"></canvas>
+        <canvas id="sqCan" aria-label="Sigmoid and ReLU over z from minus six to six; the selected curve has a movable point" aria-describedby="sqNotes sqRead" role="img"></canvas>
         <div class="controls">
-          <span class="ctl">z <input type="range" id="sqZ" min="-6" max="6" step="0.1" value="1.5"><output id="sqZO">1.5</output></span>
-          <span class="ctl">
+          <label class="ctl" for="sqZ">z <input type="range" id="sqZ" min="-6" max="6" step="0.1" value="1.5"><output id="sqZO">1.5</output></label>
+          <span class="ctl" role="radiogroup" aria-label="Activation curve">
             <label style="cursor:pointer"><input type="radio" name="sqMode" value="sig" checked> sigmoid</label>
             <label style="cursor:pointer"><input type="radio" name="sqMode" value="relu"> ReLU</label></span>
         </div>
+        <div class="readout" id="sqRead" role="status" aria-live="polite">z = 1.5 → σ(z) = 0.818; ReLU(z) = 1.500.</div>
       </div>
-      <div class="tablewrap"><table id="sqTable" aria-label="Table of z values with sigmoid of z and ReLU of z"></table></div>
+      <div class="tablewrap"><table id="sqTable" aria-label="Fixed reference values and selected z (arrow)">
+        <caption>Fixed references + selected z (←); rounded to 3 decimals.</caption>
+        <thead><tr><th scope="col">z</th><th scope="col">σ(z)</th><th scope="col">ReLU(z)</th></tr></thead>
+        <tbody><tr><td>−4.0</td><td>0.018</td><td>0.000</td></tr><tr><td>−2.0</td><td>0.119</td><td>0.000</td></tr>
+        <tr><td>−1.0</td><td>0.269</td><td>0.000</td></tr><tr><td>0.0</td><td>0.500</td><td>0.000</td></tr>
+        <tr><td>1.0</td><td>0.731</td><td>1.000</td></tr><tr><td class="hot">1.5 ←</td><td class="hot">0.818</td><td class="hot">1.500</td></tr>
+        <tr><td>2.0</td><td>0.881</td><td>2.000</td></tr><tr><td>4.0</td><td>0.982</td><td>4.000</td></tr></tbody>
+      </table></div>
     </div>
-    <p class="caption">Sigmoid: very negative → ≈0, very positive → ≈1, gentle in between — "how
-    lit up is this neuron?". ReLU: negatives → exactly 0, positives pass through — "fire or don't".
-    ReLU won in practice because deep stacks of it are much easier to train (page 2's story).</p>
+    <ol class="callouts" id="sqNotes" style="margin-top:16px">
+      <li><span class="stepno">①</span><b>Classic sigmoid: “how lit?”</b> Neurons must hold 0…1: very negative → ≈0, very positive → ≈1, gently between.</li>
+      <li><span class="stepno">②</span><b>Modern ReLU: “fire or don't”.</b> Negatives → exactly 0; positives pass through, continuing upward.</li>
+      <li><span class="stepno">③</span><b>ReLU won:</b> deep stacks train much more easily (<a href="02-gradient-descent.html">page 2</a>).</li>
+    </ol>
   </div>
 
   <div class="decoder">
-    <h3>Jargon decoder — different costumes, one idea</h3>
-    <div class="grid">
-      <div class="row"><b>Neuron = unit = node</b> — a holder of one number. No biology required.</div>
-      <div class="row"><b>Activation a</b> — the number it holds, 0…1 here. "How lit up it is."</div>
-      <div class="row"><b>Weights = parameters = knobs</b> — the numbers ON the connections. In "a 175-billion-parameter model", this is what's being counted.</div>
-      <div class="row"><b>Bias = threshold (shifted)</b> — the neuron's stubbornness. "Threshold 10" and "bias −10" are the same sentence.</div>
-      <div class="row"><b>Sigmoid = logistic curve = σ</b> — the classic squish, σ(z) = 1/(1+e<sup>−z</sup>).</div>
-      <div class="row"><b>ReLU</b> — rectified linear unit, max(0, z). The modern default squish.</div>
-      <div class="row"><b>Layer / hidden layer</b> — a column of neurons. "Hidden" = neither input nor output, nothing spooky.</div>
-      <div class="row"><b>a¹ = σ(Wa⁰ + b)</b> — chapter 5's one-line costume for everything above.</div>
-    </div>
+    <h3>Jargon decoder</h3>
+    <dl>
+      <div><dt><a href="#ch1">Neuron = unit = node</a></dt><dd>One-number holder; no biology required.</dd></div>
+      <div><dt><a href="#ch1">Activation a</a></dt><dd>The held number; 0…1 here, “how lit”.</dd></div>
+      <div><dt><a href="#ch3">Parameters = weights + biases</a></dt><dd>Knobs counted in “175-billion-parameter model”; weights sit on connections.</dd></div>
+      <div><dt><a href="#ch3">Bias = shifted threshold</a></dt><dd>Stubbornness: threshold 10 ↔ bias −10.</dd></div>
+      <div><dt><a href="#ch4">Sigmoid = logistic curve = σ</a></dt><dd>Classic squish: σ(z) = 1/(1+e<sup>−z</sup>).</dd></div>
+      <div><dt><a href="#ch4">ReLU</a></dt><dd>Rectified linear unit: max(0, z). Modern default squish.</dd></div>
+      <div><dt><a href="#ch2">Layer / hidden layer</a></dt><dd>Neuron column; “hidden” means neither input nor output.</dd></div>
+      <div><dt><a href="#ch5">a¹ = σ(Wa⁰ + b)</a></dt><dd>One line for a whole layer.</dd></div>
+    </dl>
   </div>
 </section>
 
@@ -298,27 +398,23 @@
   <div class="chapnum" aria-hidden="true">5</div>
   <div class="kicker"><span class="swatch" style="background:var(--wt)"></span>Chapter 5 · count the knobs</div>
   <h2>One matrix equation, 13,002 knobs</h2>
-  <p class="lead">Everything chapters 1–4 built compresses into one line per layer: stack the
-  weights into a matrix <b class="c-w">W</b>, the activations into a vector
-  <b class="c-a">a</b>, and a whole layer is <em class="m">a¹ = σ(Wa⁰ + b)</em>.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The equation, drawn to (almost) scale</h3><span class="credit">counts computed live, not typed in</span></div>
-    <canvas id="matCan" aria-label="The matrix equation a1 equals sigma of W times a0 plus b, with shapes sized by their dimensions, above a bar splitting the 13002 parameters by layer" role="img"></canvas>
+  <p class="lead">Chapters 1–4 in one line: weight matrix <b class="c-w">W</b>, activation vector <b class="c-a">a</b>, bias vector <b class="c-w">b</b>.</p>
+  <div class="figure" role="group" aria-labelledby="matTitle">
+    <div class="fighead"><h3 id="matTitle">The equation, drawn to (almost) scale</h3><span class="credit">Live counts</span></div>
+    <div class="figure-body"><div>
+    <canvas id="matCan" aria-label="Matrix shapes and a proportional bar splitting 13,002 knobs by layer" aria-describedby="matNotes matRead" role="img"></canvas>
     <div class="formula">a<sup>1</sup> = σ( <span class="c-w">W</span><span class="c-a">a</span><sup>0</sup> + <span class="c-w">b</span> )</div>
-    <div class="fnote"><span><span class="c-w">W</span>: 16 rows × 784 columns of weights — row j is neuron j's entire "what I look for" map</span>
-      <span><span class="c-a">a⁰</span>: the 784 pixel activations</span>
-      <span><span class="c-w">b</span>: 16 biases</span></div>
-    <div class="readout" id="matRead"></div>
-    <p class="caption">The wiring diagram never changes. The <b>entire personality</b> of the
-    network — every edge it notices, every digit it prefers — lives in these
-    <b class="c-w">13,002 numbers</b>. Chapter 2's network talked nonsense only because its
-    numbers were random.</p>
+    <div class="fnote"><span>a⁰: 784 pixels</span><span>a¹: 16 activations</span><span>b: 16 biases</span></div>
+    <div class="readout" id="matRead">784·16 = <b>12,544</b> + 16·16 = <b>256</b> + 16·10 = <b>160</b> weights; 16 + 16 + 10 = <b>42</b> biases → <b>13,002</b>.</div>
+    </div><ol class="callouts" id="matNotes">
+      <li><span class="stepno">①</span><b>W: 16 rows × 784 columns.</b> Row j is neuron j's entire “what I look for” map.</li>
+      <li><span class="stepno">②</span><b>96%: layer-1 weights.</b> The bar counts every knob, to scale.</li>
+      <li><span class="stepno">③</span><b>13,002 numbers = entire personality:</b> every noticed edge, every preferred digit. Random numbers caused chapter 2's nonsense.</li>
+    </ol></div>
   </div>
 
   <div class="bridge">
-    <p class="big">So "learning" is not mystical. It means exactly this:<br>
-    <b>find better values for the 13,002 knobs.</b><br>
-    Nothing else about the machine ever changes.</p>
+    <p class="big">Learning = <b>find better values for the 13,002 knobs.</b><br>Wiring stays fixed; nothing else changes.</p>
     <p style="margin-top:14px"><a href="02-gradient-descent.html" style="color:var(--grad)">Page 2: how a computer finds them — gradient descent →</a></p>
   </div>
 </section>
@@ -326,20 +422,20 @@
 <section class="chapter" id="recap">
   <div class="kicker">Recap</div>
   <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>A network is a function machine</b>: 784 numbers in, 10 out, same input → same output. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
-    <li><b>A neuron holds one number</b> (its activation, 0…1); an image IS its 784 pixel numbers. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Layers pass activations forward</b> — 784 → 16 → 16 → 10 — hoping to build pixels → edges → loops → digits. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>Weights say what a neuron looks for, bias says how loud</b>: z = Σ w·a + b. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-    <li><b>A squish (σ or ReLU) turns the sum back into an activation</b>, so layers can stack. (<a href="#ch4" style="color:var(--dim)">ch. 4</a>)</li>
-    <li><b>Per layer: a¹ = σ(Wa⁰ + b)</b> — and the knobs total 13,002. Learning = choosing them. (<a href="#ch5" style="color:var(--dim)">ch. 5</a>)</li>
-  </ul>
+  <ol class="mechanism" aria-label="Linked recap: function to learning">
+    <li><a href="#warmup"><b>Function →</b><span>same in, same out</span></a></li>
+    <li><a href="#ch1"><b>Pixels →</b><span>activation numbers</span></a></li>
+    <li><a href="#ch2"><b>Layers →</b><span>pass numbers forward</span></a></li>
+    <li><a href="#ch3"><b>Mix →</b><span>Σ w·a + b</span></a></li>
+    <li><a href="#ch4"><b>Squish →</b><span>σ or ReLU</span></a></li>
+    <li><a href="#ch5"><b>Learn</b><span>choose the knobs</span></a></li>
+  </ol>
   <h3 style="margin-top:26px">What this page left out</h3>
-  <p class="caption"><b>How the knobs get chosen</b> — that's gradient descent (page 2) and
-  backpropagation (pages 3–4). <b>Why ReLU beats sigmoid in deep stacks</b> — needs page 2's
-  gradients to explain. <b>Modern architectures</b> — convolutions, transformers (pages 6–8) reuse
-  every idea here with smarter wiring. And real neurons in your head are far messier than these;
-  "neural" is a loose homage, not a claim.</p>
+  <div class="boundaries">
+    <div><h4>Simplified here</h4><p>Biological neurons are far messier; “neural” is a loose homage, not a claim.</p></div>
+    <div><h4>Covered elsewhere</h4><p>Choosing knobs: <a href="02-gradient-descent.html">descent (2)</a>, backprop <a href="03-backpropagation-intuition.html">(3)</a><a href="04-backpropagation-calculus.html">(4)</a>. Why ReLU beats sigmoid: page 2's gradients. Transformers: <a href="06-transformers.html">6</a><a href="07-attention.html">7</a><a href="08-how-llms-store-facts.html">8</a>.</p></div>
+    <div><h4>Outside this series</h4><p>Convolutions. Like transformers, they reuse these ideas with smarter wiring.</p></div>
+  </div>
   <div class="footer">
     <span class="pill"><a href="index.html" style="color:var(--dim)">neural nets hub</a></span>
     <span class="pill"><a href="02-gradient-descent.html" style="color:var(--dim)">page 2: gradient descent →</a></span>
@@ -371,15 +467,15 @@ function mulberry32(seed){
   };
 }
 const figs = [];
-function fig(id, aspect, drawFn, naspect){
-  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, naspect, w:0, h:0};
+function fig(id, aspect, drawFn, naspect, taspect){
+  const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, naspect, taspect, w:0, h:0};
   o.draw = () => drawFn(o); figs.push(o); return o;
 }
 function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
     const w = o.c.clientWidth || 300;
-    const asp = (o.naspect && w < 640) ? o.naspect : o.aspect;
+    const asp = (o.taspect && w < 400) ? o.taspect : (o.naspect && w < 640) ? o.naspect : o.aspect;
     const h = Math.max(120, Math.round(w * asp));
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
@@ -412,9 +508,9 @@ function loop(ts){
     const dt = Math.min(0.05, (ts - lastT) / 1000);
     for(const a of anims) if(a.playing){ a.t += dt; if(a.step) a.step(dt); a.o.draw(); }
   }
-  lastT = ts; requestAnimationFrame(loop);
+  lastT = ts; if(!reduced) requestAnimationFrame(loop);
 }
-requestAnimationFrame(loop);
+if(!reduced) requestAnimationFrame(loop);
 
 /* ---------- 28×28 digit images, rendered from a real font ---------- */
 const digitCache = {};
@@ -569,7 +665,7 @@ const fmFig = fig('fmCan', 0.34, function(o){
   ctx.fillStyle = 'rgba(200,215,255,.05)';
   ctx.strokeStyle = COL.axis; ctx.lineWidth = 1.4;
   ctx.beginPath(); ctx.roundRect(bx, midY - bh / 2, bw, bh, 10); ctx.fill(); ctx.stroke();
-  text(ctx, 'f(x) = 3·x + 1', bx + bw / 2, midY - bh * 0.16, COL.text, nrw ? 11.5 : Math.min(15, o.w * 0.02 + 8), 'center', true);
+  text(ctx, nrw ? '① 3x + 1' : '① f(x) = 3·x + 1', bx + bw / 2, midY - bh * 0.16, COL.text, nrw ? 11.5 : Math.min(15, o.w * 0.02 + 8), 'center', true);
   // dials (the knobs!)
   const d1x = bx + bw * 0.32, d2x = bx + bw * 0.68, dy = midY + bh * 0.18, dr = Math.min(9, o.h * 0.045);
   for(const [dx, lab] of [[d1x, '3'], [d2x, '1']]){
@@ -581,8 +677,8 @@ const fmFig = fig('fmCan', 0.34, function(o){
   // input / output
   arrow(ctx, o.w * 0.20, midY, bx - 8, midY, COL.act, 2.2);
   arrow(ctx, bx + bw + 8, midY, o.w * 0.80, midY, COL.act, 2.2);
-  text(ctx, 'x = ' + fmt(x, 1), o.w * 0.11, midY, COL.act, Math.min(16, o.w * 0.02 + 9), 'center', true);
-  text(ctx, 'out = ' + fmt(y, 1), o.w * 0.89, midY, COL.act, Math.min(16, o.w * 0.02 + 9), 'center', true);
+  text(ctx, (nrw ? '' : 'x = ') + fmt(x, 1), o.w * 0.11, midY, COL.act, Math.min(16, o.w * 0.02 + 9), 'center', true);
+  text(ctx, (nrw ? '' : 'out = ') + fmt(y, 1), o.w * 0.89, midY, COL.act, Math.min(16, o.w * 0.02 + 9), 'center', true);
   text(ctx, 'number in', o.w * 0.11, midY + 20, COL.faint, 10, 'center');
   text(ctx, 'number out', o.w * 0.89, midY + 20, COL.faint, 10, 'center');
   // the network version
@@ -590,7 +686,7 @@ const fmFig = fig('fmCan', 0.34, function(o){
   ctx.fillStyle = 'rgba(200,215,255,.04)';
   ctx.strokeStyle = COL.grid; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.roundRect(bx, y2 - o.h * 0.09, bw, o.h * 0.18, 8); ctx.fill(); ctx.stroke();
-  text(ctx, 'neural network', bx + bw / 2, y2, COL.dim, Math.min(13, o.w * 0.018 + 7), 'center', true);
+  text(ctx, nrw ? '② net' : '② neural network', bx + bw / 2, y2, COL.dim, Math.min(13, o.w * 0.018 + 7), 'center', true);
   arrow(ctx, o.w * 0.20, y2, bx - 8, y2, 'rgba(91,200,245,.6)', 1.6);
   arrow(ctx, bx + bw + 8, y2, o.w * 0.80, y2, 'rgba(91,200,245,.6)', 1.6);
   text(ctx, nrw ? '784 in' : '784 numbers in', o.w * (nrw ? 0.13 : 0.11), y2, COL.dim, nrw ? 10 : 12, 'center');
@@ -598,17 +694,18 @@ const fmFig = fig('fmCan', 0.34, function(o){
   text(ctx, nrw ? 'same machine — just more dials (13,002)' :
     'same species of machine — just more in, more out, more dials (13,002 of them)',
     o.w / 2, o.h * 0.96, COL.faint, nrw ? 9.5 : 10.5, 'center');
+  $('fmRead').textContent = fmt(x, 1) + ' → 3 × ' + fmt(x, 1) + ' + 1 = ' + fmt(y, 1);
 }, 0.46);
 $('fmX').addEventListener('input', () => { $('fmXO').value = fmt(+$('fmX').value, 1); fmFig.draw(); });
 
 /* ================= CH1 — paint pixels, read numbers ================= */
-const P = {img: new Float32Array(784), zx: 10, zy: 9, last: null};
+const P = {img: new Float32Array(784), zx: 10, zy: 9, last: null, row: 12, col: 13};
 function pReset(){ P.img.set(digitImage(3)); }
 pReset();
 const pGeom = {gx: 0, gy: 0, gs: 0};
 const pFig = fig('pCan', 0.5, function(o){
   const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  const gs = Math.min(o.h * 0.90, o.w * 0.46);
+  const gs = Math.min(o.h - 32, o.w * 0.46);
   const gx = o.w * 0.03, gy = (o.h - gs) / 2;
   pGeom.gx = gx; pGeom.gy = gy; pGeom.gs = gs;
   const p = gs / 28;
@@ -622,12 +719,16 @@ const pFig = fig('pCan', 0.5, function(o){
     }
   }
   ctx.strokeStyle = COL.grid; ctx.lineWidth = 1; ctx.strokeRect(gx, gy, gs, gs);
-  text(ctx, '28 × 28 = 784 neurons', gx + gs / 2, gy + gs + 12, COL.dim, Math.max(9, Math.min(11.5, o.w * 0.013)), 'center');
+  text(ctx, o.w < 400 ? '① 28×28 = 784' : '① 28 × 28 = 784 neurons', gx + gs / 2, gy + gs + 12, COL.dim, Math.max(9, Math.min(11.5, o.w * 0.013)), 'center');
   // zoom highlight
   ctx.strokeStyle = COL.wt; ctx.lineWidth = 1.6;
   ctx.strokeRect(gx + P.zx * p, gy + P.zy * p, 6 * p, 6 * p);
+  if(document.activeElement === o.c){
+    ctx.strokeStyle = COL.text; ctx.lineWidth = 2;
+    ctx.strokeRect(gx + P.col * p, gy + P.row * p, p, p);
+  }
   // zoom panel
-  const zs = Math.min(o.h * 0.90, o.w * 0.42);
+  const zs = Math.min(o.h - 32, o.w * 0.42);
   const zx0 = o.w * 0.97 - zs, zy0 = (o.h - zs) / 2, zc = zs / 6;
   // connector
   lineAt(ctx, gx + (P.zx + 6) * p, gy + P.zy * p, zx0, zy0, 'rgba(255,201,77,.4)', 1, [4, 4]);
@@ -643,11 +744,12 @@ const pFig = fig('pCan', 0.5, function(o){
       v > 0.55 ? COL.ink : (v > 0.03 ? COL.act : COL.faint), fs, 'center', v > 0.03);
   }
   ctx.strokeStyle = COL.wt; ctx.lineWidth = 1.6; ctx.strokeRect(zx0, zy0, zs, zs);
-  text(ctx, 'the same pixels, as numbers', zx0 + zs / 2, zy0 + zs + 12, COL.dim, Math.max(9, Math.min(11.5, o.w * 0.013)), 'center');
+  text(ctx, o.w < 400 ? '② same pixels: numbers' : '② the same pixels, as numbers', zx0 + zs / 2, zy0 + zs + 12, COL.dim, Math.max(9, Math.min(11.5, o.w * 0.013)), 'center');
   let lit = 0; for(let i = 0; i < 784; i++) if(P.img[i] > 0.02) lit++;
   $('pRead').innerHTML = (P.last ?
     'you set neuron (row ' + P.last[0] + ', col ' + P.last[1] + ') to <b>' + P.last[2].toFixed(2) + '</b> · ' : '') +
-    '<b>784</b> numbers total · <b>' + lit + '</b> currently &gt; 0 · each one is a neuron’s activation';
+    '<b>784</b> numbers total · <b>' + lit + '</b> currently &gt; 0 · each one is a neuron’s activation' +
+    (document.activeElement === o.c ? ' · cursor row ' + P.row + ', col ' + P.col + ': ' + P.img[P.row * 28 + P.col].toFixed(2) : '');
 });
 function pPaint(ev){
   const rect = pFig.c.getBoundingClientRect();
@@ -655,6 +757,10 @@ function pPaint(ev){
   const p = pGeom.gs / 28;
   const c = Math.floor((x - pGeom.gx) / p), r = Math.floor((y - pGeom.gy) / p);
   if(c < 0 || c > 27 || r < 0 || r > 27) return;
+  P.row = r; P.col = c;
+  pPaintCell(r, c);
+}
+function pPaintCell(r, c){
   const erase = $('pErase').checked;
   const setv = (rr, cc, v) => {
     if(rr < 0 || rr > 27 || cc < 0 || cc > 27) return;
@@ -667,9 +773,23 @@ function pPaint(ev){
   pFig.draw();
 }
 let pDown = false;
-pFig.c.addEventListener('pointerdown', e => { pDown = true; pFig.c.setPointerCapture(e.pointerId); pPaint(e); });
+pFig.c.addEventListener('pointerdown', e => { pDown = true; pFig.c.focus({preventScroll:true}); pFig.c.setPointerCapture(e.pointerId); pPaint(e); });
 pFig.c.addEventListener('pointermove', e => { if(pDown) pPaint(e); });
 pFig.c.addEventListener('pointerup', () => { pDown = false; });
+pFig.c.addEventListener('pointercancel', () => { pDown = false; });
+pFig.c.addEventListener('lostpointercapture', () => { pDown = false; });
+pFig.c.addEventListener('focus', () => pFig.draw());
+pFig.c.addEventListener('blur', () => pFig.draw());
+pFig.c.addEventListener('keydown', e => {
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key)) return;
+  e.preventDefault();
+  if(e.key === ' ' || e.key === 'Enter'){ pPaintCell(P.row, P.col); return; }
+  P.col = Math.max(0, Math.min(27, P.col + (e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0)));
+  P.row = Math.max(0, Math.min(27, P.row + (e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0)));
+  P.zx = Math.max(0, Math.min(22, P.col - 2)); P.zy = Math.max(0, Math.min(22, P.row - 2));
+  $('pZX').value = $('pZXO').value = P.zx; $('pZY').value = $('pZYO').value = P.zy;
+  pFig.draw();
+});
 $('pZX').addEventListener('input', () => { P.zx = +$('pZX').value; $('pZXO').value = P.zx; pFig.draw(); });
 $('pZY').addEventListener('input', () => { P.zy = +$('pZY').value; $('pZYO').value = P.zy; pFig.draw(); });
 $('pReset').addEventListener('click', () => { pReset(); P.last = null; pFig.draw(); });
@@ -790,7 +910,9 @@ anims.push({o: netFig, playing: false, t: 0, step: function(dt){
   if(NV.t >= 4.05){ NV.t = 9; this.playing = false; }
 }});
 const netAnim = anims[anims.length - 1];
-$('nPlay').addEventListener('click', () => { NV.t = 0; netAnim.playing = true; });
+$('nPlay').addEventListener('click', () => {
+  NV.t = reduced ? 9 : 0; netAnim.playing = !reduced; netFig.draw();
+});
 $('nDig').addEventListener('input', () => {
   NV.digit = +$('nDig').value; $('nDigO').value = NV.digit;
   NV.acts = forward(digitImage(NV.digit));
@@ -842,13 +964,13 @@ const wtFig = fig('wtCan', 0.46, function(o){
     else if(w[i] < 0){ ctx.fillStyle = 'rgba(143,163,200,.34)'; ctx.fillRect(gx + c * p, gy + r * p, p + 0.4, p + 0.4); }
   }
   ctx.strokeStyle = COL.grid; ctx.strokeRect(gx, gy, gs, gs);
-  text(ctx, 'digit (white) under the weight map', gx + gs / 2, gy + gs + 12, COL.dim, Math.max(9, Math.min(11.5, o.w * 0.013)), 'center');
+  text(ctx, o.w < 400 ? '① digit + weights' : '① digit (white) under the weight map', gx + gs / 2, gy + gs + 12, COL.dim, Math.max(9, Math.min(11.5, o.w * 0.013)), 'center');
   // weight legend
   const lgx = o.w * 0.52, lgy = o.h * 0.10, lgf = Math.max(8.5, Math.min(11, o.w * 0.012));
   ctx.fillStyle = 'rgba(255,201,77,.55)'; ctx.fillRect(lgx, lgy - 5, 10, 10);
-  text(ctx, '+ weight: "I want ink here"', lgx + 16, lgy, COL.wt, lgf, 'left');
+  text(ctx, o.w < 400 ? '② + wants ink' : '② + weight: "I want ink here"', lgx + 16, lgy, COL.wt, lgf, 'left');
   ctx.fillStyle = 'rgba(143,163,200,.6)'; ctx.fillRect(lgx, lgy + 13, 10, 10);
-  text(ctx, '− weight: "ink here counts against"', lgx + 16, lgy + 18, COL.neg, lgf, 'left');
+  text(ctx, o.w < 400 ? '− ink counts against' : '− weight: "ink here counts against"', lgx + 16, lgy + 18, COL.neg, lgf, 'left');
   // arrow to neuron
   const nx = o.w * 0.70, ny = o.h * 0.42, nr = Math.min(o.h * 0.14, o.w * 0.05);
   arrow(ctx, gx + gs + 10, ny, nx - nr - 8, ny, COL.wt, 2);
@@ -910,21 +1032,22 @@ const sqFig = fig('sqCan', 0.72, function(o){
   const selFn = mode === 'sig' ? sig : relu;
   curve(mode === 'sig' ? relu : sig, 'rgba(154,167,196,.35)', 1.4, [5, 5]);
   curve(selFn, COL.act, 2.4);
-  text(ctx, 'sigmoid σ(z)', X(2.8), Y(sig(2.8)) - 12, mode === 'sig' ? COL.act : COL.faint, 11, 'left', mode === 'sig');
-  text(ctx, 'ReLU(z)', X(1.15), Y(1.35), mode === 'relu' ? COL.act : COL.faint, 11, 'left', mode === 'relu');
+  text(ctx, '① sigmoid σ(z)', o.w < 400 ? mL + 8 : X(2.8), o.w < 400 ? mT + 10 : Y(sig(2.8)) - 12, mode === 'sig' ? COL.act : COL.faint, 11, 'left', mode === 'sig');
+  text(ctx, '② ReLU(z)', o.w < 400 ? mL + 8 : X(1.15), o.w < 400 ? mT + 29 : Y(1.35), mode === 'relu' ? COL.act : COL.faint, 11, 'left', mode === 'relu');
   if(mode === 'relu') text(ctx, '…keeps going ↑', X(1.5), Y(1.5) + 10, COL.faint, 9.5, 'left');
   // riding point
   const av = selFn(zv);
   lineAt(ctx, X(zv), Y(0), X(zv), Y(Math.min(1.5, av)), 'rgba(91,200,245,.4)', 1, [3, 3]);
   lineAt(ctx, mL, Y(Math.min(1.5, av)), X(zv), Y(Math.min(1.5, av)), 'rgba(91,200,245,.4)', 1, [3, 3]);
   dot(ctx, X(zv), Y(Math.min(1.5, av)), 5.5, COL.act);
-  text(ctx, (mode === 'sig' ? 'σ(' : 'ReLU(') + fmt(zv, 1) + ') = ' + av.toFixed(3),
+  if(o.w >= 400) text(ctx, (mode === 'sig' ? 'σ(' : 'ReLU(') + fmt(zv, 1) + ') = ' + av.toFixed(3),
     X(zv) + (zv > 2.5 ? -10 : 10), Y(Math.min(1.5, av)) - 14, COL.act, 11.5, zv > 2.5 ? 'right' : 'left', true);
 });
 function sqTable(){
   const zv = +$('sqZ').value;
   const rows = [-4, -2, -1, 0, 1, 2, 4];
-  let html = '<tr><th>z</th><th>σ(z)</th><th>ReLU(z)</th></tr>';
+  let html = '<caption>Fixed references + selected z (←); rounded to 3 decimals.</caption>' +
+    '<thead><tr><th scope="col">z</th><th scope="col">σ(z)</th><th scope="col">ReLU(z)</th></tr></thead><tbody>';
   let inserted = false;
   const mk = (z, hot) => '<tr>' +
     '<td class="' + (hot ? 'hot' : '') + '">' + fmt(z, 1) + (hot ? ' ←' : '') + '</td>' +
@@ -935,7 +1058,8 @@ function sqTable(){
     if(Math.abs(zv - z) > 0.049) html += mk(z, false);
   }
   if(!inserted) html += mk(zv, true);
-  $('sqTable').innerHTML = html;
+  $('sqTable').innerHTML = html + '</tbody>';
+  $('sqRead').textContent = 'z = ' + fmt(zv, 1) + ' → σ(z) = ' + sig(zv).toFixed(3) + '; ReLU(z) = ' + relu(zv).toFixed(3) + '.';
 }
 sqTable();
 $('sqZ').addEventListener('input', () => { $('sqZO').value = fmt(+$('sqZ').value, 1); sqFig.draw(); sqTable(); });
@@ -950,7 +1074,7 @@ const KN = (function(){
 fig('matCan', 0.56, function(o){
   const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
   const narrow = o.w < 640;
-  const eqY = o.h * 0.30;
+  const eqY = Math.max(o.h * 0.30, o.h * 0.24 + 28);
   const colW = Math.max(9, o.w * 0.018);
   const a1H = o.h * 0.22, a0H = o.h * 0.48, WH = o.h * 0.22, WW = o.w * (narrow ? 0.30 : 0.38);
   const gGl = o.w * 0.036, gEl = o.w * 0.022;   // gap around glyphs / after elements
@@ -981,7 +1105,7 @@ fig('matCan', 0.56, function(o){
   ctx.strokeStyle = COL.wt; ctx.lineWidth = 1.2; ctx.strokeRect(x, wy0, WW, WH);
   for(let i = 1; i < 16; i++) lineAt(ctx, x, wy0 + WH * i / 16, x + WW, wy0 + WH * i / 16, 'rgba(12,19,34,.45)', 1);
   ctx.fillStyle = 'rgba(255,201,77,.55)'; ctx.fillRect(x, wy0 + WH * 4 / 16, WW, WH / 16);
-  text(ctx, 'W', x + WW / 2, wy0 - 12, COL.wt, narrow ? 10 : 12.5, 'center', true);
+  text(ctx, '① W', x + WW / 2, wy0 - 12, COL.wt, narrow ? 10 : 12.5, 'center', true);
   text(ctx, '16 × 784 weights', x + WW / 2, wy0 + WH + 12, COL.faint, narrow ? 8.5 : 10, 'center');
   text(ctx, narrow ? 'row = one neuron' : 'one row = one neuron’s "what I look for" map',
     x + WW / 2, wy0 + WH + (narrow ? 24 : 26), COL.wt, narrow ? 8.5 : 10, 'center');
@@ -1008,21 +1132,22 @@ fig('matCan', 0.56, function(o){
     px += wpx;
   }
   // labels: first inside, others at fixed spread positions with leader lines
-  text(ctx, 'layer-1 weights ' + KN.w1.toLocaleString('en-US') + ' (96%)', bx0 + 8, by, COL.ink, narrow ? 9 : 11, 'left', true);
+  text(ctx, '② layer-1 weights ' + KN.w1.toLocaleString('en-US') + ' (96%)', bx0 + 8, by, COL.ink, narrow ? 9 : 11, 'left', true);
   const labels2 = ['16×16 = ' + KN.w2, '16×10 = ' + KN.w3, KN.bs + ' biases'];
   const spread = [0.52, 0.72, 0.92];
   for(let i = 1; i < 4; i++){
     const lx = bx0 + bw * spread[i - 1];
     lineAt(ctx, leaders[i], by + bh / 2, lx, by + bh / 2 + 13, COL.faint, 1);
-    text(ctx, labels2[i - 1], lx, by + bh / 2 + 22, COL.dim, narrow ? 8 : 9.5, 'center');
+    if(o.w >= 400) text(ctx, labels2[i - 1], lx, by + bh / 2 + 22, COL.dim, narrow ? 8 : 9.5, 'center');
   }
-  text(ctx, '= ' + KN.total.toLocaleString('en-US') + ' knobs',
+  if(o.w < 400) text(ctx, '256 + 160 + 42 (counts below)', o.w / 2, by + bh / 2 + 24, COL.dim, 10, 'center');
+  text(ctx, '③ = ' + KN.total.toLocaleString('en-US') + ' knobs',
     o.w / 2, by - bh / 2 - (narrow ? 30 : 34), COL.wt, narrow ? 16 : 22, 'center', true);
   $('matRead').innerHTML = 'counted live: 784·16 = <b>' + KN.w1.toLocaleString('en-US') +
     '</b> + 16·16 = <b>' + KN.w2 + '</b> + 16·10 = <b>' + KN.w3 +
     '</b> weights, plus 16 + 16 + 10 = <b>' + KN.bs + '</b> biases → <b>' +
     KN.total.toLocaleString('en-US') + '</b>';
-}, 0.95);
+}, 0.95, 1.20);
 
 sizeAll();
 })();

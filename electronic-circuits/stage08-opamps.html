@@ -101,6 +101,68 @@
   .legend span::before{content:"●"; margin-right:6px}
   .lg-v::before{color:var(--volt)} .lg-i::before{color:var(--curr)} .lg-s::before{color:var(--sig)}
   .lg-w::before{color:var(--pwr)} .lg-z::before{color:var(--imp)}
+  /* Pilot pattern: figure + numbered key, Try row, recall board. */
+  :focus-visible{outline:3px solid var(--volt);outline-offset:4px}
+  [id]{scroll-margin-top:82px}
+  nav a{min-height:44px;display:inline-flex;align-items:center}
+  .figure-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(240px,1fr);gap:20px;align-items:start}
+  .figure-grid>*{min-width:0}
+  .callouts{counter-reset:note;list-style:none;padding:0;display:grid;gap:12px}
+  .callouts li{counter-increment:note;position:relative;padding-left:34px;color:var(--dim);font-size:14px}
+  .callouts li::before{content:counter(note);position:absolute;left:0;top:0;width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--dim);border-radius:50%;color:var(--text);font:600 12px var(--sans)}
+  .callouts b{color:var(--text)}
+  .try{border-left:3px solid var(--sig);padding:10px 12px;margin-top:14px;font-size:14px;color:var(--dim)}
+  .try b{color:var(--sig);margin-right:8px}
+  .settings{font-size:12px;color:var(--dim);margin:8px 0}
+  .ctl{flex-wrap:wrap;min-width:0;max-width:100%;gap:4px 9px}
+  .ctl label{color:var(--text)}
+  input[type=range]{min-height:44px;max-width:100%;margin:0}
+  button.play{min-height:44px;min-width:74px}
+  .formula{overflow-wrap:anywhere;padding-bottom:14px}
+  .tablewrap{max-width:100%;border-radius:9px}
+  .tablewrap table{min-width:620px}
+  th[scope=row]{text-align:left}
+  .mini{display:block;width:100%;max-width:240px;height:auto;margin:8px auto;color:var(--text)}
+  .mini text{font-family:var(--sans);fill:var(--text);font-size:12px}
+  .mini .wire{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .mini .signal{fill:none;stroke:var(--sig);stroke-width:2}
+  .mini .current{fill:none;stroke:var(--curr);stroke-width:2}
+  .mini .voltage{fill:none;stroke:var(--volt);stroke-width:2}
+  .region-sketch{width:118px;height:48px;margin:5px 0}
+  .badge,.chip{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px;color:var(--dim)}
+  .chain{display:grid;gap:5px;margin-top:10px;font-size:14px;color:var(--dim)}
+  .chain .step{border-top:1px solid var(--line);padding-top:7px}
+  .card{display:block;color:var(--text);text-decoration:none}
+  .card:hover,.recall-tile:hover{border-color:var(--dim)}
+  .card .badge{margin-bottom:10px;color:var(--volt)}
+  .filmstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+  .frame,.definition{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
+  .frame strong{display:block;font-size:13px;color:var(--dim)}
+  .frame p{font-size:13px;color:var(--dim)}
+  .definition dt{font-weight:600;color:var(--text);margin-bottom:6px}
+  .definition dd{color:var(--dim)}
+  .warning{border:1px solid var(--ptype);border-left:4px solid var(--ptype);border-radius:10px;padding:14px;margin-top:14px;font-size:14px}
+  .warning strong{color:var(--ptype)}
+  .recall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+  .recall-tile{display:block;min-width:0;padding:16px;border:1px solid var(--line);background:var(--panel);border-radius:12px;color:var(--text);text-decoration:none}
+  .recall-tile h3{font-size:14px;color:var(--dim)}
+  .recall-tile .equation{font-family:var(--serif);font-size:19px;overflow-wrap:anywhere}
+  .recall-tile p{font-size:13px;color:var(--dim)}
+  .coverage{margin-top:18px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .bridge-pair{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:14px 0}
+  .bridge-pair p{font-size:14px;color:var(--dim)}
+  .stage-strip{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:18px;flex-wrap:wrap}
+  .stage-strip a,.bridge>a,.footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--pwr)}
+  .stage-strip strong{border:1px solid var(--curr);padding:8px 12px;border-radius:9px}
+  .noscript{padding:12px;border:1px solid var(--line);color:var(--dim);font-size:14px}
+  .legend{color:var(--dim)}
+  .credit,.footer{color:var(--dim)}
+  .tablewrap th .mini{min-width:170px}
+  #warmup .mini{width:118px;min-width:118px}
+  @media(max-width:760px){.figure-grid{grid-template-columns:1fr}.recall-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:480px){main{padding-inline:14px}.figure{padding:12px}.filmstrip,.recall-grid{grid-template-columns:1fr}.bridge{padding:18px 12px}.bridge-pair{grid-template-columns:1fr}.bridge-pair>.direction{transform:rotate(90deg)}.credit{border-radius:8px;overflow-wrap:anywhere}.controls{padding:8px;gap:8px}.ctl{width:100%}.ctl label{flex-basis:100%}.ctl input{flex:1;min-width:0}.chapnum{font-size:64px}.footer .pill{border-radius:9px}}
+
+.ctl label:has(input[type=radio]),.ctl label:has(input[type=checkbox]){display:inline-flex;align-items:center;min-height:44px;gap:7px;flex-basis:auto}.ctl input[type=radio],.ctl input[type=checkbox]{flex:none}.decoder a,.caption a{display:inline-flex;align-items:center;min-height:44px;color:var(--curr)}.formula sub,.equation sub{font-size:.7em}.figure-grid canvas{width:100%;min-width:0}.bridge .direction{text-align:center}.credit{white-space:normal}.tablewrap:focus-visible{outline-offset:2px}
 </style>
 </head>
 <body>
@@ -122,178 +184,57 @@
 <header class="hero-head" id="top">
   <div class="kicker">Electronic circuits path · stage 8 of 15 · 📚 in your course syllabus</div>
   <h1>Op-amps:<br>the perfect amplifier kit</h1>
-  <p class="sub">Take stage 4's amplifiers, stack ~20 transistors, and sell it as one triangle with
-  absurd specs: gain ~10⁶, input current ~0. The magic: with feedback resistors, <b>the circuit's
-  behavior depends only on the resistors you chose</b>. Precision from an imprecise part.</p>
-  <div class="legend" aria-hidden="true">
+  <p class="sub">Feedback makes resistor ratios set the gain: precision from an imprecise part.</p><div class="chips"><span class="badge">~20 transistors · stage 4 stacked</span><span class="badge">gain ~10<sup>6</sup></span><span class="badge">input current ~0</span></div><div class="stage-strip" aria-label="Stage navigation"><a href="stage07-bicmos.html">← 07 · BiCMOS</a><strong>08 · Op-amps</strong><a href="stage09-frequency-response.html">09 · Frequency →</a></div><p class="caption">Trilogy — read together: <a href="stage08-opamps.html">08 · circuits</a> → <a href="stage09-frequency-response.html">09 · stability</a> → <a href="stage10-feedback.html">10 · feedback</a>.</p>
+  <div class="legend">
     <span class="lg-v">voltages</span><span class="lg-i">currents</span>
     <span class="lg-s">input signal</span><span class="lg-w">output</span><span class="lg-z">feedback network</span>
   </div>
 </header>
 
-<div class="figure">
-  <div class="fighead"><h3>Play: the inverting amplifier</h3>
-    <span class="credit">gain = −R_f/R₁ — nothing else matters</span></div>
-  <canvas id="heroCan" aria-label="An inverting op-amp circuit with input and feedback resistors, the virtual ground node, and live voltage readings" role="img"></canvas>
-  <div class="controls">
-    <span class="ctl">V_in <input type="range" class="t-v" id="hVin" min="-1" max="1" step="0.05" value="0.4"><output id="hVinO">0.40 V</output></span>
-    <span class="ctl">R₁ <input type="range" class="t-z" id="hR1" min="5" max="50" step="1" value="10"><output id="hR1O">10 kΩ</output></span>
-    <span class="ctl">R_f <input type="range" class="t-z" id="hRf" min="10" max="200" step="5" value="100"><output id="hRfO">100 kΩ</output></span>
-  </div>
-  <div class="readout" id="hRead"></div>
-  <div class="formula">V<sub>out</sub> = −(R<sub>f</sub>/R₁)·V<sub>in</sub></div>
-  <div class="fnote"><span>the − input sits at <b>0 V without being grounded</b>: the "virtual ground"</span>
-    <span>all of I₁ = V_in/R₁ is forced through R_f — the op-amp has no other choice</span></div>
-  <p class="caption">Follow the logic: the op-amp swings its output however needed to keep its two
-  inputs equal (that's what near-infinite gain + feedback does). So the − input is pinned at 0 V, the
-  input current is exactly V_in/R₁, and it can only exit through R_f — making V_out = −I·R_f.
-  <b>The gain is a resistor ratio.</b> Marked 1% resistors → 1% accurate amplifier, regardless of the
-  chip's mood. This idea is stage 10's whole subject, previewed.</p>
-</div>
-
-<section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Four things that are secretly this page</h2>
-  <div class="cards">
-    <div class="card"><div class="big">🌡️</div><h3>Every sensor's first friend</h3>
-      <p>Thermocouples make microvolts; ADCs want volts. In between: this page (often the instrumentation-amp variant).</p></div>
-    <div class="card"><div class="big">🎚️</div><h3>Audio's workhorse</h3>
-      <p>Mixing desks, preamps, EQ (active filters), headphone drivers — signal chains are op-amp daisy chains.</p></div>
-    <div class="card"><div class="big">🧮</div><h3>Analog computers</h3>
-      <p>"Operational" = it performed math operations: integrate, sum, invert. Moon-landing trajectories ran on chapter 2's integrator.</p></div>
-    <div class="card"><div class="big">🩺</div><h3>ECG &amp; instrumentation</h3>
-      <p>Reading millivolt heartbeats off a noisy body needs the difference amp's CMRR superpower (ch. 3): amplify the difference, reject the hum.</p></div>
-  </div>
-</section>
-
+<noscript><style>canvas{display:none}</style><p class="noscript">Live figures need JavaScript. Sketches, equations, tables and defaults work without it.</p></noscript><div class="figure"><div class="fighead"><h3>Play: the inverting amplifier</h3><span class="credit">gain = −R_f/R₁ · linear operation</span></div><div class="figure-grid"><canvas id="heroCan" aria-label="An inverting op-amp circuit with input and feedback resistors, the virtual ground node, and live voltage readings" aria-describedby="heroCanNotes" role="img"></canvas><ol class="callouts" id="heroCanNotes"><li><b>Virtual ground:</b> V₋≈V₊=0 V, without a ground wire.</li><li><b>Input:</b> I₁=V_in/R₁; no current enters the ideal op-amp.</li><li><b>Feedback:</b> all I₁ exits through R_f; V_out=−I₁R_f.</li></ol></div><div class="controls">
+    <span class="ctl"><label for="hVin">V_in</label><input type="range" class="t-v" id="hVin" min="-1" max="1" step="0.05" value="0.4"><output id="hVinO" for="hVin">0.40 V</output></span>
+    <span class="ctl"><label for="hR1">R₁</label><input type="range" class="t-z" id="hR1" min="5" max="50" step="1" value="10"><output id="hR1O" for="hR1">10 kΩ</output></span>
+    <span class="ctl"><label for="hRf">R_f</label><input type="range" class="t-z" id="hRf" min="10" max="200" step="5" value="100"><output id="hRfO" for="hRf">100 kΩ</output></span>
+  </div><div class="readout" id="hRead">gain = −R_f/R₁ = −100/10 = <b>−10.0×</b> · V_out = <b>−4.00 V</b> · the chip’s own gain (~10⁵) never appears in the formula</div><div class="formula">V<sub>out</sub> = −(R<sub>f</sub>/R<sub>1</sub>)·V<sub>in</sub></div><p class="try"><b>Try</b>R₁=10 kΩ, R_f=100 kΩ: sweep V_in −1→1 V; output inverts.</p><div class="filmstrip" aria-label="How virtual ground sets the gain"><div class="frame"><strong>1 · Output responds</strong><div class="formula">A ↑ + feedback<br>→ V<sub>−</sub> ≈ V<sub>+</sub></div><p>Near-infinite gain drives the inputs together.</p></div><div class="frame"><strong>2 · Current follows Ohm</strong><div class="formula">V<sub>+</sub> = 0 → V<sub>−</sub> ≈ 0<br>I<sub>1</sub> = V<sub>in</sub>/R<sub>1</sub></div></div><div class="frame"><strong>3 · Resistors set gain</strong><div class="formula">V<sub>out</sub> = −I<sub>1</sub>R<sub>f</sub></div><p>1% resistors → 1% amplifier accuracy; independent of chip variation.</p></div></div><p class="caption">Feedback preview → <a href="stage10-feedback.html">stage 10</a>. At the demo’s ±12 V rails, the linear rules stop applying.</p></div>
+<section id="why"><div class="kicker">Why this is everywhere</div><h2>Four applications</h2><div class="cards"><a class="card" href="#ch1"><span class="badge">microvolts → volts</span><h3>Every sensor’s first friend</h3><div class="chain"><span>Thermocouple</span><span class="step">↓ Instrumentation amplifier</span><span class="step">↓ ADC-ready voltage</span></div></a><a class="card" href="#ch2"><span class="badge">Signal chains</span><h3>Audio’s workhorse</h3><div class="chain"><span>Mixing desks, preamps, EQ, headphone drivers</span><span class="step">↓ Op-amp daisy chains; active filters</span><span class="step">↓ Mix, shape, drive</span></div></a><a class="card" href="#ch2"><span class="badge">Moon-landing trajectories</span><h3>Analog computers</h3><div class="chain"><span>“Operational” = math operations</span><span class="step">↓ Integrate, sum, invert</span><span class="step">↓ Chapter 2’s integrator computes trajectories</span></div></a><a class="card" href="#ch3"><span class="badge">millivolt heartbeats</span><h3>ECG & instrumentation</h3><div class="chain"><span>Noisy body</span><span class="step">↓ Difference amp + CMRR</span><span class="step">↓ Amplify difference, reject hum</span></div></a></div></section>
 <section id="warmup">
   <div class="kicker"><span class="swatch" style="background:var(--pwr)"></span>Warm-up · the one thing to know first</div>
   <h2>Two golden rules run every op-amp circuit</h2>
-  <p class="lead">With negative feedback in place: <b>(1)</b> no current enters the inputs;
-  <b>(2)</b> the output does whatever it takes to make V₊ = V₋. Every circuit on this page is solved by
-  applying these two sentences plus stage 1's Ohm.</p>
-  <div class="tablewrap"><table aria-label="Ideal versus real op-amp properties">
-    <tr><th></th><th>ideal (the golden-rule fiction)</th><th>real (e.g. a TL071)</th></tr>
-    <tr><th>gain (no feedback)</th><td>∞</td><td>~200,000</td></tr>
-    <tr><th>input current</th><td>0</td><td>~65 pA</td></tr>
-    <tr><th>output impedance</th><td>0</td><td>~100 Ω (feedback shrinks it)</td></tr>
-    <tr><th>speed</th><td>∞</td><td>GBW 3 MHz · slew 13 V/µs (ch. 3)</td></tr>
+  <p class="lead">Negative feedback: inputs draw no current; output drives V₊≈V₋. Then apply stage 1’s Ohm.</p>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Comparison table; scroll horizontally"><table aria-label="Ideal versus real op-amp properties">
+    <tr><th scope="col">property</th><th scope="col">ideal (the golden-rule fiction)</th><th scope="col">real (e.g. a TL071)</th></tr>
+    <tr><th scope="row">gain (no feedback)<svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Open loop amplifies the input difference"><path class="wire" d="M65 15V70L130 42ZM10 42H65M130 42H225"/><text x="138" y="30">A × (V₊−V₋)</text></svg></th><td>∞</td><td>~200,000</td></tr>
+    <tr><th scope="row">input current<svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Ideal input is an open circuit; real input draws a small current"><path class="current" d="M10 40H75M70 35L75 40L70 45"/><path class="wire" d="M100 15V65L150 40Z"/><text x="20" y="80">ideal: I_in = 0</text></svg></th><td>0</td><td>~65 pA</td></tr>
+    <tr><th scope="row">output impedance<svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Feedback reduces output impedance"><path class="wire" d="M10 40H75V30H120V50H75V40M120 40H225"/><text x="28" y="80">Z_out ↓ with feedback</text></svg></th><td>0</td><td>~100 Ω (feedback shrinks it)</td></tr>
+    <tr><th scope="row">speed<svg class="mini" viewBox="0 0 240 90" role="img" aria-label="A wanted square edge and a delivered ramp capped at slew rate SR"><path class="signal" d="M15 65H60V20H150V65H225"/><path class="current" d="M15 65H60L100 20H150L190 65H225"/><text x="15" y="12">wanted</text><text x="90" y="85">delivered · slope SR</text></svg></th><td>∞</td><td>GBW 3 MHz · slew 13 V/µs (ch. 3)</td></tr>
   </table></div>
-  <p class="caption">The fiction is astonishingly good <b>because feedback divides every imperfection
-  by the loop gain</b> (~10⁵). Chapter 3 covers what's left when the fiction runs out.</p>
+  <p class="caption">Feedback divides imperfections by loop gain (~10<sup>5</sup>); <a href="#ch3">ch. 3</a> covers the remainder.</p>
 </section>
 
-<section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--volt)"></span>Chapter 1 · the two basic amps</div>
-  <h2>Non-inverting and the humble follower</h2>
-  <p class="lead">Feed the signal into the + input instead, sample the output with a divider back to −:
-  gain = 1 + R_f/R₁, no inversion, and a nearly infinite input impedance as a bonus.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Non-inverting gain, live</h3><span class="credit">gain = 1 + R_f/R₁ ≥ 1</span></div>
-    <canvas id="niCan" aria-label="Non-inverting amplifier with the feedback divider, showing the input signal amplified without inversion" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">R_f <input type="range" class="t-z" id="nRf" min="0" max="100" step="5" value="30"><output id="nRfO">30 kΩ</output></span>
-      <span class="ctl">R₁ <input type="range" class="t-z" id="nR1" min="5" max="50" step="1" value="10"><output id="nR1O">10 kΩ</output></span>
-      <button class="play" id="nPlay" type="button">⏸ pause</button>
-    </div>
-    <div class="readout" id="nRead"></div>
-    <p class="caption">Set R_f = 0: gain = 1 — the <b>voltage follower</b>, stage 4's buffer perfected:
-    it loads the source with ~nothing and drives the load with ~everything. Half of all op-amps in the
-    wild are doing exactly this. The <b>summing</b> amp (several R₁'s into one virtual ground) and the
-    <b>difference</b> amp (both inputs used) complete the arithmetic set — see the decoder.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--sig)"></span>Chapter 2 · the toolbox</div>
-  <h2>Swap a resistor for a capacitor and the amp does calculus</h2>
-  <p class="lead">R_f → C: the output becomes the running <b>integral</b> of the input (your Laplace
-  page's 1/s!). Swap the input instead: a <b>differentiator</b>. Remove feedback entirely: a
-  <b>comparator</b>. Add <b>positive</b> feedback: a Schmitt trigger with memory.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Four tools, one triangle</h3><span class="credit">choose a tool, watch it work</span></div>
-    <canvas id="tbCan" aria-label="Input and output waveforms for the selected op-amp tool: integrator, differentiator, comparator, or Schmitt trigger" role="img"></canvas>
-    <div class="controls">
+<section class="chapter" id="ch1"><div class="chapnum" aria-hidden="true">1</div><div class="kicker">Chapter 1 · the two basic amps</div><h2>Non-inverting and the humble follower</h2><p class="lead">Signal into +; divider returns output to −. Resistor ratios give gain without inversion.</p><div class="formula">A<sub>v</sub> = 1 + R<sub>f</sub>/R<sub>1</sub> ≥ 1</div><div class="figure"><div class="fighead"><h3>Non-inverting gain, live</h3><span class="credit">nearly infinite input impedance</span></div><div class="figure-grid"><canvas id="niCan" aria-label="Non-inverting amplifier with the feedback divider, showing the input signal amplified without inversion" aria-describedby="niCanNotes" role="img"></canvas><ol class="callouts" id="niCanNotes"><li><b>Input:</b> source barely loaded.</li><li><b>Output:</b> amplified, same phase; follower at R_f=0.</li></ol></div><div class="controls">
+      <span class="ctl"><label for="nRf">R_f</label><input type="range" class="t-z" id="nRf" min="0" max="100" step="5" value="30"><output id="nRfO" for="nRf">30 kΩ</output></span>
+      <span class="ctl"><label for="nR1">R₁</label><input type="range" class="t-z" id="nR1" min="5" max="50" step="1" value="10"><output id="nR1O" for="nR1">10 kΩ</output></span>
+      <button class="play" id="nPlay" type="button">▶ play</button>
+    </div><div class="readout" id="nRead">gain = 1 + R_f/R₁ = 1 + 30/10 = <b>4.00×</b></div><p class="try"><b>Try</b>Set R_f→0: gain=1, the voltage follower.</p><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Non-inverting amplifier with feedback resistor and resistor to ground"><path class="wire" d="M90 10V60L140 35ZM12 48H90M140 35H225M205 35V75H170V69H145V81H170V75M145 75H70V22H90M70 75H50V69H25V81H50V75M25 75H10V82M3 82H17"/><text x="94" y="26">−</text><text x="94" y="51">+</text><text x="12" y="39">in</text><text x="200" y="25">out</text><text x="145" y="64">R_f</text><text x="27" y="64">R₁</text></svg><p class="caption">Stage 4’s buffer perfected: near-zero source loading, strong load drive. Half of op-amps serve as followers.</p></div><p class="caption">Summing (several R₁s into virtual ground) and difference (both inputs) complete the arithmetic set: <a href="#decoder">decoder</a>.</p></section>
+<section class="chapter" id="ch2"><div class="chapnum" aria-hidden="true">2</div><div class="kicker">Chapter 2 · the toolbox</div><h2>Swap a resistor for a capacitor: calculus</h2><p class="lead">Capacitor placement chooses integration or differentiation; feedback polarity chooses comparison or memory.</p><div class="figure"><div class="fighead"><h3>Four tools, one triangle</h3><span class="credit">choose a tool, watch it work</span></div><div class="figure-grid"><canvas id="tbCan" aria-label="Input and output waveforms for the selected op-amp tool: integrator, differentiator, comparator, or Schmitt trigger" aria-describedby="tbCanNotes" role="img"></canvas><ol class="callouts" id="tbCanNotes"><li><b>Input:</b> square, triangle, or noisy sine for the selected tool.</li><li><b>Output:</b> area, slope, chattering comparison, or clean hysteresis.</li></ol></div><div class="controls">
       <span class="ctl">tool:
-        <label style="cursor:pointer"><input type="radio" name="tb" value="int" checked> integrator</label>
+        <label style="cursor:pointer"><input type="radio" name="tb" value="int" checked=""> integrator</label>
         <label style="cursor:pointer"><input type="radio" name="tb" value="dif"> differentiator</label>
         <label style="cursor:pointer"><input type="radio" name="tb" value="cmp"> comparator</label>
         <label style="cursor:pointer"><input type="radio" name="tb" value="sch"> Schmitt trigger</label></span>
-      <button class="play" id="tbPlay" type="button">⏸ pause</button>
-    </div>
-    <div class="readout" id="tbRead"></div>
-    <p class="caption">Integrator: square in → triangle out (area accumulating — stage 11 builds an
-    oscillator from this). Differentiator: triangle in → square out (slope detector). Comparator: noisy
-    sine → chattering edges — and the <b>Schmitt trigger fixes the chatter</b> with two thresholds:
-    hysteresis, the reason your thermostat doesn't flutter. Active filters and precision rectifiers are
-    the same triangle with stage 1's RC math folded in.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--imp)"></span>Chapter 3 · where the fiction ends</div>
-  <h2>Slew rate and gain-bandwidth: the two speed taxes</h2>
-  <p class="lead"><b>GBW</b>: closed-loop gain × bandwidth = one constant (small signals).
-  <b>Slew rate</b>: the output can't move faster than SR volts per microsecond, period (big signals).
-  Different taxes, different symptoms.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Watch a square wave pay both taxes</h3><span class="credit">slew limiting, computed live</span></div>
-    <canvas id="srCan" aria-label="A square wave input and the output whose edges become ramps limited by the slew rate" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">slew rate <input type="range" class="t-w" id="sSR" min="0.5" max="20" step="0.5" value="2"><output id="sSRO">2.0 V/µs</output></span>
-      <span class="ctl">frequency <input type="range" class="t-i" id="sF" min="10" max="200" step="5" value="50"><output id="sFO">50 kHz</output></span>
-      <button class="play" id="sPlay" type="button">⏸ pause</button>
-    </div>
-    <div class="readout" id="sRead"></div>
-    <div class="fnote"><span>edges become ramps of exactly SR slope</span>
-      <span>push f higher and the ramps never finish: triangle wave, lost amplitude</span>
-      <span>sine limit: f_max = SR/(2πA) — "full-power bandwidth"</span></div>
-    <p class="caption">The other spec sheet celebrities, briefly: <b>offset voltage</b> (the inputs
-    aren't perfectly matched — mV-ish error, amplified with your signal), <b>bias current</b> (real
-    inputs sip a little), <b>CMRR</b> (how well it ignores what's common to both inputs — the ECG card),
-    <b>PSRR</b> (how well it ignores supply garbage). Precision design = accounting for these four.</p>
-  </div>
-
-  <div class="bridge">
-    <p class="big">Every trick here leaned on feedback taming a huge, sloppy gain.
-    Time to study the taming itself — poles, phase, and why feedback sometimes <b>sings</b>.</p>
-    <p style="margin-top:14px"><a href="stage09-frequency-response.html" style="color:var(--pwr)">Stage 9: frequency response →</a></p>
-  </div>
-
-  <div class="decoder">
-    <h3>Jargon decoder — different costumes, one idea</h3>
-    <div class="grid">
-      <div class="row"><b>Virtual ground / virtual short</b> — feedback holds V₋ = V₊; if V₊ is grounded, V₋ <i>acts</i> grounded without being wired to ground.</div>
-      <div class="row"><b>Summing amp</b> — several inputs, each through its own R, into one virtual ground: V_out = −Σ(R_f/R_i)V_i. An audio mixer is literally this.</div>
-      <div class="row"><b>Difference / instrumentation amp</b> — amplifies (V₊ − V₋) only; the 3-op-amp instrumentation version adds huge input impedance. Sensor country.</div>
-      <div class="row"><b>GBW / f_T</b> — gain·bandwidth constant: 1 MHz GBW at gain 100 → 10 kHz of bandwidth. Same handshake as stage 4.</div>
-      <div class="row"><b>CMRR / PSRR</b> — rejection ratios (dB) for common-mode input and power-supply noise. Bigger = deafer to garbage.</div>
-      <div class="row"><b>Rail-to-rail</b> — outputs that can swing (almost) to both supply rails. Vital on 3.3 V single-supply designs.</div>
-      <div class="row"><b>Comparator vs op-amp</b> — comparators are op-amps <i>designed</i> to live without feedback (fast, saturating). Using a real op-amp as one works but is slow.</div>
-      <div class="row"><b>The 741</b> — the 1968 classic every textbook still teaches. Fine for learning; use modern parts (TL07x, OPAx) for actual circuits.</div>
-    </div>
-  </div>
-</section>
-
+      <button class="play" id="tbPlay" type="button">▶ play</button>
+    </div><div class="readout" id="tbRead"><b>Integrator</b>: square in → triangle out (running area)</div><p class="try"><b>Try</b>Compare comparator → Schmitt trigger; two thresholds remove chatter.</p><div class="tablewrap" tabindex="0" role="region" aria-label="Comparison table; scroll horizontally"><table aria-label="Four op-amp tools"><tr><th scope="col">tool / wiring</th><th scope="col">operation</th></tr><tr><th scope="row">Integrator · R_f→C<svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Square input above; inverted triangular integral below"><path class="signal" d="M15 10H45V40H75V10H105V40H135V10H165V40H195V10H225"/><path class="current" d="M15 50L45 80L75 50L105 80L135 50L165 80L195 50L225 80"/><text x="2" y="9">in</text><text x="2" y="52">out</text></svg></th><td>Running area: square → triangle; Laplace 1/s. Stage 11 builds an oscillator.</td></tr><tr><th scope="row">Differentiator · input R→C<svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Triangle input above; square slope output below"><path class="signal" d="M15 25L45 10L75 40L105 10L135 40L165 10L195 40L225 25"/><path class="current" d="M15 80H45V50H75V80H105V50H135V80H165V50H195V80H225"/><text x="2" y="9">in</text><text x="2" y="52">out</text></svg></th><td>Slope detector: triangle → square.</td></tr><tr><th scope="row">Comparator · no feedback<svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Noisy input above; comparator output chatters near crossings"><path class="signal" d="M10 27L20 30L30 17L40 23L50 10L65 22L70 19L80 30L85 24L90 35L100 30L110 42L120 35L130 44L140 29L145 34L150 23L155 31L160 19L170 25L180 12L200 24L210 20L230 35"/><path class="current" d="M10 80H25V52H80V80H85V52H90V80H140V52H145V80H150V52H155V80H160V52H220V80H230"/><text x="2" y="9">in</text><text x="2" y="52">out</text></svg></th><td>Noisy sine → chattering edges.</td></tr><tr><th scope="row">Schmitt · positive feedback<svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Two thresholds create hysteresis memory"><path class="wire" d="M20 70H220M120 10V80"/><path class="signal" d="M25 60H155V20H215M215 20H85V60H25"/><text x="22" y="15">−0.35 V / +0.35 V</text></svg></th><td>Two thresholds, ±0.35 V → hysteresis memory; thermostat stops fluttering.</td></tr></table></div><p class="caption">Active filters and precision rectifiers: this triangle + stage 1’s RC math.</p></div></section>
+<section class="chapter" id="ch3"><div class="chapnum" aria-hidden="true">3</div><div class="kicker">Chapter 3 · where the fiction ends</div><h2>Slew rate and gain-bandwidth: two speed taxes</h2><p class="lead">GBW limits small signals; slew rate caps large-signal speed in volts per microsecond.</p><div class="formula">Gain × bandwidth = GBW<br>f<sub>max</sub> = SR/(2πA) · full-power sine bandwidth</div><div class="figure"><div class="fighead"><h3>Watch the speed taxes</h3><span class="credit">square-wave slew limiting, computed live</span></div><div class="figure-grid"><canvas id="srCan" aria-label="A square wave input and the output whose edges become ramps limited by the slew rate" aria-describedby="srCanNotes" role="img"></canvas><ol class="callouts" id="srCanNotes"><li><b>Wanted:</b> square wave, ±5 V; each edge swings 10 V.</li><li><b>Delivered:</b> edges ramp at SR; unfinished ramps lose amplitude.</li></ol></div><div class="controls">
+      <span class="ctl"><label for="sSR">slew rate</label><input type="range" class="t-w" id="sSR" min="0.5" max="20" step="0.5" value="2"><output id="sSRO" for="sSR">2.0 V/µs</output></span>
+      <span class="ctl"><label for="sF">frequency</label><input type="range" class="t-i" id="sF" min="10" max="200" step="5" value="50"><output id="sFO" for="sF">50 kHz</output></span>
+      <button class="play" id="sPlay" type="button">▶ play</button>
+    </div><div class="readout" id="sRead">each 10 V swing takes 2A/SR = <b>5.0 µs</b> at 2.0 V/µs · that’s <b>50%</b> of the half-period · full-power sine limit: SR/2πA = <b>64 kHz</b></div><p class="try"><b>Try</b>SR=2 V/µs: raise frequency 50→200 kHz; ramps become triangles.</p><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="A wanted square edge and a delivered ramp capped at slew rate SR"><path class="signal" d="M15 65H60V20H150V65H225"/><path class="current" d="M15 65H60L100 20H150L190 65H225"/><text x="15" y="12">wanted</text><text x="90" y="85">delivered · slope SR</text></svg></div><div class="chips"><span class="chip"><b>Offset:</b> mismatched inputs; mV-ish error amplified with signal</span><span class="chip"><b>Bias current:</b> real inputs sip current</span><span class="chip"><b>CMRR:</b> rejects common input, e.g. ECG hum</span><span class="chip"><b>PSRR:</b> rejects supply garbage</span></div><p class="caption">Precision design accounts for all four.</p><div class="bridge"><div class="bridge-pair"><div><h3>08 · Op-amps</h3><p>Feedback tames huge, sloppy gain.</p></div><span class="direction">→</span><div><h3>09 · Frequency response</h3><p>Poles + phase explain when feedback sings.</p></div></div><a href="stage09-frequency-response.html">Stage 9: frequency response →</a><p class="caption">Then <a href="stage10-feedback.html">10 · feedback</a>: the taming mechanism.</p></div><div class="decoder" id="decoder"><h3>Jargon decoder</h3><dl class="grid"><div class="definition"><dt><span class="chip">Virtual ground / virtual short</span></dt><dd>Feedback holds V₋≈V₊; grounded V₊ makes V₋ act grounded without a ground wire.</dd></div><div class="definition"><dt><span class="chip">Summing amp</span></dt><dd>Separate input resistors feed one virtual ground: an audio mixer.<div class="formula">V<sub>out</sub> = −Σ(R<sub>f</sub>/R<sub>i</sub>)V<sub>i</sub></div></dd></div><div class="definition"><dt><span class="chip">Difference / instrumentation amp</span></dt><dd>Amplifies (V₊−V₋); the 3-op-amp instrumentation version adds huge input impedance for sensors.</dd></div><div class="definition"><dt><span class="chip">GBW / f_T</span></dt><dd>Gain·bandwidth constant: 1 MHz at gain 100 → 10 kHz. Stage 4’s handshake.</dd></div><div class="definition"><dt><span class="chip">CMRR / PSRR</span></dt><dd>Common-mode input / power-supply noise rejection ratios (dB); bigger rejects more.</dd></div><div class="definition"><dt><span class="chip">Rail-to-rail</span></dt><dd>Output reaches almost both rails; vital on 3.3 V single-supply designs.</dd></div><div class="definition"><dt><span class="chip">Comparator vs op-amp</span></dt><dd>Comparators: designed for no feedback, fast and saturating. Real op-amps work as comparators, but slowly.</dd></div><div class="definition"><dt><span class="chip">741 · 1968</span></dt><dd>Textbook classic, fine for learning. Modern circuits: TL07x, OPAx.</dd></div></dl></div></section>
 <section class="chapter" id="recap">
   <div class="kicker">Recap</div>
   <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>Golden rules:</b> no input current; output fights to keep V₊ = V₋. Everything follows. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
-    <li><b>Inverting: −R_f/R₁ via the virtual ground; non-inverting: 1 + R_f/R₁; follower: pure muscle.</b> Gains are resistor ratios — precision from sloppy parts. (<a href="#top" style="color:var(--dim)">hero</a>, <a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>C for R swaps arithmetic for calculus</b>: integrator, differentiator; no feedback = comparator; positive feedback = Schmitt hysteresis. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>Two speed taxes:</b> GBW throttles small signals, slew rate throttles big ones — edges become SR-slope ramps. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-  </ul>
+  <div class="recall-grid"><a class="recall-tile" href="#warmup"><h3>Golden rules</h3><div class="equation">I<sub>in</sub>=0 · V₊≈V₋</div><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Non-inverting amplifier with feedback resistor and resistor to ground"><path class="wire" d="M90 10V60L140 35ZM12 48H90M140 35H225M205 35V75H170V69H145V81H170V75M145 75H70V22H90M70 75H50V69H25V81H50V75M25 75H10V82M3 82H17"/><text x="94" y="26">−</text><text x="94" y="51">+</text><text x="12" y="39">in</text><text x="200" y="25">out</text><text x="145" y="64">R_f</text><text x="27" y="64">R₁</text></svg><p>Negative feedback makes Ohm’s law enough.</p></a><a class="recall-tile" href="#top"><h3>Resistor ratios</h3><div class="equation">−R<sub>f</sub>/R<sub>1</sub> · 1+R<sub>f</sub>/R<sub>1</sub></div><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Inverting versus same-phase amplification"><path class="wire" d="M10 42H230"/><path class="signal" d="M10 42Q30 10 50 42T90 42T130 42T170 42T210 42"/><path class="current" d="M10 42Q30 110 50 42T90 42T130 42T170 42T210 42"/></svg><p>Virtual ground; follower adds drive, not gain.</p></a><a class="recall-tile" href="#ch2"><h3>Toolbox</h3><div class="equation">R → C · − / 0 / + feedback</div><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Square input above; inverted triangular integral below"><path class="signal" d="M15 10H45V40H75V10H105V40H135V10H165V40H195V10H225"/><path class="current" d="M15 50L45 80L75 50L105 80L135 50L165 80L195 50L225 80"/><text x="2" y="9">in</text><text x="2" y="52">out</text></svg><p>Integrate, differentiate, compare; Schmitt remembers.</p></a><a class="recall-tile" href="#ch3"><h3>Two speed taxes</h3><div class="equation">GBW = gain·BW · slope ≤ SR</div><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="A wanted square edge and a delivered ramp capped at slew rate SR"><path class="signal" d="M15 65H60V20H150V65H225"/><path class="current" d="M15 65H60L100 20H150L190 65H225"/><text x="15" y="12">wanted</text><text x="90" y="85">delivered · slope SR</text></svg><p>Small signals: GBW. Large signals: slew ramps.</p></a></div><p class="caption"><a href="#ch1">Non-inverting / follower → ch. 1</a></p>
   <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 8 + your course's "op-amp models, linear and non-linear applications")</span></h3>
-  <p class="caption">Covered: <b>ideal model</b> · <b>offset, bias current, slew rate, GBW, CMRR, PSRR</b> ·
-  <b>follower, inverting, non-inverting</b> · <b>summing, difference, instrumentation</b> (decoder) ·
-  <b>integrator, differentiator, comparator, Schmitt</b> · active filters &amp; precision rectifier
-  (named; they're this page + stage 1 RC / stage 3 diodes). Oscillators get their own stage 11.
-  Left for the books: the op-amp's internal schematic (stage 13 builds its pieces) and noise analysis
-  (stage 15).</p>
+  <div class="coverage"><h3>Covered</h3><div class="chips"><span class="chip">Ideal model</span><span class="chip">Offset · bias current · slew rate · GBW · CMRR · PSRR</span><span class="chip">Follower · inverting · non-inverting</span><span class="chip">Summing · difference · instrumentation (decoder)</span><span class="chip">Integrator · differentiator · comparator · Schmitt</span><span class="chip">Active filters & precision rectifier (named; stage 1 RC / stage 3 diodes)</span><span class="chip">Oscillators: own stage 11</span></div><h3>Left for the books</h3><div class="chips"><span class="chip">Internal schematic (stage 13 builds pieces)</span><span class="chip">Noise analysis (stage 15)</span></div></div>
   <div class="footer">
     <span class="pill"><a href="index.html" style="color:var(--dim)">circuits hub</a></span>
     <span class="pill"><a href="stage07-bicmos.html" style="color:var(--dim)">← stage 7</a> · <a href="stage09-frequency-response.html" style="color:var(--dim)">stage 9 →</a></span>
@@ -313,14 +254,34 @@ const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
 const $ = id => document.getElementById(id);
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const figs = [];
+const markerPositions = new WeakMap();
+function markerSpot(ctx, x, y){
+  const w=ctx.canvas.clientWidth, h=parseFloat(ctx.canvas.style.height);
+  const used=markerPositions.get(ctx), clamp=(v,max)=>Math.max(13,Math.min(max-13,v));
+  const offsets=[[0,0]];
+  for(const r of [26,39,52]) offsets.push([0,-r],[-r,0],[r,0],[0,r],[-r,-r],[r,-r],[-r,r],[r,r]);
+  for(const [dx,dy] of offsets){
+    const p={x:clamp(x+dx,w),y:clamp(y+dy,h)};
+    if(used.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>=25)){ used.push(p); return p; }
+  }
+  const p={x:clamp(x,w),y:clamp(y,h)}; used.push(p); return p;
+}
+function marker(ctx, n, x, y, dx=0, dy=0){
+  const p=markerSpot(ctx,x+dx,y+dy);
+  if(Math.hypot(p.x-x,p.y-y)>2) lineAt(ctx,x,y,p.x,p.y,COL.dim,1);
+  dot(ctx,p.x,p.y,11,'#0c1322');
+  ctx.strokeStyle=COL.text;ctx.lineWidth=1;ctx.stroke();
+  text(ctx,String(n),p.x,p.y,COL.text,11,'center',true);
+}
+
 function fig(id, aspect, drawFn){
   const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
-  o.draw = () => drawFn(o); figs.push(o); return o;
+  o.draw = () => { markerPositions.set(o.ctx, []); drawFn(o); }; figs.push(o); return o;
 }
 function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
-    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    const w = o.c.clientWidth || 300, h = Math.max(230, Math.round(w * o.aspect));
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
     o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
@@ -384,7 +345,7 @@ const heroFig = fig('heroCan', 0.44, function(o){
   text(ctx, 'R₁ = ' + R1 + ' kΩ', (o.w * 0.06 + ax) / 2 - 10, cy + 20, COL.z, 11.5, 'center');
   // virtual ground node
   dot(ctx, ax - 20, cy, 4.5, COL.w);
-  text(ctx, '0 V — virtual ground', ax - 26, cy - 20, COL.w, 11, 'right', true);
+  if(o.w>500) text(ctx, '0 V — virtual ground', ax - 26, cy - 20, COL.w, 11, 'right', true);
   // op-amp
   triAmp(ctx, ax, cy + 14, 34, COL.text);
   lineAt(ctx, ax - 20, cy, ax, cy, COL.text, 1.6);           // to − input (top)
@@ -400,8 +361,9 @@ const heroFig = fig('heroCan', 0.44, function(o){
   lineAt(ctx, outX, cy + 14, o.w * 0.92, cy + 14, COL.w, 2.2);
   text(ctx, 'V_out = ' + fmt(Vout, 2) + ' V', o.w - 8, cy + 34, COL.w, 12.5, 'right', true);
   // current arrows
-  text(ctx, 'I = ' + fmt(I, 2) + ' mA →', (o.w * 0.06 + ax) / 2, cy - 14, COL.i, 11, 'center');
-  text(ctx, '→ same I, nowhere else to go', (ax + outX + 30) / 2, cy - 30, COL.i, 10.5, 'center');
+  text(ctx, o.w<500?'I →':'I = ' + fmt(I, 2) + ' mA →', (o.w * 0.06 + ax) / 2, cy - 14, COL.i, 11, 'center');
+  text(ctx, o.w<500?'same I →':'→ same I, nowhere else to go', (ax + outX + 30) / 2, cy - 30, COL.i, 10.5, 'center');
+  marker(ctx,1,ax-20,cy,0,28); marker(ctx,2,o.w*.18,cy,0,-24); marker(ctx,3,(ax+outX)/2,cy-44,0,-30);
   $('hRead').innerHTML = 'gain = −R_f/R₁ = −' + Rf + '/' + R1 + ' = <b>' + fmt(G, 1) +
     '×</b> · V_out = <b>' + fmt(Vout, 2) + ' V</b> · the chip’s own gain (~10⁵) never appears in the formula';
 });
@@ -434,6 +396,8 @@ const niFig = fig('niCan', 0.4, function(o){
   ctx.stroke();
   text(ctx, 'in', 14, mid - ampIn - 10, COL.s, 11.5, 'left', true);
   text(ctx, 'out — same phase, ×' + fmt(G, 1), 14, mid - ampOut - 10, COL.w, 11.5, 'left', true);
+  const mx=o.w*.65, sy=Math.sin(TAU*(t0+(mx-8)/90));
+  marker(ctx,1,mx,mid-sy*ampIn,0,22); marker(ctx,2,mx,mid-sy*ampOut,0,-22);
   $('nRead').innerHTML = 'gain = 1 + R_f/R₁ = 1 + ' + Rf + '/' + R1 + ' = <b>' + fmt(G, 2) + '×</b>' +
     (Rf === 0 ? ' — <b>the follower</b>: gain exactly 1, input impedance ~∞, output muscle' : '');
 });
@@ -442,6 +406,19 @@ $('nRf').addEventListener('input', () => { $('nRfO').value = $('nRf').value + ' 
 $('nR1').addEventListener('input', () => { $('nR1O').value = $('nR1').value + ' kΩ'; niFig.draw(); });
 
 /* ================= CH2 — toolbox ================= */
+function toolInput(tool,t){
+    if(tool === 'int') return Math.sign(Math.sin(TAU * t));                       // square
+    if(tool === 'dif') return 2 / Math.PI * Math.asin(Math.sin(TAU * t));         // triangle
+    return Math.sin(TAU * t) + 0.28 * Math.sin(TAU * 7.3 * t);                    // noisy sine
+  }
+function toolOutput(tool,t){
+    if(tool === 'int') return -2 / Math.PI * Math.asin(Math.sin(TAU * t)) * 0.9;  // -triangle
+    if(tool === 'dif') return -Math.sign(Math.cos(TAU * t)) * 0.9;                // -square... d/dt tri = square
+    if(tool === 'cmp') return toolInput(tool,t) > 0 ? 1 : -1;
+    // schmitt with hysteresis ±0.35 — stateful scan handled below
+    return 0;
+  }
+
 const tbFig = fig('tbCan', 0.44, function(o){
   const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
   const tool = document.querySelector('input[name=tb]:checked').value;
@@ -449,18 +426,7 @@ const tbFig = fig('tbCan', 0.44, function(o){
   const mid1 = o.h * 0.28, mid2 = o.h * 0.74, amp = o.h * 0.13;
   lineAt(ctx, 8, mid1, o.w - 8, mid1, COL.grid, 1);
   lineAt(ctx, 8, mid2, o.w - 8, mid2, COL.grid, 1);
-  function inWave(t){
-    if(tool === 'int') return Math.sign(Math.sin(TAU * t));                       // square
-    if(tool === 'dif') return 2 / Math.PI * Math.asin(Math.sin(TAU * t));         // triangle
-    return Math.sin(TAU * t) + 0.28 * Math.sin(TAU * 7.3 * t);                    // noisy sine
-  }
-  function outWave(t){
-    if(tool === 'int') return -2 / Math.PI * Math.asin(Math.sin(TAU * t)) * 0.9;  // -triangle
-    if(tool === 'dif') return -Math.sign(Math.cos(TAU * t)) * 0.9;                // -square... d/dt tri = square
-    if(tool === 'cmp') return inWave(t) > 0 ? 1 : -1;
-    // schmitt with hysteresis ±0.35 — stateful scan handled below
-    return 0;
-  }
+  const inWave=t=>toolInput(tool,t), outWave=t=>toolOutput(tool,t);
   // draw input
   ctx.strokeStyle = COL.s; ctx.lineWidth = 1.8; ctx.beginPath();
   for(let px = 8; px < o.w - 8; px += 2){
@@ -493,6 +459,7 @@ const tbFig = fig('tbCan', 0.44, function(o){
     cmp: 'noisy sine in → chattering edges out ⚠', sch: 'same noisy sine → CLEAN edges (hysteresis ±0.35 V)'};
   text(ctx, 'in', 14, mid1 - amp - 12, COL.s, 11.5, 'left', true);
   text(ctx, 'out', 14, mid2 - amp - 12, COL.w, 11.5, 'left', true);
+  marker(ctx,1,o.w*.8,mid1); marker(ctx,2,o.w*.8,mid2);
   $('tbRead').innerHTML = '<b>' + {int:'Integrator', dif:'Differentiator', cmp:'Comparator', sch:'Schmitt trigger'}[tool] +
     '</b>: ' + names[tool];
 });
@@ -520,13 +487,14 @@ const srFig = fig('srCan', 0.42, function(o){
   ctx.stroke();
   // slew-limited: integrate toward target with max slope SR
   ctx.strokeStyle = COL.w; ctx.lineWidth = 2.4; ctx.beginPath();
-  let v = -A;
+  let v = -A, deliveredY=mid;
   for(let px = 8; px < o.w - 8; px += 1){
     const t = (px - 8) / pxPerUs + srAnim.t * 8;
     const target = Math.sign(Math.sin(TAU * t / perUs)) * A;
     const dtUs = 1 / pxPerUs;
     const dv = Math.max(-SR * dtUs, Math.min(SR * dtUs, target - v));
     v += dv;
+    if(px===Math.round(o.w*.6)) deliveredY=mid-v/A*amp;
     const y = mid - v / A * amp;
     if(px === 8) ctx.moveTo(px, y); else ctx.lineTo(px, y);
   }
@@ -535,6 +503,8 @@ const srFig = fig('srCan', 0.42, function(o){
   text(ctx, 'delivered', 14, 32, COL.w, 11.5, 'left', true);
   const tEdge = 2 * A / SR;                       // µs to cross
   const frac = tEdge / (perUs / 2);
+  const mx=o.w*.8, wanted=Math.sign(Math.sin(TAU*((mx-8)/pxPerUs+srAnim.t*8)/perUs));
+  marker(ctx,1,mx,mid-wanted*amp,0,-18); marker(ctx,2,Math.round(o.w*.6),deliveredY,0,20);
   $('sRead').innerHTML = 'each 10 V swing takes 2A/SR = <b>' + fmt(tEdge, 1) + ' µs</b> at ' + fmt(SR, 1) +
     ' V/µs · that’s <b>' + fmt(Math.min(100, frac * 100), 0) + '%</b> of the half-period' +
     (frac >= 1 ? ' — <b style="color:#ff7fb2">never arrives: triangle, amplitude lost</b>' : '') +

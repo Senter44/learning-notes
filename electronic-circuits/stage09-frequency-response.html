@@ -96,6 +96,68 @@
       padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
   .hero-head{padding:56px 0 8px}
   .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  /* Pilot pattern: figure + numbered key, Try row, recall board. */
+  :focus-visible{outline:3px solid var(--volt);outline-offset:4px}
+  [id]{scroll-margin-top:82px}
+  nav a{min-height:44px;display:inline-flex;align-items:center}
+  .figure-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(240px,1fr);gap:20px;align-items:start}
+  .figure-grid>*{min-width:0}
+  .callouts{counter-reset:note;list-style:none;padding:0;display:grid;gap:12px}
+  .callouts li{counter-increment:note;position:relative;padding-left:34px;color:var(--dim);font-size:14px}
+  .callouts li::before{content:counter(note);position:absolute;left:0;top:0;width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--dim);border-radius:50%;color:var(--text);font:600 12px var(--sans)}
+  .callouts b{color:var(--text)}
+  .try{border-left:3px solid var(--sig);padding:10px 12px;margin-top:14px;font-size:14px;color:var(--dim)}
+  .try b{color:var(--sig);margin-right:8px}
+  .settings{font-size:12px;color:var(--dim);margin:8px 0}
+  .ctl{flex-wrap:wrap;min-width:0;max-width:100%;gap:4px 9px}
+  .ctl label{color:var(--text)}
+  input[type=range]{min-height:44px;max-width:100%;margin:0}
+  button.play{min-height:44px;min-width:74px}
+  .formula{overflow-wrap:anywhere;padding-bottom:14px}
+  .tablewrap{max-width:100%;border-radius:9px}
+  .tablewrap table{min-width:620px}
+  th[scope=row]{text-align:left}
+  .mini{display:block;width:100%;max-width:240px;height:auto;margin:8px auto;color:var(--text)}
+  .mini text{font-family:var(--sans);fill:var(--text);font-size:12px}
+  .mini .wire{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .mini .signal{fill:none;stroke:var(--sig);stroke-width:2}
+  .mini .current{fill:none;stroke:var(--curr);stroke-width:2}
+  .mini .voltage{fill:none;stroke:var(--volt);stroke-width:2}
+  .region-sketch{width:118px;height:48px;margin:5px 0}
+  .badge,.chip{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px;color:var(--dim)}
+  .chain{display:grid;gap:5px;margin-top:10px;font-size:14px;color:var(--dim)}
+  .chain .step{border-top:1px solid var(--line);padding-top:7px}
+  .card{display:block;color:var(--text);text-decoration:none}
+  .card:hover,.recall-tile:hover{border-color:var(--dim)}
+  .card .badge{margin-bottom:10px;color:var(--volt)}
+  .filmstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+  .frame,.definition{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
+  .frame strong{display:block;font-size:13px;color:var(--dim)}
+  .frame p{font-size:13px;color:var(--dim)}
+  .definition dt{font-weight:600;color:var(--text);margin-bottom:6px}
+  .definition dd{color:var(--dim)}
+  .warning{border:1px solid var(--ptype);border-left:4px solid var(--ptype);border-radius:10px;padding:14px;margin-top:14px;font-size:14px}
+  .warning strong{color:var(--ptype)}
+  .recall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+  .recall-tile{display:block;min-width:0;padding:16px;border:1px solid var(--line);background:var(--panel);border-radius:12px;color:var(--text);text-decoration:none}
+  .recall-tile h3{font-size:14px;color:var(--dim)}
+  .recall-tile .equation{font-family:var(--serif);font-size:19px;overflow-wrap:anywhere}
+  .recall-tile p{font-size:13px;color:var(--dim)}
+  .coverage{margin-top:18px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .bridge-pair{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:14px 0}
+  .bridge-pair p{font-size:14px;color:var(--dim)}
+  .stage-strip{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:18px;flex-wrap:wrap}
+  .stage-strip a,.bridge>a,.footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--pwr)}
+  .stage-strip strong{border:1px solid var(--curr);padding:8px 12px;border-radius:9px}
+  .noscript{padding:12px;border:1px solid var(--line);color:var(--dim);font-size:14px}
+  .legend{color:var(--dim)}
+  .credit,.footer{color:var(--dim)}
+  .tablewrap th .mini{min-width:170px}
+  #warmup .mini{width:118px;min-width:118px}
+  @media(max-width:760px){.figure-grid{grid-template-columns:1fr}.recall-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:480px){main{padding-inline:14px}.figure{padding:12px}.filmstrip,.recall-grid{grid-template-columns:1fr}.bridge{padding:18px 12px}.bridge-pair{grid-template-columns:1fr}.bridge-pair>.direction{transform:rotate(90deg)}.credit{border-radius:8px;overflow-wrap:anywhere}.controls{padding:8px;gap:8px}.ctl{width:100%}.ctl label{flex-basis:100%}.ctl input{flex:1;min-width:0}.chapnum{font-size:64px}.footer .pill{border-radius:9px}}
+
+.credit{white-space:normal}.caption a,.frame a{display:inline-flex;align-items:center;min-height:44px;color:var(--curr)}.figure-grid canvas,.duo>div{min-width:0}.callouts{margin-top:12px}.mini text{font-size:11px}.bridge .direction{text-align:center}.hero-head .stage-strip strong{max-width:100%}.tablewrap:focus-visible{outline-offset:2px}#warmup .mini{width:120px;min-width:120px}
 </style>
 </head>
 <body>
@@ -116,158 +178,41 @@
 <header class="hero-head" id="top">
   <div class="kicker">Electronic circuits path · stage 9 of 15</div>
   <h1>Frequency response:<br>Bode plots &amp; the stability game</h1>
-  <p class="sub">Every capacitance in every stage bends the gain curve. Bode plots make the bending
-  readable: straight-line asymptotes, poles and zeros as corner points — <b>your Laplace page's
-  s-plane, drawn the engineer's way</b>. And phase, the quiet column, decides whether feedback
-  amplifies or screams.</p>
+  <p class="sub">Capacitance bends gain; poles and zeros mark corners. Phase decides whether feedback amplifies or screams.</p><p class="caption">Bode’s straight-line asymptotes: your Laplace s-plane, drawn the engineer’s way.</p><div class="stage-strip" aria-label="Stage navigation"><a href="stage08-opamps.html">← 08 · Op-amps</a><strong>09 · Frequency response</strong><a href="stage10-feedback.html">10 · Feedback →</a></div><p class="caption">Trilogy — read together: <a href="stage08-opamps.html">08 · circuits</a> → 09 · stability → <a href="stage10-feedback.html">10 · feedback</a>.</p>
 </header>
 
-<div class="figure">
-  <div class="fighead"><h3>Play: the Bode builder — one pole, one zero</h3>
-    <span class="credit">magnitude + phase, computed live</span></div>
-  <canvas id="heroCan" aria-label="Bode magnitude and phase plots for a system with an adjustable pole and zero, showing the corner frequencies and slope changes" role="img"></canvas>
-  <div class="controls">
-    <span class="ctl">pole at <input type="range" class="t-z" id="hP" min="1.5" max="5" step="0.05" value="2.5"><output id="hPO">316 Hz</output></span>
-    <span class="ctl">zero at <input type="range" class="t-w" id="hZ" min="1.5" max="6" step="0.05" value="4.5"><output id="hZO">31.6 kHz</output></span>
-  </div>
-  <div class="readout" id="hRead"></div>
-  <div class="fnote"><span>pole: −20 dB/decade kink down, −45° at the corner</span>
-    <span>zero: +20 dB/decade kink up, +45° at the corner</span>
-    <span>slopes and phases simply <b>add</b> — that's the whole reading skill</span></div>
-  <p class="caption">Slide the <b class="c-z">pole</b> and <b class="c-w">zero</b> around: magnitude
-  kinks at each corner, and the <b>phase moves a decade early</b> — phase is the advance scout.
-  Every RC filter from stage 1 is one pole of exactly this shape; a real amplifier is several of them
-  stacked, and the phase column is about to become a matter of life and death.</p>
-</div>
-
-<div class="figure">
-  <div class="fighead"><h3>What a pole actually is — drag the mountain</h3>
-    <span class="credit">|H(s)| over the s-plane, in 3D · the Bode plot is the cut along the jω axis</span></div>
-  <canvas id="spCan" aria-label="A rotatable three-dimensional surface of the transfer function magnitude over the s-plane: a conjugate pole pair raises two peaks, and the slice along the imaginary axis is the Bode magnitude plot" role="img" style="cursor:grab; touch-action:none"></canvas>
-  <div class="controls">
-    <span class="ctl">pole damping σ <input type="range" class="t-z" id="s3Sig" min="0.05" max="1.6" step="0.05" value="0.5"><output id="s3SigO">0.50</output></span>
-    <span class="ctl">pole frequency ω₀ <input type="range" class="t-i" id="s3Om" min="0.4" max="2" step="0.05" value="1.2"><output id="s3OmO">1.20</output></span>
+<noscript><style>canvas{display:none}</style><p class="noscript">Live figures need JavaScript. Sketches, equations, tables and defaults work without it.</p></noscript><div class="figure"><div class="fighead"><h3>Play: the Bode builder — one pole, one zero</h3><span class="credit">magnitude + phase, computed live</span></div><div class="figure-grid"><canvas id="heroCan" aria-label="Bode magnitude and phase plots for a system with an adjustable pole and zero, showing the corner frequencies and slope changes" aria-describedby="heroCanNotes" role="img"></canvas><ol class="callouts" id="heroCanNotes"><li><b>Pole corner:</b> −20 dB/decade; its phase contribution is −45° here.</li><li><b>Zero corner:</b> +20 dB/decade; its phase contribution is +45° here.</li><li><b>Between corners:</b> pole-first slopes −20 dB/decade; zero-first slopes +20.</li><li><b>Phase:</b> begins moving a decade early; contributions add.</li></ol></div><div class="controls">
+    <span class="ctl"><label for="hP">pole at</label><input type="range" class="t-z" id="hP" min="1.5" max="5" step="0.05" value="2.5"><output id="hPO" for="hP">316 Hz</output></span>
+    <span class="ctl"><label for="hZ">zero at</label><input type="range" class="t-w" id="hZ" min="1.5" max="6" step="0.05" value="4.5"><output id="hZO" for="hZ">31.6 kHz</output></span>
+  </div><div class="readout" id="hRead">Pole <b>316 Hz</b> · zero <b>31.6 kHz</b> · between: <b>−20 dB/decade</b>; past both: flat.</div><p class="try"><b>Try</b>Hold zero at 31.6 kHz; move pole 316 Hz→100 kHz. Watch the slope reverse.</p><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Pole and zero contributions: down and up slopes add"><path class="wire" d="M20 10V80H230"/><path class="current" d="M20 25H75L165 65H225"/><path class="voltage" d="M75 15V80M165 15V80"/><text x="45" y="94">pole</text><text x="165" y="94">zero</text><text x="82" y="27">−20 dB/dec</text></svg><p class="caption">Slopes and phases add: stage 1’s RC filter is one pole; real amplifiers stack several.</p></div><div class="figure"><div class="fighead"><h3>What a pole actually is — drag the mountain</h3><span class="credit">|H(s)| over the s-plane · 3D</span></div><div class="figure-grid"><canvas id="spCan" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown" aria-label="A rotatable three-dimensional surface of the transfer function magnitude over the s-plane: a conjugate pole pair raises two peaks, and the slice along the imaginary axis is the Bode magnitude plot" aria-describedby="spCanNotes" role="img" style="cursor:grab; touch-action:none"></canvas><ol class="callouts" id="spCanNotes"><li><b>Peaks:</b> conjugate poles at s=−σ±jω₀ prop up |H(s)|.</li><li><b>jω slice:</b> sinusoidal steady-state response; its magnitude makes a Bode plot.</li></ol></div><div class="controls">
+    <span class="ctl"><label for="s3Sig">pole damping σ</label><input type="range" class="t-z" id="s3Sig" min="0.05" max="1.6" step="0.05" value="0.5"><output id="s3SigO" for="s3Sig">0.50</output></span>
+    <span class="ctl"><label for="s3Om">pole frequency ω₀</label><input type="range" class="t-i" id="s3Om" min="0.4" max="2" step="0.05" value="1.2"><output id="s3OmO" for="s3Om">1.20</output></span>
     <button class="play" id="s3Spin" type="button">⏸ spin</button>
-  </div>
-  <div class="readout" id="s3Read"></div>
-  <p class="caption"><b>Drag to rotate.</b> A pole is not a "corner on a chart" — it's a
-  <b>tent-pole</b>: the surface is |H(s)| over the whole s-plane, and a conjugate pole pair props it
-  up at s = −σ ± jω₀. Your circuit only ever gets to <em>live</em> on the
-  <b class="c-i">jω axis</b> (real sine waves), so the Bode magnitude above is literally the
-  <b class="c-i">highlighted slice</b> along that edge. Now slide <b class="c-z">σ</b> toward zero:
-  the poles creep toward the axis, the slice grows a resonant hump, and at σ = 0 the tent-pole
-  punctures the axis — the response at ω₀ becomes infinite, meaning output with no input:
-  <b>an oscillator</b> (stage 11's whole business plan). This surface is also why compensation works:
-  chapter 2's trick is dragging a pole far left, where its tent-pole barely lifts the axis.</p>
-</div>
-
-<section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Four things that are secretly this page</h2>
-  <div class="cards">
-    <div class="card"><div class="big">🎛️</div><h3>Speaker specs</h3>
-      <p>"±3 dB, 60 Hz–18 kHz" is a Bode magnitude plot summarized in one line. −3 dB = the half-power corner.</p></div>
-    <div class="card"><div class="big">🔊</div><h3>Howling microphones</h3>
-      <p>PA feedback squeal is loop gain hitting 1 at a frequency where phase wraps — chapter 1's criterion, live on stage.</p></div>
-    <div class="card"><div class="big">🚁</div><h3>Drone tuning</h3>
-      <p>PID tuning = shaping a loop's Bode plot for phase margin. Your Laplace page's root locus is this page's cousin.</p></div>
-    <div class="card"><div class="big">📉</div><h3>Every datasheet plot</h3>
-      <p>Op-amp open-loop gain curves, filter responses, PSRR vs f — all Bode plots. Learn to read one, read them all.</p></div>
-  </div>
-</section>
-
+  </div><div class="readout" id="s3Read">Poles: <b>−0.50 ± j1.20</b> · Q=<b>1.3</b> · well-damped slice.</div><p class="try"><b>Try</b>σ: 0.50→0.05; resonant hump grows. Drag, or focus the plot and use arrow keys.</p><div class="filmstrip" aria-label="Poles approach the sinusoidal-response axis"><div class="frame"><strong>1 · Conjugate pair</strong><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Poles in the left half-plane approach the imaginary axis; frequency response is its slice"><path class="wire" d="M15 55H225M145 10V90"/><path class="voltage" d="M70 30H120M113 24L120 30L113 36M70 80H120M113 74L120 80L113 86"/><text x="45" y="34">×</text><text x="45" y="84">×</text><text x="154" y="20">jω slice</text><text x="183" y="50">Re(s)</text><text x="27" y="99">−σ ± jω₀</text></svg><p>Poles are tent-poles, not merely chart corners.</p></div><div class="frame"><strong>2 · σ approaches zero</strong><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Resonant hump grows as damping falls"><path class="wire" d="M20 12V80H225"/><path class="current" d="M20 65Q65 65 95 58Q125 8 145 58Q170 72 225 75"/><text x="94" y="96">ω₀ →</text></svg><p>Poles approach jω; the highlighted slice rises.</p></div><div class="frame"><strong>3 · Ideal σ=0 boundary</strong><div class="formula">s = ±jω<sub>0</sub><br>|H(jω<sub>0</sub>)| → ∞</div><p>Undamped oscillation: output without a continuing input; stage 11. Boundary is outside this slider.</p></div></div><p class="caption">Moving conjugate poles far left reduces resonance. <a href="#ch2">Chapter 2</a> instead lowers the dominant corner to reduce crossover.</p></div>
+<section id="why"><div class="kicker">Why this is everywhere</div><h2>Four applications</h2><div class="cards"><a class="card" href="#warmup"><span class="badge">±3 dB · 60 Hz–18 kHz</span><h3>Speaker specs</h3><div class="chain"><span>Speaker response</span><span class="step">↓ Bode magnitude summarized</span><span class="step">↓ −3 dB = half-power corner</span></div></a><a class="card" href="#ch1"><span class="badge">Loop gain = 1</span><h3>Howling microphones</h3><div class="chain"><span>PA sound loop</span><span class="step">↓ Phase wraps at unity gain</span><span class="step">↓ Feedback squeal on stage</span></div></a><a class="card" href="#ch1"><span class="badge">PID</span><h3>Drone tuning</h3><div class="chain"><span>Shape the loop’s Bode plot</span><span class="step">↓ Choose phase margin</span><span class="step">↓ Stable flight; Laplace root-locus cousin</span></div></a><a class="card" href="#top"><span class="badge">Open-loop gain · filters · PSRR vs f</span><h3>Every datasheet plot</h3><div class="chain"><span>Op-amp or filter</span><span class="step">↓ Bode response</span><span class="step">↓ One reading skill across datasheets</span></div></a></div></section>
 <section id="warmup">
   <div class="kicker"><span class="swatch" style="background:var(--imp)"></span>Warm-up · the one thing to know first</div>
   <h2>Decibels: multiplication turned into addition</h2>
-  <p class="lead">dB = 20·log₁₀(gain). Chained stages multiply gains — in dB they just <b>add</b>,
-  which is why Bode plots are straight lines you can stack.</p>
-  <div class="tablewrap"><table aria-label="Decibel conversion anchors">
-    <tr><th>gain ×</th><td>0.1</td><td>0.707</td><td>1</td><td>2</td><td>10</td><td>100</td><td>10⁵</td></tr>
-    <tr><th>in dB</th><td>−20</td><td><b>−3</b></td><td>0</td><td>+6</td><td>+20</td><td>+40</td><td>+100</td></tr>
+  <p class="lead">Chained gains multiply; decibels add, so Bode asymptotes stack.</p><div class="formula">dB = 20·log<sub>10</sub>(gain)</div>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Decibel conversion table; scroll horizontally"><table aria-label="Decibel conversion anchors">
+    <tr><th scope="row">gain ×<svg class="mini" viewBox="0 0 140 55" role="img" aria-label="Linear gains multiply"><text x="10" y="28">×10 → ×10</text><path class="wire" d="M12 42H125M119 36L125 42L119 48"/></svg></th><td>0.1</td><td>0.707</td><td>1</td><td>2</td><td>10</td><td>100</td><td>10⁵</td></tr>
+    <tr><th scope="row">in dB<svg class="mini" viewBox="0 0 140 55" role="img" aria-label="Decibel gains add"><text x="10" y="28">20 + 20 dB</text><path class="wire" d="M12 42H125M119 36L125 42L119 48"/></svg></th><td>−20</td><td><b>−3</b></td><td>0</td><td>+6</td><td>+20</td><td>+40</td><td>+100</td></tr>
   </table></div>
-  <p class="caption">Memorize two anchors: <b>×10 = 20 dB</b> and <b>−3 dB = 70.7% = half power</b>
-  (the standard "corner"). Everything else is addition.</p>
+  <p class="caption"><b>×10 = 20 dB</b> · <b>−3 dB = 70.7% amplitude = half power</b>, the standard corner.</p>
 </section>
 
-<section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--sig)"></span>Chapter 1 · phase margin</div>
-  <h2>The stability game: how much phase is left at crossover?</h2>
-  <p class="lead">Close a feedback loop and one question decides everything: when the loop's gain has
-  fallen to 1 (0 dB), <b>how far is the phase from −180°?</b> That distance is the <b>phase margin</b>.
-  Slim margin → ringing. Zero → oscillator (whether you wanted one or not).</p>
-  <div class="figure">
-    <div class="fighead"><h3>Two poles and a step response</h3><span class="credit">PM computed live · ringing shown live</span></div>
-    <div class="duo">
-      <div><canvas id="pmCan" aria-label="Loop gain Bode plot with two poles; markers show the crossover frequency and the phase margin there" role="img"></canvas></div>
-      <div><canvas id="stCan" aria-label="The closed loop step response ringing more as phase margin shrinks" role="img"></canvas></div>
-    </div>
-    <div class="controls">
-      <span class="ctl">2nd pole position <input type="range" class="t-z" id="pP2" min="3" max="6" step="0.05" value="5"><output id="pP2O">100 kHz</output></span>
-    </div>
-    <div class="readout" id="pmRead"></div>
-    <p class="caption">Drag the second pole toward the crossover: each pole donates −90° of phase, and
-    as the margin melts the step response grows <b>overshoot, then ringing, then disaster</b>.
-    Design rule of thumb: <b>PM ≥ 60°</b> = calm, 45° = acceptable, &lt; 30° = the customer will hear it.
-    (Gain margin is the same audit run at the −180° frequency instead.)</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--pwr)"></span>Chapter 2 · compensation</div>
-  <h2>The fix: make one pole boss</h2>
-  <p class="lead"><b>Dominant-pole compensation</b>: deliberately slow one pole way down so the gain
-  crosses 0 dB long before the other poles wake up — buying back phase margin by spending bandwidth.
-  Every internally-compensated op-amp (stage 8) has a capacitor doing exactly this.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Slide the dominant pole, watch the margin heal</h3><span class="credit">the Miller capacitor's day job</span></div>
-    <canvas id="cpCan" aria-label="Loop gain with a movable dominant pole: moving it lower pushes the crossover away from the second pole and restores phase margin" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">dominant pole <input type="range" class="t-w" id="cP1" min="0.5" max="3.5" step="0.05" value="1"><output id="cP1O">10 Hz</output></span>
-    </div>
-    <div class="readout" id="cpRead"></div>
-    <div class="fnote"><span>the compensation cap is usually tiny — the <b>Miller effect</b> multiplies it by the stage gain</span>
-      <span>price paid: bandwidth. The GBW constant of stages 4 &amp; 8 is this design choice</span></div>
-    <p class="caption">Left position: crossover sits a safe two decades below the second pole — ~90°
-    of margin, boring and beautiful. Slide the dominant pole up (less compensation): bandwidth grows,
-    margin shrinks. Op-amp designers pick the compromise once so you don't have to — that's what
-    "unity-gain stable" on a datasheet means.</p>
-  </div>
-
-  <div class="bridge">
-    <p class="big">Poles cost phase; phase costs stability; compensation buys it back with bandwidth.
-    Now zoom out: <b>what is feedback actually doing for us</b> — and when does it turn on its master?</p>
-    <p style="margin-top:14px"><a href="stage10-feedback.html" style="color:var(--pwr)">Stage 10: feedback →</a></p>
-  </div>
-
-  <div class="decoder">
-    <h3>Jargon decoder — different costumes, one idea</h3>
-    <div class="grid">
-      <div class="row"><b>Pole / zero</b> — denominator / numerator roots of H(s): downhill and uphill corners. Literally your Laplace page's mountain peaks, read as slopes.</div>
-      <div class="row"><b>Corner / cutoff / −3 dB / break frequency</b> — four names for the same point: f = 1/2πRC for an RC.</div>
-      <div class="row"><b>Decade vs octave</b> — ×10 vs ×2 in frequency. −20 dB/decade = −6 dB/octave, same slope.</div>
-      <div class="row"><b>Crossover f_c</b> — where loop gain = 0 dB. The place stability is judged.</div>
-      <div class="row"><b>Phase margin / gain margin</b> — distance from −180° at crossover / distance from 0 dB at −180°. Two views of one safety budget.</div>
-      <div class="row"><b>Dominant pole, Miller compensation</b> — the deliberately slowest pole; made cheap by multiplying a small C by the stage gain (Miller).</div>
-    </div>
-  </div>
-</section>
-
+<section class="chapter" id="ch1"><div class="chapnum" aria-hidden="true">1</div><div class="kicker">Chapter 1 · phase margin</div><h2>The stability game: phase left at crossover</h2><p class="lead">At unity loop gain, phase margin measures distance from −180°; slim margin means ringing.</p><div class="formula">|Aβ(f<sub>c</sub>)| = 1 ↔ 0 dB<br>PM = 180° + phase(f<sub>c</sub>)</div><div class="figure"><div class="fighead"><h3>Two poles and a step response</h3><span class="credit">PM computed live · illustrative ringing</span></div><div class="duo"><div><canvas id="pmCan" aria-label="Loop gain Bode plot with two poles; markers show the crossover frequency and the phase margin there" aria-describedby="pmNotes" role="img"></canvas><ol class="callouts" id="pmNotes"><li><b>Crossover f_c:</b> loop gain falls to 1, or 0 dB.</li><li><b>Phase margin:</b> bracket from current phase down to −180°.</li></ol></div><div><canvas id="stCan" aria-label="The closed loop step response ringing more as phase margin shrinks" aria-describedby="stepNotes" role="img"></canvas><ol class="callouts" id="stepNotes"><li><b>Step:</b> shrinking margin increases overshoot and ringing.</li></ol></div></div><div class="controls">
+      <span class="ctl"><label for="pP2">2nd pole position</label><input type="range" class="t-z" id="pP2" min="3" max="6" step="0.05" value="5"><output id="pP2O" for="pP2">100 kHz</output></span>
+    </div><div class="readout" id="pmRead">Crossover f_c=<b>79 kHz</b> · phase=<b>−128°</b> · PM=<b>52°</b>: acceptable.</div><p class="settings">Model: DC loop gain 1,000 (60 dB); first pole 100 Hz. Step damping approximated from PM.</p><p class="try"><b>Try</b>Move the second pole 100 kHz→1 kHz; watch margin shrink and ringing grow.</p><div class="chips"><span class="chip">Each pole → −90°</span><span class="chip">PM ≥60°: calm</span><span class="chip">45°: acceptable</span><span class="chip">Below ~45°: rings</span><span class="chip">&lt;30°: audible trouble</span></div><p class="warning"><strong>Zero margin:</strong> oscillation boundary, whether wanted or not. Overshoot → ringing → instability; this slider approaches the edge.</p><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="At unity crossover, phase margin is the gap above minus 180 degrees"><path class="wire" d="M20 15V82H225M20 70H225"/><path class="signal" d="M20 20Q100 26 145 48T225 65"/><path class="current" d="M145 48H160V70H145"/><path class="voltage" d="M145 10V82"/><text x="150" y="17">f_c</text><text x="166" y="54">PM</text><text x="20" y="96">−180°</text></svg><p class="caption">Gain margin repeats the audit at −180°, measuring the distance from 0 dB.</p></div></section>
+<section class="chapter" id="ch2"><div class="chapnum" aria-hidden="true">2</div><div class="kicker">Chapter 2 · compensation</div><h2>The fix: make one pole boss</h2><p class="lead">Lower one pole: crossover precedes the others, trading bandwidth for phase margin.</p><div class="figure"><div class="fighead"><h3>Slide the dominant pole, watch margin heal</h3><span class="credit">the Miller capacitor’s day job</span></div><div class="figure-grid"><canvas id="cpCan" aria-label="Loop gain with a movable dominant pole: moving it lower pushes the crossover away from the second pole and restores phase margin" aria-describedby="cpCanNotes" role="img"></canvas><ol class="callouts" id="cpCanNotes"><li><b>Dominant corner:</b> deliberately slow; moving lower reduces crossover.</li><li><b>Crossover:</b> gain reaches 0 dB; compare position with second pole.</li><li><b>Second pole:</b> fixed at 100 kHz; separation protects phase margin.</li></ol></div><div class="controls">
+      <span class="ctl"><label for="cP1">dominant pole</label><input type="range" class="t-w" id="cP1" min="0.5" max="3.5" step="0.05" value="1"><output id="cP1O" for="cP1">10 Hz</output></span>
+    </div><div class="readout" id="cpRead">Crossover=<b>10 kHz</b> · PM=<b>84°</b> · <b>1.0 decades</b> below second pole: unity-gain stable.</div><p class="try"><b>Try</b>Dominant pole: 10 Hz→maximum (≈3.16 kHz). Bandwidth grows; margin shrinks.</p><div class="filmstrip" aria-label="Compensation buys margin with bandwidth"><div class="frame"><strong>1 · Tiny capacitor</strong><div class="formula">C × stage gain</div><p>Miller effect multiplies C; inside every internally-compensated op-amp (<a href="stage08-opamps.html">stage 8</a>).</p></div><div class="frame"><strong>2 · Lower the corner</strong><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Lowering the first corner lowers crossover before the second pole"><path class="wire" d="M20 8V85H225M20 65H225"/><path class="signal" d="M20 20H100L180 65L220 90"/><path class="current" d="M20 20H45L125 65L180 90"/><path class="voltage" d="M180 10V85"/><text x="20" y="98">lower corner → lower f_c</text></svg><p>Gain crosses unity before other poles wake up.</p></div><div class="frame"><strong>3 · Spend bandwidth</strong><div class="formula">separation ↑ → PM ↑</div><p>Two decades below second pole → ~90° margin: a reference, beyond this slider’s low end.</p></div></div><p class="caption">Designers choose the compromise: “unity-gain stable.” Stages 4 and 8’s GBW constant reflects this choice.</p></div><div class="bridge"><div class="bridge-pair"><div><h3>09 · Frequency response</h3><p>Poles cost phase; phase costs stability. Compensation buys it with bandwidth.</p></div><span class="direction">→</span><div><h3>10 · Feedback</h3><p>What the loop gives us—and when it turns against us.</p></div></div><a href="stage10-feedback.html">Stage 10: feedback →</a><p class="caption">Built on <a href="stage08-opamps.html">08 · op-amp circuits</a>; the trilogy continues.</p></div><div class="decoder"><h3>Jargon decoder</h3><dl class="grid"><div class="definition"><dt><span class="chip">Pole / zero</span></dt><dd>Denominator / numerator roots of H(s): downhill / uphill corners. Laplace’s pole peaks become slopes.</dd></div><div class="definition"><dt><span class="chip">Corner / cutoff / −3 dB / break frequency</span></dt><dd>Same RC corner:<div class="formula">f = 1/(2πRC)</div></dd></div><div class="definition"><dt><span class="chip">Decade / octave</span></dt><dd>Frequency ×10 / ×2; −20 dB/decade = −6 dB/octave.</dd></div><div class="definition"><dt><span class="chip">Crossover f_c</span></dt><dd>Loop gain reaches 0 dB: stability is judged here.</dd></div><div class="definition"><dt><span class="chip">Phase margin / gain margin</span></dt><dd>Distance from −180° at crossover / from 0 dB at −180°. Two views of one safety budget.</dd></div><div class="definition"><dt><span class="chip">Dominant pole / Miller compensation</span></dt><dd>Deliberately slowest pole; stage gain multiplies a small C, making compensation cheap.</dd></div></dl></div></section>
 <section class="chapter" id="recap">
   <div class="kicker">Recap</div>
   <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>dB turns chains into sums</b>; ×10 = 20 dB, corner = −3 dB. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
-    <li><b>Poles kink −20 dB/dec and −90°; zeros the opposite; everything adds.</b> Phase moves a decade early. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
-    <li><b>Phase margin = phase distance from −180° at crossover</b>; under ~45° the step response rings. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Dominant-pole compensation trades bandwidth for margin</b> — the Miller cap inside every friendly op-amp. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-  </ul>
+  <div class="recall-grid"><a class="recall-tile" href="#warmup"><h3>Decibels</h3><div class="equation">×10 = 20 dB · corner = −3 dB</div><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Multiplying two gains of ten becomes adding two twenty-decibel gains"><path class="wire" d="M15 25H225M15 65H225"/><text x="22" y="20">×10 → ×10 = ×100</text><text x="22" y="60">20 + 20 = 40 dB</text></svg><p>Chains multiply; decibels add.</p></a><a class="recall-tile" href="#top"><h3>Poles and zeros</h3><div class="equation">pole: −20 dB/dec · −90°<br>zero: +20 dB/dec · +90°</div><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Pole and zero contributions: down and up slopes add"><path class="wire" d="M20 10V80H230"/><path class="current" d="M20 25H75L165 65H225"/><path class="voltage" d="M75 15V80M165 15V80"/><text x="45" y="94">pole</text><text x="165" y="94">zero</text><text x="82" y="27">−20 dB/dec</text></svg><p>Everything adds; phase moves a decade early.</p></a><a class="recall-tile" href="#ch1"><h3>Phase margin</h3><div class="equation">PM = 180° + phase(f<sub>c</sub>)</div><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="At unity crossover, phase margin is the gap above minus 180 degrees"><path class="wire" d="M20 15V82H225M20 70H225"/><path class="signal" d="M20 20Q100 26 145 48T225 65"/><path class="current" d="M145 48H160V70H145"/><path class="voltage" d="M145 10V82"/><text x="150" y="17">f_c</text><text x="166" y="54">PM</text><text x="20" y="96">−180°</text></svg><p>Below ~45°: ringing; zero: oscillation boundary.</p></a><a class="recall-tile" href="#ch2"><h3>Dominant-pole compensation</h3><div class="equation">Bandwidth ↓ → margin ↑</div><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Lowering the first corner lowers crossover before the second pole"><path class="wire" d="M20 8V85H225M20 65H225"/><path class="signal" d="M20 20H100L180 65L220 90"/><path class="current" d="M20 20H45L125 65L180 90"/><path class="voltage" d="M180 10V85"/><text x="20" y="98">lower corner → lower f_c</text></svg><p>Miller’s tiny capacitor buys stability.</p></a></div>
   <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 9 topics)</span></h3>
-  <p class="caption">Covered: <b>Bode plots</b> · <b>poles &amp; zeros</b> · <b>stability</b> ·
-  <b>phase margin &amp; gain margin</b> · <b>compensation</b> (+ Miller) · <b>feedback</b> (previewed,
-  deep-dive next stage). Left for the books: Nyquist plots (the rigorous cousin), exact second-order
-  overshoot formulas, and feedforward/lead compensation tricks.</p>
+  <div class="coverage"><h3>Covered</h3><div class="chips"><span class="chip">Bode plots</span><span class="chip">Poles &amp; zeros</span><span class="chip">Stability</span><span class="chip">Phase margin &amp; gain margin</span><span class="chip">Compensation (+ Miller)</span><span class="chip">Feedback (previewed; deep-dive next stage)</span></div><h3>Left for the books</h3><div class="chips"><span class="chip">Nyquist plots (rigorous cousin)</span><span class="chip">Exact second-order overshoot formulas</span><span class="chip">Feedforward / lead compensation tricks</span></div></div>
   <div class="footer">
     <span class="pill"><a href="index.html" style="color:var(--dim)">circuits hub</a></span>
     <span class="pill"><a href="stage08-opamps.html" style="color:var(--dim)">← stage 8</a> · <a href="stage10-feedback.html" style="color:var(--dim)">stage 10 →</a></span>
@@ -286,14 +231,34 @@ const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
   text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
 const $ = id => document.getElementById(id);
 const figs = [];
+const markerPositions = new WeakMap();
+function markerSpot(ctx, x, y){
+  const w=ctx.canvas.clientWidth, h=parseFloat(ctx.canvas.style.height);
+  const used=markerPositions.get(ctx), clamp=(v,max)=>Math.max(13,Math.min(max-13,v));
+  const offsets=[[0,0]];
+  for(const r of [26,39,52]) offsets.push([0,-r],[-r,0],[r,0],[0,r],[-r,-r],[r,-r],[-r,r],[r,r]);
+  for(const [dx,dy] of offsets){
+    const p={x:clamp(x+dx,w),y:clamp(y+dy,h)};
+    if(used.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>=25)){ used.push(p); return p; }
+  }
+  const p={x:clamp(x,w),y:clamp(y,h)}; used.push(p); return p;
+}
+function marker(ctx, n, x, y, dx=0, dy=0){
+  const p=markerSpot(ctx,x+dx,y+dy);
+  if(Math.hypot(p.x-x,p.y-y)>2) lineAt(ctx,x,y,p.x,p.y,COL.dim,1);
+  dot(ctx,p.x,p.y,11,'#0c1322');
+  ctx.strokeStyle=COL.text;ctx.lineWidth=1;ctx.stroke();
+  text(ctx,String(n),p.x,p.y,COL.text,11,'center',true);
+}
+
 function fig(id, aspect, drawFn){
   const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
-  o.draw = () => drawFn(o); figs.push(o); return o;
+  o.draw = () => { markerPositions.set(o.ctx, []); drawFn(o); }; figs.push(o); return o;
 }
 function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
-    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    const w = o.c.clientWidth || 300, h = Math.max(o.c.id==='heroCan'?340:o.c.id==='spCan'?320:280, Math.round(w * o.aspect));
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
     o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
@@ -319,16 +284,13 @@ function fLabel(lf){
 }
 
 /* ================= HERO — bode builder ================= */
-const heroFig = fig('heroCan', 0.56, function(o){
-  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  const lp = +$('hP').value, lz = +$('hZ').value;
-  const fp = Math.pow(10, lp), fz = Math.pow(10, lz);
-  const pl = 52, pr = 16;
-  const magT = 12, magB = o.h * 0.52;
-  const phT = o.h * 0.58, phB = o.h - 28;
-  const X = lf => pl + (lf - 1) / 5.5 * (o.w - pl - pr);
-  const Ym = db => magT + (26 - db) / 52 * (magB - magT);         // +26..-26 dB
-  const Yp = deg => phT + (50 - deg) / 145 * (phB - phT);          // +50..-95°
+function builderReadout(lp,lz){
+  const between=lp===lz?'cancel; flat':lp<lz?'−20 dB/decade':'＋20 dB/decade';
+  $('hRead').innerHTML='Pole <b>'+fLabel(lp)+'</b> (−20 dB/dec) · zero <b>'+fLabel(lz)+
+    '</b> (+20 dB/dec) · between: <b>'+between+'</b>; past both: flat.';
+}
+function builderAxes(o,X,Ym,Yp,pl,pr,magT,magB,phT,phB,low,high){
+  const {ctx}=o;
   // axes
   lineAt(ctx, pl, Ym(0), o.w - pr, Ym(0), COL.grid, 1);
   lineAt(ctx, pl, magT, pl, magB, COL.axis, 1);
@@ -336,10 +298,28 @@ const heroFig = fig('heroCan', 0.56, function(o){
   lineAt(ctx, pl, phT, pl, phB, COL.axis, 1);
   for(const lf of [2, 3, 4, 5, 6]){
     lineAt(ctx, X(lf), magT, X(lf), phB, COL.grid, 1);
-    text(ctx, fLabel(lf), X(lf), o.h - 14, COL.dim, 10, 'center');
+    text(ctx, ({2:'100',3:'1k',4:'10k',5:'100k',6:'1M'})[lf], X(lf), o.h - 14, COL.dim, 10, 'center');
   }
-  text(ctx, '|H| (dB)', pl + 6, magT + 8, COL.dim, 10.5);
-  text(ctx, 'phase (°)', pl + 6, phT + 8, COL.dim, 10.5);
+  text(ctx, '|H| dB', 6, 12, COL.dim, 10.5);
+  for(const db of [low,high]) text(ctx,String(db),pl-5,Ym(db),COL.dim,10,'right');
+  text(ctx, '0', pl-5,Ym(0),COL.dim,10,'right');
+  text(ctx, 'f (Hz)', pl-5,o.h-14,COL.dim,9,'right');
+  text(ctx, 'phase °', 6, phT-10, COL.dim, 10.5);
+  for(const deg of [-90,90]) text(ctx,String(deg)+'°',pl-5,Yp(deg),COL.dim,10,'right');
+  text(ctx, '0',pl-5,Yp(0),COL.dim,10,'right');
+}
+const heroFig = fig('heroCan', 0.56, function(o){
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const lp = +$('hP').value, lz = +$('hZ').value;
+  const fp = Math.pow(10, lp), fz = Math.pow(10, lz);
+  const pl = 52, pr = 16;
+  const magT = 28, magB = o.h * 0.52;
+  const phT = o.h * 0.58, phB = o.h - 28;
+  const X = lf => pl + (lf - 1) / 5.5 * (o.w - pl - pr);
+  const low=Math.min(-10,Math.floor(2*(lp-lz))*10-10), high=Math.max(10,Math.ceil(2*(lp-lz))*10+10);
+  const Ym = db => magT + (high-db)/(high-low)*(magB-magT);
+  const Yp = deg => phT + (95-deg)/190*(phB-phT);
+  builderAxes(o,X,Ym,Yp,pl,pr,magT,magB,phT,phB,low,high);
   // curves
   function H(lf){
     const f = Math.pow(10, lf);
@@ -350,7 +330,7 @@ const heroFig = fig('heroCan', 0.56, function(o){
   ctx.strokeStyle = COL.i; ctx.lineWidth = 2.3; ctx.beginPath();
   for(let lf = 1; lf <= 6.5; lf += 0.02){
     const [m] = H(lf);
-    const y = Ym(Math.max(-26, Math.min(26, m)));
+    const y = Ym(m);
     if(lf === 1) ctx.moveTo(X(lf), y); else ctx.lineTo(X(lf), y);
   }
   ctx.stroke();
@@ -366,8 +346,13 @@ const heroFig = fig('heroCan', 0.56, function(o){
   lineAt(ctx, X(lz), magT, X(lz), phB, 'rgba(126,224,163,.4)', 1.2, [4, 4]);
   text(ctx, 'zero', X(lz), magT + 8, COL.w, 11, 'center', true);
   $('hPO').value = fLabel(lp); $('hZO').value = fLabel(lz);
-  $('hRead').innerHTML = 'pole at <b>' + fLabel(lp) + '</b> (−20 dB/dec after it) · zero at <b>' +
-    fLabel(lz) + '</b> (+20 dB/dec) · between them the slope is −20; past both, flat again';
+  builderReadout(lp,lz);
+  marker(ctx,1,X(lp),Ym(H(lp)[0]),-20,-22);
+  marker(ctx,2,X(lz),Ym(H(lz)[0]),20,-22);
+  const middle=(lp+lz)/2;
+  marker(ctx,3,X(middle),Ym(H(middle)[0]),0,24);
+  const phaseAt=Math.max(1,Math.min(lp,lz)-0.6);
+  marker(ctx,4,X(phaseAt),Yp(H(phaseAt)[1]),20,-20);
 });
 $('hP').addEventListener('input', () => heroFig.draw());
 $('hZ').addEventListener('input', () => heroFig.draw());
@@ -387,6 +372,12 @@ function crossover(fp1, fp2){
     if(m > 1) lo = mid; else hi = mid;
   }
   return Math.pow(10, (lo + hi) / 2);
+}
+function marginReadout(lp2,fc,phC,PM){
+  $('pP2O').value = fLabel(lp2);
+  $('pmRead').innerHTML = 'crossover f_c = <b>' + fLabel(Math.log10(fc)) + '</b> · phase there = <b>' +
+    fmt(phC, 0) + '°</b> → phase margin = <b>' + fmt(PM, 0) + '°</b> — ' +
+    (PM > 60 ? '<b style="color:#7ee0a3">calm</b>' : PM > 40 ? '<b style="color:#ffc94d">acceptable</b>' : PM > 20 ? '<b style="color:#ffa06e">ringing hard</b>' : '<b style="color:#ff7fb2">on the edge of oscillation</b>');
 }
 const pmFig = fig('pmCan', 0.66, function(o){
   const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
@@ -424,11 +415,10 @@ const pmFig = fig('pmCan', 0.66, function(o){
   text(ctx, 'PM ' + fmt(PM, 0) + '°', X(Math.log10(fc)) + 14, (Yp(phC) + Yp(-180)) / 2, COL.w, 11.5, 'left', true);
   text(ctx, 'loop gain', pl + 8, magT + 8, COL.i, 11, 'left', true);
   text(ctx, 'phase', pl + 8, phT + 8, COL.s, 11, 'left', true);
+  marker(ctx,1,X(Math.log10(fc)),Ym(0),-20,-22);
+  marker(ctx,2,X(Math.log10(fc))+8,(Yp(phC)+Yp(-180))/2,-24,0);
   pmState.PM = PM;
-  $('pP2O').value = fLabel(lp2);
-  $('pmRead').innerHTML = 'crossover f_c = <b>' + fLabel(Math.log10(fc)) + '</b> · phase there = <b>' +
-    fmt(phC, 0) + '°</b> → phase margin = <b>' + fmt(PM, 0) + '°</b> — ' +
-    (PM > 60 ? '<b style="color:#7ee0a3">calm</b>' : PM > 40 ? '<b style="color:#ffc94d">acceptable</b>' : PM > 20 ? '<b style="color:#ffa06e">ringing hard</b>' : '<b style="color:#ff7fb2">on the edge of oscillation</b>');
+  marginReadout(lp2,fc,phC,PM);
 });
 const pmState = {PM: 60};
 const stFig = fig('stCan', 0.66, function(o){
@@ -449,9 +439,10 @@ const stFig = fig('stCan', 0.66, function(o){
   }
   ctx.stroke();
   const over = Math.exp(-Math.PI * zeta / wd) * 100;
-  text(ctx, 'closed-loop step response', pl + 8, pt + 8, COL.w, 11.5, 'left', true);
+  text(ctx, o.w<420?'step response':'closed-loop step response', pl + 8, pt + 8, COL.w, 11.5, 'left', true);
   text(ctx, 'overshoot ≈ ' + fmt(over, 0) + '%', o.w - pr - 6, pt + 8, COL.s, 11.5, 'right');
   text(ctx, 'time →', o.w - pr, o.h - 12, COL.dim, 10.5, 'right');
+  marker(ctx,1,X(Math.PI/wd),Y(Math.min(1.9,1+over/100)),22,-16);
 });
 $('pP2').addEventListener('input', () => { pmFig.draw(); stFig.draw(); });
 
@@ -465,7 +456,8 @@ const cpFig = fig('cpCan', 0.5, function(o){
   const Ym = db => pt + (65 - db) / 95 * (o.h - pt - pb);
   lineAt(ctx, pl, Ym(0), o.w - pr, Ym(0), COL.ghost, 1, [4, 4]);
   text(ctx, '0 dB', pl - 4, Ym(0), COL.dim, 9.5, 'right');
-  for(const lf of [1, 3, 5, 7]) text(ctx, fLabel(lf), X(lf), o.h - 12, COL.dim, 10, 'center');
+  for(const lf of [1,3,5,7]) text(ctx,({1:'10',3:'1k',5:'100k',7:'10M'})[lf], X(lf), o.h-12,COL.dim,10,lf===7?'right':'center');
+  text(ctx,'f (Hz)',6,o.h-12,COL.dim,9);
   ctx.strokeStyle = COL.i; ctx.lineWidth = 2.3; ctx.beginPath();
   for(let lf = 0; lf <= 7; lf += 0.02){
     const f = Math.pow(10, lf);
@@ -480,13 +472,16 @@ const cpFig = fig('cpCan', 0.5, function(o){
   lineAt(ctx, X(Math.log10(fc)), pt, X(Math.log10(fc)), Ym(0) + 8, COL.ghost, 1.2, [3, 4]);
   text(ctx, 'crossover', X(Math.log10(fc)), pt + 8, COL.ghost, 10.5, 'center');
   lineAt(ctx, X(5), pt, X(5), o.h - pb, 'rgba(255,127,178,.35)', 1.2, [4, 4]);
-  text(ctx, '2nd pole (fixed)', X(5), o.h - pb - 8, COL.s, 10.5, 'center');
+  text(ctx, o.w<420?'2nd pole':'2nd pole (fixed)', X(5), o.h-pb-8,COL.s,10.5,'center');
   lineAt(ctx, X(lp1), pt, X(lp1), o.h - pb, 'rgba(126,224,163,.4)', 1.2, [4, 4]);
-  text(ctx, 'dominant pole', X(lp1), pt + 22, COL.w, 10.5, 'center');
+  text(ctx, o.w<420?'dominant':'dominant pole', Math.max(78,X(lp1)), pt + 22, COL.w, 10.5, 'center');
+  marker(ctx,1,X(lp1),Ym(20*Math.log10(loopMagPhase(fp1,fp1,fp2)[0])),18,22);
+  marker(ctx,2,X(Math.log10(fc)),Ym(0),-20,-22);
+  marker(ctx,3,X(5),o.h*.55,18,0);
   $('cP1O').value = fLabel(lp1);
   $('cpRead').innerHTML = 'crossover = <b>' + fLabel(Math.log10(fc)) + '</b> · phase margin = <b>' +
-    fmt(PM, 0) + '°</b> · bandwidth traded: crossover sits ' + fmt(Math.log10(1e5 / fc), 1) +
-    ' decades below the 2nd pole — ' + (PM > 60 ? '<b style="color:#7ee0a3">unity-gain stable</b>' : PM > 45 ? 'acceptable' : '<b style="color:#ff7fb2">too hot</b>');
+    fmt(PM, 0) + '°</b> · crossover sits ' + fmt(Math.abs(Math.log10(1e5 / fc)), 1) +
+    ' decades '+(fc<=1e5?'below':'above')+' the 2nd pole — ' + (PM > 60 ? '<b style="color:#7ee0a3">unity-gain stable</b>' : PM > 45 ? 'acceptable' : '<b style="color:#ff7fb2">too hot</b>');
 });
 $('cP1').addEventListener('input', () => cpFig.draw());
 
@@ -500,9 +495,17 @@ function s3Rot(p){
   const x1 = p[0] * cy + p[2] * sy, z1 = -p[0] * sy + p[2] * cy;
   return [x1, -p[1] * cp - z1 * sp, -p[1] * sp + z1 * cp];
 }
+function s3Fit(o){
+  let mx=0, my=0;
+  for(const x of [-1,0.25]) for(const y of [-0.675,0.675]) for(const z of [-1,1]){
+    const r=s3Rot([x,y,z]), f=4.6/(4.6-r[2]);
+    mx=Math.max(mx,Math.abs(r[0]*f)); my=Math.max(my,Math.abs(r[1]*f));
+  }
+  return Math.min((o.w/2-28)/mx,(o.h/2-35)/my);
+}
 function s3Proj(o, sig, om, db){
   const [x, y, z] = s3Rot([sig / 2.4, (db - 1) / 50 * 1.35, om / 2.4]);
-  const f = 4.6 / (4.6 - z), s = Math.min(o.w, o.h) * 0.5;
+  const f = 4.6 / (4.6 - z), s = S3.scale;
   return {x: o.w / 2 + x * s * f, y: o.h / 2 + y * s * f, z};
 }
 function s3db(sig, om, a, b){
@@ -510,9 +513,7 @@ function s3db(sig, om, a, b){
   const db = 20 * Math.log10((a * a + b * b) / Math.max(1e-4, d1 * d2));
   return Math.max(S3_DBLO, Math.min(S3_DBHI, db));
 }
-const s3Fig = fig('spCan', 0.64, function(o){
-  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  const a = +$('s3Sig').value, b = +$('s3Om').value;
+function surfaceMesh(o,a,b){
   const NX = 31, NZ = 33;
   const sigAt = i => S3_SIG[0] + (S3_SIG[1] - S3_SIG[0]) * i / (NX - 1);   // step 0.1, σ=0 at i=24
   const omAt = j => S3_OM[0] + (S3_OM[1] - S3_OM[0]) * j / (NZ - 1);
@@ -537,6 +538,13 @@ const s3Fig = fig('spCan', 0.64, function(o){
       c2.strokeStyle = 'rgba(12,19,34,.55)'; c2.lineWidth = 0.7; c2.stroke();
     }});
   }
+  return {G,prims,NZ};
+}
+const s3Fig = fig('spCan', 0.64, function(o){
+  S3.scale=s3Fit(o);
+  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
+  const a = +$('s3Sig').value, b = +$('s3Om').value;
+  const {G,prims,NZ}=surfaceMesh(o,a,b);
   // the jω-axis slice = the Bode magnitude, highlighted (σ grid index 24 is exactly 0)
   for(let j = 0; j < NZ - 1; j++){
     const p0 = G[24][j], p1 = G[24][j + 1];
@@ -561,14 +569,17 @@ const s3Fig = fig('spCan', 0.64, function(o){
   const axS = s3Proj(o, S3_SIG[1], S3_OM[0], S3_DBLO), axW = s3Proj(o, S3_SIG[0], S3_OM[1], S3_DBLO);
   text(ctx, 'σ →', axS.x, axS.y + 14, COL.dim, 11.5, 'center', true);
   text(ctx, 'jω →', axW.x, axW.y + 14, COL.i, 11.5, 'center', true);
-  text(ctx, '↻ drag to rotate', o.w - 14, 18, COL.dim, 11, 'right');
-  text(ctx, 'height = |H(s)| in dB', 14, 18, COL.dim, 11);
+  text(ctx, o.w<420?'drag / arrows':'↻ drag / arrows to rotate',o.w-14,18,COL.dim,11,'right');
+  text(ctx,o.w<420?'|H(s)| dB':'height = |H(s)| in dB',14,18,COL.dim,11);
+  const peak=s3Proj(o,-a,b,s3db(-a,b,a,b)), slice=s3Proj(o,0,b,s3db(0,b,a,b));
+  marker(ctx,1,peak.x,peak.y,-18,-20); marker(ctx,2,slice.x,slice.y,22,12);
   const Q = Math.hypot(a, b) / (2 * a);
   $('s3Read').innerHTML = 'poles at s = <b>−' + fmt(a, 2) + ' ± j' + fmt(b, 2) + '</b> · Q = <b>' +
     fmt(Q, 1) + '</b> · ' + (a < 0.15 ? '<b style="color:#ff7fb2">nearly on the axis — one nudge from an oscillator</b>' :
     a < 0.45 ? '<b style="color:#ffc94d">resonant hump on the jω slice</b>' :
     'well-damped — the slice barely notices the peaks');
 });
+$('s3Spin').textContent=S3.spin?'⏸ spin':'▶ spin';
 let s3Last = null;
 (function s3Tick(ts){
   if(ts !== undefined && S3.spin && !S3.drag && s3Fig.w > 0){
@@ -592,6 +603,16 @@ s3Fig.c.addEventListener('pointermove', e => {
   S3.drag = {x: e.clientX, y: e.clientY}; s3Fig.draw();
 });
 s3Fig.c.addEventListener('pointerup', () => { S3.drag = null; s3Fig.c.style.cursor = 'grab'; });
+s3Fig.c.addEventListener('pointercancel', () => { S3.drag=null; s3Fig.c.style.cursor='grab'; });
+s3Fig.c.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+  e.preventDefault(); S3.spin=false; $('s3Spin').textContent='▶ spin';
+  if(e.key==='ArrowLeft') S3.yaw-=0.12;
+  if(e.key==='ArrowRight') S3.yaw+=0.12;
+  if(e.key==='ArrowUp') S3.pitch-=0.08;
+  if(e.key==='ArrowDown') S3.pitch+=0.08;
+  S3.pitch=Math.max(-1.45,Math.min(1.45,S3.pitch)); s3Fig.draw();
+});
 $('s3Sig').addEventListener('input', () => { $('s3SigO').value = fmt(+$('s3Sig').value, 2); s3Fig.draw(); });
 $('s3Om').addEventListener('input', () => { $('s3OmO').value = fmt(+$('s3Om').value, 2); s3Fig.draw(); });
 

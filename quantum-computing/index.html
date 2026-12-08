@@ -1,207 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quantum Computing — the 13-stage path</title>
-<style>
-  :root{
-    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
-    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
-    --a0:#5bc8f5; --a1:#ff7fb2; --prob:#ffc94d; --ph:#c39bff;
-    --cls:#ffa06e; --ent:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
-    --serif:Georgia, Cambria, "Times New Roman", serif;
-    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  *{box-sizing:border-box; margin:0; padding:0}
-  html{scroll-behavior:smooth}
-  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
-  body{background:var(--ink); color:var(--text); font-family:var(--sans);
-       font-size:16px; line-height:1.55; overflow-x:hidden}
-  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
-  ::selection{background:#2b3d68}
-  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
-  h1{font-family:var(--serif); font-weight:400; font-size:clamp(36px,6.4vw,62px); line-height:1.06; letter-spacing:-.01em}
-  h2{font-family:var(--serif); font-weight:400; font-size:clamp(24px,3.8vw,34px); line-height:1.15; margin-bottom:10px}
-  .hero-head{padding:56px 0 8px}
-  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:66ch}
-  .hero-head .sub b{color:var(--text)}
-  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
-      padding:14px 14px 12px; margin:22px 0}
-  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
-  .caption{font-size:13.5px; color:var(--dim); margin-top:10px}
-  .caption b{color:var(--text)}
-  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
-      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
-  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
-      padding:6px 14px; font-size:13px; cursor:pointer}
-  button.play:hover{border-color:var(--dim)}
-  section{margin-top:52px}
-  .stages{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:20px}
-  @media (max-width:760px){ .stages{grid-template-columns:1fr} }
-  a.scard{display:block; background:var(--panel); border:1px solid var(--line); border-radius:14px;
-      padding:16px 18px; text-decoration:none; color:var(--text); transition:border-color .15s}
-  a.scard:hover, a.scard:focus-visible{border-color:rgba(140,180,255,.45)}
-  a.scard .num{font-family:var(--serif); font-size:13px; color:var(--dim); letter-spacing:.14em; text-transform:uppercase}
-  a.scard h3{font-size:16.5px; font-weight:600; margin:4px 0 6px}
-  a.scard p{font-size:13px; color:var(--dim)}
-  a.scard .topics{margin-top:8px}
-  .tag{display:inline-block; font-size:11px; border:1px solid var(--line); border-radius:999px;
-      padding:1px 8px; color:var(--dim); margin:2px 3px 0 0}
-  .tag.star{border-color:rgba(255,201,77,.5); color:var(--prob)}
-  .route{background:linear-gradient(160deg, rgba(91,200,245,.08), rgba(195,155,255,.08));
-      border:1px solid rgba(140,180,255,.22); border-radius:16px; padding:22px; margin-top:26px}
-  .route p{font-size:14px; color:var(--dim); margin-top:8px}
-  .route b{color:var(--text)}
-  .legend{display:flex; gap:8px 22px; flex-wrap:wrap; font-size:12.5px; color:var(--dim); margin-top:14px}
-  .legend span b{font-size:14px}
-  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
-  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
-      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
-  .pill a{color:var(--dim)}
-</style>
-</head>
-<body>
-<main>
-
-<header class="hero-head">
-  <div class="kicker">Learning path · 13 stages · one page per stage</div>
-  <h1>Quantum Computing:<br>from bits to braids</h1>
-  <p class="sub">Following ChatGPT's recommended roadmap, stage by stage. The spine of the
-  whole path is one picture — <b>a qubit is an arrow on a sphere</b> — introduced in stage 4
-  and reused everywhere after. Below: the live spine, then the 13 stages.</p>
-
-  <div class="figure">
-    <canvas id="bannerCan" aria-label="Animated banner: a qubit arrow precessing on a Bloch circle while its amplitude bars and measurement probabilities update live" role="img"></canvas>
-    <div class="controls">
-      <button class="play" id="bPlay">▶ play</button>
-      <span style="font-size:12.5px; color:var(--dim)">the arrow (stage 4) · its amplitudes (stage 6) · its statistics (stage 7)</span>
-    </div>
-  </div>
-
-  <div class="legend">
-    <span><b style="color:var(--a0)">■</b> |0⟩ / amplitude of 0</span>
-    <span><b style="color:var(--a1)">■</b> |1⟩ / amplitude of 1</span>
-    <span><b style="color:var(--prob)">■</b> probability &amp; measurement</span>
-    <span><b style="color:var(--ph)">■</b> phase / rotation</span>
-    <span><b style="color:var(--cls)">■</b> classical bits / control</span>
-    <span><b style="color:var(--ent)">■</b> entanglement / success</span>
-    <span><b style="color:var(--err)">■</b> noise &amp; errors</span>
-  </div>
-</header>
-
-<section>
-  <h2>The 13 stages</h2>
-  <div class="stages">
-    <a class="scard" href="stage01-classical-cs.html">
-      <span class="num">Stage 1</span><h3>Classical computer science</h3>
-      <p>Bits, logic gates, the half adder, the 2ⁿ wall, Shannon entropy — the machine quantum must beat.</p>
-      <div class="topics"><span class="tag">Boolean algebra</span><span class="tag">gates</span><span class="tag">complexity</span><span class="tag">information</span></div>
-    </a>
-    <a class="scard" href="stage02-classical-physics.html">
-      <span class="num">Stage 2</span><h3>Classical physics</h3>
-      <p>Oscillations are circles, waves add and cancel, trapped waves come in integer modes.</p>
-      <div class="topics"><span class="tag">SHM &amp; phase</span><span class="tag">v = fλ</span><span class="tag">interference</span><span class="tag">standing waves</span></div>
-    </a>
-    <a class="scard" href="stage03-modern-physics.html">
-      <span class="num">Stage 3</span><h3>Modern physics</h3>
-      <p>1900–1927: blackbody, photoelectric, Bohr's ladder, de Broglie's λ = h/p, uncertainty.</p>
-      <div class="topics"><span class="tag">E = hf</span><span class="tag">Bohr atom</span><span class="tag">matter waves</span><span class="tag">Δx·Δp</span></div>
-    </a>
-    <a class="scard" href="stage04-quantum-mechanics.html">
-      <span class="num">Stage 4 · the heart</span><h3>Quantum mechanics <span class="tag star">⭐⭐⭐⭐⭐</span></h3>
-      <p>The rotatable 3D Bloch sphere: states, bra-ket, Born rule, operators, Schrödinger, entanglement, decoherence.</p>
-      <div class="topics"><span class="tag star">Bloch sphere in 3D</span><span class="tag">Born rule</span><span class="tag">Pauli</span><span class="tag">Bell states</span><span class="tag">density matrix</span></div>
-    </a>
-    <a class="scard" href="stage05-quantum-info.html">
-      <span class="num">Stage 5</span><h3>Quantum information theory</h3>
-      <p>Von Neumann entropy, fidelity &amp; trace distance, channels squeezing the Bloch ball, no-cloning.</p>
-      <div class="topics"><span class="tag">S(ρ)</span><span class="tag">fidelity</span><span class="tag">channels</span></div>
-    </a>
-    <a class="scard" href="stage06-quantum-gates.html">
-      <span class="num">Stage 6</span><h3>Quantum gates</h3>
-      <p>Every gate is a rotation — press X, H, S, T and watch the 3D arrow swing; CNOT mints Bell states.</p>
-      <div class="topics"><span class="tag star">gates in 3D</span><span class="tag">X Y Z H S T</span><span class="tag">CNOT</span><span class="tag">universality</span></div>
-    </a>
-    <a class="scard" href="stage07-quantum-circuits.html">
-      <span class="num">Stage 7</span><h3>Quantum circuits</h3>
-      <p>Sheet music for qubits: a click-to-build 2-qubit circuit with live amplitudes, reversibility, shots.</p>
-      <div class="topics"><span class="tag">circuit builder</span><span class="tag">reversible</span><span class="tag">measurement</span></div>
-    </a>
-    <a class="scard" href="stage08-quantum-algorithms.html">
-      <span class="num">Stage 8</span><h3>Quantum algorithms</h3>
-      <p>Deutsch's one-query trick, Grover's amplifier (don't overshoot!), the QFT, and factoring 15 with Shor.</p>
-      <div class="topics"><span class="tag">Deutsch</span><span class="tag">Grover</span><span class="tag">QFT</span><span class="tag">Shor</span><span class="tag">HHL</span></div>
-    </a>
-    <a class="scard" href="stage09-error-correction.html">
-      <span class="num">Stage 9</span><h3>Quantum error correction</h3>
-      <p>Break and repair the 3-qubit code, click errors into a surface-code patch, cross the threshold.</p>
-      <div class="topics"><span class="tag">bit/phase flip</span><span class="tag">Shor code</span><span class="tag">surface code</span><span class="tag">threshold</span></div>
-    </a>
-    <a class="scard" href="stage10-hardware.html">
-      <span class="num">Stage 10</span><h3>Quantum hardware</h3>
-      <p>The temperature ladder to 15 mK, seven qubit species compared, T₁/T₂, and the fidelity-compounding tax.</p>
-      <div class="topics"><span class="tag">superconducting</span><span class="tag">ions</span><span class="tag">photonic</span><span class="tag">T₁ T₂</span></div>
-    </a>
-    <a class="scard" href="stage11-programming.html">
-      <span class="num">Stage 11</span><h3>Quantum programming</h3>
-      <p>Real Qiskit code beside its live-simulated histogram; the transpile-run-analyze pipeline; a noise playground.</p>
-      <div class="topics"><span class="tag">Qiskit</span><span class="tag">Cirq</span><span class="tag">PennyLane</span><span class="tag">shots &amp; counts</span></div>
-    </a>
-    <a class="scard" href="stage12-advanced.html">
-      <span class="num">Stage 12</span><h3>Advanced quantum computing</h3>
-      <p>The hybrid loop: walk VQE downhill yourself, brute-force MaxCut honestly, morph an annealing landscape.</p>
-      <div class="topics"><span class="tag">VQE</span><span class="tag">QAOA</span><span class="tag">annealing</span><span class="tag">QML</span></div>
-    </a>
-    <a class="scard" href="stage13-research.html">
-      <span class="num">Stage 13</span><h3>Research topics</h3>
-      <p>Catch an eavesdropper with BB84, splice entanglement across a country, beat 1/√N, braid anyons.</p>
-      <div class="topics"><span class="tag">BB84</span><span class="tag">networking</span><span class="tag">sensing</span><span class="tag">topological</span></div>
-    </a>
-  </div>
-
-  <div class="route" style="background:linear-gradient(160deg, rgba(255,107,107,.09), rgba(195,155,255,.08)); border-color:rgba(255,107,107,.3)">
-    <h2 style="font-size:clamp(20px,3vw,26px)">Deep-dive companion</h2>
-    <p style="margin-top:6px"><b>Can a quantum computer read your messages?</b> — the question
-    everyone actually asks, answered from the bottom up: how today's encryption works
-    (RSA, Diffie–Hellman, AES), why no ordinary computer can pick those locks, and the exact
-    trick Shor uses to open them. Worked examples throughout with a toy key you can verify
-    by hand, plus what survives (AES-256, lattice crypto) and why migration is already urgent.</p>
-    <p style="margin-top:10px">
-      <a class="pill" style="border-color:rgba(255,107,107,.45); color:#e9edf6"
-         href="quantum-vs-encryption.html">→ Read the cryptography deep-dive</a>
-      <span class="pill">builds on stages 4, 8, 9 &amp; 13</span>
-    </p>
-  </div>
-
-  <div class="route">
-    <h2 style="font-size:clamp(20px,3vw,26px)">Suggested route</h2>
-    <p><b>Foundations (1–3):</b> skim what you know, but don't skip stage 2's interference
-    mixer — it is the single most reused picture in the path.</p>
-    <p><b>The heart (4):</b> take it slow. Everything after is this page's arrow doing tricks.
-    ⭐⭐⭐⭐⭐ for a reason.</p>
-    <p><b>The machine (5–7):</b> weigh it → rotate it → compose it. Stage 7's circuit builder
-    is the checkpoint: if you can build a Bell state and predict the bars, you've got it.</p>
-    <p><b>The payoff (8):</b> the four famous algorithms, each playable.</p>
-    <p><b>Reality (9–10):</b> why it's hard: errors and fridges. Stage 9's threshold plot is
-    the industry's whole business case.</p>
-    <p><b>Hands-on &amp; frontier (11–13):</b> Qiskit, hybrid algorithms, and five research
-    battlegrounds — ending with a key that screams when touched.</p>
-    <p style="margin-top:12px; color:var(--faint)">Siblings in this workspace: the
-    <b>Fourier &amp; Laplace</b> pages (stage 8's QFT leans on them) and the <b>EM wave
-    path</b> (stage 2/3's physics, done deeply).</p>
-  </div>
-</section>
-
-<div class="footer">
-  <span class="pill">13 stages · self-contained HTML · works offline</span>
-  <span class="pill">semantic colors consistent across all pages</span>
-  <span class="pill">every displayed number computed live</span>
-  <p style="margin-top:10px">Quantum computing path · built 2026-07-12 · roadmap by ChatGPT, pages by Claude for the curator's wiki.</p>
-</div>
-
-</main>
-<script>
+<html lang="en" class="no-js"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Quantum Computing — the 13-stage path</title><script>document.documentElement.classList.replace('no-js','js');</script><style>
+:root{--ink:#0c1322;--panel:#131b2e;--panel2:#0f1626;--line:rgba(200,215,255,.14);--text:#e9edf6;--dim:#9aa7c4;--faint:#6b7896;--a0:#5bc8f5;--a1:#ff7fb2;--prob:#ffc94d;--ph:#c39bff;--cls:#ffa06e;--ent:#7ee0a3;--err:#ff6b6b;--slate:#8fa3c8;--serif:Georgia,Cambria,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:24px}body{background:var(--ink);color:var(--text);font:16px/1.55 var(--sans)}main{overflow-wrap:anywhere;max-width:1080px;margin:auto;padding:0 24px 60px}a{color:var(--a0);text-underline-offset:3px}:focus-visible{outline:3px solid var(--prob);outline-offset:5px}::selection{background:#2b3d68}.skip{position:fixed;top:5px;left:5px;transform:translateY(-200%);z-index:100;background:var(--panel);padding:10px}.skip:focus{transform:translateY(0)}
+.hero-head{padding-top:44px}.kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}h1{font:400 clamp(36px,6.4vw,62px)/1.06 var(--serif)}h1,h2,h3,h4{overflow-wrap:anywhere}h2{font:400 clamp(26px,4vw,36px)/1.15 var(--serif)}.sub{color:var(--dim);margin:16px 0;max-width:70ch}.sub b{color:var(--text)}.figure{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:20px 0}canvas{display:block;width:100%;background:var(--panel2);border-radius:10px}.controls{display:flex;gap:10px;align-items:center;margin-top:10px}.controls span{font-size:12px;color:var(--dim)}button{font:inherit;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:40px}.legend{display:flex;flex-wrap:wrap;gap:5px 20px;font-size:12px;color:var(--dim)}
+.route{margin-top:40px}.connection-key{display:flex;flex-wrap:wrap;gap:8px 22px;margin:14px 0 26px;list-style:none;color:var(--dim);font-size:12px}.connection-key li{display:flex;align-items:center;gap:8px}.sample{width:32px;border-top:2px solid var(--slate)}.sample.prerequisite{border-top:2px dashed var(--ph)}.sample.related{border-top:2px dotted var(--ent)}.zones,.stations{list-style:none}.zone{display:grid;grid-template-columns:205px minmax(0,1fr);gap:28px}.zone-head{padding:18px 0}.zone-head h3{font-size:17px;font-weight:600}.zone-head h3 span{display:block;color:var(--ph);font-size:13px}.zone-head p{color:var(--dim);font-size:13px;margin-top:7px}.stations{position:relative;border-left:2px solid var(--slate);padding:8px 0 24px 26px}.station{position:relative;margin-bottom:12px;scroll-margin-top:20px}.station::before{content:"";position:absolute;left:-34px;top:28px;width:14px;height:14px;border:2px solid var(--slate);border-radius:50%;background:var(--ink)}.station::after{content:"";position:absolute;left:-20px;top:34px;width:20px;border-top:2px solid var(--slate)}.station-link{display:flex;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;text-decoration:none;color:var(--text)}.station-link:hover{border-color:var(--ph)}.num{font:400 20px var(--serif);color:var(--dim);padding-top:1px}.station-body{min-width:0;flex:1}.station-body h4{font-size:16px;line-height:1.35}.station-body p{font-size:13px;color:var(--dim);margin:6px 0}.glyph{width:38px;height:38px;flex:0 0 38px;color:var(--ph)}.tag{display:inline-block;font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin:3px 3px 0 0}.tag.star{color:var(--prob);border-color:rgba(255,201,77,.4)}.checkpoint b{color:var(--prob)}.edge{position:relative;font-size:12px;color:var(--dim);margin:8px 0 0 20px;padding-left:30px}.edge::before{content:"";position:absolute;left:0;top:10px;width:24px;border-top:2px dashed var(--ph)}.edge.prerequisite a{color:var(--ph)}.edge.related::before{border-top:2px dotted var(--ent)}.edge.related a{color:var(--ent)}
+.companion{border-left:3px dotted var(--ent);background:var(--panel);padding:22px;margin:22px 0 0 233px;border-radius:0 12px 12px 0}.companion h2{font-size:26px}.companion p{font-size:14px;color:var(--dim);margin:12px 0}.branch-sources{display:flex;gap:7px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--dim)}.branch-sources a{color:var(--ent);padding:2px 7px;border-bottom:2px dotted var(--ent)}.siblings{margin-top:24px;display:grid;gap:8px}.footer{border-top:1px solid var(--line);margin-top:40px;padding-top:16px;color:var(--dim);font-size:12px}.pill{display:inline-block;margin:3px 10px 8px 0}.footer p{margin-top:4px}
+.static-view{background:var(--panel2);border-radius:9px;padding:14px}.reference{font-size:13px;color:var(--prob);margin-bottom:10px}.static-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:center}.static-flow svg{display:block;width:100%;max-width:180px;margin:auto}.static-flow p{font-size:13px;margin-top:8px}.static-flow h3{font-size:14px}.prob-row{display:grid;grid-template-columns:18px 1fr 34px;gap:7px;align-items:center;font-size:13px;margin-top:14px}.track{height:18px;background:var(--line)}.track span{height:100%;display:block;background:var(--prob)}.js .static-view{display:none}.no-js canvas,.no-js .controls{display:none}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:720px){.zone{grid-template-columns:minmax(0,1fr);gap:0}.zone-head{padding:18px 0 12px}.zone-head h3 span{display:inline;margin-left:8px}.stations{padding-left:20px}.station::before{left:-28px}.station::after{left:-14px;width:14px}.station-link{gap:9px;padding:12px}.glyph{width:28px;height:28px;flex-basis:28px}.companion{margin-left:0}.static-flow{grid-template-columns:1fr}.controls{flex-wrap:wrap}}
+@media(max-width:480px){main{padding:0 14px 40px}.hero-head{padding-top:30px}.figure{padding:12px}.station-link{flex-wrap:wrap}.num{order:0}.glyph{order:1;margin-left:auto}.station-body{order:2;flex-basis:100%}.companion{padding:16px}.edge{margin-left:5px}.legend{gap:5px 14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body><a class="skip" href="#route">Skip to route</a><main>
+<header class="hero-head"><div class="kicker">13 stages · ChatGPT’s roadmap</div><h1>Quantum Computing:<br>from bits to braids</h1><p class="sub"><b>A qubit is an arrow on a sphere</b>—stage 4, reused throughout.</p><figure class="figure"><canvas id="bannerCan" aria-label="Animated banner: a qubit arrow precessing on a Bloch circle while its amplitude bars and measurement probabilities update live" role="img"></canvas><div class="static-view"><p class="reference">Fixed reference · θ = 60°, φ = 0°</p><div class="static-flow"><div><h3>Arrow · stage 4</h3><svg viewBox="0 0 160 150" role="img" aria-label="Bloch arrow tilted 60 degrees from the north pole"><circle cx="80" cy="75" r="56" fill="none" stroke="var(--slate)"/><ellipse cx="80" cy="75" rx="56" ry="17" fill="none" stroke="var(--slate)"/><path d="M80 75L128.5 47" stroke="var(--prob)" stroke-width="3"/><circle cx="128.5" cy="47" r="4" fill="var(--prob)"/><text x="80" y="14" text-anchor="middle" fill="var(--a0)" font-size="13">|0⟩</text><text x="80" y="148" text-anchor="middle" fill="var(--a1)" font-size="13">|1⟩</text></svg></div><div><h3>Amplitudes · stage 6</h3><p>α = cos30° ≈ 0.866<br>β = sin30° = 0.5</p></div><div><h3>Probabilities · stage 7</h3><div class="prob-row"><span>0</span><span class="track"><span style="width:75%"></span></span><span>75%</span></div><div class="prob-row"><span>1</span><span class="track"><span style="width:25%"></span></span><span>25%</span></div><p>P = |amplitude|²</p></div></div></div><div class="controls"><button class="play" id="bPlay" aria-pressed="false">▶ play</button><span>arrow (4) → amplitudes (6) → statistics (7)</span></div></figure><div class="legend">
+<span><b style="color:var(--a0)">■</b> |0⟩ / amplitude of 0</span>
+<span><b style="color:var(--a1)">■</b> |1⟩ / amplitude of 1</span>
+<span><b style="color:var(--prob)">■</b> probability &amp; measurement</span>
+<span><b style="color:var(--ph)">■</b> phase / rotation</span>
+<span><b style="color:var(--cls)">■</b> classical bits / control</span>
+<span><b style="color:var(--ent)">■</b> entanglement / success</span>
+<span><b style="color:var(--err)">■</b> noise &amp; errors</span>
+</div></header>
+<section class="route" id="route" aria-labelledby="route-title"><h2 id="route-title">Route &amp; checkpoints</h2><ul class="connection-key" aria-label="Connection key"><li><span class="sample" aria-hidden="true"></span>Reading order</li><li><span class="sample prerequisite" aria-hidden="true"></span>Stated prerequisite</li><li><span class="sample related" aria-hidden="true"></span>Related reading</li></ul><ol class="zones"><li class="zone"><div class="zone-head"><h3>Foundations <span>1–3</span></h3><p>Skim what you know; don’t skip 2’s interference mixer—the single most reused idea.</p></div><ol class="stations" start="1"><li id="stage1" class="station"><a class="station-link" href="stage01-classical-cs.html"><span class="num" aria-label="Stage 1">01</span><div class="station-body"><h4>Classical computer science</h4><p>Bits, logic gates, half adder, 2ⁿ wall, Shannon entropy: quantum’s benchmark.</p><div class="topics"><span class="tag">Boolean algebra</span><span class="tag">gates</span><span class="tag">complexity</span><span class="tag">information</span></div></div><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="11" width="12" height="18" rx="2"/><rect x="25" y="11" width="12" height="18" rx="2"/><path d="M8 16v8m22-8v8M16 20h8"/></svg></a></li><li id="stage2" class="station"><a class="station-link" href="stage02-classical-physics.html"><span class="num" aria-label="Stage 2">02</span><div class="station-body"><h4>Classical physics</h4><p>Oscillations: circles; waves: addition/cancellation; trapped waves: integer modes.</p><div class="topics"><span class="tag">SHM &amp; phase</span><span class="tag">v = fλ</span><span class="tag">interference</span><span class="tag">standing waves</span></div></div><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 20Q7 3 12 20T22 20T32 20T42 20M2 25Q7 8 12 25T22 25T32 25T42 25"/></svg></a><p class="edge prerequisite">Interference → <a href="#stage6">6</a>, <a href="#stage8">8</a></p></li><li id="stage3" class="station"><a class="station-link" href="stage03-modern-physics.html"><span class="num" aria-label="Stage 3">03</span><div class="station-body"><h4>Modern physics</h4><p>1900–1927: blackbody, photoelectric, Bohr’s ladder, de Broglie’s λ = h/p, uncertainty.</p><div class="topics"><span class="tag">E = hf</span><span class="tag">Bohr atom</span><span class="tag">matter waves</span><span class="tag">Δx·Δp</span></div></div><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 31h12m2-10h10m2-10h10M12 30l16-18m-6 1 6-1-1 6"/></svg></a></li></ol></li><li class="zone"><div class="zone-head"><h3>The heart <span>4</span></h3><p>Take it slow.</p></div><ol class="stations" start="4"><li id="stage4" class="station"><a class="station-link" href="stage04-quantum-mechanics.html"><span class="num" aria-label="Stage 4">04</span><div class="station-body"><h4>Quantum mechanics ⭐⭐⭐⭐⭐</h4><p>Rotatable 3D: states, bra-ket, Born rule, operators, Schrödinger, entanglement, decoherence.</p><div class="topics"><span class="tag star">Bloch sphere in 3D</span><span class="tag">Born rule</span><span class="tag">Pauli</span><span class="tag">Bell states</span><span class="tag">density matrix</span></div></div><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="20" cy="20" r="17"/><ellipse cx="20" cy="20" rx="17" ry="5"/><path d="M20 20L30 7m-5 1 5-1-1 5"/></svg></a><p class="edge prerequisite"><a href="#stage5">4 → 5–13: everything reuses this arrow.</a></p><p class="edge related"><a href="#companion">Encryption companion ↗</a></p></li></ol></li><li class="zone"><div class="zone-head"><h3>The machine <span>5–7</span></h3><p>Weigh it → rotate it → compose it.</p></div><ol class="stations" start="5"><li id="stage5" class="station"><a class="station-link" href="stage05-quantum-info.html"><span class="num" aria-label="Stage 5">05</span><div class="station-body"><h4>Quantum information theory</h4><p>Von Neumann entropy; fidelity/trace distance; channels squeeze the Bloch ball; no-cloning.</p><div class="topics"><span class="tag">S(ρ)</span><span class="tag">fidelity</span><span class="tag">channels</span></div></div><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="20" cy="20" r="17"/><ellipse cx="20" cy="20" rx="8" ry="17"/><path d="M3 20h34"/></svg></a></li><li id="stage6" class="station"><a class="station-link" href="stage06-quantum-gates.html"><span class="num" aria-label="Stage 6">06</span><div class="station-body"><h4>Quantum gates</h4><p>Gates rotate the 3D arrow: press X/H/S/T; CNOT mints Bell states.</p><div class="topics"><span class="tag star">gates in 3D</span><span class="tag">X Y Z H S T</span><span class="tag">CNOT</span><span class="tag">universality</span></div></div><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="20" cy="20" r="16"/><path d="M20 20V6m0 14 13 6M28 7l6 4-1-7"/></svg></a></li><li id="stage7" class="station"><a class="station-link" href="stage07-quantum-circuits.html"><span class="num" aria-label="Stage 7">07</span><div class="station-body"><h4>Quantum circuits</h4><p>Click-to-build 2-qubit “sheet music”: live amplitudes, reversibility, shots.</p><div class="topics"><span class="tag">circuit builder</span><span class="tag">reversible</span><span class="tag">measurement</span></div><p class="checkpoint"><b>Checkpoint:</b> build a Bell state; predict the bars.</p></div><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 12h38M1 29h38M28 12v17"/><rect x="7" y="6" width="12" height="12"/><circle cx="28" cy="12" r="2"/><circle cx="28" cy="29" r="5"/></svg></a></li></ol></li><li class="zone"><div class="zone-head"><h3>The payoff <span>8</span></h3><p>Four famous algorithms, each playable.</p></div><ol class="stations" start="8"><li id="stage8" class="station"><a class="station-link" href="stage08-quantum-algorithms.html"><span class="num" aria-label="Stage 8">08</span><div class="station-body"><h4>Quantum algorithms</h4><p>Deutsch’s one-query trick; Grover’s amplifier (don’t overshoot!); QFT; Shor factors 15.</p><div class="topics"><span class="tag">Deutsch</span><span class="tag">Grover</span><span class="tag">QFT</span><span class="tag">Shor</span><span class="tag">HHL</span></div></div><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 34V6m0 28h35M9 34v-6h4v6m5 0V9h5v25m5 0v-6h4v6"/></svg></a><p class="edge related"><a href="#companion">Encryption companion ↗</a></p></li></ol></li><li class="zone"><div class="zone-head"><h3>Reality <span>9–10</span></h3><p>Errors and fridges: 9’s threshold plot is the industry’s whole business case.</p></div><ol class="stations" start="9"><li id="stage9" class="station"><a class="station-link" href="stage09-error-correction.html"><span class="num" aria-label="Stage 9">09</span><div class="station-body"><h4>Quantum error correction</h4><p>Break/repair the 3-qubit code; click surface-code errors; cross the threshold.</p><div class="topics"><span class="tag">bit/phase flip</span><span class="tag">Shor code</span><span class="tag">surface code</span><span class="tag">threshold</span></div></div><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 8h24v24H8zM8 20h24M20 8v24"/><circle cx="20" cy="20" r="4"/></svg></a><p class="edge prerequisite"><a href="#stage10">9 → 10: threshold judges hardware.</a></p><p class="edge related"><a href="#companion">Encryption companion ↗</a></p></li><li id="stage10" class="station"><a class="station-link" href="stage10-hardware.html"><span class="num" aria-label="Stage 10">10</span><div class="station-body"><h4>Quantum hardware</h4><p>Temperature ladder: 15 mK; seven qubit species; T₁/T₂; fidelity-compounding tax.</p><div class="topics"><span class="tag">superconducting</span><span class="tag">ions</span><span class="tag">photonic</span><span class="tag">T₁ T₂</span></div></div><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13 4h14v22a10 10 0 1 1-14 0zM20 9v23"/><circle cx="20" cy="32" r="3"/></svg></a></li></ol></li><li class="zone"><div class="zone-head"><h3>Hands-on & frontier <span>11–13</span></h3><p>Qiskit, hybrid algorithms, five research battlegrounds; end with a key that screams when touched.</p></div><ol class="stations" start="11"><li id="stage11" class="station"><a class="station-link" href="stage11-programming.html"><span class="num" aria-label="Stage 11">11</span><div class="station-body"><h4>Quantum programming</h4><p>Real Qiskit/live-simulated histogram; transpile→run→analyze; noise playground.</p><div class="topics"><span class="tag">Qiskit</span><span class="tag">Cirq</span><span class="tag">PennyLane</span><span class="tag">shots &amp; counts</span></div></div><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m13 10-9 10 9 10m14-20 9 10-9 10M23 6l-6 28"/></svg></a></li><li id="stage12" class="station"><a class="station-link" href="stage12-advanced.html"><span class="num" aria-label="Stage 12">12</span><div class="station-body"><h4>Advanced quantum computing</h4><p>Hybrid loop: walk VQE downhill; brute-force MaxCut honestly; morph annealing landscapes.</p><div class="topics"><span class="tag">VQE</span><span class="tag">QAOA</span><span class="tag">annealing</span><span class="tag">QML</span></div></div><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 15a14 14 0 0 1 26 0l-1-7m1 7-7-2M33 25a14 14 0 0 1-26 0l1 7m-1-7 7 2"/></svg></a></li><li id="stage13" class="station"><a class="station-link" href="stage13-research.html"><span class="num" aria-label="Stage 13">13</span><div class="station-body"><h4>Research topics</h4><p>BB84 eavesdroppers; entanglement across a country; beat 1/√N; braid anyons.</p><div class="topics"><span class="tag">BB84</span><span class="tag">networking</span><span class="tag">sensing</span><span class="tag">topological</span></div></div><svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 3C8 15 32 25 32 37M32 3C32 15 8 25 8 37M20 3v34"/></svg></a><p class="edge related"><a href="#companion">Encryption companion ↗</a></p></li></ol></li></ol></section>
+<aside class="companion" id="companion" aria-labelledby="companion-title"><div class="kicker">Deep-dive companion</div><h2 id="companion-title"><a href="quantum-vs-encryption.html">Can a quantum computer read your messages?</a></h2><p>Encryption from the bottom up: RSA, Diffie–Hellman, AES; why ordinary computers cannot pick those locks; Shor’s exact trick. Worked examples: a hand-checkable toy key, survivors (AES-256, lattice crypto), and why migration is already urgent.</p><div class="branch-sources">Builds on <a href="#stage4">4</a><a href="#stage8">8</a><a href="#stage9">9</a><a href="#stage13">13</a></div></aside>
+<nav class="siblings" aria-label="Sibling learning paths"><p class="edge prerequisite"><a href="../infographics/fourier-and-laplace.html">Fourier &amp; Laplace pages</a> → 8’s QFT.</p><p class="edge related"><a href="../EM%20wave/index.html">EM wave path</a> → 2/3’s physics, deeply.</p></nav><div class="footer">
+<span class="pill">13 stages · self-contained HTML · works offline</span>
+<span class="pill">semantic colors consistent across all pages</span>
+<span class="pill">every displayed number computed live</span>
+<p style="margin-top:10px">Quantum computing path · built 2026-07-12 · roadmap by ChatGPT, pages by Claude for the curator's wiki.</p>
+</div><p id="liveStatus" class="sr-only" role="status" aria-live="polite"></p></main><script>
 'use strict';
 (function(){
 const TAU = Math.PI * 2;
@@ -214,7 +39,7 @@ const c = $('bannerCan'), ctx = c.getContext('2d');
 let W = 0, H = 0;
 function size(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  W = c.clientWidth || 300; H = Math.max(180, Math.round(W*0.3));
+  W = c.clientWidth || 300; H = W < 620 ? 520 : Math.max(200, Math.round(W*0.3));
   c.width = Math.round(W*dpr); c.height = Math.round(H*dpr);
   c.style.height = H + 'px';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -222,7 +47,7 @@ function size(){
 }
 let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(size, 140); });
 function text(s, x, y, color, sz, align, bold){
-  ctx.fillStyle = color; ctx.font = (bold?'600 ':'') + sz + 'px system-ui, sans-serif';
+  ctx.fillStyle = color; ctx.font = (bold?'600 ':'') + Math.max(12,sz) + 'px system-ui, sans-serif';
   ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
 }
 function line(x0,y0,x1,y1,col,w,dash){
@@ -235,8 +60,9 @@ const th = Math.PI/3; // 60° tilt
 function draw(){
   ctx.clearRect(0,0,W,H);
   const phi = t*0.9;
+  if(W < 620){ drawNarrow(phi); return; }
   // left: bloch (2.5D)
-  const cx = W*0.2, cy = H*0.52, R = Math.min(H*0.36, W*0.11);
+  const cx = W*0.2, cy = H*0.50, R = Math.min(H*0.30, W*0.11);
   ctx.strokeStyle = 'rgba(200,215,255,.3)'; ctx.lineWidth = 1.3;
   ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
   ctx.strokeStyle = 'rgba(200,215,255,.14)';
@@ -282,6 +108,28 @@ function draw(){
   text('→', W*0.345, H*0.5, COL.slate, 20, 'center');
   text('→', W*0.655, H*0.5, COL.slate, 20, 'center');
 }
+
+function drawNarrow(phi){
+  const cx=W/2, cy=93, R=49, a=Math.cos(th/2), b=Math.sin(th/2);
+  text('the qubit · stage 4',cx,18,COL.text,13,'center',true);
+  ctx.strokeStyle=COL.axis;ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.stroke();
+  ctx.beginPath();ctx.ellipse(cx,cy,R,R*.3,0,0,TAU);ctx.stroke();
+  const px=cx+R*Math.sin(th)*Math.cos(phi), py=cy-R*Math.cos(th)+R*Math.sin(th)*.3*Math.sin(phi);
+  line(cx,cy,px,py,COL.prob,3);dot(px,py,4,COL.prob);
+  text('|0⟩',cx,cy-R-12,COL.a0,12,'center');text('|1⟩',cx,cy+R+12,COL.a1,12,'center');
+  text('phase φ spins',cx,176,COL.ph,12,'center');
+  const bw=34, dx=45, h=76;
+  text('amplitudes · stage 6',cx,206,COL.text,13,'center',true);
+  for(const [x,v,col,lbl] of [[cx-dx,a,COL.a0,'α'],[cx+dx,b,COL.a1,'β']]){
+    ctx.fillStyle=col;ctx.fillRect(x-bw/2,310-h*v,bw,h*v);text(lbl,x,326,col,13,'center');
+  }
+  text('gates rotate these',cx,347,COL.dim,12,'center');
+  text('measured counts · stage 7',cx,380,COL.text,13,'center',true);
+  const jitter=.05*Math.sin(t*3.7), ps=[a*a,b*b];
+  ps.forEach((p,i)=>{const x=cx+(i?dx:-dx),v=p+(i?-1:1)*jitter*p;ctx.fillStyle=COL.prob;ctx.fillRect(x-bw/2,475-h*v,bw,h*v);line(x-bw/2-4,475-h*p,x+bw/2+4,475-h*p,COL.ent,1.5,[4,3]);text(String(i),x,489,i?COL.a1:COL.a0,12,'center');});
+  text('shots converge to |amp|²',cx,509,COL.dim,12,'center');
+}
+
 let on = false, raf = 0, tp = 0;
 function loop(ts){
   if(!tp) tp = ts;
@@ -289,14 +137,12 @@ function loop(ts){
   draw(); raf = requestAnimationFrame(loop);
 }
 function set(v){
-  on = v; $('bPlay').textContent = on ? '⏸ pause' : '▶ play';
+  on = v; $('bPlay').setAttribute('aria-pressed',String(on)); $('bPlay').textContent = on ? '⏸ pause' : '▶ play';
   cancelAnimationFrame(raf); tp = 0;
   if(on) raf = requestAnimationFrame(loop);
 }
-$('bPlay').addEventListener('click', () => set(!on));
+$('bPlay').addEventListener('click', () => {set(!on);$('liveStatus').textContent=on?'Banner playing.':'Banner paused.';});
 size();
 if(!RM) set(true);
 })();
-</script>
-</body>
-</html>
+</script></body></html>

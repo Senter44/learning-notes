@@ -1,214 +1,36 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stage 7 · Quantum circuits — the sheet music</title>
-<style>
-  :root{
-    --ink:#0c1322; --panel:#131b2e; --panel2:#0f1626; --line:rgba(200,215,255,.10);
-    --text:#e9edf6; --dim:#9aa7c4; --faint:#6b7896;
-    --a0:#5bc8f5; --a1:#ff7fb2; --prob:#ffc94d; --ph:#c39bff;
-    --cls:#ffa06e; --ent:#7ee0a3; --err:#ff6b6b; --slate:#8fa3c8;
-    --serif:Georgia, Cambria, "Times New Roman", serif;
-    --sans:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  *{box-sizing:border-box; margin:0; padding:0}
-  html{scroll-behavior:smooth}
-  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
-  body{background:var(--ink); color:var(--text); font-family:var(--sans);
-       font-size:16px; line-height:1.55; overflow-x:hidden}
-  main{max-width:1020px; margin:0 auto; padding:0 20px 90px}
-  ::selection{background:#2b3d68}
-  nav{position:sticky; top:0; z-index:50; background:rgba(12,19,34,.86);
-      backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
-  nav .wrap{max-width:1020px; margin:0 auto; display:flex; gap:6px; align-items:center;
-      padding:8px 16px; overflow-x:auto; white-space:nowrap; scrollbar-width:none}
-  nav .wrap::-webkit-scrollbar{display:none}
-  nav a{color:var(--dim); text-decoration:none; font-size:13px; padding:5px 10px;
-      border-radius:999px; border:1px solid transparent; flex:0 0 auto}
-  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--line); background:var(--panel)}
-  nav a b{color:var(--text); font-weight:600}
-  section{padding-top:26px; margin-top:34px}
-  .kicker{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-bottom:10px}
-  h1{font-family:var(--serif); font-weight:400; font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.01em}
-  h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px}
-  h3{font-size:16px; font-weight:600; margin-bottom:6px}
-  .chapter{position:relative; border-top:1px solid var(--line); margin-top:64px; padding-top:34px}
-  .chapnum{position:absolute; top:6px; right:0; font-family:var(--serif);
-      font-size:clamp(64px,10vw,110px); line-height:1; color:rgba(160,180,230,.08); user-select:none}
-  .lead{color:var(--dim); max-width:64ch}
-  .lead b, p b{color:var(--text); font-weight:600}
-  .figure{background:var(--panel); border:1px solid var(--line); border-radius:14px;
-      padding:14px 14px 12px; margin:20px 0}
-  .fighead{display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px}
-  .fighead h3{margin:0}
-  .credit{font-size:11.5px; color:var(--faint); border:1px solid var(--line); padding:2px 8px; border-radius:999px}
-  canvas{display:block; width:100%; background:var(--panel2); border-radius:9px}
-  .caption{font-size:13.5px; color:var(--dim); margin-top:10px; max-width:78ch}
-  .caption b{color:var(--text)}
-  .controls{display:flex; gap:14px 22px; align-items:center; flex-wrap:wrap; margin-top:10px;
-      padding:10px 12px; background:var(--panel2); border-radius:9px; border:1px solid var(--line)}
-  .ctl{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--dim)}
-  .ctl output{color:var(--text); font-variant-numeric:tabular-nums; min-width:5.2ch; font-size:13px}
-  input[type=range]{width:150px; accent-color:var(--prob); cursor:pointer}
-  button.play{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px;
-      padding:6px 14px; font-size:13px; cursor:pointer}
-  button.play:hover{border-color:var(--dim)}
-  .readout{font-size:13.5px; margin-top:10px; color:var(--dim)}
-  .readout b{color:var(--text); font-variant-numeric:tabular-nums}
-  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:18px}
-  @media (max-width:860px){ .cards{grid-template-columns:repeat(2,1fr)} }
-  @media (max-width:480px){ .cards{grid-template-columns:1fr} }
-  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
-  .card .big{font-size:26px; line-height:1; margin-bottom:10px}
-  .card h3{font-size:14.5px}
-  .card p{font-size:13px; color:var(--dim); margin-top:5px}
-  .bridge{background:linear-gradient(160deg, rgba(91,200,245,.10), rgba(195,155,255,.10));
-      border:1px solid rgba(140,180,255,.25); border-radius:16px; padding:26px 22px; margin-top:26px; text-align:center}
-  .bridge .big{font-family:var(--serif); font-size:clamp(20px,3.4vw,28px); line-height:1.35; max-width:38ch; margin:0 auto}
-  ul.clean{list-style:none; margin-top:10px}
-  ul.clean li{padding:6px 0 6px 26px; position:relative; font-size:14.5px; color:var(--dim)}
-  ul.clean li::before{content:"✓"; position:absolute; left:2px; color:var(--ent)}
-  ul.clean li b{color:var(--text)}
-  .footer{margin-top:70px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--faint)}
-  .pill{display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:999px;
-      padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
-  .hero-head{padding:56px 0 8px}
-  .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
-</style>
-</head>
-<body>
+<html lang="en" class="no-js"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Stage 7 · Quantum circuits — the sheet music</title><script>document.documentElement.classList.replace('no-js','js');</script><style>
+:root{--ink:#0c1322;--panel:#131b2e;--panel2:#0f1626;--line:rgba(200,215,255,.10);--text:#e9edf6;--dim:#9aa7c4;--faint:#6b7896;--a0:#5bc8f5;--a1:#ff7fb2;--prob:#ffc94d;--ph:#c39bff;--cls:#ffa06e;--ent:#7ee0a3;--err:#ff6b6b;--slate:#8fa3c8;--serif:Georgia,Cambria,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+sup{font-size:.75rem}*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:74px}body{background:var(--ink);color:var(--text);font:16px/1.55 var(--sans)}main{max-width:1120px;margin:auto;padding:0 24px 60px}a{color:var(--a0);text-underline-offset:3px}button,input,summary,a,canvas{outline-offset:5px}:focus-visible{outline:3px solid var(--prob)}::selection{background:#2b3d68}
+.site-nav{position:sticky;top:0;z-index:50;background:rgba(12,19,34,.96);border-bottom:1px solid var(--line)}.site-nav .wrap{max-width:1120px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 22px;padding:10px 24px}.site-nav a{font-size:.8125rem;color:var(--dim);text-decoration:none}.site-nav a:first-child{margin-right:auto;color:var(--text)}.skip{position:fixed;top:5px;left:5px;transform:translateY(-200%);z-index:100;background:var(--panel);padding:10px}.skip:focus{transform:translateY(0)}
+.hero-head{padding-top:44px}.kicker{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}h1{font:400 clamp(34px,5.6vw,58px)/1.08 var(--serif);letter-spacing:-.01em}h2{font:400 clamp(26px,3.7vw,38px)/1.15 var(--serif);margin-bottom:18px}h1,h2{overflow-wrap:anywhere}h3{font-size:1rem;font-weight:600}.sub{color:var(--dim);margin:16px 0}.rating{font-size:.8125rem;color:var(--dim);margin:14px 0}.rating b{color:var(--prob)}.chapter{border-top:1px solid var(--line);margin-top:56px;padding-top:28px}.figure{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:18px 0}.fighead{display:flex;flex-wrap:wrap;gap:5px 18px;align-items:baseline;margin-bottom:12px}.fighead span{color:var(--dim);font-size:.75rem}.figure-stage{display:grid;grid-template-columns:minmax(0,1fr) 252px;gap:20px;align-items:center}.drawing{position:relative;min-width:0}canvas{display:block;width:100%;background:var(--panel2);border-radius:10px}canvas.grab{cursor:grab;touch-action:pan-y}.marker{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--prob);border-radius:50%;color:var(--prob);background:var(--ink);font-size:.75rem;font-weight:700;pointer-events:none}.figure-labels{counter-reset:part;list-style:none;display:grid;gap:16px;font-size:.875rem;color:var(--dim)}.figure-labels li{position:relative;padding-left:32px;counter-increment:part}.figure-labels li::before{content:counter(part);position:absolute;left:0;top:0;width:23px;height:23px;text-align:center;line-height:21px;border:1px solid var(--prob);border-radius:50%;color:var(--prob);font-size:.75rem;font-weight:700}.figure-labels b{color:var(--text)}.value{display:block;color:var(--text);font-variant-numeric:tabular-nums;margin-top:5px;font-size:.8125rem}.equations{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.eq{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:.875rem;overflow-wrap:anywhere}.eq small{font:inherit;color:var(--dim)}.try{font-size:.8125rem;color:var(--dim);margin:14px 0 7px}.try b{color:var(--prob)}.controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;padding:12px;background:var(--panel2);border-radius:9px;border:1px solid var(--line)}.ctl{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;flex:1 1 170px;max-width:300px;font-size:.8125rem;color:var(--dim);min-width:0}.ctl label{grid-column:1/-1}.ctl output{font-size:.8125rem;color:var(--text);min-width:5ch;font-variant-numeric:tabular-nums}input[type=range]{width:100%;min-width:0;accent-color:var(--prob);cursor:pointer}input.t-ph{accent-color:var(--ph)}button{font:inherit}button.play,.gatebtns button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:.8125rem;cursor:pointer;min-height:36px;overflow-wrap:anywhere}.gatebtns{display:flex;flex-wrap:wrap;gap:6px}.gatebtns button.on{background:var(--prob);color:var(--ink)}button:hover{border-color:var(--dim)}.readout{font-size:.8125rem;color:var(--dim);margin-top:10px}.readout b{color:var(--text)}.keyline{margin-top:12px;font-size:.875rem}.keyline b{color:var(--prob)}
+.tile-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;list-style:none}.tile-strip a{display:flex;gap:10px;align-items:center;min-height:84px;height:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;text-decoration:none;color:var(--text)}.tile-strip a:hover{border-color:var(--ph)}.tile-strip b{font-size:.875rem}.tile-eq{display:block;font-size:.75rem;color:var(--dim);margin-top:4px;overflow-wrap:anywhere}.glyph{width:36px;height:36px;flex:0 0 36px;color:var(--ph)}.tile-strip li:nth-child(2) .glyph{color:var(--prob)}.tile-strip li:nth-child(5) .glyph{color:var(--ent)}.tile-strip li:nth-child(6) .glyph{color:var(--err)}
+.notation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}.notation>div,.operator-key>div{padding:12px;border-left:2px solid var(--ph);background:var(--panel2);font-size:.8125rem}.notation dt{color:var(--text);font-weight:600;margin-bottom:4px}.notation dd{color:var(--dim);overflow-wrap:anywhere}.operator-key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.operator-key b{display:block}.operator-key p{color:var(--dim);font-size:.8125rem}details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;font-size:.875rem;color:var(--dim)}summary{cursor:pointer;color:var(--text);width:fit-content}details p{margin-top:10px;max-width:80ch}details .eq{display:block;margin-top:8px}
+.coverage{margin-top:28px}.coverage h3{margin-bottom:12px}.coverage ul{display:flex;flex-wrap:wrap;gap:7px;list-style:none}.coverage a{display:block;border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:.75rem;text-decoration:none;color:var(--text)}.coverage small{font:inherit;color:var(--ent);display:block}.coverage .introduced small{color:var(--ph)}.deferred{border-left:2px solid var(--cls);padding:10px 12px;margin-top:14px;font-size:.8125rem;color:var(--dim)}.deferred b{color:var(--cls)}.next-stage{display:block;margin-top:24px;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:.9375rem}.footer{border-top:1px solid var(--line);margin-top:32px;padding-top:16px;font-size:.75rem;color:var(--dim)}.footer p{margin-top:8px}.legend{display:flex;flex-wrap:wrap;gap:5px 16px;list-style:none;font-size:.75rem;color:var(--dim);margin:16px 0}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--key);margin-right:5px}.a0{color:var(--a0);fill:var(--a0)}.a1{color:var(--a1);fill:var(--a1)}.ph{color:var(--ph);fill:var(--ph)}
+.static-view{background:var(--panel2);border-radius:9px;padding:16px}.static-view svg{display:block;width:100%;height:auto;max-width:500px;margin:auto}.static-view text{font:14px var(--sans);fill:var(--text)}.static-view .a0{fill:var(--a0)}.static-view .a1{fill:var(--a1)}.static-view .ph{fill:var(--ph)}.reference{font-size:.8125rem;color:var(--prob);margin-bottom:10px}.static-view p:not(.reference){font-size:.8125rem;margin-top:8px}.outline{fill:none;stroke:var(--slate);stroke-width:1.5}.axis{fill:none;stroke:var(--dim);stroke-width:1;stroke-dasharray:3 4}.state-line{fill:none;stroke:var(--prob);stroke-width:3}.state-dot{fill:var(--prob)}.projection{fill:none;stroke:var(--ph);stroke-width:2;stroke-dasharray:4 3}.fill-a0{fill:var(--a0);background:var(--a0)}.fill-a1{fill:var(--a1);background:var(--a1)}.reference-flow{display:flex;justify-content:space-between;gap:10px;font-size:.875rem;margin-bottom:20px}.prob-row{display:grid;grid-template-columns:30px 1fr 36px;gap:8px;align-items:center;margin:14px 0;font-size:.875rem}.track{display:block;height:22px;background:var(--line)}.track>span{display:block;height:100%}table{border-collapse:collapse;width:100%;font-size:.875rem}.static-view table{table-layout:fixed}.static-view th:first-child{width:36%}th,td{overflow-wrap:anywhere}caption{color:var(--dim);text-align:left;margin-bottom:8px}th,td{border:1px solid var(--line);padding:7px 4px;text-align:center}th{font-weight:600}
+.js .static-view{display:none}.no-js canvas,.no-js .controls,.no-js .js-only,.no-js .marker{display:none}.no-js .figure-stage{grid-template-columns:1fr}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:800px){.figure-stage{grid-template-columns:1fr}.figure-labels{margin-top:8px;gap:12px}.marker{display:none}.operator-key{grid-template-columns:1fr}.figure{padding:14px}.tile-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){main{padding:0 14px 40px}.site-nav .wrap{padding:10px 14px;gap:7px 14px}.hero-head{padding-top:30px}.tile-strip{grid-template-columns:1fr}.tile-strip a{min-height:68px}.notation{grid-template-columns:1fr}.figure{padding:12px}.chapter{margin-top:38px}.static-view{padding:8px}.static-view svg{overflow:visible}.static-view text{font-size:22px}.static-view svg text{paint-order:stroke;stroke:var(--panel2);stroke-width:2px;stroke-linejoin:round}th,td{font-size:.75rem;padding:7px 3px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
-<nav aria-label="Chapters"><div class="wrap">
-  <a href="index.html"><b>Quantum</b>&nbsp;hub</a>
-  <a href="stage06-quantum-gates.html">←&nbsp;Stage&nbsp;6</a>
-  <a href="#ch1"><b>1</b>&nbsp;Builder</a>
-  <a href="#ch2"><b>2</b>&nbsp;Reversibility</a>
-  <a href="#ch3"><b>3</b>&nbsp;Shots</a>
-  <a href="#recap">Recap</a>
-  <a href="stage08-quantum-algorithms.html">Stage&nbsp;8&nbsp;→</a>
-</div></nav>
+.figure-stage{grid-template-columns:minmax(0,1fr) 235px}.figure-parts{display:flex;flex-wrap:wrap;justify-content:space-around;gap:6px;margin:10px 0;font-size:.75rem;color:var(--dim)}.figure-parts b{color:var(--prob)}.byte-ref{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;text-align:center}.byte-ref span{padding:12px 0;border:1px solid currentColor;border-radius:6px;font-weight:600}.byte-ref small{display:block;font-size:.75rem;font-weight:400;color:var(--dim)}.bit-controls{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;width:100%}.bit-controls button{padding:8px 0;min-width:0}.bit-controls button[aria-pressed=true]{border-color:var(--a1);color:var(--a1)}.gate-key{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.gate-key>div{padding:8px;background:var(--panel2);font-size:.75rem}.gate-key b{display:block;color:var(--prob)}.plot-key span{display:inline-flex;align-items:center;gap:6px}.plot-key svg{width:42px;height:12px;flex:none}.plot-key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.75rem;margin-top:8px}.static-view th:first-child{width:auto}.static-view svg{max-width:360px}.static-view text{font-size:16px}.tile-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.recall-strip{grid-template-columns:repeat(3,minmax(0,1fr))}.static-flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}.static-flow span{padding:8px;border:1px solid var(--line);border-radius:8px}.no-js .figure-parts{display:none}
+@media(max-width:800px){.figure-stage{grid-template-columns:1fr}.gate-key{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.tile-strip{grid-template-columns:1fr}.static-view text{font-size:19px}.figure-parts{justify-content:flex-start}.bit-controls{grid-template-columns:repeat(4,minmax(0,1fr))}.gate-key{grid-template-columns:1fr 1fr}}
 
-<main>
-
-<header class="hero-head" id="top">
-  <div class="kicker">Quantum computing path · stage 7 of 13</div>
-  <h1>Quantum circuits:<br>sheet music for qubits</h1>
-  <p class="sub">A quantum circuit is read like sheet music: each horizontal <b>wire</b> is a
-  qubit, <b>time flows left to right</b>, boxes are gates, and the meter at the end is a
-  measurement. Learn the notation once — every quantum paper and every stage ahead uses it.</p>
-
-  <div class="figure">
-    <div class="fighead"><h3>Anatomy of a circuit diagram</h3><span class="credit">the notation, labeled</span></div>
-    <canvas id="heroCan" aria-label="A labeled two-qubit circuit: wires as qubits, time flowing right, a Hadamard box, a CNOT with control dot and target circle, and measurement meters at the end" role="img"></canvas>
-    <p class="caption">This exact circuit — H then CNOT then measure — is the <b>Bell-state
-    circuit</b> you built by button in stage 6. Below, you get the full instrument.</p>
-  </div>
-
-  <div class="cards">
-    <div class="card"><div class="big">🎼</div><h3>Time is horizontal</h3>
-      <p>Unlike stage 1's logic diagrams (where wires carry signals through space), here the wire IS one qubit, evolving.</p></div>
-    <div class="card"><div class="big">↩️</div><h3>Everything un-happens</h3>
-      <p>Every gate is reversible; run the score backwards and the state walks home. Only measurement is a one-way door.</p></div>
-    <div class="card"><div class="big">🎲</div><h3>The ending is statistics</h3>
-      <p>One run = one random outcome. The program's real output is the histogram over many "shots".</p></div>
-  </div>
-</header>
-
-<section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker">Chapter 1 · the circuit model — build one</div>
-  <h2>Click the score, watch the state</h2>
-  <p class="lead">Six time-slots, two qubits. <b>Click any slot to cycle</b> through gates
-  (H, X, Z, CNOT both ways). The amplitude bars below update instantly — the state vector
-  IS the music so far.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The circuit builder</h3><span class="credit">click a column to change its gate</span></div>
-    <canvas id="cbCan" aria-label="An editable two-qubit circuit whose columns cycle through gates when clicked, with live amplitude bars for the four basis states underneath" role="img"></canvas>
-    <div class="controls">
-      <button class="play" id="cbClear">clear</button>
-      <button class="play" id="cbBell">preset: Bell</button>
-      <button class="play" id="cbFlip">preset: X then Z</button>
-      <button class="play" id="cbUndo">▶ run it BACKWARDS (undo)</button>
-    </div>
-    <div class="readout" id="cbRead"></div>
-    <p class="caption"><b>State preparation</b> is the first thing real circuits do (we start
-    at |00⟩ — hardware does too, by cooling). Gates listed here all equal their own inverse,
-    so "backwards" just means reading the score right-to-left. Notice you can never make the
-    bars' squares sum to anything but 1 — unitarity is conservation of probability.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker">Chapter 2 · reversible computation</div>
-  <h2>Why quantum circuits can't forget</h2>
-  <p class="lead">Classical AND maps 4 inputs onto 2 outputs — two histories become one, and
-  the difference leaves as heat (Landauer's principle: ≥ kT·ln2 per erased bit!). A unitary
-  matrix is square and invertible: <b>every output remembers its input</b>.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Forgetting vs remembering</h3><span class="credit">why quantum arithmetic looks different</span></div>
-    <canvas id="rvCan" aria-label="Left: classical AND gate merging four input histories into two outputs. Right: a reversible Toffoli mapping showing every output traceable to exactly one input" role="img"></canvas>
-    <p class="caption">To compute AND quantumly, you use a <b>Toffoli</b> with a spare qubit:
-    (a, b, 0) → (a, b, a·AND·b) — the inputs ride along, nothing merges. This is why Shor's
-    circuit (stage 8) carries "workspace" qubits, and why <b>uncomputing</b> (running subroutines
-    backwards to clean the workspace) is a standard quantum trick.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker">Chapter 3 · measurement — the histogram is the answer</div>
-  <h2>Run your circuit for real</h2>
-  <p class="lead">The circuit from chapter 1 ends in measurement. One shot = one random
-  4-way outcome by the Born rule. Fire shots and watch the histogram lock onto the amplitude
-  squares.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The shot machine — runs whatever chapter 1 currently holds</h3><span class="credit">Born rule sampling, live</span></div>
-    <div class="controls" style="margin-top:0; margin-bottom:10px">
-      <button class="play" id="shOne">1 shot</button>
-      <button class="play" id="shMany">1000 shots</button>
-      <button class="play" id="shReset">reset</button>
-    </div>
-    <canvas id="shCan" aria-label="Histogram of measurement outcomes over many shots converging to the theoretical probabilities marked by dashed lines" role="img"></canvas>
-    <div class="readout" id="shRead"></div>
-    <p class="caption">This is <b>exactly what stage 11's Qiskit does</b>: build circuit →
-    <code style="color:var(--ent)">run(shots=1000)</code> → read the counts dictionary. The
-    art of quantum algorithms (next stage) is arranging the circuit so the histogram
-    <b>concentrates on the answer</b>.</p>
-  </div>
-
-  <div class="bridge">
-    <p class="big">Wires, gates, meters, shots — you can now read and write quantum
-    scores. Time to hear the famous symphonies: <b>the algorithms</b>.</p>
-    <p style="margin-top:14px"><a href="stage08-quantum-algorithms.html" style="color:var(--ent)">Stage 8: quantum algorithms — choreographed interference →</a></p>
-  </div>
-</section>
-
-<section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>Wire = qubit, time flows right</b>, boxes rotate, meters collapse. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
-    <li><b>The state vector is the running total</b> of the score so far. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Unitaries can't forget</b>; quantum logic uses Toffoli + uncompute. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>Output = histogram over shots</b>, converging to |amplitude|². (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 7 topics)</span></h3>
-  <p class="caption">Covered: <b>quantum circuit model</b> · <b>reversible computation</b> ·
-  <b>state preparation</b> · <b>measurement</b> · <b>controlled operations</b>. Left for
-  later stages: mid-circuit measurement &amp; feed-forward (used by stage 9's error
-  correction), and circuit depth/width as cost metrics (stage 10 cares).</p>
-  <div class="footer">
-    <span class="pill"><a href="index.html" style="color:var(--dim)">quantum hub</a></span>
-    <span class="pill"><a href="stage06-quantum-gates.html" style="color:var(--dim)">← stage 6</a> · <a href="stage08-quantum-algorithms.html" style="color:var(--dim)">stage 8 →</a></span>
-    <span class="pill">self-contained · works offline</span>
-    <p style="margin-top:10px">Quantum computing path · stage 7 · built 2026-07-12.</p>
-  </div>
-</section>
-
-</main>
+.figure-labels{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 18px}.figure-labels.two{grid-template-columns:repeat(2,minmax(0,1fr))}.tile-strip,.recall-strip{grid-template-columns:repeat(3,minmax(0,1fr))}.slot-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}.slot-controls label{font-size:.75rem;color:var(--dim)}.slot-controls select{display:block;width:100%;min-width:0;margin-top:4px;padding:7px 4px;background:var(--panel);border:1px solid var(--line);border-radius:6px;color:var(--text);font:inherit;min-height:36px}.static-view svg{max-width:300px}.static-view text{font-size:16px}.static-view table{font-size:.8125rem}.legend{margin-bottom:0}.reference-flow{flex-wrap:wrap;margin-bottom:0}.readout{overflow-wrap:anywhere}.figure-labels b{font-weight:600}.deferred a{display:inline-block;margin-right:12px}.prob-row{grid-template-columns:36px 1fr 40px}
+@media(max-width:800px){.figure-labels,.figure-labels.two{grid-template-columns:1fr}.tile-strip{grid-template-columns:1fr}.slot-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.static-view text{font-size:16px}.static-view svg text{stroke-width:0}.figure-labels{font-size:.8125rem}.slot-controls select{font-size:.75rem}}
+</style></head><body>
+<a class="skip" href="#ch1">Skip to chapters</a><nav class="site-nav" aria-label="Quantum path"><div class="wrap"><a href="index.html"><b>Quantum hub</b></a><a href="stage06-quantum-gates.html">← Stage 6</a><a href="#recap">Recall</a><a href="stage08-quantum-algorithms.html">Stage 8 →</a></div></nav>
+<main><header class="hero-head" id="top"><div class="kicker">Quantum computing path · stage 7 of 13</div><h1>Quantum circuits:<br>sheet music for qubits</h1><p class="sub">Read left to right: prepare qubits, apply gates, measure.</p>
+<figure class="figure"><figcaption class="fighead"><h3>Anatomy of a circuit</h3><span>Bell circuit from stage 6</span></figcaption><ol class="figure-labels"><li><b>Wire = qubit;</b> time flows right.</li><li><b>Box = gate;</b> CNOT: control ●, target ⊕.</li><li><b>Meter = measurement;</b> classical bits out.</li></ol><canvas id="heroCan" role="img" aria-label="Bell circuit: H on the first qubit, CNOT to the second, then both measurements."></canvas><div class="static-view"><p class="reference">Fixed reference · Bell circuit</p><svg viewBox="0 0 300 150" role="img" aria-label="Two zero qubits, Hadamard on the first, CNOT to the second, and measurement"><g stroke="var(--slate)" fill="none"><path d="M38 45H285M38 100H285"/><rect x="65" y="31" width="28" height="28" rx="4"/><path d="M150 45v55"/><circle cx="150" cy="100" r="10"/><path d="M140 100h20m-10-10v20"/><rect x="225" y="31" width="28" height="28" rx="4"/><rect x="225" y="86" width="28" height="28" rx="4"/></g><circle cx="150" cy="45" r="5" fill="var(--cls)"/><g text-anchor="middle"><text x="18" y="50">|0⟩</text><text x="18" y="105">|0⟩</text><text x="79" y="50">H</text><text x="239" y="50">M</text><text x="239" y="105">M</text><text x="150" y="140">time →</text></g></svg></div>
+<details><summary>The notation used throughout</summary><p>Quantum papers and later stages use this score. Unlike stage 1’s wires carrying signals through space, each wire here is one qubit evolving. Boxes rotate states; meters collapse them.</p></details></figure>
+<nav aria-label="Chapters"><ol class="tile-strip"><li><a href="#ch1"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12h34M3 28h34M12 6h10v12H12ZM28 12v16m-5 0h10"/></svg><span><b>1. Build</b><span class="tile-eq">2 qubits · 6 slots</span></span></a></li><li><a href="#ch2"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 10h24l-5-5m5 5-5 5M35 30H11l5-5m-5 5 5 5"/></svg><span><b>2. Remember</b><span class="tile-eq">Every input kept</span></span></a></li><li><a href="#ch3"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 35h32M8 35V20h6v15m7 0V6h6v29m5 0V25h5v10"/></svg><span><b>3. Sample</b><span class="tile-eq">Shots → histogram</span></span></a></li></ol></nav><ul class="legend" aria-label="Colour key"><li><i style="--key:var(--a0)"></i>|0⟩</li><li><i style="--key:var(--a1)"></i>|1⟩</li><li><i style="--key:var(--prob)"></i>probability</li><li><i style="--key:var(--ph)"></i>phase</li><li><i style="--key:var(--cls)"></i>classical</li><li><i style="--key:var(--ent)"></i>entanglement</li><li><i style="--key:var(--err)"></i>noise</li></ul></header>
+<section class="chapter" id="ch1" aria-labelledby="ch1-title"><div class="kicker">Chapter 1 · circuit model</div><h2 id="ch1-title">Build the score; see the state</h2><figure class="figure"><figcaption class="fighead"><h3>The circuit builder</h3><span>H, X, Z, CNOT both ways</span></figcaption><ol class="figure-labels two"><li><b>Slots:</b> gates in time order.</li><li><b>Bars:</b> state-vector amplitudes so far.</li></ol><canvas id="cbCan" role="img" aria-label="Editable two-qubit circuit and signed amplitude bars. Use the slot selectors below for keyboard editing."></canvas><div class="static-view"><p class="reference">Fixed reference · Bell preparation</p><div class="reference-flow"><span>|00⟩</span><span>H₀ → CNOT₀₁</span><span>(|00⟩ + |11⟩)/√2</span></div><table><caption>State vector and its squared amplitudes</caption><thead><tr><th scope="col">State</th><th scope="col">Amplitude</th><th scope="col">Probability</th></tr></thead><tbody><tr><th scope="row">00</th><td>1/√2</td><td>½</td></tr><tr><th scope="row">01</th><td>0</td><td>0</td></tr><tr><th scope="row">10</th><td>0</td><td>0</td></tr><tr><th scope="row">11</th><td>1/√2</td><td>½</td></tr></tbody></table><p>Then CNOT₀₁ → H₀ returns |00⟩.</p></div>
+<div class="equations"><span class="eq">Σ |amplitude|² = 1</span><span class="eq">Listed gates: inverse = itself</span></div><p class="keyline">State preparation: start |00⟩; hardware does too, by cooling. Unitarity conserves probability.</p><p class="try js-only"><b>Try:</b> click slots or choose gates below; run backwards to undo.</p><div class="controls"><div class="slot-controls" id="cbSlots" role="group" aria-label="Circuit time slots"></div><button class="play" id="cbClear">clear</button><button class="play" id="cbBell">preset: Bell</button><button class="play" id="cbFlip">preset: X then Z</button><button class="play" id="cbUndo">run BACKWARDS (undo)</button></div><p class="readout js-only" id="cbRead"></p><p class="readout js-only" id="cbState"></p></figure></section>
+<section class="chapter" id="ch2" aria-labelledby="ch2-title"><div class="kicker">Chapter 2 · reversible computation</div><h2 id="ch2-title">Quantum gates cannot forget</h2><figure class="figure"><figcaption class="fighead"><h3>Forgetting vs remembering</h3></figcaption><ol class="figure-labels two"><li><b>AND:</b> 4 inputs → 2 outputs; histories merge, information leaves as heat.</li><li><b>Toffoli:</b> spare qubit holds AND; inputs ride along, nothing merges.</li></ol><canvas id="rvCan" role="img" aria-label="Classical AND merges 00, 01 and 10 into zero; Toffoli retains each input alongside its AND result."></canvas><div class="static-view"><p class="reference">Fixed reference · all four histories</p><table><thead><tr><th scope="col">ab</th><th scope="col">AND</th><th scope="col">Toffoli<br>(a,b,0) →</th></tr></thead><tbody><tr><th scope="row">00</th><td>0</td><td>000</td></tr><tr><th scope="row">01</th><td>0</td><td>010</td></tr><tr><th scope="row">10</th><td>0</td><td>100</td></tr><tr><th scope="row">11</th><td>1</td><td>111</td></tr></tbody></table></div><div class="equations"><span class="eq">(a, b, 0) → (a, b, a AND b)</span><span class="eq">Landauer: ≥ kT·ln2 per erased bit</span></div><p class="keyline">Unitary = square, invertible: every output remembers its input. Gates reverse; measurement is one-way.</p><p class="try"><b>Try:</b> trace output 0 back to its input in each diagram.</p><details><summary>Why Shor needs workspace</summary><p>Shor’s circuit (stage 8) carries workspace qubits. <b>Uncomputing</b> runs subroutines backwards to clean that workspace: a standard quantum trick.</p></details></figure></section>
+<section class="chapter" id="ch3" aria-labelledby="ch3-title"><div class="kicker">Chapter 3 · measurement</div><h2 id="ch3-title">The histogram is the answer</h2><figure class="figure"><figcaption class="fighead"><h3>The shot machine</h3><span>Runs the current builder circuit</span></figcaption><ol class="figure-labels two"><li><b>Bars:</b> sampled counts; one shot = one random 4-way outcome.</li><li><b>Dashes:</b> Born-rule probabilities; many shots approach amplitude squares.</li></ol><div class="controls"><button class="play" id="shOne">1 shot</button><button class="play" id="shMany">1000 shots</button><button class="play" id="shReset">reset</button></div><canvas id="shCan" role="img" aria-label="Sampled outcome counts with dashed Born-rule predictions for the current circuit."></canvas><div class="static-view"><p class="reference">Fixed reference · Bell probabilities (not sampled counts)</p><div class="prob-row"><span>00</span><span class="track"><span style="width:50%;background:var(--prob)"></span></span><span>50%</span></div><div class="prob-row"><span>01</span><span class="track"></span><span>0%</span></div><div class="prob-row"><span>10</span><span class="track"></span><span>0%</span></div><div class="prob-row"><span>11</span><span class="track"><span style="width:50%;background:var(--prob)"></span></span><span>50%</span></div></div><p class="readout js-only" id="shRead"></p><div class="equations"><span class="eq">P(outcome) = |amplitude|²</span></div><p class="try js-only"><b>Try:</b> edit chapter 1, then fire 1000 shots.</p><details><summary>The same workflow in Qiskit</summary><p>Stage 11: build circuit → <code>run(shots=1000)</code> → read the counts dictionary. Quantum algorithms arrange the circuit to concentrate the histogram on the answer.</p></details></figure></section>
+<section class="chapter" id="recap"><div class="kicker">Recall</div><h2>Read → reverse → sample</h2><ol class="tile-strip recall-strip"><li><a href="#top"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 20h34M14 13h12v14H14Z"/></svg><span><b>Wire → gate → meter</b><span class="tile-eq">One evolving qubit</span></span></a></li><li><a href="#ch2"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 10h26v22H7m7-6-7 6 7 6"/></svg><span><b>Keep → uncompute</b><span class="tile-eq">Unitary: square, invertible</span></span></a></li><li><a href="#ch3"><svg class="glyph" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 35h32M8 35V20h6v15m7 0V6h6v29"/></svg><span><b>Amplitude² → counts</b><span class="tile-eq">Concentrate on the answer</span></span></a></li></ol><a class="next-stage" href="stage08-quantum-algorithms.html">Stage 8: quantum algorithms — choreographed interference →</a><div class="coverage"><h3>Roadmap check · ChatGPT stage 7</h3><ul><li><a href="#ch1">Circuit model<small>demonstrated</small></a></li><li><a href="#ch1">State preparation<small>demonstrated</small></a></li><li><a href="#ch1">Controlled operations<small>demonstrated</small></a></li><li><a href="#ch2">Reversible computation<small>demonstrated</small></a></li><li><a href="#ch3">Measurement<small>demonstrated</small></a></li></ul><p class="deferred"><b>Deferred:</b> <a href="stage09-error-correction.html">Mid-circuit measurement &amp; feed-forward: stage 9 error correction</a><a href="stage10-hardware.html">Depth/width cost metrics: stage 10</a></p></div><footer class="footer"><p>Self-contained · works offline</p><p>Quantum computing path · stage 7 · built 2026-07-12.</p></footer></section></main><p id="liveStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
 <script>
 'use strict';
 (function(){
@@ -218,6 +40,7 @@ const COL = {a0:'#5bc8f5', a1:'#ff7fb2', prob:'#ffc94d', ph:'#c39bff', cls:'#ffa
   grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
   text:'#e9edf6', dim:'#9aa7c4', ghost:'rgba(233,237,246,.5)'};
 const $ = id => document.getElementById(id);
+function announce(message){ $('liveStatus').textContent = message; }
 const figs = [];
 function fig(id, aspect, drawFn){
   const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
@@ -226,7 +49,9 @@ function fig(id, aspect, drawFn){
 function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
-    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    const w = o.c.clientWidth || 300;
+    const narrow = w < 540;
+    const h = o.c.id === 'cbCan' ? Math.max(300, 110 * Math.ceil(cols.length / (narrow ? 3 : 6)) + 270) : o.c.id === 'rvCan' ? (narrow ? 430 : 300) : o.c.id === 'heroCan' ? (narrow ? 215 : 280) : Math.max(220, Math.round(w * o.aspect));
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
     o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
@@ -235,7 +60,7 @@ function sizeAll(){
 let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(sizeAll, 140); });
 function text(ctx, s, x, y, color, size, align, bold){
   ctx.fillStyle = color || COL.dim;
-  ctx.font = (bold ? '600 ' : '') + (size || 12) + 'px system-ui, sans-serif';
+  ctx.font = (bold ? '600 ' : '') + Math.max(12, size || 12) + 'px system-ui, sans-serif';
   ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
 }
 function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
@@ -271,32 +96,15 @@ function meterSym(ctx, x, y){
 
 /* ============ HERO: anatomy ============ */
 fig('heroCan', 0.38, function(o){
-  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  const y0 = o.h*0.34, y1 = o.h*0.64;
-  const x0 = o.w*0.12, x1 = o.w*0.86;
-  lineAt(ctx, x0, y0, x1, y0, COL.text, 2);
-  lineAt(ctx, x0, y1, x1, y1, COL.text, 2);
-  text(ctx, 'q0 = |0⟩', x0-8, y0, COL.a0, 12, 'right', true);
-  text(ctx, 'q1 = |0⟩', x0-8, y1, COL.a0, 12, 'right', true);
-  gateBox(ctx, o.w*0.3, y0, 'H', COL.prob);
-  cnotSym(ctx, o.w*0.5, y0, y1, COL.cls);
-  meterSym(ctx, o.w*0.72, y0);
-  meterSym(ctx, o.w*0.72, y1);
-  // labels
-  text(ctx, 'wire = one qubit', x0 + (x1-x0)*0.02, o.h*0.15, COL.dim, 11.5, 'left');
-  lineAt(ctx, o.w*0.16, o.h*0.19, o.w*0.15, y0-8, COL.ghost, 1, [3,3]);
-  text(ctx, 'gate', o.w*0.3, o.h*0.13, COL.prob, 11.5, 'center', true);
-  lineAt(ctx, o.w*0.3, o.h*0.17, o.w*0.3, y0-20, COL.ghost, 1, [3,3]);
-  text(ctx, 'control ●', o.w*0.5, o.h*0.13, COL.cls, 11.5, 'center', true);
-  lineAt(ctx, o.w*0.5, o.h*0.17, o.w*0.5, y0-10, COL.ghost, 1, [3,3]);
-  text(ctx, 'target ⊕', o.w*0.56, o.h*0.85, COL.cls, 11.5, 'center');
-  lineAt(ctx, o.w*0.53, o.h*0.81, o.w*0.51, y1+12, COL.ghost, 1, [3,3]);
-  text(ctx, 'measure', o.w*0.72, o.h*0.13, COL.cls, 11.5, 'center', true);
-  lineAt(ctx, o.w*0.72, o.h*0.17, o.w*0.72, y0-18, COL.ghost, 1, [3,3]);
-  text(ctx, 'classical bits out', x1+4, (y0+y1)/2, COL.cls, 11.5, 'left');
-  lineAt(ctx, o.w*0.76, y0, x1, y0, COL.cls, 1.4, [5,3]);
-  lineAt(ctx, o.w*0.76, y1, x1, y1, COL.cls, 1.4, [5,3]);
-  text(ctx, 'time →', o.w*0.5, o.h*0.94, COL.dim, 12, 'center', true);
+  const {ctx,w,h}=o;ctx.clearRect(0,0,w,h);const narrow=w<540;
+  const y0=narrow?76:100,y1=narrow?141:180,x0=38,x1=w-20;
+  lineAt(ctx,x0,y0,x1,y0,COL.text,2);lineAt(ctx,x0,y1,x1,y1,COL.text,2);
+  text(ctx,'|0⟩',x0-8,y0,COL.a0,12,'right');text(ctx,'|0⟩',x0-8,y1,COL.a0,12,'right');
+  const hx=x0+(x1-x0)*.18,cx=x0+(x1-x0)*.5,mx=x0+(x1-x0)*.82;
+  gateBox(ctx,hx,y0,'H',COL.prob);cnotSym(ctx,cx,y0,y1,COL.cls);meterSym(ctx,mx,y0);meterSym(ctx,mx,y1);
+  text(ctx,'1  wires',x0,22,COL.dim,12,'left');text(ctx,'2  gates',cx,43,COL.prob,12,'center');
+  text(ctx,'3  meters',w-12,22,COL.cls,12,'right');text(ctx,'time →',w/2,h-20,COL.dim,12,'center');
+  lineAt(ctx,mx+18,y0,x1,y0,COL.cls,1.5,[4,3]);lineAt(ctx,mx+18,y1,x1,y1,COL.cls,1.5,[4,3]);
 });
 
 /* ============ CH1: builder ============ */
@@ -323,109 +131,68 @@ function runCols(cs){
   return a;
 }
 let undone = false;
-const cbFig = fig('cbCan', 0.62, function(o){
-  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  const y0 = o.h*0.14, y1 = o.h*0.32;
-  const x0 = o.w*0.1, x1 = o.w*0.94;
-  lineAt(ctx, x0, y0, x1, y0, COL.text, 2);
-  lineAt(ctx, x0, y1, x1, y1, COL.text, 2);
-  text(ctx, 'q0=|0⟩', x0-6, y0, COL.a0, 11, 'right');
-  text(ctx, 'q1=|0⟩', x0-6, y1, COL.a0, 11, 'right');
-  o.colX = [];
-  const NC = cols.length;
-  for(let i=0;i<NC;i++){
-    const x = x0 + (i+0.5)/NC*(x1-x0);
-    o.colX.push(x);
-    // slot hint
-    ctx.strokeStyle = 'rgba(200,215,255,.08)'; ctx.lineWidth = 1;
-    ctx.strokeRect(x-20, y0-22, 40, (y1-y0)+44);
-    const op = cols[i];
-    if(op==='I') text(ctx, '·', x, (y0+y1)/2, COL.faint || COL.dim, 16, 'center');
-    else if(op==='H0') gateBox(ctx, x, y0, 'H', COL.prob);
-    else if(op==='H1') gateBox(ctx, x, y1, 'H', COL.prob);
-    else if(op==='X0') gateBox(ctx, x, y0, 'X', COL.a1);
-    else if(op==='X1') gateBox(ctx, x, y1, 'X', COL.a1);
-    else if(op==='Z0') gateBox(ctx, x, y0, 'Z', COL.ph);
-    else if(op==='Z1') gateBox(ctx, x, y1, 'Z', COL.ph);
-    else if(op==='C01') cnotSym(ctx, x, y0, y1, COL.cls);
-    else if(op==='C10') cnotSym(ctx, x, y1, y0, COL.cls);
+const OP_NAMES = {I:'I (empty)',H0:'H on q0',H1:'H on q1',X0:'X on q0',X1:'X on q1',Z0:'Z on q0',Z1:'Z on q1',C01:'CNOT q0→q1',C10:'CNOT q1→q0'};
+function syncSlots(){
+  const host=$('cbSlots');
+  if(host.children.length!==cols.length){
+    host.replaceChildren();
+    cols.forEach((op,i)=>{
+      const label=document.createElement('label');label.htmlFor='cbSlot'+i;label.append('Slot '+(i+1));
+      const select=document.createElement('select');select.id='cbSlot'+i;
+      OPS.forEach(code=>{const option=document.createElement('option');option.value=code;option.textContent=OP_NAMES[code];select.appendChild(option);});
+      select.addEventListener('change',()=>{cols[i]=select.value;undone=false;refreshCircuit('Slot '+(i+1)+': '+OP_NAMES[select.value]+'.');});
+      label.appendChild(select);host.appendChild(label);
+    });
   }
-  text(ctx, 'click any slot to cycle: · H X Z ● (CNOT)', (x0+x1)/2, o.h*0.045, COL.ghost, 11, 'center');
-  // amplitude bars
-  const a = runCols(cols);
-  const base = o.h*0.72, maxH = o.h*0.2;
-  const lbl = ['|00⟩','|01⟩','|10⟩','|11⟩'];
-  lineAt(ctx, o.w*0.06, base, o.w*0.94, base, COL.axis, 1);
-  text(ctx, 'state so far (amplitudes)', o.w*0.5, o.h*0.44, COL.prob, 12, 'center', true);
-  const bw = Math.min(70, o.w*0.09);
-  a.forEach((v,i) => {
-    const x = o.w*(0.17 + i*0.22);
-    ctx.fillStyle = 'rgba(255,201,77,.6)';
-    if(v >= 0) ctx.fillRect(x-bw/2, base-maxH*v, bw, Math.max(0.5,maxH*v));
-    else ctx.fillRect(x-bw/2, base, bw, maxH*(-v));
-    text(ctx, fmt(v,2), x, v>=0 ? base-maxH*v-11 : base+maxH*(-v)+11, COL.prob, 11.5, 'center', true);
-    text(ctx, lbl[i] + '  P=' + fmt(v*v,2), x, o.h*0.93, COL.text, 11.5, 'center');
-  });
-  const isHome = Math.abs(a[0]-1) < 1e-9;
-  $('cbRead').innerHTML = (undone && isHome) ?
-    '<b style="color:var(--ent)">undone — walked straight home to |00⟩.</b> Reversibility, demonstrated.' :
-    'probabilities sum: <b>' + fmt(a.reduce((s,v)=>s+v*v,0),3) + '</b> (unitarity keeps it 1). ' +
-    'Click slots to compose; then try <b>run it BACKWARDS</b>.';
-});
-cbFig.c.addEventListener('click', ev => {
-  const r = cbFig.c.getBoundingClientRect();
-  const px = ev.clientX - r.left, py = ev.clientY - r.top;
-  if(py > cbFig.h*0.4) return;
-  let best = -1, bd = 1e9;
-  cbFig.colX.forEach((x,i) => { const d = Math.abs(px-x); if(d<bd){bd=d; best=i;} });
-  if(best>=0 && bd < 40){
-    undone = false;
-    cols[best] = OPS[(OPS.indexOf(cols[best])+1)%OPS.length];
-    cbFig.draw(); shFigReset();
+  cols.forEach((op,i)=>{$('cbSlot'+i).value=op;});
+}
+const cbFig=fig('cbCan',.62,function(o){
+  const {ctx,w,h}=o;ctx.clearRect(0,0,w,h);const perRow=w<540?3:6,rows=Math.ceil(cols.length/perRow),x0=42,x1=w-16;
+  o.hit=[];text(ctx,'1  time slots →',w/2,18,COL.dim,12,'center');
+  for(let row=0;row<rows;row++){
+    const y0=50+row*110,y1=y0+48;
+    lineAt(ctx,x0,y0,x1,y0,COL.text,1.5);lineAt(ctx,x0,y1,x1,y1,COL.text,1.5);
+    text(ctx,'q0',x0-10,y0,COL.a0,12,'right');text(ctx,'q1',x0-10,y1,COL.a0,12,'right');
+    for(let col=0;col<perRow;col++){
+      const i=row*perRow+col;if(i>=cols.length)break;
+      const x=x0+(col+.5)/perRow*(x1-x0),op=cols[i];o.hit.push({x,y0:y0-20,y1:y1+20,i});
+      ctx.strokeStyle=COL.grid;ctx.strokeRect(x-20,y0-20,40,88);
+      if(op==='I')text(ctx,'·',x,(y0+y1)/2,COL.dim,16,'center');
+      else if(op[0]==='C')cnotSym(ctx,x,op==='C01'?y0:y1,op==='C01'?y1:y0,COL.cls);
+      else gateBox(ctx,x,op[1]==='0'?y0:y1,op[0],op[0]==='H'?COL.prob:op[0]==='X'?COL.a1:COL.ph);
+      text(ctx,String(i+1),x,y1+33,COL.dim,12,'center');
+    }
   }
+  const a=runCols(cols),top=rows*110+58,base=top+83,maxH=61,bw=Math.min(62,w*.11),lbl=['00','01','10','11'];
+  text(ctx,'2  amplitudes',w/2,top-10,COL.prob,12,'center',true);lineAt(ctx,12,base,w-12,base,COL.axis,1);
+  a.forEach((v,i)=>{const x=w*(.14+i*.24);ctx.fillStyle='rgba(255,201,77,.6)';ctx.fillRect(x-bw/2,v>=0?base-maxH*v:base,bw,Math.max(.5,maxH*Math.abs(v)));text(ctx,fmt(v,2),x,v>=0?base-maxH*v-12:base+maxH*(-v)+12,COL.prob,12,'center',true);text(ctx,'|'+lbl[i]+'⟩',x,h-18,COL.text,12,'center');});
+  const isHome=Math.abs(a[0]-1)<1e-9;
+  $('cbRead').textContent=(undone&&isHome?'Undone: home at |00⟩. ':'')+'Probability sum: '+fmt(a.reduce((s,v)=>s+v*v,0),3)+'.';
+  $('cbState').textContent=lbl.map((label,i)=>label+': '+fmt(a[i],3)+'; P='+fmt(a[i]*a[i],3)).join(' | ');
+  syncSlots();
 });
-$('cbClear').addEventListener('click', () => { cols = Array(NCOL).fill('I'); undone=false; cbFig.draw(); shFigReset(); });
-$('cbBell').addEventListener('click', () => { cols = ['H0','C01','I','I','I','I']; undone=false; cbFig.draw(); shFigReset(); });
-$('cbFlip').addEventListener('click', () => { cols = ['X0','Z0','H1','I','I','I']; undone=false; cbFig.draw(); shFigReset(); });
-$('cbUndo').addEventListener('click', () => {
-  const fwd = cols.filter(op => op!=='I');
-  const rev = fwd.slice().reverse();
-  cols = fwd.concat(rev);
-  while(cols.length < NCOL) cols.push('I');
-  undone = true;
-  cbFig.draw(); shFigReset();
+function refreshCircuit(message){sizeAll();shFigReset();announce(message+' '+$('cbRead').textContent+' Shot counts reset.');}
+cbFig.c.addEventListener('click',ev=>{
+  const r=cbFig.c.getBoundingClientRect(),px=ev.clientX-r.left,py=ev.clientY-r.top;
+  const target=oHit(px,py);if(!target)return;
+  undone=false;cols[target.i]=OPS[(OPS.indexOf(cols[target.i])+1)%OPS.length];refreshCircuit('Slot '+(target.i+1)+': '+OP_NAMES[cols[target.i]]+'.');
 });
+function oHit(x,y){return (cbFig.hit||[]).find(p=>Math.abs(x-p.x)<=22&&y>=p.y0&&y<=p.y1);}
+$('cbClear').addEventListener('click',()=>{cols=Array(NCOL).fill('I');undone=false;refreshCircuit('Circuit cleared.');});
+$('cbBell').addEventListener('click',()=>{cols=['H0','C01','I','I','I','I'];undone=false;refreshCircuit('Bell circuit prepared.');});
+$('cbFlip').addEventListener('click',()=>{cols=['X0','Z0','H1','I','I','I'];undone=false;refreshCircuit('X then Z preset prepared.');});
+$('cbUndo').addEventListener('click',()=>{const fwd=cols.filter(op=>op!=='I');cols=fwd.concat(fwd.slice().reverse());while(cols.length<NCOL)cols.push('I');undone=true;refreshCircuit('Reverse score appended.');});
 
 /* ============ CH2: reversibility picture ============ */
-fig('rvCan', 0.4, function(o){
-  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  // left: AND merging
-  const lx0 = o.w*0.08, lx1 = o.w*0.36;
-  text(ctx, 'classical AND — histories merge', (lx0+lx1)/2, o.h*0.08, COL.err, 12, 'center', true);
-  const ins = ['00','01','10','11'];
-  ins.forEach((s,i) => {
-    const y = o.h*(0.2 + i*0.18);
-    text(ctx, s, lx0, y, COL.text, 12.5, 'left', true);
-    const oy = s==='11' ? o.h*0.74 : o.h*0.38;
-    ctx.strokeStyle = s==='11' ? COL.a1 : COL.slate; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(lx0+28, y); ctx.quadraticCurveTo((lx0+lx1)/2, y, lx1-24, oy); ctx.stroke();
-  });
-  text(ctx, '0', lx1-10, o.h*0.38, COL.slate, 13.5, 'left', true);
-  text(ctx, '1', lx1-10, o.h*0.74, COL.a1, 13.5, 'left', true);
-  text(ctx, '3 histories → one "0": info erased (heat!)', (lx0+lx1)/2, o.h*0.92, COL.dim, 10.5, 'center');
-  // right: Toffoli
-  const rx0 = o.w*0.52, rx1 = o.w*0.94;
-  text(ctx, 'Toffoli — every history kept', (rx0+rx1)/2, o.h*0.08, COL.ent, 12, 'center', true);
-  const insT = ['00,0','01,0','10,0','11,0'];
-  const outsT = ['00,0','01,0','10,0','11,1'];
-  insT.forEach((s,i) => {
-    const y = o.h*(0.2 + i*0.18);
-    text(ctx, s, rx0, y, COL.text, 12.5, 'left', true);
-    ctx.strokeStyle = i===3 ? COL.ent : COL.slate; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(rx0+40, y); ctx.lineTo(rx1-46, y); ctx.stroke();
-    text(ctx, outsT[i], rx1-42, y, i===3?COL.ent:COL.text, 12.5, 'left', i===3);
-  });
-  text(ctx, '(a, b, 0) → (a, b, a·b): 1-to-1, reversible', (rx0+rx1)/2, o.h*0.92, COL.dim, 10.5, 'center');
+fig('rvCan',.4,function(o){
+  const {ctx,w,h}=o;ctx.clearRect(0,0,w,h);const narrow=w<540;
+  const leftWidth=narrow?w:w*.48,rx=narrow?0:w*.51,top=narrow?220:0,rightWidth=narrow?w:w*.49;
+  text(ctx,'1  AND: histories merge',leftWidth/2,20,COL.err,12,'center',true);
+  ['00','01','10','11'].forEach((s,i)=>{const y=58+i*36,oy=s==='11'?166:94;text(ctx,s,18,y,COL.text,13,'left',true);ctx.strokeStyle=s==='11'?COL.a1:COL.slate;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(48,y);ctx.quadraticCurveTo(leftWidth*.5,y,leftWidth-45,oy);ctx.stroke();});
+  text(ctx,'0',leftWidth-30,94,COL.slate,14,'left',true);text(ctx,'1',leftWidth-30,166,COL.a1,14,'left',true);text(ctx,'00, 01, 10 → 0: erased',leftWidth/2,202,COL.dim,12,'center');
+  text(ctx,'2  Toffoli: histories kept',rx+rightWidth/2,top+20,COL.ent,12,'center',true);
+  ['000','010','100','110'].forEach((s,i)=>{const y=top+58+i*36;text(ctx,s,rx+18,y,COL.text,13,'left',true);lineAt(ctx,rx+53,y,rx+rightWidth-62,y,i===3?COL.ent:COL.slate,1.8);text(ctx,i===3?'111':s,rx+rightWidth-45,y,i===3?COL.ent:COL.text,13,'left',true);});
+  text(ctx,'One-to-one: reversible',rx+rightWidth/2,top+202,COL.dim,12,'center');
 });
 
 /* ============ CH3: shots ============ */
@@ -458,18 +225,16 @@ const shFig = fig('shCan', 0.42, function(o){
     text(ctx, lbl[i], x, base+14, COL.text, 12.5, 'center', true);
     text(ctx, shCounts[i]+'', x, base-maxH*f-12, COL.cls, 11.5, 'center', true);
   }
-  text(ctx, 'dashes = Born-rule prediction |amp|²', o.w*0.5, o.h*0.08, COL.prob, 11.5, 'center', true);
+  text(ctx, '2  dashes = |amplitude|²', o.w*0.5, o.h*0.08, COL.prob, 12, 'center', true);
   $('shRead').innerHTML = n===0 ? 'no shots yet — fire!' :
     '<b>' + n + '</b> shots. Observed vs predicted: ' +
     lbl.map((L,i)=> L + ': <b>' + fmt(n?shCounts[i]/n:0,3) + '</b>/' + fmt(p[i],3)).join(' · ');
 });
-$('shOne').addEventListener('click', () => { fire(1); shFig.draw(); });
-$('shMany').addEventListener('click', () => { fire(1000); shFig.draw(); });
-$('shReset').addEventListener('click', shFigReset);
+$('shOne').addEventListener('click', () => { fire(1); shFig.draw(); announce($('shRead').textContent); });
+$('shMany').addEventListener('click', () => { fire(1000); shFig.draw(); announce($('shRead').textContent); });
+$('shReset').addEventListener('click', () => { shFigReset(); announce('Shot counts reset.'); });
 
 fire(200); // meaningful default before any click
 sizeAll();
 })();
-</script>
-</body>
-</html>
+</script></body></html>

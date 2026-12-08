@@ -90,6 +90,72 @@
       padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
   .hero-head{padding:56px 0 8px}
   .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  /* Pilot pattern: figure + numbered key, Try row, recall board. */
+  :focus-visible{outline:3px solid var(--volt);outline-offset:4px}
+  [id]{scroll-margin-top:82px}
+  nav a{min-height:44px;display:inline-flex;align-items:center}
+  .figure-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(240px,1fr);gap:20px;align-items:start}
+  .figure-grid>*{min-width:0}
+  .callouts{counter-reset:note;list-style:none;padding:0;display:grid;gap:12px}
+  .callouts li{counter-increment:note;position:relative;padding-left:34px;color:var(--dim);font-size:14px}
+  .callouts li::before{content:counter(note);position:absolute;left:0;top:0;width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--dim);border-radius:50%;color:var(--text);font:600 12px var(--sans)}
+  .callouts b{color:var(--text)}
+  .try{border-left:3px solid var(--sig);padding:10px 12px;margin-top:14px;font-size:14px;color:var(--dim)}
+  .try b{color:var(--sig);margin-right:8px}
+  .settings{font-size:12px;color:var(--dim);margin:8px 0}
+  .ctl{flex-wrap:wrap;min-width:0;max-width:100%;gap:4px 9px}
+  .ctl label{color:var(--text)}
+  input[type=range]{min-height:44px;max-width:100%;margin:0}
+  button.play{min-height:44px;min-width:74px}
+  .formula{overflow-wrap:anywhere;padding-bottom:14px}
+  .tablewrap{max-width:100%;border-radius:9px}
+  .tablewrap table{min-width:620px}
+  th[scope=row]{text-align:left}
+  .mini{display:block;width:100%;max-width:240px;height:auto;margin:8px auto;color:var(--text)}
+  .mini text{font-family:var(--sans);fill:var(--text);font-size:12px}
+  .mini .wire{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .mini .signal{fill:none;stroke:var(--sig);stroke-width:2}
+  .mini .current{fill:none;stroke:var(--curr);stroke-width:2}
+  .mini .voltage{fill:none;stroke:var(--volt);stroke-width:2}
+  .region-sketch{width:118px;height:48px;margin:5px 0}
+  .badge,.chip{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px;color:var(--dim)}
+  .chain{display:grid;gap:5px;margin-top:10px;font-size:14px;color:var(--dim)}
+  .chain .step{border-top:1px solid var(--line);padding-top:7px}
+  .card{display:block;color:var(--text);text-decoration:none}
+  .card:hover,.recall-tile:hover{border-color:var(--dim)}
+  .card .badge{margin-bottom:10px;color:var(--volt)}
+  .filmstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+  .frame,.definition{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
+  .frame strong{display:block;font-size:13px;color:var(--dim)}
+  .frame p{font-size:13px;color:var(--dim)}
+  .definition dt{font-weight:600;color:var(--text);margin-bottom:6px}
+  .definition dd{color:var(--dim)}
+  .warning{border:1px solid var(--ptype);border-left:4px solid var(--ptype);border-radius:10px;padding:14px;margin-top:14px;font-size:14px}
+  .warning strong{color:var(--ptype)}
+  .recall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+  .recall-tile{display:block;min-width:0;padding:16px;border:1px solid var(--line);background:var(--panel);border-radius:12px;color:var(--text);text-decoration:none}
+  .recall-tile h3{font-size:14px;color:var(--dim)}
+  .recall-tile .equation{font-family:var(--serif);font-size:19px;overflow-wrap:anywhere}
+  .recall-tile p{font-size:13px;color:var(--dim)}
+  .coverage{margin-top:18px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .bridge-pair{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:14px 0}
+  .bridge-pair p{font-size:14px;color:var(--dim)}
+  .stage-strip{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:18px;flex-wrap:wrap}
+  .stage-strip a,.bridge>a,.footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--pwr)}
+  .stage-strip strong{border:1px solid var(--curr);padding:8px 12px;border-radius:9px}
+  .noscript{padding:12px;border:1px solid var(--line);color:var(--dim);font-size:14px}
+  .legend{color:var(--dim)}
+  .credit,.footer{color:var(--dim)}
+  .tablewrap th .mini{min-width:170px}
+  #warmup .mini{width:118px;min-width:118px}
+  @media(max-width:760px){.figure-grid{grid-template-columns:1fr}.recall-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:480px){main{padding-inline:14px}.figure{padding:12px}.filmstrip,.recall-grid{grid-template-columns:1fr}.bridge{padding:18px 12px}.bridge-pair{grid-template-columns:1fr}.bridge-pair>.direction{transform:rotate(90deg)}.credit{border-radius:8px;overflow-wrap:anywhere}.controls{padding:8px;gap:8px}.ctl{width:100%}.ctl label{flex-basis:100%}.ctl input{flex:1;min-width:0}.chapnum{font-size:64px}.footer .pill{border-radius:9px}}
+
+  .formula sub,.formula sup{font-size:.62em}
+  .comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+  .comparison>*{min-width:0}
+  .callouts{margin:12px 0}
+  .filmstrip .formula{font-size:20px}
 </style>
 </head>
 <body>
@@ -109,161 +175,89 @@
 <main>
 
 <header class="hero-head" id="top">
-  <div class="kicker">Electronic circuits path · stage 11 of 15 · 📚 in your course syllabus</div>
-  <h1>Oscillators:<br>circuits that sing their own note</h1>
-  <p class="sub">Stage 10 found the knife's edge: |Aβ| = 1, in phase. An oscillator is that edge made
-  into a product — an amplifier + a frequency-picky network + a gentle self-limiter. No input.
-  Output: a pure tone, forever.</p>
-</header>
-
+<div class="kicker">Electronic circuits path · stage 11 of 15 · 📚 in your course syllabus</div>
+<h1>Oscillators:<br>circuits that sing their own note</h1>
+<p class="sub">Stage 10’s in-phase edge becomes a product: no input → sustained pure tone.</p>
+<div class="formula">|Aβ| = 1</div></header>
+<noscript><style>canvas{display:none}</style><p class="noscript">Live figures need JavaScript. Sketches, equations, tables and defaults remain visible.</p></noscript>
 <div class="figure">
-  <div class="fighead"><h3>Play: a Wien-bridge oscillator, born live</h3>
-    <span class="credit">f = 1/2πRC · needs gain exactly 3 — watch it self-trim</span></div>
-  <canvas id="heroCan" aria-label="A Wien bridge oscillator starting from noise, growing, and settling to a steady sine as its amplitude limiter trims the gain to exactly three" role="img"></canvas>
-  <div class="controls">
-    <span class="ctl">gain knob <input type="range" class="t-v" id="hG" min="2.5" max="3.5" step="0.01" value="3.15"><output id="hGO">3.15</output></span>
-    <span class="ctl">R (tuning) <input type="range" class="t-z" id="hR" min="5" max="20" step="0.5" value="10"><output id="hRO">10 kΩ</output></span>
-    <button class="play" id="hPlay" type="button">⏸ pause</button>
-    <button class="play" id="hRestart" type="button">↺ restart from noise</button>
-  </div>
-  <div class="readout" id="hRead"></div>
-  <div class="formula">f = 1 / 2πRC</div>
-  <div class="fnote"><span>the RC bridge passes f₀ with zero phase shift and ÷3 attenuation</span>
-    <span>so the amp must supply ×3 — Barkhausen paid in full</span>
-    <span>set the knob a little above 3: startup; the limiter shaves it back to 3.000…</span></div>
-  <p class="caption">Press restart: the trace <b>grows out of nothing</b> (noise seeds it), swells while
-  gain &gt; 3, then the soft limiter (in HP's original 1939 version, a light bulb!) bends the gain to
-  exactly 3 and the amplitude <b>locks</b>. Set the knob below 3: the song dies. This circuit was
-  Hewlett-Packard's first product.</p>
+<div class="fighead"><h3>Play: a Wien-bridge oscillator, born live</h3><span class="credit">Hewlett-Packard’s first product · 1939 · light-bulb limiter</span></div>
+<div class="formula">f = 1/(2πRC)</div>
+<canvas id="heroCan" role="img" aria-label="Noise grows into a steady sine as a soft limiter trims amplifier gain to three" aria-describedby="heroNotes"></canvas>
+<ol class="callouts" id="heroNotes"><li><b>Output:</b> noise seeds growth; soft limiting locks the amplitude.</li></ol>
+<div class="controls">
+<span class="ctl"><label for="hG">gain knob</label><input type="range" class="t-v" id="hG" min="2.5" max="3.5" step="0.01" value="3.15"><output id="hGO" for="hG">3.15</output></span>
+<span class="ctl"><label for="hR">R (tuning)</label><input type="range" class="t-z" id="hR" min="5" max="20" step="0.5" value="10"><output id="hRO" for="hR">10 kΩ</output></span>
+<button class="play" id="hPlay" type="button">⏸ pause</button><button class="play" id="hRestart" type="button">↺ restart from noise</button></div>
+<div class="readout" id="hRead">R = <b>10 kΩ</b>, C = 16 nF → f = <b>995 Hz</b> · gain knob 3.15 → steady amplitude ≈ <b>0.44</b></div>
+<p class="try"><b>Try</b> Play; restart at gain 3.15, then set 2.50: growth → decay.</p>
+<div class="filmstrip">
+<div class="frame"><strong>1 · Select</strong><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Sine wave around its center line"><path class="wire" d="M10 45H230"/><path class="signal" d="M10 45Q37 0 65 45T120 45T175 45T230 45"/></svg><p>RC bridge: zero phase at f<sub>0</sub>; ÷3 attenuation.</p></div>
+<div class="frame"><strong>2 · Grow</strong><div class="formula">gain &gt; 3</div><p>Noise grows; amplifier replaces lost energy.</p></div>
+<div class="frame"><strong>3 · Settle</strong><div class="formula">gain → 3.000…</div><p>Gentle self-limiter → Barkhausen balance. Below 3: decay.</p></div></div>
 </div>
-
-<section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Four things that are secretly this page</h2>
-  <div class="cards">
-    <div class="card"><div class="big">⏰</div><h3>Every clock signal</h3>
-      <p>CPUs, microcontrollers, USB — all march to a crystal oscillator (ch. 3) multiplied up by PLLs (stage 15).</p></div>
-    <div class="card"><div class="big">📻</div><h3>Every transmitter</h3>
-      <p>The carrier your EM pages launched from antennas is born in an LC oscillator (ch. 1) — Colpitts, usually.</p></div>
-    <div class="card"><div class="big">⌚</div><h3>Quartz watches</h3>
-      <p>32,768 Hz crystal (2¹⁵ — fifteen halvings = one tick per second). ~1 second/month drift on a coin cell.</p></div>
-    <div class="card"><div class="big">🎹</div><h3>Synths &amp; metronomes</h3>
-      <p>Relaxation oscillators (ch. 2) making squares, triangles and clicks — the 555 timer alone has shipped billions.</p></div>
-  </div>
-</section>
-
-<section id="warmup">
-  <div class="kicker"><span class="swatch" style="background:var(--sig)"></span>Warm-up · the one thing to know first</div>
-  <h2>The recipe — and the two families</h2>
-  <p class="lead">Every oscillator = <b>amplifier</b> (replaces lost energy) + <b>frequency picker</b>
-  (decides the note) + <b>limiter</b> (stops the growth). What differs is the picker.</p>
-  <div class="tablewrap"><table aria-label="Sinusoidal versus relaxation oscillators">
-    <tr><th></th><th>sinusoidal (this page's hero, ch. 1, 3)</th><th>relaxation (ch. 2)</th></tr>
-    <tr><th>picker</th><td>a resonator (RC bridge, LC tank, crystal)</td><td>a threshold + an RC charge ramp</td></tr>
-    <tr><th>output</th><td>pure sine</td><td>square / triangle / sawtooth</td></tr>
-    <tr><th>lives on</th><td>the Barkhausen edge</td><td>deliberate switching (Schmitt!)</td></tr>
-    <tr><th>used for</th><td>radio carriers, audio test tones, clocks-of-record</td><td>timers, blinkers, PWM, cheap clocks</td></tr>
-  </table></div>
-</section>
-
-<section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--imp)"></span>Chapter 1 · the LC family</div>
-  <h2>Hartley and Colpitts: a tank and a tap</h2>
-  <p class="lead">At radio frequencies the picker is stage 1's LC tank (f = 1/2π√LC). The feedback
-  fraction β comes from <b>tapping</b> the tank: split the inductor → <b>Hartley</b>; split the
-  capacitor → <b>Colpitts</b>. That's genuinely the whole difference.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Two taps, one tank</h3><span class="credit">f = 1/2π√(LC), computed live</span></div>
-    <canvas id="lcCan" aria-label="Hartley and Colpitts oscillator schematics side by side: one with a tapped inductor, one with a tapped capacitor pair, both around an LC tank" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">L <input type="range" class="t-z" id="lL" min="1" max="100" step="1" value="10"><output id="lLO">10 µH</output></span>
-      <span class="ctl">C <input type="range" class="t-z" id="lC" min="10" max="1000" step="10" value="100"><output id="lCO">100 pF</output></span>
-    </div>
-    <div class="readout" id="lRead"></div>
-    <p class="caption">The tank sloshes energy L↔C at its natural note (a pendulum in ohms); the
-    transistor tops up what the resistance steals; the tap feeds a sample back <b>in phase</b>.
-    Colpitts dominates practice — capacitors are cheaper, stabler and tinier than tapped coils. Your
-    car radio's local oscillator: this figure, with a varactor (stage 3!) as the tuning C.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--curr)"></span>Chapter 2 · relaxation oscillators</div>
-  <h2>Charge, trip, flip, repeat</h2>
-  <p class="lead">No resonator at all: a capacitor climbs an RC curve until a Schmitt trigger
-  (stage 8!) trips and reverses it. Sawtooth on the cap, square at the output — frequency set by how
-  long the climb takes.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The Schmitt-RC oscillator, live</h3><span class="credit">f ≈ 1/(1.4·RC) for ⅓–⅔ thresholds</span></div>
-    <canvas id="rxCan" aria-label="A capacitor voltage bouncing between two thresholds producing a triangle-like wave, with the corresponding square wave output" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">R <input type="range" class="t-z" id="rR" min="1" max="20" step="0.5" value="5"><output id="rRO">5.0 kΩ</output></span>
-      <span class="ctl">C <input type="range" class="t-z" id="rC" min="10" max="220" step="10" value="100"><output id="rCO">100 nF</output></span>
-      <button class="play" id="rPlay" type="button">⏸ pause</button>
-    </div>
-    <div class="readout" id="rRead"></div>
-    <p class="caption">Watch the <b class="c-v">capacitor</b> ride stage 1's charging curve between the
-    two <b class="c-s">thresholds</b> while the <b class="c-w">output</b> snaps rail to rail. This is the
-    heart of the immortal <b>555 timer</b>, LED blinkers, and PWM (stage 12 uses exactly this to run
-    buck converters). Cheap, jittery, unkillable.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--pwr)"></span>Chapter 3 · the crystal</div>
-  <h2>A quartz tuning fork with a Q of a million</h2>
-  <p class="lead">Quartz is piezoelectric: squeeze → voltage, voltage → squeeze. A quartz sliver is a
-  mechanical resonator wearing electrodes — electrically it behaves like an LC tank of <b>preposterous</b>
-  quality factor.</p>
-  <div class="figure">
-    <div class="fighead"><h3>LC tank vs crystal: the pickiness gap</h3><span class="credit">resonance curves, same center — Q = 50 vs Q = 50,000</span></div>
-    <canvas id="xtCan" aria-label="Two resonance curves: a broad LC tank response and the crystal's almost infinitely narrow spike at the same frequency" role="img"></canvas>
-    <div class="readout" id="xRead"></div>
-    <div class="fnote"><span>picker bandwidth = f₀/Q — the crystal's is 1000× narrower</span>
-      <span>narrower picker = the oscillator can't wander = ppm stability</span>
-      <span>watch crystals: 32,768 Hz = 2¹⁵ → fifteen flip-flops later, exactly 1 Hz</span></div>
-    <p class="caption">The LC tank tolerates drift (temperature moves L and C); the crystal's spike is
-    so narrow the frequency <b>has nowhere to go</b> — parts-per-million accuracy for cents. Every
-    digital device you own contains at least one. (Zoom lesson: the crystal curve here is drawn 1000×
-    magnified around f₀ just so you can see it has a width at all.)</p>
-  </div>
-
-  <div class="bridge">
-    <p class="big">You can now amplify, stabilize, and generate signals from nothing.
-    One thing every one of those circuits assumed quietly: <b>a clean DC supply</b>. Time to build it.</p>
-    <p style="margin-top:14px"><a href="stage12-power-supplies.html" style="color:var(--pwr)">Stage 12: power supplies →</a></p>
-  </div>
-</section>
-
-<section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>Oscillator = amplifier + frequency picker + limiter</b>, parked on Barkhausen's edge. (<a href="#warmup" style="color:var(--dim)">warm-up</a>)</li>
-    <li><b>Wien bridge: RC picks f = 1/2πRC, amp supplies ×3</b>, a soft limiter self-trims — watched live from noise to lock. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
-    <li><b>Hartley taps the L, Colpitts taps the C</b> — same LC tank, f = 1/2π√LC. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Relaxation: charge-trip-flip</b> — Schmitt + RC = squares and saws, the 555's soul. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>Crystals are mechanical LC tanks with Q ~ 10⁵⁻⁶</b> — pickiness = stability = every clock you own. (<a href="#ch3" style="color:var(--dim)">ch. 3</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 11 + your course's "relaxation and sinusoidal oscillators, Colpitts, Hartley")</span></h3>
-  <p class="caption">Covered: <b>RC (Wien bridge)</b> · <b>Hartley</b> · <b>Colpitts</b> ·
-  <b>crystal</b> · <b>relaxation</b> (course syllabus ✓). Left for the books: phase-shift oscillator
-  math, amplitude-stabilization circuits in detail, and phase noise — stage 15 touches it.</p>
+<section id="why"><div class="kicker">Why this is everywhere</div><h2>Four applications</h2><div class="cards">
+<a class="card" href="#ch3"><span class="badge">CPU · microcontroller · USB</span><h3>Every clock signal</h3><div class="chain"><span>Crystal oscillator</span><span class="step">↓ PLLs multiply frequency (stage 15)</span><span class="step">↓ Clock signals</span></div></a>
+<a class="card" href="#ch1"><span class="badge">EM pages · antennas</span><h3>Every transmitter</h3><div class="chain"><span>LC oscillator, usually Colpitts</span><span class="step">↓ Carrier generated</span><span class="step">↓ Antenna launches it</span></div></a>
+<a class="card" href="#ch3"><span class="badge">~1 second/month · coin cell</span><h3>Quartz watches</h3><div class="chain"><span>32,768 Hz = 2<sup>15</sup></span><span class="step">↓ 15 halvings / flip-flops</span><span class="step">↓ Exactly 1 Hz: one tick/second</span></div></a>
+<a class="card" href="#ch2"><span class="badge">555 timer · billions shipped</span><h3>Synths &amp; metronomes</h3><div class="chain"><span>Relaxation oscillator</span><span class="step">↓ Squares, triangles, clicks</span><span class="step">↓ Rhythm and sound</span></div></a>
+</div></section>
+<section id="warmup"><div class="kicker"><span class="swatch" style="background:var(--sig)"></span>Warm-up</div><h2>The recipe — and the two families</h2>
+<p class="lead">Amplifier replaces losses; frequency picker selects the note; limiter stops growth.</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Oscillator families; scroll horizontally"><table aria-label="Sinusoidal versus relaxation oscillators">
+<tr><th scope="col">Family</th><th scope="col">Sinusoidal · hero, ch. 1, 3<svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Sine wave around its center line"><path class="wire" d="M10 45H230"/><path class="signal" d="M10 45Q37 0 65 45T120 45T175 45T230 45"/></svg></th><th scope="col">Relaxation · ch. 2<svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Capacitor ramps between thresholds; output switches rails"><path class="voltage" d="M10 45L60 15L110 45L160 15L210 45"/><path class="current" d="M10 80V60H60V80H110V60H160V80H210"/></svg></th></tr>
+<tr><th scope="row">picker</th><td>resonator: RC bridge, LC tank, crystal</td><td>threshold + RC charge ramp</td></tr>
+<tr><th scope="row">output</th><td>pure sine</td><td>square / triangle / sawtooth</td></tr>
+<tr><th scope="row">lives on</th><td>Barkhausen edge</td><td>deliberate switching (Schmitt)</td></tr>
+<tr><th scope="row">used for</th><td>radio carriers, audio test tones, clocks-of-record</td><td>timers, blinkers, PWM, cheap clocks</td></tr></table></div></section>
+<section class="chapter" id="ch1"><div class="chapnum" aria-hidden="true">1</div><div class="kicker"><span class="swatch" style="background:var(--imp)"></span>Chapter 1 · the LC family</div>
+<h2>Hartley and Colpitts: a tank and a tap</h2><p class="lead">Stage 1’s LC tank selects radio frequencies; a tap sets feedback fraction β.</p>
+<div class="formula">f = 1/(2π√(LC))</div><div class="figure"><div class="fighead"><h3>Two taps, one tank</h3><span class="credit">Natural note: energy L ↔ C</span></div>
+<canvas id="lcCan" role="img" aria-label="Hartley taps a split inductor; Colpitts taps split capacitors" aria-describedby="lcNotes"></canvas>
+<noscript><div class="comparison"><div><h3>Hartley · split L</h3><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Energy moves between inductor L and capacitor C"><path class="wire" d="M30 35H50Q60 5 70 35Q80 5 90 35H115M125 20V50M135 20V50M135 35H210"/><text x="65" y="75">L ↔ C</text></svg></div><div><h3>Colpitts · split C</h3><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Two series capacitors feed back from their midpoint"><path class="wire" d="M15 30H55M65 15V45M75 15V45M75 30H145M155 15V45M165 15V45M165 30H225M110 30V70H160"/><text x="165" y="75">β</text></svg></div></div></noscript>
+<ol class="callouts" id="lcNotes" style="grid-template-columns:repeat(2,minmax(0,1fr))"><li><b>Hartley:</b> split inductor; tap feeds an in-phase sample back.</li><li><b>Colpitts:</b> split capacitors; cheaper, stabler, tinier than tapped coils.</li></ol>
+<div class="controls"><span class="ctl"><label for="lL">L</label><input type="range" class="t-z" id="lL" min="1" max="100" step="1" value="10"><output id="lLO" for="lL">10 µH</output></span><span class="ctl"><label for="lC">C</label><input type="range" class="t-z" id="lC" min="10" max="1000" step="10" value="100"><output id="lCO" for="lC">100 pF</output></span></div>
+<div class="readout" id="lRead">L = 10 µH, C = 100 pF → <b>5.03 MHz</b> · shortwave territory</div>
+<p class="try"><b>Try</b> L: 10→100 µH; C: 100→500 pF. Shortwave → AM broadcast band.</p>
+<p class="caption">Tank = electrical pendulum; transistor replaces resistive losses. Colpitts dominates practice; car-radio local oscillators tune C with a stage-3 varactor.</p></div></section>
+<section class="chapter" id="ch2"><div class="chapnum" aria-hidden="true">2</div><div class="kicker"><span class="swatch" style="background:var(--curr)"></span>Chapter 2 · relaxation oscillators</div>
+<h2>Charge, trip, flip, repeat</h2><p class="lead">No resonator: RC climb time sets frequency; stage 8’s Schmitt trigger reverses the climb.</p>
+<div class="formula">f = 1/(2·ln2·RC) ≈ 1/(1.4·RC)</div>
+<div class="figure"><div class="fighead"><h3>The Schmitt-RC oscillator, live</h3><span class="credit">⅓–⅔ thresholds</span></div>
+<canvas id="rxCan" role="img" aria-label="Capacitor ramps between thresholds while output switches rails" aria-describedby="rxNotes"></canvas>
+<ol class="callouts" id="rxNotes"><li><b>Capacitor:</b> stage 1’s RC curves; sawtooth / triangle-like ramp.</li><li><b>Thresholds:</b> ⅓ and ⅔; each half-cycle is one RC climb.</li><li><b>Output:</b> square wave, snapping rail to rail.</li></ol>
+<div class="controls"><span class="ctl"><label for="rR">R</label><input type="range" class="t-z" id="rR" min="1" max="20" step="0.5" value="5"><output id="rRO" for="rR">5.0 kΩ</output></span><span class="ctl"><label for="rC">C</label><input type="range" class="t-z" id="rC" min="10" max="220" step="10" value="100"><output id="rCO" for="rC">100 nF</output></span><button class="play" id="rPlay" type="button">⏸ pause</button></div>
+<div class="readout" id="rRead">R = <b>5.0 kΩ</b>, C = <b>100 nF</b> → <b>1.4 kHz</b></div>
+<p class="try"><b>Try</b> R: 5→20 kΩ at C=100 nF; frequency falls fourfold.</p>
+<div class="filmstrip"><div class="frame"><strong>1 · Charge</strong><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Capacitor ramps between thresholds; output switches rails"><path class="voltage" d="M10 45L60 15L110 45L160 15L210 45"/><path class="current" d="M10 80V60H60V80H110V60H160V80H210"/></svg><p>Capacitor climbs toward a supply rail.</p></div><div class="frame"><strong>2 · Trip</strong><div class="formula">V<sub>C</sub> → ⅔</div><p>Schmitt threshold reached.</p></div><div class="frame"><strong>3 · Flip → repeat</strong><div class="formula">⅔ → ⅓ → ⅔</div><p>Output flips; capacitor reverses direction.</p></div></div>
+<p class="caption">555 timers, LED blinkers, PWM → stage 12’s buck converters. Cheap, jittery, robust.</p></div></section>
+<section class="chapter" id="ch3"><div class="chapnum" aria-hidden="true">3</div><div class="kicker"><span class="swatch" style="background:var(--pwr)"></span>Chapter 3 · the crystal</div>
+<h2>A quartz tuning fork with a Q of a million</h2><p class="lead">Piezoelectric quartz: squeeze ↔ voltage; mechanical resonator + electrodes → exceptional LC tank.</p>
+<div class="formula">Q ~ 10<sup>5</sup>–10<sup>6</sup> &nbsp;·&nbsp; bandwidth = f<sub>0</sub>/Q</div>
+<div class="figure"><div class="fighead"><h3>LC tank vs crystal: the pickiness gap</h3><span class="credit">Same center frequency</span></div>
+<canvas id="xtCan" role="img" aria-label="Broad LC resonance versus narrow crystal resonance, crystal width magnified twenty times" aria-describedby="xtNotes"></canvas><noscript><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="A crystal selects a much narrower frequency range than an LC tank"><path class="wire" d="M10 70H230"/><path class="signal" d="M15 70Q70 70 120 15Q170 70 225 70"/><path class="current" d="M15 70H110L120 10L130 70H225"/></svg></noscript>
+<ol class="callouts" id="xtNotes"><li><b>LC:</b> Q = 50; temperature moves L and C.</li><li><b>Crystal:</b> Q = 50,000; 1000× narrower bandwidth, restricting frequency drift.</li></ol>
+<div class="readout" id="xRead">At 10 MHz: LC bandwidth = <b>200 kHz</b>; crystal = <b>200 Hz</b>.</div>
+<p class="caption"><b>Plot zoom: 20×</b> around f<sub>0</sub>; actual crystal width is subpixel. Narrow selection → parts-per-million accuracy for cents; every digital device contains at least one.</p></div>
+<div class="bridge"><div class="bridge-pair"><div><h3>Signals</h3><p>Amplify · stabilize · generate from noise</p></div><span class="direction" aria-hidden="true">→</span><div><h3>Power</h3><p>All assume a clean DC supply. Build it.</p></div></div><a href="stage12-power-supplies.html">Stage 12: power supplies →</a><div class="stage-strip" aria-label="Stage position"><a href="stage10-feedback.html">10 · Feedback</a><span aria-hidden="true">→</span><strong>11 · Oscillators</strong><span aria-hidden="true">→</span><a href="stage12-power-supplies.html">12 · Power</a></div></div></section>
+<section class="chapter" id="recap"><div class="kicker">Recap</div><h2>Five things to remember</h2><div class="recall-grid">
+<a class="recall-tile" href="#warmup"><h3>1 · The recipe</h3><div class="equation">amplifier + picker + limiter</div><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Sine wave around its center line"><path class="wire" d="M10 45H230"/><path class="signal" d="M10 45Q37 0 65 45T120 45T175 45T230 45"/></svg><p>Barkhausen’s edge sustains the tone.</p></a>
+<a class="recall-tile" href="#top"><h3>2 · Wien bridge</h3><div class="equation">f = 1/(2πRC) · gain ×3</div><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Sine wave around its center line"><path class="wire" d="M10 45H230"/><path class="signal" d="M10 45Q37 0 65 45T120 45T175 45T230 45"/></svg><p>Noise → growth → soft limiter locks amplitude.</p></a>
+<a class="recall-tile" href="#ch1"><h3>3 · Two taps</h3><div class="equation">f = 1/(2π√(LC))</div><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Energy moves between inductor L and capacitor C"><path class="wire" d="M30 35H50Q60 5 70 35Q80 5 90 35H115M125 20V50M135 20V50M135 35H210"/><text x="65" y="75">L ↔ C</text></svg><p>Hartley taps L; Colpitts taps C.</p></a>
+<a class="recall-tile" href="#ch2"><h3>4 · Relaxation</h3><div class="equation">Schmitt + RC</div><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="Capacitor ramps between thresholds; output switches rails"><path class="voltage" d="M10 45L60 15L110 45L160 15L210 45"/><path class="current" d="M10 80V60H60V80H110V60H160V80H210"/></svg><p>Charge → trip → flip: squares, saws, 555.</p></a>
+<a class="recall-tile" href="#ch3"><h3>5 · Crystal</h3><div class="equation">Q ~ 10<sup>5</sup>–10<sup>6</sup></div><svg class="mini" viewBox="0 0 240 90" role="img" aria-label="A crystal selects a much narrower frequency range than an LC tank"><path class="wire" d="M10 70H230"/><path class="signal" d="M15 70Q70 70 120 15Q170 70 225 70"/><path class="current" d="M15 70H110L120 10L130 70H225"/></svg><p>Mechanical LC: pickiness → stability → clocks.</p></a>
+</div><h3 style="margin-top:26px">Roadmap check</h3><p class="settings">ChatGPT stage 11 + course: “relaxation and sinusoidal oscillators, Colpitts, Hartley”.</p>
+<div class="coverage"><h3>Covered</h3><div class="chips"><span class="chip">RC (Wien bridge)</span><span class="chip">Hartley</span><span class="chip">Colpitts</span><span class="chip">crystal</span><span class="chip">relaxation · course syllabus ✓</span></div></div>
+<div class="coverage"><h3>Left for the books</h3><div class="chips"><span class="chip">phase-shift oscillator math</span><span class="chip">amplitude-stabilization circuits in detail</span><span class="chip">phase noise · stage 15 touches it</span></div></div>
   <div class="footer">
     <span class="pill"><a href="index.html" style="color:var(--dim)">circuits hub</a></span>
     <span class="pill"><a href="stage10-feedback.html" style="color:var(--dim)">← stage 10</a> · <a href="stage12-power-supplies.html" style="color:var(--dim)">stage 12 →</a></span>
     <span class="pill">self-contained · works offline</span>
     <p style="margin-top:10px">Electronic circuits path · stage 11 · built 2026-07-12 · the Wien bridge is numerically integrated live.</p>
-  </div>
-</section>
-
-</main>
+  </div></section></main>
 <script>
 'use strict';
-(function(){
+{
 const TAU = Math.PI * 2;
 const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
   z:'#c39bff', w:'#7ee0a3', grid:'rgba(200,215,255,.10)', axis:'rgba(200,215,255,.28)',
@@ -271,14 +265,15 @@ const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
 const $ = id => document.getElementById(id);
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const figs = [];
+const markerPositions = new WeakMap();
 function fig(id, aspect, drawFn){
   const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
-  o.draw = () => drawFn(o); figs.push(o); return o;
+  o.draw = () => { markerPositions.set(o.ctx, []); drawFn(o); }; figs.push(o); return o;
 }
 function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
-    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    const w = o.c.clientWidth || 300, h = Math.max(220, Math.round(w * o.aspect));
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
     o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
@@ -295,6 +290,25 @@ function lineAt(ctx, x0, y0, x1, y1, color, width, dash){
   ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
 }
 function dot(ctx, x, y, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function markerSpot(ctx, x, y){
+  const w=ctx.canvas.clientWidth, h=parseFloat(ctx.canvas.style.height);
+  const used=markerPositions.get(ctx), clamp=(v,max)=>Math.max(13,Math.min(max-13,v));
+  const offsets=[[0,0]];
+  for(const r of [26,39,52]) offsets.push([0,-r],[-r,0],[r,0],[0,r],[-r,-r],[r,-r],[-r,r],[r,r]);
+  for(const [dx,dy] of offsets){
+    const p={x:clamp(x+dx,w),y:clamp(y+dy,h)};
+    if(used.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>=25)){ used.push(p); return p; }
+  }
+  const p={x:clamp(x,w),y:clamp(y,h)}; used.push(p); return p;
+}
+function marker(ctx, n, x, y, dx=0, dy=0){
+  const p=markerSpot(ctx,x+dx,y+dy);
+  if(Math.hypot(p.x-x,p.y-y)>2) lineAt(ctx,x,y,p.x,p.y,COL.dim,1);
+  dot(ctx,p.x,p.y,11,'#0c1322');
+  ctx.strokeStyle=COL.text;ctx.lineWidth=1;ctx.stroke();
+  text(ctx,String(n),p.x,p.y,COL.text,11,'center',true);
+}
+
 const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d === undefined ? 2 : d);
 const anims = [];
 let lastT = null;
@@ -309,7 +323,7 @@ requestAnimationFrame(loop);
 function mkAnim(o, btnId, stepFn){
   const a = {o, playing: !reduced, t: 0, step: stepFn};
   const b = $(btnId);
-  const upd = () => b.textContent = a.playing ? '⏸ pause' : '▶ play';
+  const upd = () => { b.textContent = a.playing ? '⏸ pause' : '▶ play'; b.setAttribute('aria-pressed', String(a.playing)); b.setAttribute('aria-label',(a.playing ? 'Pause ' : 'Play ') + (btnId === 'hPlay' ? 'Wien oscillator' : 'relaxation oscillator')); };
   b.addEventListener('click', () => { a.playing = !a.playing; upd(); if(!a.playing) o.draw(); });
   upd(); anims.push(a); return a;
 }
@@ -348,64 +362,65 @@ const heroFig = fig('heroCan', 0.42, function(o){
   const g = +$('hG').value, R = +$('hR').value;
   const f = 1 / (TAU * R * 1e3 * 16e-9);       // C = 16 nF
   const a = Math.hypot(wx, wv / 6);
-  text(ctx, g < 2.98 ? 'gain < 3: the song dies' : 'growing… then the limiter locks it', 14, 16,
-    g < 2.98 ? COL.dim : COL.w, 12, 'left', true);
+  marker(ctx, 1, 8 + (o.w - 16) * (wHist.length - 1) / 419, mid - Math.max(-1.15, Math.min(1.15, wx)) * amp, -18, 20);
+  text(ctx, g < 3 ? 'gain < 3: the song dies' : g === 3 ? 'gain = 3: no startup growth' : 'growing… then the limiter locks it', 14, 16,
+    g < 3 ? COL.dim : COL.w, 12, 'left', true);
   $('hRead').innerHTML = 'R = <b>' + fmt(R, 1) + ' kΩ</b>, C = 16 nF → f = 1/2πRC = <b>' + fmt(f, 0) +
     ' Hz</b> · amplitude now: <b>' + fmt(Math.min(1.5, a), 2) + '</b>' +
-    (g >= 2.98 && a > 0.8 ? ' — <b style="color:#7ee0a3">locked</b> (effective gain trimmed to 3.00)' : '');
+    (g > 3 && Math.abs(g * (1 - 0.25 * a * a) - 3) < Math.min(0.004, 0.02 * (g - 3)) ? ' — <b style="color:#7ee0a3">locked</b> (effective gain trimmed to 3.00)' : '');
 });
 const heroAnim = mkAnim(heroFig, 'hPlay', wienStep);
-$('hG').addEventListener('input', () => { $('hGO').value = fmt(+$('hG').value, 2); });
-$('hR').addEventListener('input', () => { $('hRO').value = fmt(+$('hR').value, 1) + ' kΩ'; });
+$('hG').addEventListener('input', () => { $('hGO').value = fmt(+$('hG').value, 2); heroFig.draw(); });
+$('hR').addEventListener('input', () => { $('hRO').value = fmt(+$('hR').value, 1) + ' kΩ'; heroFig.draw(); });
 $('hRestart').addEventListener('click', () => { wx = 0.02; wv = 0; wHist.length = 0; heroFig.draw(); });
 
 /* ================= CH1 — LC family ================= */
-const lcFig = fig('lcCan', 0.42, function(o){
-  const {ctx} = o; ctx.clearRect(0, 0, o.w, o.h);
-  const pw = o.w / 2;
-  lineAt(ctx, pw, 10, pw, o.h - 10, COL.grid, 1);
-  function coil(x, y0, y1, col, tapped){
+  function coil(ctx, x, y0, y1, col, tapped){
     ctx.strokeStyle = col; ctx.lineWidth = 2;
     const n = 4, seg = (y1 - y0) / n;
     ctx.beginPath();
     for(let k = 0; k < n; k++) ctx.arc(x, y0 + seg * (k + 0.5), seg / 2, -Math.PI / 2, Math.PI / 2);
     ctx.stroke();
-    if(tapped){ dot(ctx, x + seg / 2, (y0 + y1) / 2, 4, COL.s); lineAt(ctx, x + seg / 2, (y0 + y1) / 2, x + 34, (y0 + y1) / 2, COL.s, 1.8); text(ctx, 'tap', x + 38, (y0 + y1) / 2, COL.s, 10.5, 'left'); }
+    if(tapped){ dot(ctx, x + seg / 2, (y0 + y1) / 2, 4, COL.s); lineAt(ctx, x + seg / 2, (y0 + y1) / 2, x + 34, (y0 + y1) / 2, COL.s, 1.8);  }
   }
-  function capSym(x, y, col){
+  function capSym(ctx, x, y, col){
     lineAt(ctx, x - 11, y - 5, x + 11, y - 5, col, 2.4);
     lineAt(ctx, x - 11, y + 5, x + 11, y + 5, col, 2.4);
   }
-  // Hartley (left): tapped coil + one cap
-  {
-    const cx = pw * 0.5;
-    text(ctx, 'HARTLEY — tapped inductor', cx, 20, COL.z, 12.5, 'center', true);
-    coil(cx - 40, o.h * 0.3, o.h * 0.72, COL.z, true);
-    capSym(cx + 46, o.h * 0.51, COL.i);
-    lineAt(ctx, cx - 40, o.h * 0.3, cx + 46, o.h * 0.3, COL.text, 1.6);
-    lineAt(ctx, cx + 46, o.h * 0.3, cx + 46, o.h * 0.51 - 5, COL.text, 1.6);
-    lineAt(ctx, cx + 46, o.h * 0.51 + 5, cx + 46, o.h * 0.72, COL.text, 1.6);
-    lineAt(ctx, cx - 40, o.h * 0.72, cx + 46, o.h * 0.72, COL.text, 1.6);
-    text(ctx, 'L split in two', cx - 40, o.h * 0.82, COL.dim, 10.5, 'center');
-  }
-  // Colpitts (right): coil + two caps tapped
-  {
-    const cx = pw * 1.5;
-    text(ctx, 'COLPITTS — tapped capacitors', cx, 20, COL.w, 12.5, 'center', true);
-    coil(cx - 40, o.h * 0.3, o.h * 0.72, COL.z, false);
-    capSym(cx + 46, o.h * 0.42, COL.i);
-    capSym(cx + 46, o.h * 0.6, COL.i);
-    dot(ctx, cx + 46, o.h * 0.51, 4, COL.s);
-    lineAt(ctx, cx + 46, o.h * 0.51, cx + 80, o.h * 0.51, COL.s, 1.8);
-    text(ctx, 'tap', cx + 84, o.h * 0.51, COL.s, 10.5, 'left');
-    lineAt(ctx, cx - 40, o.h * 0.3, cx + 46, o.h * 0.3, COL.text, 1.6);
-    lineAt(ctx, cx + 46, o.h * 0.3, cx + 46, o.h * 0.42 - 5, COL.text, 1.6);
-    lineAt(ctx, cx + 46, o.h * 0.42 + 5, cx + 46, o.h * 0.51, COL.text, 1.6);
-    lineAt(ctx, cx + 46, o.h * 0.51, cx + 46, o.h * 0.6 - 5, COL.text, 1.6);
-    lineAt(ctx, cx + 46, o.h * 0.6 + 5, cx + 46, o.h * 0.72, COL.text, 1.6);
-    lineAt(ctx, cx - 40, o.h * 0.72, cx + 46, o.h * 0.72, COL.text, 1.6);
-    text(ctx, 'C split in two', cx + 46, o.h * 0.82, COL.dim, 10.5, 'center');
-  }
+
+function hartley(o){
+    const {ctx}=o, pw=o.w/2, cx=pw*0.5, dx=Math.min(40,pw*.24), rx=Math.min(46,pw*.22);
+    text(ctx, 'HARTLEY', cx, 20, COL.z, 12.5, 'center', true);
+    coil(ctx, cx - dx, o.h * 0.3, o.h * 0.72, COL.z, true);
+    capSym(ctx, cx + rx, o.h * 0.51, COL.i);
+    lineAt(ctx, cx - dx, o.h * 0.3, cx + rx, o.h * 0.3, COL.text, 1.6);
+    lineAt(ctx, cx + rx, o.h * 0.3, cx + rx, o.h * 0.51 - 5, COL.text, 1.6);
+    lineAt(ctx, cx + rx, o.h * 0.51 + 5, cx + rx, o.h * 0.72, COL.text, 1.6);
+    lineAt(ctx, cx - dx, o.h * 0.72, cx + rx, o.h * 0.72, COL.text, 1.6);
+    text(ctx, 'L split in two', cx, o.h * 0.87, COL.dim, 10.5, 'center');
+    marker(ctx, 1, cx - dx + o.h * 0.42 / 8, o.h * 0.51, 15, -22);
+}
+function colpitts(o){
+    const {ctx}=o, pw=o.w/2, cx=pw*1.5, dx=Math.min(40,pw*.24), rx=Math.min(46,pw*.22);
+    text(ctx, 'COLPITTS', cx, 20, COL.w, 12.5, 'center', true);
+    coil(ctx, cx - dx, o.h * 0.3, o.h * 0.72, COL.z, false);
+    capSym(ctx, cx + rx, o.h * 0.42, COL.i);
+    capSym(ctx, cx + rx, o.h * 0.6, COL.i);
+    dot(ctx, cx + rx, o.h * 0.51, 4, COL.s);
+    lineAt(ctx, cx + rx, o.h * 0.51, cx + rx + Math.min(22,pw*.12), o.h * 0.51, COL.s, 1.8);
+    marker(ctx, 2, cx + rx, o.h * 0.51, -20, 10);
+    lineAt(ctx, cx - dx, o.h * 0.3, cx + rx, o.h * 0.3, COL.text, 1.6);
+    lineAt(ctx, cx + rx, o.h * 0.3, cx + rx, o.h * 0.42 - 5, COL.text, 1.6);
+    lineAt(ctx, cx + rx, o.h * 0.42 + 5, cx + rx, o.h * 0.51, COL.text, 1.6);
+    lineAt(ctx, cx + rx, o.h * 0.51, cx + rx, o.h * 0.6 - 5, COL.text, 1.6);
+    lineAt(ctx, cx + rx, o.h * 0.6 + 5, cx + rx, o.h * 0.72, COL.text, 1.6);
+    lineAt(ctx, cx - dx, o.h * 0.72, cx + rx, o.h * 0.72, COL.text, 1.6);
+    text(ctx, 'C split in two', cx, o.h * 0.87, COL.dim, 10.5, 'center');
+}
+const lcFig = fig('lcCan', 0.42, function(o){
+ const {ctx}=o; ctx.clearRect(0,0,o.w,o.h);
+ lineAt(ctx,o.w/2,10,o.w/2,o.h-10,COL.grid,1);
+ hartley(o); colpitts(o);
 });
 function lcUpd(){
   const L = +$('lL').value * 1e-6, C = +$('lC').value * 1e-12;
@@ -461,6 +476,9 @@ const rxFig = fig('rxCan', 0.42, function(o){
     if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   }
   ctx.stroke();
+  marker(ctx, 1, o.w * 0.4, capMid + capAmp - rHist[Math.round((rHist.length - 1) * 0.4)] * 2 * capAmp, 0, -20);
+  marker(ctx, 2, o.w * 0.65, capMid - capAmp / 3, 0, -20);
+  marker(ctx, 3, o.w * 0.6, outMid - rOutHist[Math.round((rOutHist.length - 1) * 0.6)] * outAmp, 0, 18);
   text(ctx, 'capacitor voltage (RC curves!)', 14, 14, COL.v, 11.5, 'left', true);
   text(ctx, 'output (square)', 14, outMid - outAmp - 10, COL.w, 11.5, 'left', true);
   const R = +$('rR').value, C = +$('rC').value;
@@ -469,8 +487,8 @@ const rxFig = fig('rxCan', 0.42, function(o){
     (f >= 1000 ? fmt(f / 1000, 1) + ' kHz' : fmt(f, 0) + ' Hz') + '</b> · each half-cycle = one RC climb between thresholds';
 });
 const rxAnim = mkAnim(rxFig, 'rPlay', rxStep);
-$('rR').addEventListener('input', () => { $('rRO').value = fmt(+$('rR').value, 1) + ' kΩ'; });
-$('rC').addEventListener('input', () => { $('rCO').value = $('rC').value + ' nF'; });
+$('rR').addEventListener('input', () => { $('rRO').value = fmt(+$('rR').value, 1) + ' kΩ'; rxFig.draw(); });
+$('rC').addEventListener('input', () => { $('rCO').value = $('rC').value + ' nF'; rxFig.draw(); });
 
 /* ================= CH3 — crystal ================= */
 fig('xtCan', 0.46, function(o){
@@ -486,7 +504,7 @@ fig('xtCan', 0.46, function(o){
     ctx.strokeStyle = col; ctx.lineWidth = wdt; ctx.beginPath();
     let first = true;
     for(let u = -1; u <= 1; u += 0.002){
-      const df = u * 0.02 * scale;                     // scale: crystal drawn with ×1000 zoom
+      const df = u * 0.02 * scale;                     // scale 0.05: crystal drawn with 20× horizontal magnification
       const g = 1 / Math.sqrt(1 + (2 * Q * df) ** 2);
       if(first){ ctx.moveTo(X(u), Y(g)); first = false; } else ctx.lineTo(X(u), Y(g));
     }
@@ -494,13 +512,15 @@ fig('xtCan', 0.46, function(o){
   }
   reso(50, COL.z, 2.2, 1);
   reso(50000, COL.w, 2.2, 0.05);
-  text(ctx, 'LC tank · Q = 50', X(0.42), Y(0.35), COL.z, 12, 'left', true);
-  text(ctx, 'crystal · Q = 50,000 (drawn 20× magnified — really thinner than one pixel!)', X(0.04), Y(0.97), COL.w, 12, 'left', true);
-  $('xRead').innerHTML = 'picker bandwidth f₀/Q at 10 MHz: LC = <b>200 kHz</b> · crystal = <b>200 Hz</b> — a thousand times pickier, so a thousand times steadier';
+  text(ctx, 'LC · Q = 50', o.w - pr, Y(0.25), COL.z, 11, 'right', true);
+  text(ctx, 'crystal · 20× zoom', X(0), 12, COL.w, 11, 'center', true);
+  marker(ctx, 1, X(-0.65), Y(1 / Math.sqrt(1 + 1.3 ** 2)), 0, -18);
+  marker(ctx, 2, X(0), Y(1), 25, 25);
+  $('xRead').innerHTML = 'picker bandwidth f₀/Q at 10 MHz: LC = <b>200 kHz</b> · crystal = <b>200 Hz</b> — 1000× narrower bandwidth';
 });
 
 sizeAll();
-})();
+}
 </script>
 </body>
 </html>

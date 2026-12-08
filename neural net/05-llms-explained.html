@@ -153,6 +153,87 @@
   .sharebar{margin-top:12px; font-size:12px; color:var(--dim)}
   .sharebar .track{display:flex; height:14px; border-radius:7px; overflow:hidden; margin-top:5px; border:1px solid var(--line)}
   .sharebar .track i{display:block; height:100%}
+  /* Series ribbon and teaching components copied from the page 07 pilot. */
+  .series-ribbon{position:static; background:var(--panel2); backdrop-filter:none;
+    border:1px solid var(--line); border-radius:12px; padding:10px; margin-top:18px}
+  .series-ribbon ol{list-style:none; display:flex; flex-wrap:wrap; gap:5px}
+  .series-ribbon a{display:inline-flex; align-items:center; justify-content:center;
+    min-width:44px; min-height:44px; padding:6px 10px; white-space:normal}
+  .series-ribbon [aria-current=page]{color:var(--act); border-color:var(--act); font-weight:600}
+  .series-ribbon .route-context{display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:5px;
+    border-top:1px solid var(--line); padding-top:5px}
+  .series-ribbon .route-context a{justify-content:flex-start; color:var(--dim); font-size:12.5px}
+  body{overflow-x:visible}
+  a{color:var(--act); text-underline-offset:3px}
+  a:focus-visible,button:focus-visible,input:focus-visible,canvas:focus-visible{
+    outline:3px solid var(--act); outline-offset:3px}
+  nav .wrap{flex-wrap:wrap; white-space:normal; overflow:visible}
+  nav a{min-height:44px; display:inline-flex; align-items:center}
+  section,[id]{scroll-margin-top:120px}
+  .figure{min-width:0}
+  .figure-body{display:grid; grid-template-columns:minmax(0,1fr) 255px; gap:18px; align-items:start}
+  .figure-body > *,.duo > *{min-width:0}
+  .callouts{list-style:none; display:grid; gap:12px; font-size:13.5px; color:var(--dim)}
+  .callouts li{border-left:2px solid var(--line); padding:2px 0 2px 12px}
+  .callouts b{color:var(--text)}
+  .stepno{color:var(--act); font-size:19px; margin-right:4px}
+  .callouts a,.fnote a,.lead a{display:inline-flex; align-items:center; min-width:44px; min-height:44px}
+  .controls{gap:8px 16px; padding:8px; align-items:center}
+  .ctl{flex-wrap:wrap; min-width:0; max-width:100%; gap:4px 9px}
+  .ctl label{display:inline-flex; align-items:center; min-height:44px; gap:5px}
+  input[type=range]{height:44px; max-width:100%}
+  input[type=radio],input[type=checkbox]{width:20px; height:20px; margin:12px 0}
+  button.play{min-height:44px}
+  .hint{font-size:12px; color:var(--dim); flex-basis:100%}
+  .credit{color:var(--dim)}
+  .mini{display:grid; gap:8px; margin-top:12px; font-size:13px; color:var(--dim)}
+  .mini .node{border:1px solid var(--line); border-radius:8px; padding:8px; color:var(--text)}
+  .mini .arrow{color:var(--act); text-align:center; line-height:1}
+  .readout{overflow-wrap:anywhere; font-size:12.5px}
+  .tablewrap{overflow:visible}
+  table{table-layout:fixed}
+  th,td{padding:7px 3px; overflow-wrap:anywhere}
+  table caption{text-align:left; font-size:12px; color:var(--dim); padding:8px 0}
+  .decoder dl{display:grid; grid-template-columns:1fr 1fr; gap:12px 20px; margin-top:12px}
+  .decoder dl > div{border-left:2px solid var(--line); padding-left:10px; min-width:0}
+  .decoder dt{font-size:14px; font-weight:600}
+  .decoder dt a{display:inline-flex; align-items:center; min-width:44px; min-height:44px}
+  .decoder dd{font-size:13px; color:var(--dim)}
+  .mechanism{list-style:none; display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-top:14px}
+  .mechanism a{display:block; min-height:44px; height:100%; padding:12px 10px; background:var(--panel2);
+    border:1px solid var(--line); border-radius:9px; text-decoration:none; font-size:13px}
+  .mechanism b{display:block; color:var(--act); margin-bottom:4px}
+  .mechanism span{color:var(--dim)}
+  .boundaries{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:12px}
+  .boundaries > div{padding:12px; border-top:2px solid var(--line); background:var(--panel2)}
+  .boundaries h4{font-size:13px; color:var(--act); margin-bottom:8px}
+  .boundaries p{font-size:13px; color:var(--dim)}
+  .boundaries a,.footer a,.bridge a{display:inline-flex; min-width:44px; min-height:44px; align-items:center}
+  .count-table td:first-child{color:var(--wt)}
+  @media(max-width:900px){.figure-body{grid-template-columns:minmax(0,1fr) 220px}}
+  @media(max-width:740px){
+    body > nav{position:static}
+    section,[id]{scroll-margin-top:15px}
+    .figure-body,.decoder dl,.boundaries,.mechanism{grid-template-columns:1fr}
+    .callouts{margin-top:3px}
+    .mechanism a{display:flex; flex-wrap:wrap; gap:4px 10px}
+  }
+  @media(max-width:400px){
+    main{padding-left:10px; padding-right:10px}
+    .figure{padding:7px}
+    .hero-head{padding-top:30px}
+    nav .wrap{padding:8px; gap:2px}
+    nav a{padding:5px 8px}
+    .decoder{padding:12px}
+  }
+
+  .mechanism{grid-template-columns:repeat(5,1fr)}
+  .phone .pchips button{min-height:44px}
+  .phone .ptop,.pipe .pnode span,.pipe .pstage span{color:var(--dim)}
+  .formula{overflow-wrap:anywhere}
+  .pipe > *{min-width:0}
+  @media(max-width:740px){.mechanism{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){.phone .ptext .cursor{animation:none}}
 </style>
 </head>
 <body>
@@ -171,238 +252,186 @@
 </div></nav>
 
 <main>
-
 <header class="hero-head" id="top">
   <div class="kicker">Neural networks path · page 5 of 10 · video: “Large Language Models explained briefly”</div>
   <h1>Large language models:<br>autocomplete, all the way down</h1>
-  <p class="sub">A chatbot never plans a paragraph. It does one tiny job, over and over:
-  <b>give every possible next word a probability, roll a die, append the winner, repeat.</b>
-  This page: that loop, live — and the three kinds of training that make its guesses so good.</p>
-  <div class="legend" aria-hidden="true">
-    <span class="lg-a">data flowing / probabilities</span><span class="lg-w">parameters (the knobs)</span>
-    <span class="lg-g">learning signal</span><span class="lg-c">cost / “wrong!”</span>
+  <p class="sub">A chatbot never plans a paragraph: its next-word loop learns through three kinds of training.</p>
+  <nav class="series-ribbon" aria-label="Neural nets series">
+    <ol>
+      <li><a href="index.html">0 · Index</a></li>
+      <li><a href="01-what-is-a-neural-network.html">1 · Neurons</a></li>
+      <li><a href="02-gradient-descent.html">2 · Descent</a></li>
+      <li><a href="03-backpropagation-intuition.html">3 · Backprop</a></li>
+      <li><a href="04-backpropagation-calculus.html">4 · Calculus</a></li>
+      <li><a href="05-llms-explained.html" aria-current="page">5 · LLMs</a></li>
+      <li><a href="06-transformers.html">6 · Transformers</a></li>
+      <li><a href="07-attention.html">7 · Attention</a></li>
+      <li><a href="08-how-llms-store-facts.html">8 · Facts</a></li>
+      <li><a href="09-cross-entropy.html">9 · Cross-entropy</a></li>
+      <li><a href="10-diffusion-image-generation.html">10 · Diffusion</a></li>
+    </ol>
+    <div class="route-context"><a href="02-gradient-descent.html">you bring: descent tunes knobs</a><a href="06-transformers.html">next: the scoring machine</a></div>
+  </nav>
+
+  <div class="legend" aria-label="Shared color key">
+    <span class="lg-a">data / probabilities</span><span class="lg-w">parameters: knobs</span>
+    <span class="lg-g">learning signal</span><span class="lg-c">cost: “wrong!”</span>
   </div>
 </header>
 
-<div class="figure">
-  <div class="fighead"><h3>Watch: a (very) small language model writing</h3>
-    <span class="credit">the whole subject in one loop · real softmax, real dice</span></div>
-  <canvas id="heroCan" aria-label="A sentence grows word by word: the model reads the text so far, assigns a probability to each candidate next word, samples one at random, appends it and repeats" role="img"></canvas>
-  <div class="controls">
-    <button class="play" id="hPlay" type="button">⏸ pause</button>
-    <button class="play" id="hStep" type="button">⏭ one word</button>
-    <button class="play" id="hReset" type="button">↺ restart</button>
+<div class="figure" role="group" aria-labelledby="heroTitle">
+  <div class="fighead"><h3 id="heroTitle">Watch: a very small language model writing</h3><span class="credit">real softmax, real dice</span></div>
+  <div class="figure-body">
+    <div><canvas id="heroCan" aria-label="The next-word generation loop" aria-describedby="heroNotes heroRead" role="img"></canvas>
+      <div class="controls">
+        <button class="play" id="hPlay" type="button">⏸ pause</button>
+        <button class="play" id="hStep" type="button">⏭ one word</button>
+        <button class="play" id="hReset" type="button">↺ restart</button>
+      </div>
+      <div class="readout" id="heroRead" role="status" aria-live="polite" aria-atomic="true">Text: the cat sat on the. Next: mat 51.8%, sofa 23.3%, keyboard 14.1%, dog 7.7%, moon 3.1%.</div>
+    </div>
+    <ol class="callouts" id="heroNotes">
+      <li><span class="stepno">①</span>Read the <b>context</b>: text so far.</li>
+      <li><span class="stepno">②</span>Model knobs score every candidate.</li>
+      <li><span class="stepno">③</span><b>Softmax</b> → blue probability bars, computed live.</li>
+      <li><span class="stepno">④</span>Sample: same prompt, different runs → different answers.</li>
+      <li><span class="stepno">⑤</span>Append; repeat. Toy: <b>~15 words</b>; ChatGPT-class: <b>~50,000 tokens</b> per step. Identical loop.</li>
+    </ol>
   </div>
-  <p class="caption">This toy model knows ~15 words; ChatGPT-class models score <b>~50,000&nbsp;tokens</b>
-  at every step — but the loop is <b>identical</b>: read&nbsp;→ score&nbsp;→ roll the dice&nbsp;→ append&nbsp;→ repeat.
-  The <b class="c-a">blue bars</b> are real probabilities computed live (chapter&nbsp;1 lets you turn the knobs).
-  The die means the same prompt can give a different answer every run — just like your chatbot.</p>
 </div>
 
 <section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Four things that are secretly this page</h2>
+  <div class="kicker">Why this is everywhere</div><h2>Four things that are secretly this page</h2>
   <div class="cards">
-    <div class="card"><div class="big">💬</div><h3>Every chatbot reply</h3>
-      <p>ChatGPT, Claude, Gemini — each word you watch appear is one pass of the hero loop. There is no other mechanism behind the curtain.</p></div>
-    <div class="card"><div class="big">⌨️</div><h3>Your keyboard already does it</h3>
-      <p>The suggestion strip above your phone keyboard is this exact job with a tiny model. An LLM is autocomplete that read the internet.</p></div>
-    <div class="card"><div class="big">🤥</div><h3>Why it makes things up</h3>
-      <p>The machine must always produce a plausible next word — even when it knows nothing. “Hallucination” is confident sampling, not lying.</p></div>
-    <div class="card"><div class="big">🌡️</div><h3>A knob you can actually set</h3>
-      <p>“Temperature” in AI playgrounds and APIs is literally chapter&nbsp;1’s slider: sharpen the dice for facts, flatten them for brainstorms.</p></div>
+    <div class="card"><h3>💬 Every chatbot reply</h3><div class="mini"><div class="node">ChatGPT · Claude · Gemini</div><div class="arrow">↓ one loop pass</div><div class="node">One appearing word</div><span>No other mechanism behind the curtain.</span></div></div>
+    <div class="card"><h3>⌨️ Your keyboard</h3><div class="mini"><div class="node">Tiny autocomplete</div><div class="arrow">↓ reads the internet</div><div class="node">LLM</div><span>Same next-word job.</span></div></div>
+    <div class="card"><h3>🤥 Making things up</h3><div class="mini"><div class="node">No real knowledge</div><div class="arrow">↓ must produce plausible words</div><div class="node">Fluent hallucination</div><span>Confident sampling, not lying; a loop property, not a coded bug.</span></div></div>
+    <div class="card"><h3>🌡️ A knob you can set</h3><div class="mini"><div class="node">Low T → facts</div><div class="node">High T → brainstorms</div><span>Playground/API temperature is chapter 1’s slider.</span></div></div>
   </div>
 </section>
 
 <section id="warmup">
-  <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Warm-up · one step below the topic</div>
-  <h2>Your phone has been doing this for years</h2>
-  <p class="lead">Type a text message and three guesses appear for the next word. Tap them and let the
-  phone “write”. That guessing machine is a language model — just a <b>tiny</b> one, with the numbers hidden.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Play: write a text using only the suggestions</h3><span class="credit">tap the chips</span></div>
-    <div class="phone">
-      <div class="ptop">Messages · autocomplete</div>
-      <div class="ptext" id="wuText" aria-live="polite"></div>
-      <div class="pchips" id="wuChips" aria-label="Suggested next words"></div>
-      <div class="pfoot"><button class="play" id="wuReset" type="button">↺ start over</button></div>
+  <div class="kicker">Warm-up · one step below</div><h2>Your phone has been doing this for years</h2>
+  <p class="lead">A suggestion strip is a tiny language model with hidden scores.</p>
+  <div class="figure" role="group" aria-labelledby="phoneTitle">
+    <div class="fighead"><h3 id="phoneTitle">Play: write using only suggestions</h3><span class="credit">tap the chips</span></div>
+    <div class="figure-body">
+      <div class="phone">
+        <div class="ptop">Messages · autocomplete</div>
+        <div class="ptext" id="wuText" aria-live="polite">See you</div>
+        <div class="pchips" id="wuChips" role="group" aria-label="Suggested next words"><span>soon · tomorrow · later</span></div>
+        <div class="pfoot"><button class="play" id="wuReset" type="button">↺ start over</button></div>
+      </div>
+      <ol class="callouts"><li><span class="stepno">①</span>Show only the <b>top 3</b> guesses; hide scores.</li><li><span class="stepno">②</span>LLM: scores shown, vastly bigger brain, ~50,000-token vocabulary.</li><li><span class="stepno">③</span>Let it tap its <b>own</b> suggestions → hero.</li></ol>
     </div>
-    <p class="caption">The phone shows only its <b>top 3</b> guesses and hides the scores. An LLM is the
-    same machine with the scores shown, a vocabulary of ~50,000 tokens, and a vastly bigger brain deciding them.
-    One step up: let it tap its <b>own</b> suggestions — that’s the hero figure.</p>
   </div>
 </section>
 
 <section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Chapter 1 · the next-word machine</div>
+  <div class="chapnum" aria-hidden="true">1</div><div class="kicker">Chapter 1 · the next-word machine</div>
   <h2>Score every word, roll a die, repeat</h2>
-  <p class="lead">The model outputs a raw score (a <b>logit</b>) for each candidate word. <b>Softmax</b>
-  turns scores into probabilities: p<sub>i</sub> = e<sup>x<sub>i</sub>/T</sup> / Σ&nbsp;e<sup>x<sub>j</sub>/T</sup>.
-  The <b>temperature T</b> reshapes the dice: low&nbsp;T → always the favorite; high&nbsp;T → wilder choices.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Play: sample the story yourself</h3>
-      <span class="credit">softmax computed live · picture + numbers, same thing</span></div>
-    <div class="sent" id="predSent" aria-live="polite"></div>
-    <canvas id="predCan" aria-label="Horizontal probability bars for each candidate next word, recomputed live from the logits and the temperature slider" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">temperature T <input type="range" id="predT" min="0.2" max="2.5" step="0.05" value="1"><output id="predTO">1.00</output></span>
-      <button class="play" id="predSample" type="button">🎲 sample one word</button>
-      <button class="play" id="predAuto" type="button">▶ auto-write</button>
-      <button class="play" id="predReset" type="button">↺ reset</button>
+  <p class="lead">Logits become probabilities; temperature reshapes the dice.</p>
+  <div class="figure" role="group" aria-labelledby="predTitle">
+    <div class="fighead"><h3 id="predTitle">Play: sample the story yourself</h3><span class="credit">live bars + numbers</span></div>
+    <div class="formula">p<sub>i</sub> = e<sup>x<sub>i</sub>/T</sup> /Σe<sup>x<sub>j</sub>/T</sup></div>
+    <div class="fnote"><span>x = raw logit</span><span>T = temperature</span><span>p = probability; positive, sum = 1</span></div>
+    <div class="figure-body">
+      <div><div class="sent" id="predSent" aria-live="polite">the cat sat on the</div>
+        <canvas id="predCan" aria-label="Probability bars and logits for each candidate word" aria-describedby="predNotes predRead" role="img"></canvas>
+        <div class="controls">
+          <label class="ctl" for="predT">temperature T <input type="range" id="predT" min="0.2" max="2.5" step="0.05" value="1"><output id="predTO">1.00</output></label>
+          <button class="play" id="predSample" type="button">🎲 sample one word</button>
+          <button class="play" id="predAuto" type="button">▶ auto-write</button>
+          <button class="play" id="predReset" type="button">↺ reset</button>
+          <span class="hint">Slide T: bars and table change together. “.” ends the sentence.</span>
+        </div>
+      </div>
+      <ol class="callouts" id="predNotes">
+        <li><span class="stepno">①</span>Logits: toy’s <b>learned knobs</b>; real networks compute fresh scores per context.</li>
+        <li><span class="stepno">②</span><b>T = 0.2:</b> favorite takes nearly everything; safe, repetitive.</li>
+        <li><span class="stepno">③</span><b>T = 2.5:</b> even “moon” gets chances; creative, risky.</li>
+      </ol>
     </div>
-    <div class="tablewrap"><table id="predTbl" aria-label="Live softmax table: logit, exponential, probability for each candidate word">
-      <thead><tr><th>candidate word</th><th>logit x <span class="c-w">(from the knobs)</span></th><th>e<sup>x/T</sup></th><th>probability <span class="c-a">p</span></th></tr></thead>
-      <tbody></tbody>
-    </table></div>
-    <div class="readout" id="predRead"></div>
-    <p class="caption">Drag <b>T</b> and watch bars and table move together — same softmax, two costumes.
-    At <b>T&nbsp;=&nbsp;0.2</b> the top word takes nearly everything (safe, repetitive). At <b>T&nbsp;=&nbsp;2.5</b>
-    even “moon” gets real chances (creative, risky). The logits are this toy’s <b class="c-w">learned knobs</b>;
-    in a real LLM a giant network computes them fresh for every context. A “.” ends the sentence.</p>
+    <table id="predTbl" aria-label="Live softmax calculation"><caption>Current context: logit → exponential → divide by total</caption>
+      <thead><tr><th scope="col">candidate</th><th scope="col">logit x</th><th scope="col">e<sup>x/T</sup></th><th scope="col">p</th></tr></thead>
+      <tbody><tr><td>mat</td><td>2.4</td><td>11.02</td><td>51.8%</td></tr><tr><td>sofa</td><td>1.6</td><td>4.95</td><td>23.3%</td></tr><tr><td>keyboard</td><td>1.1</td><td>3.00</td><td>14.1%</td></tr><tr><td>dog</td><td>0.5</td><td>1.65</td><td>7.7%</td></tr><tr><td>moon</td><td>−0.4</td><td>0.67</td><td>3.1%</td></tr><tr><td>sum</td><td>—</td><td>21.30 (divisor)</td><td>100%</td></tr></tbody>
+    </table>
+    <div class="readout" id="predRead" role="status" aria-live="polite" aria-atomic="true">T = 1.00 · mat: 51.8% · entropy H = 1.82 bits (0 = no choice; 2.32 = all 5 equal).</div>
+    <table><caption>Fixed comparison: same starting context, independent of controls; rounded probabilities</caption><thead><tr><th scope="col">T</th><th scope="col">mat</th><th scope="col">moon</th></tr></thead><tbody><tr><th scope="row">0.2</th><td>98.0%</td><td>0.0%</td></tr><tr><th scope="row">2.5</th><td>32.1%</td><td>10.5%</td></tr></tbody></table>
   </div>
 </section>
 
 <section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--wt)"></span>Chapter 2 · the scale of the knobs</div>
+  <div class="chapnum" aria-hidden="true">2</div><div class="kicker">Chapter 2 · the scale of the knobs</div>
   <h2>The same machine, with 175,000,000,000 knobs</h2>
-  <p class="lead">Every logit comes from <b class="c-w">parameters</b> — the same kind of weights and biases
-  as the digit-reader’s 13,002, tuned the same way: <a href="02-gradient-descent.html" style="color:var(--grad)">gradient descent (page&nbsp;2)</a>.
-  Nobody sets them by hand; they’re distilled from mountains of text.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Parameter counts — careful, the axis is logarithmic</h3>
-      <span class="credit">every gridline step = ×10</span></div>
-    <canvas id="scaleCan" aria-label="Log-scale bar chart comparing parameter counts: this page's toy model, the digit reader network with 13,002, GPT-2 with 1.5 billion, GPT-3 with 175 billion" role="img"></canvas>
-    <div class="readout" id="scaleRead"></div>
-    <p class="caption">The log axis is hiding the violence of these numbers — the readout above undoes it.
-    And the training data matches the machine: GPT-3 read a meaningful slice of the public internet.
-    No human team could ever hand-tune 175&nbsp;billion knobs; only the page-2 loop — nudge, measure, repeat,
-    trillions of times — can.</p>
+  <p class="lead">Parameters are ordinary weights and biases, distilled from mountains of text.</p>
+  <div class="figure" role="group" aria-labelledby="scaleTitle">
+    <div class="fighead"><h3 id="scaleTitle">Parameter counts: logarithmic axis</h3><span class="credit">every gridline step = ×10</span></div>
+    <div class="figure-body"><canvas id="scaleCan" aria-label="Log-scale parameter chart from 1 to 1 trillion" aria-describedby="scaleNotes scaleTable scaleRead" role="img"></canvas>
+      <ol class="callouts" id="scaleNotes"><li><span class="stepno">①</span>Same knobs as the digit-reader’s <b>13,002</b>.</li><li><span class="stepno">②</span><a href="02-gradient-descent.html">page-2 gradient descent</a> → nudge, measure, repeat, trillions of times.</li><li><span class="stepno">③</span>No human team can hand-tune <b>175 billion</b>. GPT-3 read a meaningful slice of the public internet.</li></ol>
+    </div>
+    <table id="scaleTable"><caption>Chart values; each ×10 gridline spans one decade</caption><thead><tr><th scope="col">model</th><th scope="col">parameters</th></tr></thead><tbody><tr><th scope="row">page toy</th><td>42 logits</td></tr><tr><th scope="row">digit reader (pages 1–4)</th><td>13,002</td></tr><tr><th scope="row">GPT-2 (2019)</th><td>1.5 billion</td></tr><tr><th scope="row">GPT-3 (2020)</th><td>175 billion</td></tr></tbody></table>
+    <div class="readout" id="scaleRead">Undoing the log axis: 175,000,000,000 ÷ 13,002 = 13,459,468× (roughly 10 million×). Training text: ~300 billion tokens ≈ 225 billion words; 250 words/min non-stop → ≈ 1,711 years. Video: 2,600+ for a slower reader.</div>
   </div>
 </section>
 
 <section class="chapter" id="ch3">
-  <div class="chapnum" aria-hidden="true">3</div>
-  <div class="kicker"><span class="swatch" style="background:var(--grad)"></span>Chapter 3 · pretraining, then feedback</div>
+  <div class="chapnum" aria-hidden="true">3</div><div class="kicker">Chapter 3 · pretraining, then feedback</div>
   <h2>First it reads the internet. Then humans civilize it.</h2>
-  <p class="lead"><b>Pretraining</b> teaches one skill — predict the next word of real text — and that alone
-  soaks facts, grammar and style into the knobs. <b>RLHF</b> comes after: human raters rank its answers, and
-  the same nudging pushes it toward <b>helpful</b> instead of merely <b>likely</b>.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The assembly line of a chatbot</h3><span class="credit">what each phase changes</span></div>
-    <div class="pipe" aria-label="Pipeline: random knobs, pretraining, base model, human feedback, assistant">
-      <div class="pnode"><span class="em">🎲</span><b>random knobs</b><span>outputs pure gibberish</span></div>
-      <div class="parrow" aria-hidden="true"></div>
-      <div class="pstage pre"><b>1 · PRETRAINING</b>hide the next word of internet text → guess → nudge every knob<span style="color:var(--grad)">≈ all of the compute</span></div>
-      <div class="parrow" aria-hidden="true"></div>
-      <div class="pnode"><span class="em">📖</span><b>base model</b><span>an autocomplete of everything — not yet an assistant</span></div>
-      <div class="parrow" aria-hidden="true"></div>
-      <div class="pstage rlhf"><b>2 · RLHF</b>humans rank its answers → nudge toward the liked ones<span style="color:var(--cost)">a thin final coat</span></div>
-      <div class="parrow" aria-hidden="true"></div>
+  <p class="lead">Pretraining gives knowledge; human ranking steers likely answers toward helpful ones.</p>
+  <div class="figure" role="group" aria-labelledby="trainTitle">
+    <div class="fighead"><h3 id="trainTitle">The assembly line of a chatbot</h3><span class="credit">what each phase changes</span></div>
+    <div class="pipe" role="group" aria-label="Training assembly line">
+      <div class="pnode"><span class="em">🎲</span><b>random knobs</b><span>pure gibberish</span></div><div class="parrow" aria-hidden="true"></div>
+      <div class="pstage pre"><b>1 · PRETRAINING</b>hide next word → guess → nudge every knob<span>≈ all compute</span></div><div class="parrow" aria-hidden="true"></div>
+      <div class="pnode"><span class="em">📖</span><b>base model</b><span>autocomplete of everything; not yet assistant</span></div><div class="parrow" aria-hidden="true"></div>
+      <div class="pstage rlhf"><b>2 · RLHF</b>humans rank answers → nudge toward liked ones<span>thin final coat</span></div><div class="parrow" aria-hidden="true"></div>
       <div class="pnode"><span class="em">🤖</span><b>assistant</b><span>helpful, on-topic, polite</span></div>
     </div>
     <div class="duo" style="margin-top:12px">
-      <div class="phasecard">
-        <h4><span class="c-g">Phase 1</span> — one pretraining step</h4>
-        <div class="ex">“The cat sat on the <b>___</b>”<br>
-        model says: <span class="c-a">mat 43%, sofa 19%, …</span><br>
-        real text said: <b>“sofa”</b> → <span class="c-c">surprise = cost</span><br>
-        → <span class="c-g">nudge all knobs</span> so “sofa” scores higher next time.<br>
-        Repeat for ~10¹¹ hidden words. That’s the whole recipe.</div>
-      </div>
-      <div class="phasecard">
-        <h4><span class="c-c">Phase 2</span> — one RLHF step</h4>
-        <div class="ex">“How do I fix a flat tire?”<br>
-        answer A: <i>plausible-sounding rambling</i><br>
-        answer B: <i>clear steps, admits limits</i><br>
-        rater picks <b>B</b> → <span class="c-g">nudge knobs toward B-like answers</span>.<br>
-        Same math as phase 1 — the “right answer” now comes from people.</div>
-      </div>
+      <div class="phasecard"><h4>① Pretraining example</h4><div class="ex">“The cat sat on the <b>___</b>”<br>Guess: <span class="c-a">mat 43%, sofa 19%, …</span><br>Real text: <b>sofa</b> → surprise = cost<br>→ nudge all knobs: sofa scores higher.<br>Repeat for <b>~10¹¹ hidden words</b>.</div></div>
+      <div class="phasecard"><h4>② RLHF example</h4><div class="ex">“How do I fix a flat tire?”<br>A: plausible-sounding rambling<br>B: clear steps, admits limits<br>Rater picks <b>B</b> → nudge toward B-like answers.<br>Same math; people supply “right answer”.</div></div>
     </div>
-    <div class="sharebar">where the compute goes (not to scale — pretraining’s share is ~99%+):
-      <div class="track" aria-hidden="true">
-        <i style="flex:0 0 88%; background:rgba(126,224,163,.5)"></i>
-        <i style="flex:0 0 12%; background:rgba(255,127,178,.5)"></i>
-      </div>
-      <span class="c-g">■ pretraining</span> &nbsp; <span class="c-c">■ RLHF + fine-tuning</span>
-    </div>
-    <p class="caption">Key surprise: the “intelligence” comes almost entirely from <b>phase 1’s dumb game</b>.
-    Predicting the next word of everything forces the knobs to encode grammar, facts, even reasoning patterns —
-    because those are what predict text. Phase 2 doesn’t add knowledge; it <b>steers</b> it.</p>
+    <div class="sharebar">Compute: pretraining ~99%+ (bar not to scale).<div class="track" aria-hidden="true"><i style="flex:0 0 88%;background:rgba(126,224,163,.5)"></i><i style="flex:0 0 12%;background:rgba(255,127,178,.5)"></i></div><span class="c-g">■ pretraining</span> · <span class="c-c">■ RLHF + fine-tuning</span></div>
+    <ol class="callouts" style="margin-top:12px"><li><span class="stepno">③</span>Predicting text forces <b>grammar, facts, style, even reasoning patterns</b> into knobs: these predict text. Almost all “intelligence” comes from phase 1; phase 2 steers, doesn’t add knowledge.</li></ol>
   </div>
 </section>
 
 <section class="chapter" id="ch4">
-  <div class="chapnum" aria-hidden="true">4</div>
-  <div class="kicker"><span class="swatch" style="background:var(--act)"></span>Chapter 4 · why GPUs</div>
-  <h2>The math is millions of independent multiply-adds</h2>
-  <p class="lead">One layer’s work is a matrix multiply (page&nbsp;1’s <em class="m">Wa&nbsp;+&nbsp;b</em>):
-  every output neuron’s sum is <b>independent of the others</b>. Independent jobs don’t need a genius —
-  they need <b>thousands of hands</b>. That’s a GPU.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Race: one fast worker vs twelve slow ones</h3><span class="credit">computing 12 output neurons of Wa + b</span></div>
-    <canvas id="gpuCan" aria-label="Animated race: a CPU lane completes 12 multiply-add jobs one at a time while a GPU lane completes all 12 simultaneously, finishing about 8 times sooner" role="img"></canvas>
-    <div class="controls">
-      <button class="play" id="gpuPlay" type="button">⏸ pause</button>
-      <button class="play" id="gpuAgain" type="button">↺ race again</button>
+  <div class="chapnum" aria-hidden="true">4</div><div class="kicker">Chapter 4 · why GPUs</div><h2>The math is millions of independent multiply-adds</h2>
+  <p class="lead">In the matrix multiply <a href="01-what-is-a-neural-network.html#ch5">Wa + b</a>, output sums are independent: thousands of hands help.</p>
+  <div class="figure" role="group" aria-labelledby="gpuTitle">
+    <div class="fighead"><h3 id="gpuTitle">Race: one fast worker vs twelve slower ones</h3><span class="credit">12 output neurons of Wa + b</span></div>
+    <div class="figure-body"><div><canvas id="gpuCan" aria-label="CPU serial and GPU parallel race for 12 multiply-adds" aria-describedby="gpuNotes gpuRead" role="img"></canvas><div class="controls"><button class="play" id="gpuPlay" type="button">⏸ pause</button><button class="play" id="gpuAgain" type="button">↺ race again</button></div></div>
+      <ol class="callouts" id="gpuNotes"><li><span class="stepno">①</span>Cell = one neuron’s weighted sum; row of <b>W·a</b>.</li><li><span class="stepno">②</span>CPU: faster per job. Parallel wins whenever jobs don’t wait on each other.</li><li><span class="stepno">③</span>Real layers: tens of thousands of neurons × thousands of tokens. GPUs, built for millions of independent pixels, were accidentally perfect → training warehouses.</li></ol>
     </div>
-    <div class="readout" id="gpuRead"></div>
-    <p class="caption">Each cell is one neuron’s weighted sum. The CPU worker is <b>faster per job</b> and
-    still loses badly — parallel wins whenever jobs don’t wait on each other. Real models run layers with
-    tens of thousands of neurons over thousands of tokens: GPUs (built to color millions of independent
-    pixels) were accidentally perfect. That’s why training happens on warehouses of them.</p>
+    <div class="readout" id="gpuRead">CPU: 12 jobs × 1 tick = 12 ticks. GPU: 12 parallel jobs × 1.5 ticks = 1.5 ticks → 8× sooner despite slower workers. Real GPUs: tens of thousands of lanes.</div>
   </div>
-
-  <div class="bridge">
-    <p class="big">Everything a chatbot says is <b>one loop</b> — score every word, roll a die, append —
-    run by <b class="c-w">billions of knobs</b> tuned first on the internet, then by human feedback.
-    Next: the machine that does the scoring — <b>the transformer</b>.</p>
-    <p style="margin-top:14px"><a href="06-transformers.html" style="color:var(--grad)">Page 6: transformers →</a></p>
-  </div>
-
-  <div class="decoder">
-    <h3>Jargon decoder — different costumes, one idea</h3>
-    <div class="grid">
-      <div class="row"><b>Token</b> — the unit the model actually predicts: a word, part of a word, or punctuation. This page said “word” for simplicity; real models use ~50k sub-word tokens.</div>
-      <div class="row"><b>Parameters = weights (+ biases)</b> — the tunable knobs, same species as page 1’s 13,002. “A 175B model” counts exactly these.</div>
-      <div class="row"><b>Logit</b> — a raw score before softmax. Bigger logit = the model likes that word more. Not yet a probability.</div>
-      <div class="row"><b>Softmax</b> — squashes logits into probabilities that are positive and sum to 1: e<sup>x/T</sup>, then divide by the total.</div>
-      <div class="row"><b>Temperature T</b> — divides the logits before softmax. T→0: always the top word (greedy). T high: nearly uniform dice.</div>
-      <div class="row"><b>Sampling</b> — rolling the die on those probabilities. Same prompt, different runs → different answers. (Real systems add tricks: top-k, nucleus.)</div>
-      <div class="row"><b>Pretraining / fine-tuning / RLHF</b> — phase 1 on raw text; then small extra training rounds; RLHF = the human-rater version.</div>
-      <div class="row"><b>Inference</b> — using the trained model (the hero loop). Training = changing knobs; inference = knobs frozen, dice rolling.</div>
-      <div class="row"><b>Context window</b> — how much “text so far” fits in the machine’s view. Forgetfulness in long chats is this limit.</div>
-      <div class="row"><b>Hallucination</b> — fluent output sampled where the knobs hold no real knowledge. A property of the loop, not a bug someone wrote.</div>
-    </div>
-  </div>
+  <div class="bridge"><p class="big">Everything a chatbot says: score every word, roll a die, append. <b class="c-w">Billions of knobs</b>: internet first, human feedback next. Next: <b>transformer</b> scoring.</p><a href="06-transformers.html">Page 6: transformers →</a></div>
+  <div class="decoder"><h3>Jargon decoder</h3><dl>
+    <div><dt><a href="#ch1">Token</a></dt><dd>Word, word-part or punctuation; “word” here simplifies real ~50k sub-word tokens.</dd></div>
+    <div><dt><a href="#ch2">Parameters</a></dt><dd>Weights (+ biases): tunable knobs. “175B model” counts these.</dd></div>
+    <div><dt><a href="#ch1">Logit</a></dt><dd>Raw score; bigger = preferred. Not yet probability.</dd></div>
+    <div><dt><a href="#ch1">Softmax</a></dt><dd>e<sup>x/T</sup>, then divide by total.</dd></div>
+    <div><dt><a href="#ch1">Temperature T</a></dt><dd>Divides logits: T→0 = greedy top word; high T = nearly uniform dice.</dd></div>
+    <div><dt><a href="#ch1">Sampling</a></dt><dd>Roll probability-weighted dice.</dd></div>
+    <div><dt><a href="#ch3">Pretraining / fine-tuning / RLHF</a></dt><dd>Raw-text phase; small extra rounds; human-rater version.</dd></div>
+    <div><dt><a href="#top">Inference</a></dt><dd>Use trained model: frozen knobs, rolling dice. Training changes knobs.</dd></div>
+    <div><dt><a href="#top">Context window</a></dt><dd>Text fitting the model’s view; this limit causes long-chat forgetfulness.</dd></div>
+    <div><dt><a href="#why">Hallucination</a></dt><dd>Fluent sampling where knobs hold no knowledge.</dd></div>
+  </dl></div>
 </section>
 
 <section class="chapter" id="recap">
-  <div class="kicker">Recap</div>
-  <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>An LLM is a next-word probability machine</b>: score every token, softmax, sample, append, repeat. (<a href="#ch1" style="color:var(--dim)">ch.&nbsp;1</a>)</li>
-    <li><b>Temperature reshapes the dice</b>: p = e<sup>x/T</sup>/Σe<sup>x/T</sup> — low = safe favorite, high = creative chaos. (<a href="#ch1" style="color:var(--dim)">ch.&nbsp;1</a>)</li>
-    <li><b>The knobs are ordinary parameters</b> — just 10 million× more of them than the digit reader, tuned by page-2 gradient descent. (<a href="#ch2" style="color:var(--dim)">ch.&nbsp;2</a>)</li>
-    <li><b>Pretraining gives the knowledge, RLHF gives the manners</b> — predict-the-internet first, human ranking after. (<a href="#ch3" style="color:var(--dim)">ch.&nbsp;3</a>)</li>
-    <li><b>GPUs win because the math is parallel</b>: matrix multiplies are thousands of independent multiply-adds. (<a href="#ch4" style="color:var(--dim)">ch.&nbsp;4</a>)</li>
-  </ul>
-  <h3 style="margin-top:26px">What this page left out — and where it lives</h3>
-  <p class="caption">How the scoring machine actually works inside — attention, embeddings, the transformer —
-  is <a href="06-transformers.html" style="color:var(--dim)">page&nbsp;6</a> and
-  <a href="07-attention.html" style="color:var(--dim)">page&nbsp;7</a>. Where the facts physically live in the
-  knobs is page&nbsp;8. Why “predict the next word” is a deep objective (loss = compression, bits per token) is
-  page&nbsp;9. Also simplified here: tokens are sub-words not words, and real samplers use top-k / nucleus
-  tricks, not raw dice.</p>
-  <div class="footer">
-    <span class="pill"><a href="index.html" style="color:var(--dim)">neural nets hub</a></span>
-    <span class="pill"><a href="04-backpropagation-calculus.html" style="color:var(--dim)">← page 4</a> · <a href="06-transformers.html" style="color:var(--dim)">page 6 →</a></span>
-    <span class="pill">self-contained · works offline</span>
-    <p style="margin-top:10px">Neural networks path · page 5 · built 2026-08-18.</p>
+  <div class="kicker">Recap</div><h2>What you can now say out loud</h2>
+  <ol class="mechanism" aria-label="Linked mechanism recap"><li><a href="#ch1"><b>1 · Predict</b><span>Score → softmax → sample → append ↺</span></a></li><li><a href="#ch1"><b>2 · Temperature</b><span>Safe favorite ↔ creative chaos</span></a></li><li><a href="#ch2"><b>3 · Scale</b><span>Ordinary knobs; gradient descent</span></a></li><li><a href="#ch3"><b>4 · Training</b><span>Knowledge → manners</span></a></li><li><a href="#ch4"><b>5 · GPUs</b><span>Independent multiply-adds → parallel</span></a></li></ol>
+  <h3 style="margin-top:26px">What this page left out</h3><div class="boundaries">
+    <div><h4>Simplified here</h4><p>Words stand for sub-word tokens; raw dice stand for real samplers.</p></div>
+    <div><h4>Covered elsewhere</h4><p><a href="06-transformers.html">6 · embeddings / transformer</a><a href="07-attention.html">7 · attention</a><a href="08-how-llms-store-facts.html">8 · facts in knobs</a><a href="09-cross-entropy.html">9 · loss = compression; bits per token</a></p></div>
+    <div><h4>Outside this suite</h4><p>Top-k / nucleus sampling tricks.</p></div>
   </div>
+  <div class="footer"><span class="pill"><a href="index.html">neural nets hub</a></span><span class="pill"><a href="04-backpropagation-calculus.html">← page 4</a> · <a href="06-transformers.html">page 6 →</a></span><span class="pill">self-contained · works offline</span><p style="margin-top:10px">Neural networks path · page 5 · built 2026-08-18.</p></div>
 </section>
-
 </main>
 <script>
 'use strict';
@@ -474,7 +503,7 @@ function mkAnim(o, btnId, stepFn, startPlaying, labels){
   const lb = labels || ['⏸ pause', '▶ play'];
   const a = {o, playing: (startPlaying === undefined ? !reduced : startPlaying), t: 0, step: stepFn};
   const b = $(btnId);
-  a.setPlaying = v => { a.playing = v; b.textContent = v ? lb[0] : lb[1]; if(!v) o.draw(); };
+  a.setPlaying = v => { a.playing = v; b.textContent = v ? lb[0] : lb[1]; b.setAttribute('aria-pressed', String(v)); if(!v) o.draw(); };
   b.addEventListener('click', () => a.setPlaying(!a.playing));
   a.setPlaying(a.playing); anims.push(a); return a;
 }
@@ -563,9 +592,14 @@ function drawChips(ctx, words, x0, y0, maxW, fs, hiLast){
 /* ================= HERO — the generation loop ================= */
 const DUR = [1.0, 0.85, 0.6];   // phase durations: score, roll, append
 const hero = {sent: MODEL.start.slice(), dist: null, sampled: 0, phase: 1, pt: 0, done: false, wait: 0};
+function heroReadout(){
+  $('heroRead').textContent = 'Text: ' + hero.sent.join(' ') +
+    (hero.done ? ' Sentence finished.' : ' · Next: ' + hero.dist.map(d => d.w + ' ' + (d.p * 100).toFixed(1) + '%').join(', '));
+}
 function heroCompute(pick){
   hero.dist = softmax(cands(hero.sent[hero.sent.length - 1]), 1);
   hero.sampled = pick ? hero.dist.indexOf(sample(hero.dist)) : 0;  // dist sorted desc → 0 = argmax
+  heroReadout();
 }
 heroCompute(false);
 function heroReset(){
@@ -577,6 +611,7 @@ function heroAppend(){
   hero.sent.push(w);
   if(isStop(w) || hero.sent.length >= MAXLEN){ hero.done = true; hero.wait = 1.8; }
   else heroCompute(false);
+  heroReadout();
 }
 function heroStep(dt){
   if(hero.done){
@@ -701,7 +736,10 @@ function wuRender(){
     b.addEventListener('click', () => {
       wuWords.push(s);
       if(s === '!' || wuWords.length >= 9) wuDone = true;
+      const focusIndex = sugg.indexOf(s);
       wuRender();
+      const nextButtons = $('wuChips').querySelectorAll('button');
+      (nextButtons[Math.min(focusIndex, nextButtons.length - 1)] || $('wuReset')).focus({preventScroll:true});
     });
     chips.appendChild(b);
   }
@@ -843,7 +881,7 @@ fig('scaleCan', w => (w < 560 ? 0.72 : 0.44), function(o){
     if(tickNames[d] !== undefined)
       text(ctx, tickNames[d], x, yBot + 16, COL.dim, narrow ? 9.5 : 11, d === 0 ? 'left' : (d === decades ? 'right' : 'center'));
   }
-  text(ctx, 'number of knobs (parameters) — log scale: each gridline is ×10', x0, 12, COL.w, narrow ? 10 : 11.5, 'left', true);
+  text(ctx, narrow ? 'Parameters · log scale · ×10' : 'number of knobs (parameters) — log scale: each gridline is ×10', x0, 12, COL.w, narrow ? 10 : 11.5, 'left', true);
   const n = SCALE.length, rowH = (yBot - yTop) / n;
   SCALE.forEach((e, i) => {
     const y = yTop + rowH * i + rowH * 0.58;
@@ -865,7 +903,7 @@ fig('scaleCan', w => (w < 560 ? 0.72 : 0.44), function(o){
   const years = words / wpm / 60 / 24 / 365.25;
   $('scaleRead').innerHTML =
     'Undoing the log axis: GPT-3 has <b>' + Math.round(ratio).toLocaleString('en-US') +
-    '×</b> more knobs than the digit reader (175,000,000,000 ÷ 13,002). ' +
+    '×</b> more knobs than the digit reader (175,000,000,000 ÷ 13,002; roughly 10 million×). ' +
     'Its training text (~300 billion tokens ≈ ' + (words / 1e9).toFixed(0) +
     ' billion words) read non-stop at ' + wpm + ' words/min would take a human <b>≈ ' +
     Math.round(years).toLocaleString('en-US') + ' years</b> (the video quotes 2,600+ assuming a slower reader).';

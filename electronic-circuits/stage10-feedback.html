@@ -97,6 +97,68 @@
       padding:2px 10px; color:var(--dim); margin:2px 3px 2px 0}
   .hero-head{padding:56px 0 8px}
   .hero-head .sub{color:var(--dim); font-size:15.5px; margin-top:14px; max-width:64ch}
+  /* Pilot pattern: figure + numbered key, Try row, recall board. */
+  :focus-visible{outline:3px solid var(--volt);outline-offset:4px}
+  [id]{scroll-margin-top:82px}
+  nav a{min-height:44px;display:inline-flex;align-items:center}
+  .figure-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(240px,1fr);gap:20px;align-items:start}
+  .figure-grid>*{min-width:0}
+  .callouts{counter-reset:note;list-style:none;padding:0;display:grid;gap:12px}
+  .callouts li{counter-increment:note;position:relative;padding-left:34px;color:var(--dim);font-size:14px}
+  .callouts li::before{content:counter(note);position:absolute;left:0;top:0;width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--dim);border-radius:50%;color:var(--text);font:600 12px var(--sans)}
+  .callouts b{color:var(--text)}
+  .try{border-left:3px solid var(--sig);padding:10px 12px;margin-top:14px;font-size:14px;color:var(--dim)}
+  .try b{color:var(--sig);margin-right:8px}
+  .settings{font-size:12px;color:var(--dim);margin:8px 0}
+  .ctl{flex-wrap:wrap;min-width:0;max-width:100%;gap:4px 9px}
+  .ctl label{color:var(--text)}
+  input[type=range]{min-height:44px;max-width:100%;margin:0}
+  button.play{min-height:44px;min-width:74px}
+  .formula{overflow-wrap:anywhere;padding-bottom:14px}
+  .tablewrap{max-width:100%;border-radius:9px}
+  .tablewrap table{min-width:620px}
+  th[scope=row]{text-align:left}
+  .mini{display:block;width:100%;max-width:240px;height:auto;margin:8px auto;color:var(--text)}
+  .mini text{font-family:var(--sans);fill:var(--text);font-size:12px}
+  .mini .wire{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .mini .signal{fill:none;stroke:var(--sig);stroke-width:2}
+  .mini .current{fill:none;stroke:var(--curr);stroke-width:2}
+  .mini .voltage{fill:none;stroke:var(--volt);stroke-width:2}
+  .region-sketch{width:118px;height:48px;margin:5px 0}
+  .badge,.chip{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px;color:var(--dim)}
+  .chain{display:grid;gap:5px;margin-top:10px;font-size:14px;color:var(--dim)}
+  .chain .step{border-top:1px solid var(--line);padding-top:7px}
+  .card{display:block;color:var(--text);text-decoration:none}
+  .card:hover,.recall-tile:hover{border-color:var(--dim)}
+  .card .badge{margin-bottom:10px;color:var(--volt)}
+  .filmstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+  .frame,.definition{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
+  .frame strong{display:block;font-size:13px;color:var(--dim)}
+  .frame p{font-size:13px;color:var(--dim)}
+  .definition dt{font-weight:600;color:var(--text);margin-bottom:6px}
+  .definition dd{color:var(--dim)}
+  .warning{border:1px solid var(--ptype);border-left:4px solid var(--ptype);border-radius:10px;padding:14px;margin-top:14px;font-size:14px}
+  .warning strong{color:var(--ptype)}
+  .recall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+  .recall-tile{display:block;min-width:0;padding:16px;border:1px solid var(--line);background:var(--panel);border-radius:12px;color:var(--text);text-decoration:none}
+  .recall-tile h3{font-size:14px;color:var(--dim)}
+  .recall-tile .equation{font-family:var(--serif);font-size:19px;overflow-wrap:anywhere}
+  .recall-tile p{font-size:13px;color:var(--dim)}
+  .coverage{margin-top:18px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .bridge-pair{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:14px 0}
+  .bridge-pair p{font-size:14px;color:var(--dim)}
+  .stage-strip{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:18px;flex-wrap:wrap}
+  .stage-strip a,.bridge>a,.footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--pwr)}
+  .stage-strip strong{border:1px solid var(--curr);padding:8px 12px;border-radius:9px}
+  .noscript{padding:12px;border:1px solid var(--line);color:var(--dim);font-size:14px}
+  .legend{color:var(--dim)}
+  .credit,.footer{color:var(--dim)}
+  .tablewrap th .mini{min-width:170px}
+  #warmup .mini{width:118px;min-width:118px}
+  @media(max-width:760px){.figure-grid{grid-template-columns:1fr}.recall-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:480px){main{padding-inline:14px}.figure{padding:12px}.filmstrip,.recall-grid{grid-template-columns:1fr}.bridge{padding:18px 12px}.bridge-pair{grid-template-columns:1fr}.bridge-pair>.direction{transform:rotate(90deg)}.credit{border-radius:8px;overflow-wrap:anywhere}.controls{padding:8px;gap:8px}.ctl{width:100%}.ctl label{flex-basis:100%}.ctl input{flex:1;min-width:0}.chapnum{font-size:64px}.footer .pill{border-radius:9px}}
+
+.credit{white-space:normal}.caption a,.frame a{display:inline-flex;align-items:center;min-height:44px;color:var(--curr)}.figure-grid canvas{min-width:0}.mini text{font-size:11px}.bridge .direction{text-align:center}.callouts{margin-top:12px}.tablewrap:focus-visible{outline-offset:2px}
 </style>
 </head>
 <body>
@@ -117,144 +179,30 @@
 <header class="hero-head" id="top">
   <div class="kicker">Electronic circuits path · stage 10 of 15</div>
   <h1>Feedback:<br>trading gain for perfection</h1>
-  <p class="sub">Black's 1927 heresy: take your precious amplifier gain and <b>throw most of it away</b> —
-  feed the output back against the input. What's left is smaller but nearly perfect: stable, linear,
-  wideband. Every op-amp circuit you built in stage 8 was cashing this exact trade.</p>
+  <p class="sub">Return output against input: sacrifice raw gain for stable, linear, wideband amplification.</p><span class="badge">Harold Black · 1927</span><p class="caption">Stage 8’s op-amp circuits make this trade.</p><div class="stage-strip" aria-label="Stage navigation"><a href="stage09-frequency-response.html">← 09 · Frequency response</a><strong>10 · Feedback</strong><a href="stage11-oscillators.html">11 · Oscillators →</a></div><p class="caption">Trilogy — read together: <a href="stage08-opamps.html">08 · op-amps</a> → <a href="stage09-frequency-response.html">09 · stability</a> → 10 · feedback.</p>
 </header>
 
-<div class="figure">
-  <div class="fighead"><h3>Play: the desensitivity machine</h3>
-    <span class="credit">A_closed = A/(1+Aβ), computed live</span></div>
-  <canvas id="heroCan" aria-label="A feedback loop where the open-loop gain wobbles wildly but the closed-loop gain barely moves" role="img"></canvas>
-  <div class="controls">
-    <span class="ctl">open gain A <input type="range" class="t-v" id="hA" min="200" max="5000" step="50" value="1000"><output id="hAO">1000</output></span>
-    <span class="ctl">feedback β <input type="range" class="t-z" id="hB" min="0.005" max="0.2" step="0.005" value="0.1"><output id="hBO">0.100</output></span>
+<noscript><style>canvas{display:none}</style><p class="noscript">Live figures need JavaScript. Sketches, equations, tables and defaults work without it.</p></noscript><div class="figure"><div class="fighead"><h3>Play: the desensitivity machine</h3><span class="credit">closed-loop gain, computed live</span></div><div class="formula">A<sub>closed</sub> = A/(1+Aβ) ≈ 1/β<br><span style="font-size:.7em;color:var(--dim)">when Aβ ≫ 1</span></div><div class="figure-grid"><canvas id="heroCan" aria-label="A feedback loop where the open-loop gain wobbles wildly but the closed-loop gain barely moves" aria-describedby="heroCanNotes" role="img"></canvas><ol class="callouts" id="heroCanNotes"><li><b>Open-loop gain:</b> temperature, aging and part swaps cause variation.</li><li><b>Closed-loop gain:</b> barely moves; spare loop gain Aβ rejects variations.</li></ol></div><div class="controls">
+    <span class="ctl"><label for="hA">open gain A</label><input type="range" class="t-v" id="hA" min="200" max="5000" step="50" value="1000"><output id="hAO" for="hA">1000</output></span>
+    <span class="ctl"><label for="hB">feedback β</label><input type="range" class="t-z" id="hB" min="0.005" max="0.2" step="0.005" value="0.1"><output id="hBO" for="hB">0.100</output></span>
     <button class="play" id="hWob" type="button">🎲 wobble A ±30%</button>
-  </div>
-  <div class="readout" id="hRead"></div>
-  <div class="formula">A<sub>closed</sub> = A / (1 + Aβ) &nbsp;≈&nbsp; 1/β &nbsp;<span style="font-size:.65em; color:var(--dim)">(when Aβ ≫ 1)</span></div>
-  <div class="fnote"><span>the amp's own A cancels out of the answer</span>
-    <span>β is set by resistors — the parts you can actually trust</span>
-    <span>stage 8's "gain = resistor ratio" was this equation in disguise</span></div>
-  <p class="caption">Press <b>wobble</b>: the open-loop gain jumps ±30% (temperature, aging, part swaps) —
-  and the closed-loop bar barely trembles. The loop gain Aβ is the <b>exchange rate</b>: wobbles get
-  divided by (1+Aβ). More spare gain = more perfection purchased.</p>
-</div>
-
-<section id="why">
-  <div class="kicker">Why this is everywhere</div>
-  <h2>Four things that are secretly this page</h2>
-  <div class="cards">
-    <div class="card"><div class="big">🚗</div><h3>Cruise control</h3>
-      <p>Measure speed, compare to target, push the throttle by the error. Hills (disturbances) get divided by loop gain — same equation, heavier hardware.</p></div>
-    <div class="card"><div class="big">🌡️</div><h3>Thermostats</h3>
-      <p>Negative feedback with hysteresis (stage 8's Schmitt) so it doesn't flutter. Your body's temperature loop works the same way.</p></div>
-    <div class="card"><div class="big">🎼</div><h3>Hi-fi's secret</h3>
-      <p>Output-stage distortion gets divided by (1+Aβ) too. "0.001% THD" amplifiers are mediocre transistors inside a generous loop.</p></div>
-    <div class="card"><div class="big">🎤</div><h3>The squeal</h3>
-      <p>Mic hears speaker → positive loop. When |Aβ| reaches 1 in phase: chapter 2's criterion, performed live at every school assembly.</p></div>
-  </div>
-</section>
-
-<section id="warmup">
-  <div class="kicker"><span class="swatch" style="background:var(--imp)"></span>Warm-up · the one thing to know first</div>
-  <h2>The loop: subtract, amplify, sample, repeat</h2>
-  <p class="lead">Four blocks: a subtractor, the amplifier A, the output, and a sampler β bringing a
-  fraction back. <b>Negative</b> feedback subtracts (self-correcting); <b>positive</b> adds
-  (self-reinforcing). Same wire, opposite destiny.</p>
-  <div class="figure">
-    <div class="fighead"><h3>The universal diagram</h3><span class="credit">memorize this shape — it's in every field</span></div>
-    <canvas id="wCan" aria-label="Block diagram: input enters a subtractor, then amplifier A, to the output; a fraction beta returns to the subtractor" role="img"></canvas>
-    <p class="caption">The error signal (what's left after subtraction) is tiny when the loop is
-    healthy — the amp works hard so the error doesn't have to exist. Stage 8's "virtual ground" was
-    this loop holding its error at ~zero.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch1">
-  <div class="chapnum" aria-hidden="true">1</div>
-  <div class="kicker"><span class="swatch" style="background:var(--pwr)"></span>Chapter 1 · what the trade buys</div>
-  <h2>Four gifts, one price</h2>
-  <p class="lead">Everything improves by the same factor (1+Aβ) — because every imperfection is just
-  another disturbance the loop fights.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Bandwidth: the visible gift</h3><span class="credit">gain × bandwidth stays constant — feedback slides you along the line</span></div>
-    <canvas id="bwCan" aria-label="Open loop gain curve and the wider flat closed loop curve at lower gain, sharing the same gain-bandwidth product" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">closed-loop gain (1/β) <input type="range" class="t-w" id="bG" min="2" max="500" step="2" value="20"><output id="bGO">20×</output></span>
-    </div>
-    <div class="readout" id="bRead"></div>
-    <div class="tablewrap"><table aria-label="The four gifts of negative feedback">
-      <tr><th>gift</th><th>mechanism</th><th>real-world face</th></tr>
-      <tr><th>gain stability</th><td>÷(1+Aβ)</td><td>the hero's wobble demo</td></tr>
-      <tr><th>bandwidth</th><td>×(1+Aβ)</td><td>this plot</td></tr>
-      <tr><th>distortion</th><td>÷(1+Aβ)</td><td>hi-fi THD specs</td></tr>
-      <tr><th>impedances</th><td>shaped ×/÷(1+Aβ)</td><td>stage 8's ~∞ input, ~0 output</td></tr>
-    </table></div>
-    <p class="caption">Slide the target gain down: the closed-loop curve gets <b>flatter and wider</b>
-    along the same GBW ceiling — stage 4 and 8's "constant" was feedback's exchange rate all along.
-    The one price for all four gifts: raw gain, plus (stage 9) the duty to keep the loop stable.</p>
-  </div>
-</section>
-
-<section class="chapter" id="ch2">
-  <div class="chapnum" aria-hidden="true">2</div>
-  <div class="kicker"><span class="swatch" style="background:var(--sig)"></span>Chapter 2 · Barkhausen</div>
-  <h2>The knife's edge: |Aβ| = 1 at 360°</h2>
-  <p class="lead">Make the returning signal arrive <b>in phase</b> (360° total shift) and it reinforces
-  itself. Then everything hangs on the loop gain's size: less than 1 dies, more than 1 explodes,
-  <b>exactly 1 sings forever</b>. That's the Barkhausen criterion.</p>
-  <div class="figure">
-    <div class="fighead"><h3>Ride the criterion</h3><span class="credit">a live loop, integrated in your browser</span></div>
-    <canvas id="bkCan" aria-label="A wave circulating a positive feedback loop: decaying when loop gain is below one, steady at exactly one, growing beyond one" role="img"></canvas>
-    <div class="controls">
-      <span class="ctl">|Aβ| <input type="range" class="t-s" id="kG" min="0.9" max="1.1" step="0.002" value="1"><output id="kGO">1.000</output></span>
+  </div><div class="readout" id="hRead">Aβ=<b>100</b> · closed gain=<b>9.90</b> (1/β=<b>10.0</b>) · 0% wobble→0.00%; small-change factor=<b>101</b>.</div><p class="try"><b>Try</b>Press wobble: A changes within ±30%. Compare open and closed bars.</p><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Large open-loop gain variation becomes small closed-loop variation"><path class="voltage" d="M60.0 25.0L61.7 20.8L63.4 16.8L65.1 13.4L66.8 10.6L68.5 8.8L70.2 8.0L71.9 8.3L73.6 9.6L75.3 11.9L77.0 15.0L78.7 18.7L80.4 22.9L82.1 27.1L83.8 31.3L85.5 35.0L87.2 38.1L88.9 40.4L90.6 41.7L92.3 42.0L94.0 41.2L95.7 39.4L97.4 36.6L99.1 33.2L100.8 29.2L102.5 25.0L104.2 20.8L105.9 16.8L107.6 13.4L109.3 10.6L111.0 8.8L112.7 8.0L114.4 8.3L116.1 9.6L117.8 11.9L119.5 15.0L121.2 18.7L122.9 22.9L124.6 27.1L126.3 31.3L128.0 35.0L129.7 38.1L131.4 40.4L133.1 41.7L134.8 42.0L136.5 41.2L138.2 39.4L139.9 36.6L141.6 33.2L143.3 29.2L145.0 25.0L146.7 20.8L148.4 16.8L150.1 13.4L151.8 10.6L153.5 8.8L155.2 8.0L156.9 8.3L158.6 9.6L160.3 11.9L162.0 15.0L163.7 18.7L165.4 22.9L167.1 27.1L168.8 31.3L170.5 35.0L172.2 38.1L173.9 40.4L175.6 41.7L177.3 42.0L179.0 41.2L180.7 39.4L182.4 36.6L184.1 33.2L185.8 29.2L187.5 25.0L189.2 20.8L190.9 16.8L192.6 13.4L194.3 10.6L196.0 8.8L197.7 8.0L199.4 8.3L201.1 9.6L202.8 11.9L204.5 15.0L206.2 18.7L207.9 22.9L209.6 27.1L211.3 31.3L213.0 35.0L214.7 38.1L216.4 40.4L218.1 41.7L219.8 42.0L221.5 41.2L223.2 39.4L224.9 36.6L226.6 33.2L228.3 29.2L230.0 25.0"/><path class="current" d="M60.0 72.0L61.7 71.3L63.4 70.6L65.1 69.9L66.8 69.5L68.5 69.1L70.2 69.0L71.9 69.1L73.6 69.3L75.3 69.7L77.0 70.2L78.7 70.9L80.4 71.6L82.1 72.4L83.8 73.1L85.5 73.8L87.2 74.3L88.9 74.7L90.6 74.9L92.3 75.0L94.0 74.9L95.7 74.5L97.4 74.1L99.1 73.4L100.8 72.7L102.5 72.0L104.2 71.3L105.9 70.6L107.6 69.9L109.3 69.5L111.0 69.1L112.7 69.0L114.4 69.1L116.1 69.3L117.8 69.7L119.5 70.2L121.2 70.9L122.9 71.6L124.6 72.4L126.3 73.1L128.0 73.8L129.7 74.3L131.4 74.7L133.1 74.9L134.8 75.0L136.5 74.9L138.2 74.5L139.9 74.1L141.6 73.4L143.3 72.7L145.0 72.0L146.7 71.3L148.4 70.6L150.1 69.9L151.8 69.5L153.5 69.1L155.2 69.0L156.9 69.1L158.6 69.3L160.3 69.7L162.0 70.2L163.7 70.9L165.4 71.6L167.1 72.4L168.8 73.1L170.5 73.8L172.2 74.3L173.9 74.7L175.6 74.9L177.3 75.0L179.0 74.9L180.7 74.5L182.4 74.1L184.1 73.4L185.8 72.7L187.5 72.0L189.2 71.3L190.9 70.6L192.6 69.9L194.3 69.5L196.0 69.1L197.7 69.0L199.4 69.1L201.1 69.3L202.8 69.7L204.5 70.2L206.2 70.9L207.9 71.6L209.6 72.4L211.3 73.1L213.0 73.8L214.7 74.3L216.4 74.7L218.1 74.9L219.8 75.0L221.5 74.9L223.2 74.5L224.9 74.1L226.6 73.4L228.3 72.7L230.0 72.0"/><text x="4" y="29">open A</text><text x="4" y="76">closed</text></svg><p class="caption">Large Aβ cancels the chip’s A; trusted resistors set β. <a href="stage08-opamps.html">Stage 8’s resistor-ratio gain</a> is this equation.</p></div>
+<section id="why"><div class="kicker">Why this is everywhere</div><h2>Four applications</h2><div class="cards"><a class="card" href="#warmup"><span class="badge">Same equation · heavier hardware</span><h3>Cruise control</h3><div class="chain"><span>Measure speed; compare target</span><span class="step">↓ Error pushes throttle</span><span class="step">↓ Hills rejected by loop gain</span></div></a><a class="card" href="#warmup"><span class="badge">Stage 8 · Schmitt hysteresis</span><h3>Thermostats</h3><div class="chain"><span>Temperature loop, including your body’s</span><span class="step">↓ Negative feedback + hysteresis</span><span class="step">↓ No flutter</span></div></a><a class="card" href="#ch1"><span class="badge">0.001% THD</span><h3>Hi-fi’s secret</h3><div class="chain"><span>Mediocre output transistors</span><span class="step">↓ Distortion ÷(1+Aβ)</span><span class="step">↓ Clean audio from generous feedback</span></div></a><a class="card" href="#ch2"><span class="badge">|Aβ| = 1 · in phase</span><h3>The squeal</h3><div class="chain"><span>Mic hears speaker</span><span class="step">↓ Positive loop</span><span class="step">↓ School-assembly feedback squeal</span></div></a></div></section>
+<section id="warmup"><div class="kicker">Warm-up · the one thing to know first</div><h2>The loop: subtract, amplify, sample, repeat</h2><p class="lead">Negative feedback subtracts and self-corrects; positive feedback adds and reinforces.</p><div class="figure"><div class="fighead"><h3>The universal diagram</h3><span class="credit">four blocks · every field</span></div><div class="figure-grid"><canvas id="wCan" aria-label="Block diagram: input enters a subtractor, then amplifier A, to the output; a fraction beta returns to the subtractor" aria-describedby="wCanNotes" role="img"></canvas><ol class="callouts" id="wCanNotes"><li><b>Subtractor:</b> input minus returned signal leaves a tiny error.</li><li><b>Amplifier A:</b> drives output hard to reduce the error.</li><li><b>Output:</b> feeds both load and sampler.</li><li><b>Sampler β:</b> returns a fraction of output to subtract.</li></ol></div><noscript><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Input minus sampled output makes error; A amplifies it; beta returns an output fraction"><path class="wire" d="M5 30H45M75 30H100M140 30H230M205 30V78H145M110 78H60V45"/><circle cx="60" cy="30" r="15" fill="none" stroke="currentColor" stroke-width="2"/><path class="voltage" d="M100 10V50L140 30ZM92 24L100 30L92 36"/><path class="current" d="M223 24L230 30L223 36"/><path class="signal" d="M55 52L60 45L65 52"/><rect x="110" y="66" width="35" height="24" fill="var(--panel2)" stroke="var(--imp)"/><text x="56" y="34">Σ</text><text x="107" y="34">A</text><text x="123" y="82">β</text><text x="2" y="19">in</text><text x="205" y="19">out</text><text x="75" y="20">error</text><text x="33" y="25">+</text><text x="49" y="60">−</text></svg></noscript><p class="caption">Stage 8’s virtual ground: this loop holds the error near zero.</p></div></section>
+<section class="chapter" id="ch1"><div class="chapnum" aria-hidden="true">1</div><div class="kicker">Chapter 1 · what the trade buys</div><h2>Four gifts, one price</h2><p class="lead">The loop fights imperfections as disturbances; (1+Aβ) sets the improvement.</p><div class="figure"><div class="fighead"><h3>Bandwidth: the visible gift</h3><span class="credit">gain × bandwidth stays constant</span></div><div class="figure-grid"><canvas id="bwCan" aria-label="Open loop gain curve and the wider flat closed loop curve at lower gain, sharing the same gain-bandwidth product" aria-describedby="bwCanNotes" role="img"></canvas><ol class="callouts" id="bwCanNotes"><li><b>Open loop:</b> high gain, narrow bandwidth.</li><li><b>Closed loop:</b> lower gain, flatter and wider response.</li><li><b>GBW:</b> both curves share the same ceiling.</li></ol></div><div class="controls">
+      <span class="ctl"><label for="bG">closed-loop gain (1/β)</label><input type="range" class="t-w" id="bG" min="2" max="500" step="2" value="20"><output id="bGO" for="bG">20×</output></span>
+    </div><div class="readout" id="bRead">Gain <b>20×</b> → bandwidth=GBW/gain=1 MHz/20=<b>50.0 kHz</b>.</div><p class="settings">Model: GBW=1 MHz; open-loop A=10<sup>5</sup> (100 dB), pole=10 Hz.</p><p class="try"><b>Try</b>Lower gain 500→20→2×; the closed-loop bandwidth grows.</p><div class="tablewrap" tabindex="0" role="region" aria-label="Four gifts comparison; scroll horizontally"><table aria-label="The four gifts of negative feedback"><tr><th scope="col">gift</th><th scope="col">mechanism</th><th scope="col">real-world face</th></tr><tr><th scope="row">Gain stability<svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Large open-loop gain variation becomes small closed-loop variation"><path class="voltage" d="M60.0 25.0L61.7 20.8L63.4 16.8L65.1 13.4L66.8 10.6L68.5 8.8L70.2 8.0L71.9 8.3L73.6 9.6L75.3 11.9L77.0 15.0L78.7 18.7L80.4 22.9L82.1 27.1L83.8 31.3L85.5 35.0L87.2 38.1L88.9 40.4L90.6 41.7L92.3 42.0L94.0 41.2L95.7 39.4L97.4 36.6L99.1 33.2L100.8 29.2L102.5 25.0L104.2 20.8L105.9 16.8L107.6 13.4L109.3 10.6L111.0 8.8L112.7 8.0L114.4 8.3L116.1 9.6L117.8 11.9L119.5 15.0L121.2 18.7L122.9 22.9L124.6 27.1L126.3 31.3L128.0 35.0L129.7 38.1L131.4 40.4L133.1 41.7L134.8 42.0L136.5 41.2L138.2 39.4L139.9 36.6L141.6 33.2L143.3 29.2L145.0 25.0L146.7 20.8L148.4 16.8L150.1 13.4L151.8 10.6L153.5 8.8L155.2 8.0L156.9 8.3L158.6 9.6L160.3 11.9L162.0 15.0L163.7 18.7L165.4 22.9L167.1 27.1L168.8 31.3L170.5 35.0L172.2 38.1L173.9 40.4L175.6 41.7L177.3 42.0L179.0 41.2L180.7 39.4L182.4 36.6L184.1 33.2L185.8 29.2L187.5 25.0L189.2 20.8L190.9 16.8L192.6 13.4L194.3 10.6L196.0 8.8L197.7 8.0L199.4 8.3L201.1 9.6L202.8 11.9L204.5 15.0L206.2 18.7L207.9 22.9L209.6 27.1L211.3 31.3L213.0 35.0L214.7 38.1L216.4 40.4L218.1 41.7L219.8 42.0L221.5 41.2L223.2 39.4L224.9 36.6L226.6 33.2L228.3 29.2L230.0 25.0"/><path class="current" d="M60.0 72.0L61.7 71.3L63.4 70.6L65.1 69.9L66.8 69.5L68.5 69.1L70.2 69.0L71.9 69.1L73.6 69.3L75.3 69.7L77.0 70.2L78.7 70.9L80.4 71.6L82.1 72.4L83.8 73.1L85.5 73.8L87.2 74.3L88.9 74.7L90.6 74.9L92.3 75.0L94.0 74.9L95.7 74.5L97.4 74.1L99.1 73.4L100.8 72.7L102.5 72.0L104.2 71.3L105.9 70.6L107.6 69.9L109.3 69.5L111.0 69.1L112.7 69.0L114.4 69.1L116.1 69.3L117.8 69.7L119.5 70.2L121.2 70.9L122.9 71.6L124.6 72.4L126.3 73.1L128.0 73.8L129.7 74.3L131.4 74.7L133.1 74.9L134.8 75.0L136.5 74.9L138.2 74.5L139.9 74.1L141.6 73.4L143.3 72.7L145.0 72.0L146.7 71.3L148.4 70.6L150.1 69.9L151.8 69.5L153.5 69.1L155.2 69.0L156.9 69.1L158.6 69.3L160.3 69.7L162.0 70.2L163.7 70.9L165.4 71.6L167.1 72.4L168.8 73.1L170.5 73.8L172.2 74.3L173.9 74.7L175.6 74.9L177.3 75.0L179.0 74.9L180.7 74.5L182.4 74.1L184.1 73.4L185.8 72.7L187.5 72.0L189.2 71.3L190.9 70.6L192.6 69.9L194.3 69.5L196.0 69.1L197.7 69.0L199.4 69.1L201.1 69.3L202.8 69.7L204.5 70.2L206.2 70.9L207.9 71.6L209.6 72.4L211.3 73.1L213.0 73.8L214.7 74.3L216.4 74.7L218.1 74.9L219.8 75.0L221.5 74.9L223.2 74.5L224.9 74.1L226.6 73.4L228.3 72.7L230.0 72.0"/><text x="4" y="29">open A</text><text x="4" y="76">closed</text></svg></th><td>Gain variation ÷(1+Aβ)</td><td>Hero wobble demo</td></tr><tr><th scope="row">Bandwidth<svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Open-loop high gain rolls off early; lower closed-loop gain stays flat longer"><path class="wire" d="M15 8V82H225"/><path class="voltage" d="M15 15H45L180 80"/><path class="current" d="M15 50H120L180 80"/><text x="17" y="12">open</text><text x="17" y="45">closed</text><text x="155" y="97">f (Hz) →</text></svg></th><td>×(1+Aβ)</td><td>This plot</td></tr><tr><th scope="row">Distortion<svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Distorted open-loop output becomes a smoother sine with feedback"><path class="voltage" d="M55.0 24.0L56.8 20.3L58.5 17.0L60.3 14.1L62.0 11.8L63.8 10.3L65.5 9.6L67.3 9.5L69.0 9.9L70.8 10.6L72.5 11.4L74.3 12.1L76.0 12.4L77.8 12.4L79.5 12.1L81.3 11.4L83.0 10.6L84.8 9.9L86.5 9.5L88.3 9.6L90.0 10.3L91.8 11.8L93.5 14.1L95.3 17.0L97.0 20.3L98.8 24.0L100.5 27.7L102.3 31.0L104.0 33.9L105.8 36.2L107.5 37.7L109.3 38.4L111.0 38.5L112.8 38.1L114.5 37.4L116.3 36.6L118.0 35.9L119.8 35.6L121.5 35.6L123.3 35.9L125.0 36.6L126.8 37.4L128.5 38.1L130.3 38.5L132.0 38.4L133.8 37.7L135.5 36.2L137.3 33.9L139.0 31.0L140.8 27.7L142.5 24.0L144.3 20.3L146.0 17.0L147.8 14.1L149.5 11.8L151.3 10.3L153.0 9.6L154.8 9.5L156.5 9.9L158.3 10.6L160.0 11.4L161.8 12.1L163.5 12.4L165.3 12.4L167.0 12.1L168.8 11.4L170.5 10.6L172.3 9.9L174.0 9.5L175.8 9.6L177.5 10.3L179.3 11.8L181.0 14.1L182.8 17.0L184.5 20.3L186.3 24.0L188.0 27.7L189.8 31.0L191.5 33.9L193.3 36.2L195.0 37.7L196.8 38.4L198.5 38.5L200.3 38.1L202.0 37.4L203.8 36.6L205.5 35.9L207.3 35.6L209.0 35.6L210.8 35.9L212.5 36.6L214.3 37.4L216.0 38.1L217.8 38.5L219.5 38.4L221.3 37.7L223.0 36.2L224.8 33.9L226.5 31.0L228.3 27.7L230.0 24.0"/><path class="current" d="M55.0 73.0L56.8 71.0L58.5 69.0L60.3 67.1L62.0 65.3L63.8 63.6L65.5 62.0L67.3 60.7L69.0 59.5L70.8 58.5L72.5 57.8L74.3 57.3L76.0 57.0L77.8 57.0L79.5 57.3L81.3 57.8L83.0 58.5L84.8 59.5L86.5 60.7L88.3 62.0L90.0 63.6L91.8 65.3L93.5 67.1L95.3 69.0L97.0 71.0L98.8 73.0L100.5 75.0L102.3 77.0L104.0 78.9L105.8 80.7L107.5 82.4L109.3 84.0L111.0 85.3L112.8 86.5L114.5 87.5L116.3 88.2L118.0 88.7L119.8 89.0L121.5 89.0L123.3 88.7L125.0 88.2L126.8 87.5L128.5 86.5L130.3 85.3L132.0 84.0L133.8 82.4L135.5 80.7L137.3 78.9L139.0 77.0L140.8 75.0L142.5 73.0L144.3 71.0L146.0 69.0L147.8 67.1L149.5 65.3L151.3 63.6L153.0 62.0L154.8 60.7L156.5 59.5L158.3 58.5L160.0 57.8L161.8 57.3L163.5 57.0L165.3 57.0L167.0 57.3L168.8 57.8L170.5 58.5L172.3 59.5L174.0 60.7L175.8 62.0L177.5 63.6L179.3 65.3L181.0 67.1L182.8 69.0L184.5 71.0L186.3 73.0L188.0 75.0L189.8 77.0L191.5 78.9L193.3 80.7L195.0 82.4L196.8 84.0L198.5 85.3L200.3 86.5L202.0 87.5L203.8 88.2L205.5 88.7L207.3 89.0L209.0 89.0L210.8 88.7L212.5 88.2L214.3 87.5L216.0 86.5L217.8 85.3L219.5 84.0L221.3 82.4L223.0 80.7L224.8 78.9L226.5 77.0L228.3 75.0L230.0 73.0"/><text x="3" y="28">open</text><text x="3" y="77">closed</text></svg></th><td>÷(1+Aβ)</td><td>Hi-fi THD specs</td></tr><tr><th scope="row">Impedances<svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Voltage-feedback example raises input impedance and lowers output impedance"><rect x="75" y="25" width="90" height="40" fill="none" stroke="currentColor"/><path class="wire" d="M15 45H75M165 45H225"/><text x="88" y="50">amplifier</text><text x="9" y="20">Z_in ↑</text><text x="170" y="20">Z_out ↓</text><text x="18" y="90">stage 8 example</text></svg></th><td>Shaped ×/÷(1+Aβ); direction depends on topology</td><td>Stage 8’s example: ~∞ input, ~0 output</td></tr></table></div><p class="caption">Price: raw gain and <a href="stage09-frequency-response.html">stage 9’s stability duty</a>. Stages 4 and 8’s GBW constant is this exchange.</p></div></section>
+<section class="chapter" id="ch2"><div class="chapnum" aria-hidden="true">2</div><div class="kicker">Chapter 2 · Barkhausen</div><h2>The knife’s edge: |Aβ|=1 at 360°</h2><p class="lead">An in-phase return reinforces itself; loop gain decides decay, steady oscillation or growth.</p><div class="figure"><div class="fighead"><h3>Ride the criterion</h3><span class="credit">live linear loop · integrated in your browser</span></div><div class="figure-grid"><canvas id="bkCan" aria-label="A wave circulating a positive feedback loop: decaying when loop gain is below one, steady at exactly one, growing beyond one" aria-describedby="bkCanNotes" role="img"></canvas><ol class="callouts" id="bkCanNotes"><li><b>Wave history:</b> each lap multiplies amplitude by the selected |Aβ|.</li></ol></div><div class="controls">
+      <span class="ctl"><label for="kG">|Aβ|</label><input type="range" class="t-s" id="kG" min="0.9" max="1.1" step="0.002" value="1"><output id="kGO" for="kG">1.000</output></span>
       <button class="play" id="kPlay" type="button">⏸ pause</button>
       <button class="play" id="kKick" type="button">✋ kick the loop</button>
-    </div>
-    <div class="readout" id="kRead"></div>
-    <div class="formula">oscillates ⟺ |Aβ| = 1 and ∠Aβ = 0° (360°)</div>
-    <div class="fnote"><span>&lt; 1: any kick fades — a stable amplifier</span>
-      <span>&gt; 1: any kick grows until something clips</span>
-      <span>real oscillators start slightly &gt; 1 and let saturation shave them to exactly 1</span></div>
-    <p class="caption">Kick the loop and watch: at 0.98 the ring fades; at 1.02 it swells; at 1.000 it
-    circles forever. No real circuit can hold exactly 1.000 by luck — stage 11's oscillators <b>start a
-    little hot and let the amplifier's own limits do the trimming</b>. Stage 9's phase margin was the
-    art of staying far from this edge; stage 11 is the art of standing on it.</p>
-  </div>
-
-  <div class="bridge">
-    <p class="big">Negative feedback perfects amplifiers. Positive feedback, held exactly on the
-    knife's edge, makes something new: a machine that <b>sings its own note</b>.</p>
-    <p style="margin-top:14px"><a href="stage11-oscillators.html" style="color:var(--pwr)">Stage 11: oscillators →</a></p>
-  </div>
-
-  <div class="decoder">
-    <h3>Jargon decoder — different costumes, one idea</h3>
-    <div class="grid">
-      <div class="row"><b>Open vs closed loop</b> — the amp naked (A) vs inside its loop (A/(1+Aβ)). Datasheets quote open; you use closed.</div>
-      <div class="row"><b>Loop gain Aβ / return ratio</b> — the round-trip amplification. The exchange rate of every gift and the quantity stage 9 audits.</div>
-      <div class="row"><b>Desensitivity (1+Aβ)</b> — the division factor applied to every imperfection.</div>
-      <div class="row"><b>Series/shunt topologies</b> — four ways to wire the sampler and subtractor (voltage/current × in/out); they decide which impedances go up or down.</div>
-      <div class="row"><b>Barkhausen criterion</b> — |Aβ|=1, phase 360°: the oscillation boundary. Necessary, not quite sufficient — but the right mental model.</div>
-      <div class="row"><b>Harold Black</b> — invented negative feedback on a ferry commute, 1927; the patent office thought it was absurd. It runs civilization now.</div>
-    </div>
-  </div>
-</section>
-
+    </div><div class="readout" id="kRead">|Aβ|=<b>1.000</b> · amplitude ×<b>1.000</b> per lap · current amplitude=<b>1.00</b>.</div><div class="formula">|Aβ| = 1 &nbsp;and&nbsp; ∠Aβ = 0° (360°)</div><p class="warning"><strong>Barkhausen:</strong> necessary, not sufficient for sustained oscillation. Exact 1.000 cannot be held by luck.</p><p class="try"><b>Try</b>Set 0.98, 1.000, then 1.02; kick each time. Press play if paused.</p><div class="filmstrip" aria-label="Loop gain controls amplitude"><div class="frame"><strong>1 · 0.98 &lt; 1</strong><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Oscillation amplitude multiplies by 0.98 per lap and decays"><path class="wire" d="M12 48H230"/><path class="signal" d="M12.0 48.0L13.1 38.1L14.3 29.8L15.4 24.2L16.5 22.3L17.7 24.3L18.8 29.9L19.9 38.2L21.1 48.0L22.2 57.8L23.4 66.0L24.5 71.5L25.6 73.5L26.8 71.5L27.9 66.0L29.0 57.7L30.2 48.0L31.3 38.3L32.4 30.1L33.6 24.7L34.7 22.8L35.8 24.8L37.0 30.2L38.1 38.4L39.3 48.0L40.4 57.6L41.5 65.7L42.7 71.1L43.8 72.9L44.9 71.0L46.1 65.6L47.2 57.5L48.3 48.0L49.5 38.5L50.6 30.5L51.7 25.2L52.9 23.3L54.0 25.2L55.1 30.6L56.3 38.6L57.4 48.0L58.6 57.4L59.7 65.3L60.8 70.6L62.0 72.4L63.1 70.6L64.2 65.2L65.4 57.3L66.5 48.0L67.6 38.7L68.8 30.8L69.9 25.6L71.0 23.8L72.2 25.7L73.3 30.9L74.4 38.8L75.6 48.0L76.7 57.2L77.9 65.0L79.0 70.2L80.1 72.0L81.3 70.1L82.4 64.9L83.5 57.1L84.7 48.0L85.8 38.9L86.9 31.2L88.1 26.1L89.2 24.3L90.3 26.1L91.5 31.3L92.6 39.0L93.8 48.0L94.9 57.0L96.0 64.6L97.2 69.7L98.3 71.5L99.4 69.7L100.6 64.6L101.7 56.9L102.8 48.0L104.0 39.1L105.1 31.5L106.2 26.5L107.4 24.8L108.5 26.6L109.6 31.6L110.8 39.1L111.9 48.0L113.1 56.8L114.2 64.3L115.3 69.3L116.5 71.0L117.6 69.2L118.7 64.2L119.9 56.8L121.0 48.0L122.1 39.3L123.3 31.9L124.4 26.9L125.5 25.2L126.7 27.0L127.8 31.9L128.9 39.3L130.1 48.0L131.2 56.7L132.4 64.0L133.5 68.9L134.6 70.5L135.8 68.8L136.9 63.9L138.0 56.6L139.2 48.0L140.3 39.4L141.4 32.2L142.6 27.4L143.7 25.7L144.8 27.4L146.0 32.3L147.1 39.5L148.3 48.0L149.4 56.5L150.5 63.7L151.7 68.4L152.8 70.1L153.9 68.4L155.1 63.6L156.2 56.4L157.3 48.0L158.5 39.6L159.6 32.5L160.7 27.8L161.9 26.1L163.0 27.8L164.1 32.6L165.3 39.7L166.4 48.0L167.6 56.3L168.7 63.3L169.8 68.0L171.0 69.7L172.1 68.0L173.2 63.3L174.4 56.3L175.5 48.0L176.6 39.8L177.8 32.8L178.9 28.2L180.0 26.6L181.2 28.2L182.3 32.9L183.4 39.8L184.6 48.0L185.7 56.2L186.9 63.0L188.0 67.6L189.1 69.2L190.3 67.6L191.4 63.0L192.5 56.1L193.7 48.0L194.8 39.9L195.9 33.1L197.1 28.6L198.2 27.0L199.3 28.6L200.5 33.2L201.6 40.0L202.8 48.0L203.9 56.0L205.0 62.7L206.2 67.2L207.3 68.8L208.4 67.2L209.6 62.7L210.7 55.9L211.8 48.0L213.0 40.1L214.1 33.4L215.2 29.0L216.4 27.4L217.5 29.0L218.6 33.5L219.8 40.2L220.9 48.0L222.1 55.8L223.2 62.4L224.3 66.9L225.5 68.4L226.6 66.8L227.7 62.4L228.9 55.8L230.0 48.0"/><text x="180" y="95">time →</text></svg><p>Any kick fades: stable amplifier.</p></div><div class="frame"><strong>2 · 1.000 = 1</strong><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Oscillation maintains constant amplitude"><path class="wire" d="M12 48H230"/><path class="signal" d="M12.0 48.0L13.1 38.1L14.3 29.7L15.4 24.1L16.5 22.2L17.7 24.1L18.8 29.7L19.9 38.1L21.1 48.0L22.2 57.9L23.4 66.3L24.5 71.9L25.6 73.8L26.8 71.9L27.9 66.3L29.0 57.9L30.2 48.0L31.3 38.1L32.4 29.7L33.6 24.1L34.7 22.2L35.8 24.1L37.0 29.7L38.1 38.1L39.3 48.0L40.4 57.9L41.5 66.3L42.7 71.9L43.8 73.8L44.9 71.9L46.1 66.3L47.2 57.9L48.3 48.0L49.5 38.1L50.6 29.7L51.7 24.1L52.9 22.2L54.0 24.1L55.1 29.7L56.3 38.1L57.4 48.0L58.6 57.9L59.7 66.3L60.8 71.9L62.0 73.8L63.1 71.9L64.2 66.3L65.4 57.9L66.5 48.0L67.6 38.1L68.8 29.7L69.9 24.1L71.0 22.2L72.2 24.1L73.3 29.7L74.4 38.1L75.6 48.0L76.7 57.9L77.9 66.3L79.0 71.9L80.1 73.8L81.3 71.9L82.4 66.3L83.5 57.9L84.7 48.0L85.8 38.1L86.9 29.7L88.1 24.1L89.2 22.2L90.3 24.1L91.5 29.7L92.6 38.1L93.8 48.0L94.9 57.9L96.0 66.3L97.2 71.9L98.3 73.8L99.4 71.9L100.6 66.3L101.7 57.9L102.8 48.0L104.0 38.1L105.1 29.7L106.2 24.1L107.4 22.2L108.5 24.1L109.6 29.7L110.8 38.1L111.9 48.0L113.1 57.9L114.2 66.3L115.3 71.9L116.5 73.8L117.6 71.9L118.7 66.3L119.9 57.9L121.0 48.0L122.1 38.1L123.3 29.7L124.4 24.1L125.5 22.2L126.7 24.1L127.8 29.7L128.9 38.1L130.1 48.0L131.2 57.9L132.4 66.3L133.5 71.9L134.6 73.8L135.8 71.9L136.9 66.3L138.0 57.9L139.2 48.0L140.3 38.1L141.4 29.7L142.6 24.1L143.7 22.2L144.8 24.1L146.0 29.7L147.1 38.1L148.3 48.0L149.4 57.9L150.5 66.3L151.7 71.9L152.8 73.8L153.9 71.9L155.1 66.3L156.2 57.9L157.3 48.0L158.5 38.1L159.6 29.7L160.7 24.1L161.9 22.2L163.0 24.1L164.1 29.7L165.3 38.1L166.4 48.0L167.6 57.9L168.7 66.3L169.8 71.9L171.0 73.8L172.1 71.9L173.2 66.3L174.4 57.9L175.5 48.0L176.6 38.1L177.8 29.7L178.9 24.1L180.0 22.2L181.2 24.1L182.3 29.7L183.4 38.1L184.6 48.0L185.7 57.9L186.9 66.3L188.0 71.9L189.1 73.8L190.3 71.9L191.4 66.3L192.5 57.9L193.7 48.0L194.8 38.1L195.9 29.7L197.1 24.1L198.2 22.2L199.3 24.1L200.5 29.7L201.6 38.1L202.8 48.0L203.9 57.9L205.0 66.3L206.2 71.9L207.3 73.8L208.4 71.9L209.6 66.3L210.7 57.9L211.8 48.0L213.0 38.1L214.1 29.7L215.2 24.1L216.4 22.2L217.5 24.1L218.6 29.7L219.8 38.1L220.9 48.0L222.1 57.9L223.2 66.3L224.3 71.9L225.5 73.8L226.6 71.9L227.7 66.3L228.9 57.9L230.0 48.0"/><text x="180" y="95">time →</text></svg><p>Ideal loop sings forever.</p></div><div class="frame"><strong>3 · 1.02 &gt; 1</strong><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Oscillation amplitude multiplies by 1.02 per lap and grows"><path class="wire" d="M12 48H230"/><path class="signal" d="M12.0 48.0L13.1 38.1L14.3 29.7L15.4 24.0L16.5 22.0L17.7 24.0L18.8 29.6L19.9 38.0L21.1 48.0L22.2 58.0L23.4 66.5L24.5 72.2L25.6 74.2L26.8 72.3L27.9 66.6L29.0 58.1L30.2 48.0L31.3 37.9L32.4 29.3L33.6 23.6L34.7 21.5L35.8 23.5L37.0 29.2L38.1 37.8L39.3 48.0L40.4 58.2L41.5 66.9L42.7 72.7L43.8 74.8L44.9 72.7L46.1 67.0L47.2 58.3L48.3 48.0L49.5 37.7L50.6 28.9L51.7 23.1L52.9 21.0L54.0 23.0L55.1 28.8L56.3 37.6L57.4 48.0L58.6 58.4L59.7 67.2L60.8 73.2L62.0 75.3L63.1 73.2L64.2 67.3L65.4 58.5L66.5 48.0L67.6 37.5L68.8 28.6L69.9 22.6L71.0 20.4L72.2 22.5L73.3 28.5L74.4 37.4L75.6 48.0L76.7 58.6L77.9 67.6L79.0 73.7L80.1 75.8L81.3 73.7L82.4 67.7L83.5 58.7L84.7 48.0L85.8 37.3L86.9 28.2L88.1 22.1L89.2 19.9L90.3 22.0L91.5 28.1L92.6 37.2L93.8 48.0L94.9 58.8L96.0 68.0L97.2 74.2L98.3 76.4L99.4 74.3L100.6 68.1L101.7 58.9L102.8 48.0L104.0 37.1L105.1 27.8L106.2 21.5L107.4 19.3L108.5 21.5L109.6 27.7L110.8 37.0L111.9 48.0L113.1 59.0L114.2 68.4L115.3 74.7L116.5 77.0L117.6 74.8L118.7 68.5L119.9 59.1L121.0 48.0L122.1 36.9L123.3 27.4L124.4 21.0L125.5 18.8L126.7 20.9L127.8 27.3L128.9 36.8L130.1 48.0L131.2 59.3L132.4 68.8L133.5 75.3L134.6 77.5L135.8 75.3L136.9 68.9L138.0 59.3L139.2 48.0L140.3 36.6L141.4 27.0L142.6 20.5L143.7 18.2L144.8 20.4L146.0 26.9L147.1 36.5L148.3 48.0L149.4 59.5L150.5 69.2L151.7 75.8L152.8 78.1L153.9 75.9L155.1 69.4L156.2 59.6L157.3 48.0L158.5 36.4L159.6 26.5L160.7 19.9L161.9 17.6L163.0 19.9L164.1 26.4L165.3 36.3L166.4 48.0L167.6 59.7L168.7 69.7L169.8 76.4L171.0 78.7L172.1 76.4L173.2 69.8L174.4 59.8L175.5 48.0L176.6 36.2L177.8 26.1L178.9 19.4L180.0 17.0L181.2 19.3L182.3 26.0L183.4 36.1L184.6 48.0L185.7 60.0L186.9 70.1L188.0 76.9L189.1 79.3L190.3 77.0L191.4 70.2L192.5 60.0L193.7 48.0L194.8 35.9L195.9 25.7L197.1 18.8L198.2 16.3L199.3 18.7L200.5 25.6L201.6 35.8L202.8 48.0L203.9 60.2L205.0 70.6L206.2 77.5L207.3 80.0L208.4 77.6L209.6 70.7L210.7 60.3L211.8 48.0L213.0 35.7L214.1 25.2L215.2 18.2L216.4 15.7L217.5 18.1L218.6 25.1L219.8 35.6L220.9 48.0L222.1 60.4L223.2 71.0L224.3 78.1L225.5 80.6L226.6 78.2L227.7 71.1L228.9 60.5L230.0 48.0"/><text x="180" y="95">time →</text></svg><p>Any kick grows until clipping.</p></div></div><p class="caption"><b>Real oscillators:</b> start slightly &gt;1; amplifier saturation trims effective gain to 1. This linear demo shows growth, not self-trimming.</p><p class="caption"><a href="stage09-frequency-response.html">Stage 9’s phase margin</a> stays away from this edge; stage 11 stands on it.</p></div><div class="bridge"><div class="bridge-pair"><div><h3>Negative feedback</h3><p>Perfects amplifiers by correcting errors.</p></div><span class="direction">→</span><div><h3>Positive feedback at the edge</h3><p>Oscillators sing their own note.</p></div></div><a href="stage11-oscillators.html">Stage 11: oscillators →</a></div><div class="decoder"><h3>Jargon decoder</h3><dl class="grid"><div class="definition"><dt><span class="chip">Open / closed loop</span></dt><dd>Bare A / A/(1+Aβ). Datasheets quote open; circuits use closed.</dd></div><div class="definition"><dt><span class="chip">Loop gain Aβ / return ratio</span></dt><dd>Round-trip amplification: every gift’s exchange rate; stage 9 audits it.</dd></div><div class="definition"><dt><span class="chip">Desensitivity (1+Aβ)</span></dt><dd>Division factor for imperfections.</dd></div><div class="definition"><dt><span class="chip">Series / shunt topologies</span></dt><dd>Four sampler/subtractor wirings: voltage/current × in/out. They decide which impedances rise or fall.</dd></div><div class="definition"><dt><span class="chip">Barkhausen criterion</span></dt><dd>|Aβ|=1, phase 360°: oscillation boundary. Necessary, not sufficient.</dd></div><div class="definition"><dt><span class="chip">Harold Black · 1927</span></dt><dd>Invented negative feedback on a ferry commute. Patent office called it absurd; now it runs civilization.</dd></div></dl></div></section>
 <section class="chapter" id="recap">
   <div class="kicker">Recap</div>
   <h2>What you can now say out loud</h2>
-  <ul class="clean">
-    <li><b>A_closed = A/(1+Aβ) ≈ 1/β</b> — the amp cancels out; resistors rule. (<a href="#top" style="color:var(--dim)">hero</a>)</li>
-    <li><b>Four gifts ÷ or × (1+Aβ)</b>: stability, bandwidth, linearity, impedances — for the price of raw gain. (<a href="#ch1" style="color:var(--dim)">ch. 1</a>)</li>
-    <li><b>Positive + |Aβ| = 1 at 360° = the Barkhausen edge</b> — below fades, above explodes, on it sings. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-    <li><b>Real oscillators start hot and self-trim</b> to the edge via saturation. (<a href="#ch2" style="color:var(--dim)">ch. 2</a>)</li>
-  </ul>
+  <div class="recall-grid"><a class="recall-tile" href="#top"><h3>Resistors rule</h3><div class="equation">A<sub>closed</sub>=A/(1+Aβ)≈1/β</div><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Input minus sampled output makes error; A amplifies it; beta returns an output fraction"><path class="wire" d="M5 30H45M75 30H100M140 30H230M205 30V78H145M110 78H60V45"/><circle cx="60" cy="30" r="15" fill="none" stroke="currentColor" stroke-width="2"/><path class="voltage" d="M100 10V50L140 30ZM92 24L100 30L92 36"/><path class="current" d="M223 24L230 30L223 36"/><path class="signal" d="M55 52L60 45L65 52"/><rect x="110" y="66" width="35" height="24" fill="var(--panel2)" stroke="var(--imp)"/><text x="56" y="34">Σ</text><text x="107" y="34">A</text><text x="123" y="82">β</text><text x="2" y="19">in</text><text x="205" y="19">out</text><text x="75" y="20">error</text><text x="33" y="25">+</text><text x="49" y="60">−</text></svg><p>Large loop gain cancels uncertain amplifier gain.</p></a><a class="recall-tile" href="#ch1"><h3>Four gifts</h3><div class="equation">× or ÷ (1+Aβ)</div><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Open-loop high gain rolls off early; lower closed-loop gain stays flat longer"><path class="wire" d="M15 8V82H225"/><path class="voltage" d="M15 15H45L180 80"/><path class="current" d="M15 50H120L180 80"/><text x="17" y="12">open</text><text x="17" y="45">closed</text><text x="155" y="97">f (Hz) →</text></svg><p>Stability, bandwidth, linearity, impedances cost raw gain.</p></a><a class="recall-tile" href="#ch2"><h3>Barkhausen edge</h3><div class="equation">|Aβ|=1 · phase=360°</div><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Oscillation maintains constant amplitude"><path class="wire" d="M12 48H230"/><path class="signal" d="M12.0 48.0L13.1 38.1L14.3 29.7L15.4 24.1L16.5 22.2L17.7 24.1L18.8 29.7L19.9 38.1L21.1 48.0L22.2 57.9L23.4 66.3L24.5 71.9L25.6 73.8L26.8 71.9L27.9 66.3L29.0 57.9L30.2 48.0L31.3 38.1L32.4 29.7L33.6 24.1L34.7 22.2L35.8 24.1L37.0 29.7L38.1 38.1L39.3 48.0L40.4 57.9L41.5 66.3L42.7 71.9L43.8 73.8L44.9 71.9L46.1 66.3L47.2 57.9L48.3 48.0L49.5 38.1L50.6 29.7L51.7 24.1L52.9 22.2L54.0 24.1L55.1 29.7L56.3 38.1L57.4 48.0L58.6 57.9L59.7 66.3L60.8 71.9L62.0 73.8L63.1 71.9L64.2 66.3L65.4 57.9L66.5 48.0L67.6 38.1L68.8 29.7L69.9 24.1L71.0 22.2L72.2 24.1L73.3 29.7L74.4 38.1L75.6 48.0L76.7 57.9L77.9 66.3L79.0 71.9L80.1 73.8L81.3 71.9L82.4 66.3L83.5 57.9L84.7 48.0L85.8 38.1L86.9 29.7L88.1 24.1L89.2 22.2L90.3 24.1L91.5 29.7L92.6 38.1L93.8 48.0L94.9 57.9L96.0 66.3L97.2 71.9L98.3 73.8L99.4 71.9L100.6 66.3L101.7 57.9L102.8 48.0L104.0 38.1L105.1 29.7L106.2 24.1L107.4 22.2L108.5 24.1L109.6 29.7L110.8 38.1L111.9 48.0L113.1 57.9L114.2 66.3L115.3 71.9L116.5 73.8L117.6 71.9L118.7 66.3L119.9 57.9L121.0 48.0L122.1 38.1L123.3 29.7L124.4 24.1L125.5 22.2L126.7 24.1L127.8 29.7L128.9 38.1L130.1 48.0L131.2 57.9L132.4 66.3L133.5 71.9L134.6 73.8L135.8 71.9L136.9 66.3L138.0 57.9L139.2 48.0L140.3 38.1L141.4 29.7L142.6 24.1L143.7 22.2L144.8 24.1L146.0 29.7L147.1 38.1L148.3 48.0L149.4 57.9L150.5 66.3L151.7 71.9L152.8 73.8L153.9 71.9L155.1 66.3L156.2 57.9L157.3 48.0L158.5 38.1L159.6 29.7L160.7 24.1L161.9 22.2L163.0 24.1L164.1 29.7L165.3 38.1L166.4 48.0L167.6 57.9L168.7 66.3L169.8 71.9L171.0 73.8L172.1 71.9L173.2 66.3L174.4 57.9L175.5 48.0L176.6 38.1L177.8 29.7L178.9 24.1L180.0 22.2L181.2 24.1L182.3 29.7L183.4 38.1L184.6 48.0L185.7 57.9L186.9 66.3L188.0 71.9L189.1 73.8L190.3 71.9L191.4 66.3L192.5 57.9L193.7 48.0L194.8 38.1L195.9 29.7L197.1 24.1L198.2 22.2L199.3 24.1L200.5 29.7L201.6 38.1L202.8 48.0L203.9 57.9L205.0 66.3L206.2 71.9L207.3 73.8L208.4 71.9L209.6 66.3L210.7 57.9L211.8 48.0L213.0 38.1L214.1 29.7L215.2 24.1L216.4 22.2L217.5 24.1L218.6 29.7L219.8 38.1L220.9 48.0L222.1 57.9L223.2 66.3L224.3 71.9L225.5 73.8L226.6 71.9L227.7 66.3L228.9 57.9L230.0 48.0"/><text x="180" y="95">time →</text></svg><p>Positive feedback: below fades, above grows, edge sustains.</p></a><a class="recall-tile" href="#ch2"><h3>Self-trimming</h3><div class="equation">|Aβ| &gt;1 → 1</div><svg class="mini" viewBox="0 0 240 100" role="img" aria-label="Amplitude grows then stabilizes as the amplifier limits reduce loop gain to one"><path class="wire" d="M10 48H230"/><path class="signal" d="M10.0 48.0L12.2 45.8L14.4 43.7L16.6 41.9L18.8 40.5L21.0 39.9L23.2 40.0L25.4 40.9L27.6 42.7L29.8 45.1L32.0 48.0L34.2 51.1L36.4 54.1L38.6 56.7L40.8 58.6L43.0 59.6L45.2 59.4L47.4 58.0L49.6 55.5L51.8 52.1L54.0 48.0L56.2 43.6L58.4 39.3L60.6 35.6L62.8 32.9L65.0 31.6L67.2 31.8L69.4 33.8L71.6 37.3L73.8 42.2L76.0 48.0L78.2 54.3L80.4 60.3L82.6 65.6L84.8 69.4L87.0 71.3L89.2 70.9L91.4 68.2L93.6 63.2L95.8 56.3L98.0 48.0L100.2 39.1L102.4 30.5L104.6 23.1L106.8 17.7L109.0 15.7L111.2 17.3L113.4 21.9L115.6 29.0L117.8 38.0L120.0 48.0L122.2 58.0L124.4 67.0L126.6 74.1L128.8 78.7L131.0 80.3L133.2 78.7L135.4 74.1L137.6 67.0L139.8 58.0L142.0 48.0L144.2 38.0L146.4 29.0L148.6 21.9L150.8 17.3L153.0 15.7L155.2 17.3L157.4 21.9L159.6 29.0L161.8 38.0L164.0 48.0L166.2 58.0L168.4 67.0L170.6 74.1L172.8 78.7L175.0 80.3L177.2 78.7L179.4 74.1L181.6 67.0L183.8 58.0L186.0 48.0L188.2 38.0L190.4 29.0L192.6 21.9L194.8 17.3L197.0 15.7L199.2 17.3L201.4 21.9L203.6 29.0L205.8 38.0L208.0 48.0L210.2 58.0L212.4 67.0L214.6 74.1L216.8 78.7L219.0 80.3L221.2 78.7L223.4 74.1L225.6 67.0L227.8 58.0L230.0 48.0"/><text x="10" y="97">start &gt;1 → settle at 1</text></svg><p>Real oscillators start hot; saturation sets amplitude.</p></a></div>
   <h3 style="margin-top:26px">Roadmap check <span style="color:var(--faint); font-weight:400">(ChatGPT stage 10 topics)</span></h3>
-  <p class="caption">Covered: <b>negative &amp; positive feedback</b> · <b>loop gain</b> · <b>stability</b>
-  (with stage 9) · <b>oscillation conditions</b> · <b>Barkhausen criterion</b>. Left for the books:
-  the four feedback topologies worked in detail, and loading effects on β networks.</p>
+  <div class="coverage"><h3>Covered</h3><div class="chips"><span class="chip">Negative &amp; positive feedback</span><span class="chip">Loop gain</span><span class="chip">Stability (with stage 9)</span><span class="chip">Oscillation conditions</span><span class="chip">Barkhausen criterion</span></div><h3>Left for the books</h3><div class="chips"><span class="chip">Four feedback topologies worked in detail</span><span class="chip">Loading effects on β networks</span></div></div>
   <div class="footer">
     <span class="pill"><a href="index.html" style="color:var(--dim)">circuits hub</a></span>
     <span class="pill"><a href="stage09-frequency-response.html" style="color:var(--dim)">← stage 9</a> · <a href="stage11-oscillators.html" style="color:var(--dim)">stage 11 →</a></span>
@@ -274,14 +222,34 @@ const COL = {v:'#ffc94d', i:'#5bc8f5', p:'#ffa06e', n:'#8fa3c8', s:'#ff7fb2',
 const $ = id => document.getElementById(id);
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const figs = [];
+const markerPositions = new WeakMap();
+function markerSpot(ctx, x, y){
+  const w=ctx.canvas.clientWidth, h=parseFloat(ctx.canvas.style.height);
+  const used=markerPositions.get(ctx), clamp=(v,max)=>Math.max(13,Math.min(max-13,v));
+  const offsets=[[0,0]];
+  for(const r of [26,39,52]) offsets.push([0,-r],[-r,0],[r,0],[0,r],[-r,-r],[r,-r],[-r,r],[r,r]);
+  for(const [dx,dy] of offsets){
+    const p={x:clamp(x+dx,w),y:clamp(y+dy,h)};
+    if(used.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>=25)){ used.push(p); return p; }
+  }
+  const p={x:clamp(x,w),y:clamp(y,h)}; used.push(p); return p;
+}
+function marker(ctx, n, x, y, dx=0, dy=0){
+  const p=markerSpot(ctx,x+dx,y+dy);
+  if(Math.hypot(p.x-x,p.y-y)>2) lineAt(ctx,x,y,p.x,p.y,COL.dim,1);
+  dot(ctx,p.x,p.y,11,'#0c1322');
+  ctx.strokeStyle=COL.text;ctx.lineWidth=1;ctx.stroke();
+  text(ctx,String(n),p.x,p.y,COL.text,11,'center',true);
+}
+
 function fig(id, aspect, drawFn){
   const c = $(id); const o = {c, ctx:c.getContext('2d'), aspect, w:0, h:0};
-  o.draw = () => drawFn(o); figs.push(o); return o;
+  o.draw = () => { markerPositions.set(o.ctx, []); drawFn(o); }; figs.push(o); return o;
 }
 function sizeAll(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for(const o of figs){
-    const w = o.c.clientWidth || 300, h = Math.max(120, Math.round(w * o.aspect));
+    const w = o.c.clientWidth || 300, h = Math.max(o.c.id==='bwCan'?300:o.c.id==='wCan'?280:250, Math.round(w * o.aspect));
     o.c.width = Math.round(w * dpr); o.c.height = Math.round(h * dpr);
     o.c.style.height = h + 'px';
     o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); o.w = w; o.h = h; o.draw();
@@ -342,15 +310,17 @@ const heroFig = fig('heroCan', 0.42, function(o){
     text(ctx, lbl, x + w2 / 2, base + 16, COL.dim, 12, 'center');
     text(ctx, sub, x + w2 / 2, base - h2 - 12, col, 13, 'center', true);
   }
-  bar(o.w * 0.18, o.w * 0.2, A, 6500, COL.v, 'open-loop A (the wild one)', fmt(A, 0));
-  bar(o.w * 0.62, o.w * 0.2, Ac, 1 / B * 1.3, COL.w, 'closed-loop A/(1+Aβ)', fmt(Ac, 2));
+  bar(o.w * 0.18, o.w * 0.2, A, 6500, COL.v, o.w<500?'open A':'open-loop A (the wild one)', fmt(A, 0));
+  bar(o.w * 0.62, o.w * 0.2, Ac, 1 / B * 1.3, COL.w, o.w<500?'closed gain':'closed-loop A/(1+Aβ)', fmt(Ac, 2));
   const dA = wobble * 100;
   const dAc = (Ac - Ac0) / Ac0 * 100;
   text(ctx, 'wobble: ' + (dA >= 0 ? '+' : '') + fmt(dA, 0) + '%', o.w * 0.28, o.h * 0.1, COL.v, 12, 'center', true);
   text(ctx, 'moved only ' + (dAc >= 0 ? '+' : '') + fmt(dAc, 2) + '%', o.w * 0.72, o.h * 0.1, COL.w, 12, 'center', true);
+  marker(ctx,1,o.w*.28,base-Math.min(maxH,A/6500*maxH)/2,-35,0);
+  marker(ctx,2,o.w*.72,base-Math.min(maxH,Ac/(1/B*1.3)*maxH)/2,35,0);
   $('hRead').innerHTML = 'loop gain Aβ = <b>' + fmt(A * B, 0) + '</b> · closed gain = <b>' + fmt(Ac, 2) +
     '</b> (1/β would be ' + fmt(1 / B, 1) + ') · a ' + fmt(Math.abs(dA), 0) + '% wobble in A becomes <b>' +
-    fmt(Math.abs(dAc), 2) + '%</b> — divided by (1+Aβ) ≈ ' + fmt(1 + A0 * B, 0);
+    fmt(Math.abs(dAc), 2) + '%</b> · nominal small-change sensitivity factor (1+Aβ) ≈ ' + fmt(1 + A0 * B, 0);
 });
 $('hA').addEventListener('input', () => { $('hAO').value = $('hA').value; heroFig.draw(); });
 $('hB').addEventListener('input', () => { $('hBO').value = fmt(+$('hB').value, 3); heroFig.draw(); });
@@ -372,7 +342,7 @@ fig('wCan', 0.34, function(o){
   text(ctx, '−', subx - 8, cy + 24, COL.s, 13, 'center', true);
   // amp
   arrow(ctx, subx + 15, cy, ax - 4, cy, COL.text, 2);
-  text(ctx, 'error (tiny!)', (subx + ax) / 2, cy - 14, COL.dim, 10.5, 'center');
+  text(ctx, o.w<500?'error':'error (tiny!)', (subx + ax) / 2, cy - 14, COL.dim, 10.5, 'center');
   ctx.strokeStyle = COL.v; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(ax, cy - 22); ctx.lineTo(ax, cy + 22); ctx.lineTo(ax + 40, cy); ctx.closePath(); ctx.stroke();
   text(ctx, 'A', ax + 12, cy, COL.v, 14, 'center', true);
@@ -390,7 +360,9 @@ fig('wCan', 0.34, function(o){
   ctx.fillRect(bx - 26, cy + o.h * 0.34 - 13, 52, 26);
   ctx.strokeStyle = COL.z; ctx.strokeRect(bx - 26, cy + o.h * 0.34 - 13, 52, 26);
   text(ctx, 'β', bx, cy + o.h * 0.34 + 1, COL.z, 14, 'center', true);
-  text(ctx, 'a fraction of the output, returned and SUBTRACTED', bx, cy + o.h * 0.34 + 28, COL.dim, 10.5, 'center');
+  text(ctx, o.w<500?'−β·output':'output fraction returned and subtracted', bx, cy + o.h * 0.34 + 28,COL.dim,10.5,'center');
+  marker(ctx,1,subx,cy,0,-44); marker(ctx,2,ax+12,cy,0,40);
+  marker(ctx,3,ox,cy,12,-32); marker(ctx,4,bx,cy+o.h*.34,42,0);
 });
 
 /* ================= CH1 — bandwidth ================= */
@@ -400,31 +372,36 @@ const bwFig = fig('bwCan', 0.46, function(o){
   const G = +$('bG').value;
   const pl = 52, pr = 14, pt = 12, pb = 28;
   const X = lf => pl + (lf - 1) / 6 * (o.w - pl - pr);
-  const Y = db => pt + (105 - db) / 110 * (o.h - pt - pb);
+  const Y = db => pt + (105-db)/130*(o.h-pt-pb);
   lineAt(ctx, pl, Y(0), o.w - pr, Y(0), COL.axis, 1);
-  for(const [lf, lb] of [[1, '10'], [3, '1k'], [5, '100k'], [7, '10M']]) text(ctx, lb, X(lf), o.h - pb + 12, COL.dim, 10, 'center');
-  text(ctx, 'f (Hz) →', o.w - pr, o.h - pb + 12, COL.dim, 10, 'right');
+  for(const [lf,lb] of [[1,'10'],[3,'1k'],[5,'100k'],[7,'10M']]) text(ctx,lb,X(lf),o.h-pb+12,COL.dim,10,lf===7?'right':'center');
+  for(const db of [0,50,100]) text(ctx,String(db),pl-5,Y(db),COL.dim,10,'right');
+  text(ctx,'f (Hz)',6,o.h-pb+12,COL.dim,9);
+  text(ctx,'dB',6,pt+8,COL.dim,10);
   // open loop: A0=100k, pole at 10 Hz
   ctx.strokeStyle = 'rgba(255,201,77,.5)'; ctx.lineWidth = 2; ctx.beginPath();
   for(let lf = 1; lf <= 7; lf += 0.02){
     const f = Math.pow(10, lf);
     const m = 1e5 / Math.sqrt(1 + (f / 10) ** 2);
-    const y = Y(Math.max(-5, 20 * Math.log10(m)));
+    const y = Y(20*Math.log10(m));
     if(lf === 1) ctx.moveTo(X(lf), y); else ctx.lineTo(X(lf), y);
   }
   ctx.stroke();
-  text(ctx, 'open loop (A = 100 dB, narrow)', X(1.2), Y(101), COL.v, 11, 'left');
+  text(ctx,o.w<500?'open · 100 dB':'open loop (A = 100 dB, narrow)',X(1.2),Y(101),COL.v,11,'left');
   // closed loop
   const fbw = GBW / G;
   ctx.strokeStyle = COL.w; ctx.lineWidth = 2.4; ctx.beginPath();
   for(let lf = 1; lf <= 7; lf += 0.02){
     const f = Math.pow(10, lf);
     const m = G / Math.sqrt(1 + (f / fbw) ** 2);
-    const y = Y(Math.max(-5, 20 * Math.log10(m)));
+    const y = Y(20*Math.log10(m));
     if(lf === 1) ctx.moveTo(X(lf), y); else ctx.lineTo(X(lf), y);
   }
   ctx.stroke();
-  text(ctx, 'closed loop — flat and WIDE', X(2.2), Y(20 * Math.log10(G)) - 12, COL.w, 11.5, 'left', true);
+  text(ctx,o.w<500?'closed · wider':'closed loop — flat and WIDE',X(1.2),Y(20*Math.log10(G))-14,COL.w,11.5,'left',true);
+  marker(ctx,1,X(2),Y(20*Math.log10(1e5/Math.sqrt(101))),-20,-22);
+  marker(ctx,2,X(Math.log10(fbw)),Y(20*Math.log10(G/Math.sqrt(2))),-18,-24);
+  marker(ctx,3,X(6),Y(0),22,-18);
   $('bRead').innerHTML = 'gain <b>' + G + '×</b> → bandwidth = GBW/gain = 1 MHz/' + G + ' = <b>' +
     (fbw >= 1000 ? fmt(fbw / 1000, 1) + ' kHz' : fmt(fbw, 0) + ' Hz') + '</b> · flatness bought with the discarded gain';
 });
@@ -465,11 +442,13 @@ const bkFig = fig('bkCan', 0.42, function(o){
   const g = +$('kG').value;
   const state = Math.abs(g - 1) < 0.0015 ? 'ON THE EDGE — sings forever' : g < 1 ? 'fading (stable amplifier)' : 'growing (will clip!)';
   text(ctx, state, o.w / 2, 18, Math.abs(g - 1) < 0.0015 ? COL.w : g < 1 ? COL.dim : COL.s, 12.5, 'center', true);
+  const i=Math.max(0,kHist.length-1), x=8+(o.w-16)*i/359;
+  marker(ctx,1,x,mid-Math.max(-3.2,Math.min(3.2,kHist[i]||0))*amp,-22,-20);
   $('kRead').innerHTML = '|Aβ| = <b>' + fmt(g, 3) + '</b> · amplitude changes ×' + fmt(g, 3) +
     ' per lap of the loop · current amplitude: <b>' + fmt(Math.min(9.9, Math.hypot(kx, kv / 5.5)), 2) + '</b>';
 });
 const bkAnim = mkAnim(bkFig, 'kPlay', kStep);
-$('kG').addEventListener('input', () => { $('kGO').value = fmt(+$('kG').value, 3); });
+$('kG').addEventListener('input', () => { $('kGO').value = fmt(+$('kG').value, 3); bkFig.draw(); });
 $('kKick').addEventListener('click', () => { kx = 1; kv = 0; kHist.length = 0; bkFig.draw(); });
 
 sizeAll();
