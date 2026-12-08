@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fbfbf9"><title>11 · การขุดและค่าความยาก — Bitcoin Lab</title><meta name="description" content="บทที่ 11: แรงขุดน้อยลง Bitcoin ปรับความยากได้ไหม สูตร 2,016 บล็อก และเหตุการณ์จริงปี 2026">
+<script>try{const saved=localStorage.getItem('bitcoin-lab-theme');document.documentElement.dataset.theme=(saved==='dark'||saved==='light')?saved:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}</script>
+<link rel="stylesheet" href="assets/bitcoin-lab.css">
+</head><body><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="symbols"><defs><symbol id="i-bitcoin" viewBox="0 0 24 24"><path d="m9.1 5.7 5.4 1.1c4.4.9 2.8 6.1-.6 5.4l-5.9-1.2m4.9 1c4.5.9 3.5 6.8-1.2 5.8l-6-1.2m4.8-10.1-2.2 10.5m4.1-12.6-.5 2.5m4 .6.5-2.3M9.7 17.2l-.5 2.5m3.4-1.9-.6 2.5"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5c3-1.3 6.3-1 9 1 2.7-2 6-2.3 9-1v14c-3-1.3-6.3-1-9 1-2.7-2-6-2.3-9-1zM12 6v14"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol><symbol id="i-gloss" viewBox="0 0 24 24"><path d="M4 4h13a2 2 0 0 1 2 2v15H6a2 2 0 0 1-2-2zM4 17h15M8 8h7M8 11h5"/></symbol><symbol id="i-ref" viewBox="0 0 24 24"><path d="M13 5h7v7M19.5 5.5 11 14M10 5H5v14h14v-5"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.3 14A8.5 8.5 0 0 1 10 3.7 8.5 8.5 0 1 0 20.3 14Z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2M12 20v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-6 6 6-6 6 6"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 8.5 5v10L12 22l-8.5-5V7zm0 10 8.5-5M12 12 3.5 7M12 12v10"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="8" r="4.7"/><path d="m11.5 11.5 9 9M15 15l3-3m0 6 3-3"/></symbol><symbol id="i-network" viewBox="0 0 24 24"><path d="m12 6-6 10m7-10 6 10M7 18h10"/><circle cx="12" cy="4.5" r="2.5"/><circle cx="4.5" cy="18.5" r="2.5"/><circle cx="19.5" cy="18.5" r="2.5"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01" stroke-width="3"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 7.5-2m-3.5 9v3"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="m10 3-4 18m12-18-4 18M4 9h17M3 15h17"/></symbol><symbol id="i-address" viewBox="0 0 24 24"><path d="M19 9c0 5-7 12-7 12S5 14 5 9a7 7 0 1 1 14 0Z"/><circle cx="12" cy="9" r="2.5"/></symbol><symbol id="i-stamp" viewBox="0 0 24 24"><path d="M8 13c2-2 1-4 0-6a4.2 4.2 0 1 1 8 0c-1 2-2 4 0 6l4 2v3H4v-3zm-3 8h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m12 3 10 17H2zM12 9v5m0 2v.5"/></symbol><symbol id="i-chip" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".5"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol><symbol id="i-atom" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-38 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(38 12 12)"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M19 14a7 7 0 0 1-14 0c0-4 7-12 7-12s7 8 7 12Zm-11 0a4 4 0 0 0 4 4"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol></defs></svg>
+<a href="#main" class="skip">ข้ามไปยังเนื้อหา</a>
+<header class="mast"><div class="wrap mast-inner"><a class="brand" href="index.html" aria-label="Bitcoin Lab หน้าแรก"><span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="#i-bitcoin"></use></svg></span><span>Bitcoin<b>Lab</b></span></a><div class="top-actions"><nav class="top-links" aria-label="เมนูหลัก"><a href="index.html" data-top="lesson" aria-current="true"><svg class="ico" aria-hidden="true"><use href="#i-book"></use></svg>บทเรียน</a><a href="glossary.html#glossary" data-top="glossary"><svg class="ico" aria-hidden="true"><use href="#i-gloss"></use></svg>คำศัพท์</a><a href="glossary.html#references" data-top="references"><svg class="ico" aria-hidden="true"><use href="#i-ref"></use></svg>อ้างอิง</a></nav><div class="theme-wrap"><button class="theme-btn" type="button" aria-label="สลับโหมดสี"><svg class="ico" aria-hidden="true"><use href="#i-moon"></use></svg></button></div></div></div></header>
+<main id="main"><div class="chapter-band"><div class="reader wrap"><aside class="chapter-nav" aria-label="สารบัญบทเรียน"><div class="side-head"><svg class="ico" aria-hidden="true"><use href="#i-list"></use></svg>เนื้อหาบทเรียน</div><nav class="side-links" aria-label="บทเรียนทั้ง 12 บท"><a href="index.html" class="side-link"><span class="num">01</span><span>ภาพรวม</span></a><a href="02-curve.html" class="side-link"><span class="num">02</span><span>เส้นโค้งของ Bitcoin</span></a><a href="03-point-addition.html" class="side-link"><span class="num">03</span><span>การบวกจุด</span></a><a href="04-private-to-public.html" class="side-link"><span class="num">04</span><span>จาก Private Key สู่ Public Key</span></a><a href="05-keyspace.html" class="side-link"><span class="num">05</span><span>ทำไมถึงย้อนกลับไม่ได้</span></a><a href="06-signatures.html" class="side-link"><span class="num">06</span><span>Address และ Signature</span></a><a href="07-open-design.html" class="side-link"><span class="num">07</span><span>เปิดเผยได้ ยกเว้นกุญแจ</span></a><a href="08-ai-threats.html" class="side-link"><span class="num">08</span><span>AI เป็นภัยแบบไหน</span></a><a href="09-quantum-threats.html" class="side-link"><span class="num">09</span><span>Quantum เป็นภัยแบบไหน</span></a><a href="10-upgrades.html" class="side-link"><span class="num">10</span><span>Bitcoin อัปเกรดได้</span></a><a href="11-mining-difficulty.html" class="side-link" aria-current="page"><span class="num">11</span><span>การขุดและค่าความยาก</span></a><a href="12-summary.html" class="side-link"><span class="num">12</span><span>ชั้นความปลอดภัย</span></a></nav><div class="chapter-progress"><div class="progress-caption"><span>ตำแหน่งในบทเรียน</span><span class="mono" id="current-count">11 / 12</span></div><div class="progress-track"><div class="progress-fill" style="width:92%"></div></div></div></aside><div class="reader-main"><details class="mobile-nav"><summary><svg class="ico" aria-hidden="true"><use href="#i-list"></use></svg><span class="mono" id="mob-num">11</span><span id="mob-name">การขุดและค่าความยาก</span><svg class="ico" aria-hidden="true"><use href="#i-down"></use></svg></summary><nav aria-label="เลือกบทเรียน" class="mobile-links side-links"><a href="index.html" class="side-link"><span class="num">01</span><span>ภาพรวม</span></a><a href="02-curve.html" class="side-link"><span class="num">02</span><span>เส้นโค้งของ Bitcoin</span></a><a href="03-point-addition.html" class="side-link"><span class="num">03</span><span>การบวกจุด</span></a><a href="04-private-to-public.html" class="side-link"><span class="num">04</span><span>จาก Private Key สู่ Public Key</span></a><a href="05-keyspace.html" class="side-link"><span class="num">05</span><span>ทำไมถึงย้อนกลับไม่ได้</span></a><a href="06-signatures.html" class="side-link"><span class="num">06</span><span>Address และ Signature</span></a><a href="07-open-design.html" class="side-link"><span class="num">07</span><span>เปิดเผยได้ ยกเว้นกุญแจ</span></a><a href="08-ai-threats.html" class="side-link"><span class="num">08</span><span>AI เป็นภัยแบบไหน</span></a><a href="09-quantum-threats.html" class="side-link"><span class="num">09</span><span>Quantum เป็นภัยแบบไหน</span></a><a href="10-upgrades.html" class="side-link"><span class="num">10</span><span>Bitcoin อัปเกรดได้</span></a><a href="11-mining-difficulty.html" class="side-link" aria-current="page"><span class="num">11</span><span>การขุดและค่าความยาก</span></a><a href="12-summary.html" class="side-link"><span class="num">12</span><span>ชั้นความปลอดภัย</span></a><a href="glossary.html" class="side-link"><span class="num">··</span><span>คำศัพท์และแหล่งอ้างอิง</span></a></nav></details>
+<section class="lesson deep" id="mining">
+  <div class="eyebrow">11 / MINING DIFFICULTY</div>
+  <h2>การขุดและค่าความยาก</h2>
+  <p class="lesson-intro"><b>คำตอบสั้น: ได้</b> เมื่อแรงขุดน้อยลง Bitcoin ลดค่าความยากเองโดยอัตโนมัติ ทุก ๆ 2,016 บล็อก (ราว 2 สัปดาห์) ทุกโหนดคำนวณจากเวลาจริงของบล็อกที่ผ่านมา และได้ตัวเลขเดียวกันโดยไม่ต้องมีใครสั่ง แต่การปรับ<b>ไม่ได้เกิดทันที</b>: ถ้าแรงขุดหายไปกลางรอบ บล็อกจะออกช้าลงจนกว่าจะครบรอบ บทนี้อธิบายว่าการขุดคืออะไร ทำไมต้องคุมให้ได้ราว 10 นาที สูตรปรับทำงานอย่างไร และเกิดอะไรขึ้นจริงเมื่อแรงขุดหายไป เช่นช่วงต้นเดือนธันวาคม 2026 นี้</p>
+
+  <ul class="sub-toc" aria-label="หัวข้อในบทนี้">
+    <li><a href="#mine-what"><span>11.1</span>การขุดคืออะไร</a></li>
+    <li><a href="#mine-why10"><span>11.2</span>ทำไมต้อง 10 นาที</a></li>
+    <li><a href="#mine-rule"><span>11.3</span>สูตรปรับความยาก</a></li>
+    <li><a href="#mine-drop"><span>11.4</span>เมื่อแรงขุดหายไป</a></li>
+    <li><a href="#mine-every"><span>11.5</span>ทำไมไม่ปรับทุกบล็อก</a></li>
+    <li><a href="#mine-security"><span>11.6</span>ความยากกับความปลอดภัย</a></li>
+  </ul>
+
+  <h3 class="subhead" id="mine-what"><span class="sn">11.1</span>การขุดคือการทอยลูกเต๋าด้วย SHA-256</h3>
+  <div class="prose">
+    <p>นักขุด (miner) รวบรวมธุรกรรมที่รออยู่เป็น<b>บล็อก</b> แล้วต้องหาเลขสุ่มหนึ่งตัวที่เรียกว่า <b>nonce</b> ที่ทำให้ hash ของหัวบล็อก (SHA-256 สองรอบ) มีค่า<b>ต่ำกว่าเป้าหมาย (target)</b> ที่เครือข่ายกำหนด เพราะ hash ดูเหมือนสุ่ม (บทที่ 06) จึงไม่มีทางลัด ต้องเปลี่ยน nonce แล้วลองใหม่ไปเรื่อย ๆ เหมือนทอยลูกเต๋าจนกว่าจะได้แต้มต่ำพอ ใครเจอก่อนได้สิทธิ์เพิ่มบล็อกและได้รางวัล</p>
+    <p>ถ้าเขียน hash เป็นเลขฐานสิบหก การ “ต่ำกว่าเป้า” ก็คล้ายกับต้องขึ้นต้นด้วยเลข 0 หลายตัว ทุกศูนย์ที่เพิ่มขึ้นหนึ่งตัวทำให้ต้องลองมากขึ้นเฉลี่ย 16 เท่า <b>ค่าความยาก (difficulty)</b> คือตัวเลขที่บอกว่ายากกว่าบล็อกแรกสุดปี 2009 กี่เท่า บล็อกหนึ่งต้องลองเฉลี่ยราว <code>difficulty × 2³²</code> ครั้ง ลองขุดเองด้วยเบราว์เซอร์ของคุณ:</p>
+  </div>
+  <div class="viz-card" id="miner-card">
+    <div class="viz-head"><span class="viz-title">ขุดบล็อกของเล่นด้วยเบราว์เซอร์ของคุณ</span><span class="viz-sub">SHA-256 จริง (ของเล่นทำรอบเดียว Bitcoin ทำสองรอบ) · เป้าหมายคือ hash ที่ขึ้นต้นด้วย 0 ตามจำนวนที่เลือก</span></div>
+    <div class="viz-tools">
+      <div class="seg" role="group" aria-label="จำนวนเลข 0 ที่ต้องการ"><button type="button" data-zeros="1" aria-pressed="false">0 × 1</button><button type="button" data-zeros="2" aria-pressed="false">0 × 2</button><button type="button" data-zeros="3" aria-pressed="true">0 × 3</button><button type="button" data-zeros="4" aria-pressed="false">0 × 4</button><button type="button" data-zeros="5" aria-pressed="false">0 × 5</button></div>
+      <button type="button" class="btn-soft" id="miner-start">เริ่มขุด</button>
+    </div>
+    <div class="miner-block" id="miner-block"></div>
+    <div class="miner-hash" id="miner-hash" aria-hidden="true">—</div>
+    <div class="viz-readout"><strong id="miner-tries">0</strong><span id="miner-status">ครั้งที่ลองแล้ว · คาดว่าต้องลองเฉลี่ย 4,096 ครั้ง</span></div>
+    <p class="quiz-msg" id="miner-msg" aria-live="polite"></p>
+    <ul class="stripe-list" id="miner-log" aria-label="ผลการขุดที่ผ่านมา"></ul>
+  </div>
+  <div class="prose">
+    <p>สังเกตว่าแม้เลือกจำนวนศูนย์เท่าเดิม จำนวนครั้งที่ใช้จริงก็ไม่เท่ากันทุกรอบ บางรอบโชคดีเจอเร็ว บางรอบนานกว่าค่าเฉลี่ยหลายเท่า เวลาออกบล็อกของ Bitcoin จริงก็สุ่มแบบเดียวกัน ตัวเลข “10 นาที” จึงเป็น<b>ค่าเฉลี่ย</b> ไม่ใช่เวลาตายตัว (หัวข้อ 11.5)</p>
+    <p>เครื่องขุดจริงเป็นชิปเฉพาะทาง (ASIC) ที่ทำ SHA-256 ได้หลายร้อยล้านล้านครั้งต่อวินาที ทั้งเครือข่ายรวมกันปลายปี 2026 ราว <b>1,000 EH/s</b> หรือ 10²¹ ครั้งต่อวินาที ค่าความยากล่าสุดราว <b>145 ล้านล้าน (145.09 T)</b> แปลว่า hash แต่ละครั้งมีโอกาสผ่านเป้าราว 1 ใน 6 × 10²³</p>
+  </div>
+
+  <h3 class="subhead" id="mine-why10"><span class="sn">11.2</span>ทำไมต้องคุมให้ได้ราว 10 นาที</h3>
+  <div class="pattern-grid">
+    <div class="pattern"><h4>① ตารางออกเหรียญ</h4><p>เหรียญใหม่เกิดจากรางวัลบล็อกเท่านั้น ตอนนี้บล็อกละ 3.125 BTC (ลดครึ่งที่บล็อก 840,000 เมื่อ 20 เม.ย. 2024) และลดครึ่งทุก 210,000 บล็อก ถ้าบล็อกออกเร็วเกินไป เหรียญจะถูกปล่อยเร็วกว่าที่สัญญาไว้</p><span class="tell"><b>Halving ครั้งถัดไป:</b> บล็อก 1,050,000 ราวปี 2028</span></div>
+    <div class="pattern"><h4>② เครือข่ายต้องมีเวลาส่งต่อ</h4><p>บล็อกใหม่ต้องใช้เวลาไม่กี่วินาทีกระจายไปทั่วโลก ถ้าออกถี่เกินไป นักขุดสองคนจะเจอบล็อกพร้อมกันบ่อยขึ้น บล็อกที่แพ้ (stale block) คือแรงงานที่เสียเปล่า และได้เปรียบกลุ่มขุดใหญ่ที่อยู่ใกล้กัน</p><span class="tell"><b>ผลข้างเคียง:</b> การขุดกระจุกตัว ซึ่งลดความปลอดภัย</span></div>
+    <div class="pattern"><h4>③ ผู้ใช้คาดการณ์ได้</h4><p>ร้านค้าที่รอ 6 การยืนยันรู้ว่าต้องรอราว 1 ชั่วโมง และโมเดลความเสี่ยงต่าง ๆ เช่น การแข่งกับบล็อกถัดไปในบทที่ 09 ก็อาศัยค่าเฉลี่ย 10 นาทีนี้</p><span class="tell"><b>ถ้าไม่มีการปรับ:</b> เวลาจะเปลี่ยนตามจำนวนเครื่องขุดในโลก</span></div>
+  </div>
+  <div class="prose">
+    <p>ลองนึกว่าถ้าค่าความยากคงที่เท่าวันแรกปี 2009 (difficulty = 1) แรงขุดวันนี้จะหาบล็อกได้ราว <b>2.4 × 10¹¹ บล็อกต่อวินาที</b> และบล็อกทั้งหมดที่ยังมีรางวัล (ราว 6.93 ล้านบล็อก) จะถูกขุดหมดใน<b>ราว 29 ไมโครวินาที</b> การปรับค่าความยากคือสิ่งที่ทำให้ตารางเหรียญ 21 ล้านเป็นจริงได้ ไม่ว่าโลกจะมีเครื่องขุดมากหรือน้อยแค่ไหน</p>
+  </div>
+
+  <h3 class="subhead" id="mine-rule"><span class="sn">11.3</span>สูตรปรับความยาก: ทุก 2,016 บล็อก</h3>
+  <div class="prose">
+    <p>เป้าหมายคือ 2,016 บล็อกควรใช้เวลา <code>2,016 × 10 นาที = 20,160 นาที</code> (14 วันพอดี) เมื่อครบรอบ ทุกโหนดดูเวลาที่ใช้จริงจาก timestamp ในบล็อก แล้วคำนวณ:</p>
+    <p style="text-align:center"><code>ค่าความยากใหม่ = ค่าความยากเดิม × 20,160 นาที ÷ เวลาที่ใช้จริง</code></p>
+    <ul class="dots">
+      <li><b>บล็อกออกช้า</b> (แรงขุดน้อยลง) → เวลาจริงยาวกว่า 20,160 นาที → ค่าความยากลดลง → บล็อกถัดไปหาง่ายขึ้น</li>
+      <li><b>บล็อกออกเร็ว</b> (แรงขุดมากขึ้น) → เวลาจริงสั้นกว่า → ค่าความยากเพิ่มขึ้น</li>
+      <li><b>มีเพดาน</b>: ปรับได้ครั้งละไม่เกิน 4 เท่า ทั้งขึ้นและลง (เวลาที่นำมาคิดถูกจำกัดไว้ระหว่าง 3.5 วันถึง 8 สัปดาห์) กันไม่ให้ค่ากระโดดจากข้อมูลผิดปกติ</li>
+      <li><b>timestamp ปลอมได้ยาก</b>: เวลาในบล็อกต้องมากกว่าค่ามัธยฐานของ 11 บล็อกก่อนหน้า และห้ามล้ำนาฬิกาของโหนดเกิน 2 ชั่วโมง ไม่อย่างนั้นบล็อกนั้นถูกปฏิเสธ</li>
+      <li><b>ไม่มีใครสั่ง</b>: สูตรอยู่ในกติกาของทุกโหนด (Bitcoin Core เขียนไว้ในไฟล์ pow.cpp) บล็อกที่ใช้ค่าความยากผิดจากที่คำนวณได้จะถูกทุกโหนดปฏิเสธทันที</li>
+    </ul>
+  </div>
+  <div class="tbl-wrap"><table>
+    <caption>ตัวเลขจากสูตรข้างบน · แถวสุดท้ายชนเพดาน ÷4 จึงลดได้แค่ 75% ต่อครั้ง</caption>
+    <thead><tr><th>เวลาเฉลี่ยต่อบล็อกในรอบที่ผ่านมา</th><th>2,016 บล็อกใช้เวลา</th><th>ค่าความยากเปลี่ยน</th></tr></thead>
+    <tbody>
+      <tr><td class="num">8 นาที</td><td class="num">11.2 วัน</td><td class="num">+25%</td></tr>
+      <tr><td class="num">9 นาที</td><td class="num">12.6 วัน</td><td class="num">+11.1%</td></tr>
+      <tr><td class="num">10 นาที</td><td class="num">14 วัน</td><td class="num">0%</td></tr>
+      <tr><td class="num">11 นาที</td><td class="num">15.4 วัน</td><td class="num">−9.1%</td></tr>
+      <tr><td class="num">15 นาที</td><td class="num">21 วัน</td><td class="num">−33.3%</td></tr>
+      <tr><td class="num">20 นาที</td><td class="num">28 วัน</td><td class="num">−50%</td></tr>
+      <tr><td class="num">60 นาที</td><td class="num">84 วัน</td><td class="num">−75% (ชนเพดาน)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 class="subhead" id="mine-drop"><span class="sn">11.4</span>เมื่อแรงขุดหายไป: ปรับได้ แต่ต้องรอครบรอบ</h3>
+  <div class="prose">
+    <p>นี่คือหัวใจของคำถาม ค่าความยากเปลี่ยนได้<b>เฉพาะตอนครบ 2,016 บล็อก</b> ระหว่างรอบ ค่าความยากคงที่ ถ้าแรงขุดหายไปครึ่งหนึ่งทันทีหลังการปรับ บล็อกจะออกทุก 20 นาทีไปตลอดรอบ ใช้เวลา 28 วันกว่าจะถึงการปรับครั้งถัดไป แล้วค่าความยากจะลดลง 50% บล็อกจึงกลับมาที่ 10 นาที ลองเปลี่ยนตัวเลขดู:</p>
+  </div>
+  <div class="viz-card" id="retarget-card">
+    <div class="viz-head"><span class="viz-title" id="retarget-title">จำลอง: แรงขุดเปลี่ยนกะทันหัน แล้ว Bitcoin ปรับตัวอย่างไร</span><span class="viz-sub">สมมติแรงขุดคงที่หลังเหตุการณ์ · ไม่นับความสุ่มของบล็อก</span></div>
+    <div class="viz-tools">
+      <div class="seg" role="group" aria-label="สถานการณ์ตัวอย่าง"><button type="button" data-preset="80" aria-pressed="false">หาย 20%</button><button type="button" data-preset="50" aria-pressed="true">หาย 50%</button><button type="button" data-preset="10" aria-pressed="false">หาย 90%</button><button type="button" data-preset="150" aria-pressed="false">เพิ่ม 50%</button></div>
+    </div>
+    <div class="retarget-controls">
+      <label for="retarget-r">แรงขุดที่เหลือ</label><input type="range" id="retarget-r" min="5" max="200" step="5" value="50"><output id="retarget-r-out" for="retarget-r" class="ecc-pill">50%</output>
+      <label for="retarget-k">เกิดเหตุหลังรอบเริ่มไปแล้ว</label><input type="range" id="retarget-k" min="0" max="2000" step="16" value="0"><output id="retarget-k-out" for="retarget-k" class="ecc-pill">0 บล็อก</output>
+    </div>
+    <div class="viz-readout"><strong id="retarget-bt">20 นาที</strong><span id="retarget-text"></span></div>
+    <svg class="viz-svg" id="retarget-chart" viewBox="0 0 640 250" role="img" aria-labelledby="retarget-title retarget-text"></svg>
+    <div class="viz-tip" id="retarget-tip" aria-hidden="true"></div>
+    <details class="viz-table"><summary>ดูแต่ละรอบเป็นตาราง</summary><div class="tbl-wrap"><table><thead><tr><th>รอบ</th><th>เริ่มวันที่</th><th>เวลาต่อบล็อก</th><th>รอบนี้ยาว</th><th>ตอนจบรอบ ค่าความยาก</th></tr></thead><tbody id="retarget-rows"></tbody></table></div></details>
+  </div>
+  <div class="prose">
+    <p>สามข้อที่เห็นจากการจำลอง: (1) <b>ยิ่งแรงขุดหายมาก ยิ่งรอนาน</b> เพราะรอบที่ช้าลงก็ใช้เวลานานขึ้นด้วย ถ้าหาย 90% บล็อกจะออกทุก 100 นาที และต้องรอถึง 140 วันกว่าจะครบรอบ (2) <b>เพดาน ÷4</b> ทำให้กรณีร้ายแรงต้องปรับหลายรอบ (3) ถ้าเหตุเกิด<b>กลางรอบ</b> บล็อกครึ่งแรกที่ยังเร็วอยู่จะเฉลี่ยรวมไปด้วย การปรับครั้งแรกจึงลดน้อยกว่าที่ควร และต้องปรับต่ออีกรอบ</p>
+    <p>เหตุการณ์จริงไม่ได้เกิดทันทีแบบในการจำลอง แรงขุดมักลดลงทีละน้อยตลอดหลายสัปดาห์ แต่ตัวเลขจริงก็ยืนยันว่ากลไกนี้ทำงาน:</p>
+  </div>
+  <div class="fact-grid">
+    <div class="fact"><strong>−27.9%</strong><span>ใหญ่ที่สุดในประวัติศาสตร์ หลังจีนสั่งห้ามขุด แรงขุดย้ายประเทศ บล็อกในรอบนั้นเฉลี่ยราว 13.9 นาที</span><small>บล็อก 689,472 · 3 ก.ค. 2021</small></div>
+    <div class="fact"><strong>−11.16%</strong><span>ใหญ่ที่สุดนับจากปี 2021 ราคาร่วงหนักและพายุ Winter Storm Fern ทำให้เหมืองในสหรัฐฯ ปิดเครื่อง แรงขุดหายราว 20% ใน 1 เดือน ค่าความยากเหลือ 125.86 T</span><small>บล็อก 935,424 · ก.พ. 2026</small></div>
+    <div class="fact"><strong>−9.1% → +7.6%</strong><span>ลดลงเมื่อ 14 พ.ย. แล้วเพิ่มกลับเมื่อ 27 พ.ย. 2026 เป็น 145.09 T แสดงว่าเครื่องขุดกลับมาเมื่อขุดง่ายขึ้น ระบบปรับทั้งสองทาง</span><small>พ.ย. 2026</small></div>
+    <div class="fact"><strong>≈ −5 ถึง −7%</strong><span>คาดการณ์ครั้งถัดไป บล็อกเฉลี่ยราว 10.6 นาทีตั้งแต่รอบนี้เริ่ม รายได้นักขุดต่อแรงขุด (hashprice) ลงไปราว $19–23 ต่อ PH/s ต่อวัน ต่ำสุดเป็นประวัติการณ์</span><small>บล็อก 979,776 · ราว 11–12 ธ.ค. 2026</small></div>
+  </div>
+  <div class="prose">
+    <p><b>ทำไมระบบไม่ “ตายเป็นวงจร”</b> หลายคนกลัวว่าเมื่อราคาตก นักขุดจะปิดเครื่อง บล็อกช้าลง คนยิ่งกลัว ราคายิ่งตก แต่การปรับความยากเป็นแรงดึงกลับ: เมื่อค่าความยากลด เครื่องที่ยังเปิดอยู่จะหาบล็อกได้บ่อยขึ้น กำไรต่อเครื่องสูงขึ้น เครื่องที่เคยขาดทุนก็กลับมาคุ้มอีกครั้ง ตัวอย่างเดือนพฤศจิกายน 2026 ด้านบนแสดงวงจรนี้ชัดเจน ช่วงที่เปราะบางจริงคือกรณีแรงขุดหายมหาศาลทันที ซึ่งรอบที่ยืดยาวจะทำให้เครือข่ายช้าไปหลายสัปดาห์</p>
+  </div>
+
+  <h3 class="subhead" id="mine-every"><span class="sn">11.5</span>ทำไมไม่ปรับทุกบล็อกให้ทันใจ</h3>
+  <div class="prose">
+    <p><b>เหตุผลแรกคือความสุ่ม</b> เวลาของบล็อกเดี่ยวแกว่งมาก แม้แรงขุดคงที่ ก็มีโอกาสราว 13.5% ที่บล็อกหนึ่งใช้เกิน 20 นาที และราว 9.5% ที่เสร็จในไม่ถึง 1 นาที ถ้าปรับตามบล็อกเดียว ค่าความยากจะขึ้นลงตามโชค การดูทีละ 2,016 บล็อกทำให้ความคลาดเคลื่อนจากโชคเหลือเพียงราว 2.2%</p>
+    <p><b>เหตุผลที่สองคือการโกง timestamp</b> ยิ่งปรับเร็ว คนที่ควบคุมเวลาในบล็อกได้ก็ยิ่งบิดค่าความยากได้ง่าย บทเรียนจริงมาจาก Bitcoin Cash ในปี 2017 ซึ่งใช้กฎ “ลดความยากฉุกเฉิน” (EDA) เมื่อบล็อกช้า นักขุดจึงสลับไปมาระหว่างสองเชนเพื่อเก็บบล็อกง่าย ๆ เวลาบล็อกแกว่งรุนแรงจนต้องเปลี่ยนสูตรภายในไม่กี่เดือน เชนเล็กหลายเชนจึงปรับทุกบล็อกด้วยสูตรที่ออกแบบมาอย่างระวัง ส่วน Bitcoin เป็นเชน SHA-256 ที่ใหญ่ที่สุด ไม่มีเชนไหนใหญ่พอจะดึงแรงขุดส่วนใหญ่ไปได้ทันที สูตรเรียบง่ายแบบ 2,016 บล็อกจึงยังเหมาะ</p>
+    <p><b>จุดอ่อนที่รู้จักกันดี: timewarp</b> สูตรเดิมดูแค่ timestamp ของบล็อกแรกและบล็อกสุดท้ายในแต่ละรอบ และรอบไม่ต่อเนื่องกัน (เป็นบั๊กเล็ก ๆ ที่ทำให้นับช่วงเวลาได้ 2,015 ช่วงแทน 2,016) นักขุดที่คุมแรงขุดเกินครึ่งจึงตั้งเวลาให้รอบดูยาวเกินจริงซ้ำ ๆ เพื่อลดค่าความยากและออกบล็อกถี่ขึ้นได้ ข้อเสนอ <b>BIP-54 (Consensus Cleanup)</b> แก้ด้วยการบังคับว่า timestamp ของบล็อกแรกในรอบใหม่ต้องไม่ถอยหลังจากบล็อกสุดท้ายของรอบก่อนเกิน 2 ชั่วโมง ข้อเสนอนี้เขียนสเปกเสร็จแล้ว (พ.ค. 2026) และทดลองบน testnet4 แต่ยังไม่เปิดใช้บนเครือข่ายหลัก</p>
+  </div>
+
+  <h3 class="subhead" id="mine-security"><span class="sn">11.6</span>ค่าความยากลดลง = ปลอดภัยน้อยลงไหม</h3>
+  <div class="prose">
+    <p>ต้องแยกสองเรื่องออกจากกัน การปรับค่าความยากคืน<b>เวลา</b> 10 นาทีให้เครือข่าย แต่ไม่ได้คืน<b>ความปลอดภัย</b> สิ่งที่ปกป้องประวัติธุรกรรมคือ<b>แรงขุดรวม</b> เพราะคนที่อยากเขียนบล็อกย้อนหลัง (double spend) ต้องมีแรงขุดมากกว่าคนสุจริต ถ้าแรงขุดของโลกหายไปครึ่งหนึ่ง ต้นทุนการโจมตีก็ถูกลงราวครึ่งหนึ่ง แม้ค่าความยากจะปรับจนบล็อกกลับมา 10 นาทีแล้วก็ตาม</p>
+    <p>นี่เป็นอีกชั้นหนึ่งที่แยกจากคณิตศาสตร์ของเส้นโค้ง: ECC (บทที่ 02–07) ปกป้องว่า<b>ใครมีสิทธิ์ใช้เหรียญ</b> ส่วนการขุดปกป้องว่า<b>ธุรกรรมไหนเกิดก่อนและย้อนไม่ได้</b> ควอนตัมคอมพิวเตอร์คุกคามชั้นแรกหนักกว่าชั้นนี้มาก (Grover ในบทที่ 09) บทถัดไปรวมทุกชั้นเข้าด้วยกัน และคำนวณโอกาสที่ผู้โจมตีซึ่งมีแรงขุดน้อยกว่าจะไล่ทันตามสูตรของ Nakamoto</p>
+  </div>
+  <ul class="checklist">
+    <li><span><b>ค่าความยาก</b> ตอบว่า “ต้องลองกี่ครั้งต่อบล็อก” และปรับเองทุก 2,016 บล็อกเพื่อรักษาค่าเฉลี่ย 10 นาที</span></li>
+    <li><span><b>แรงขุด (hashrate)</b> ตอบว่า “การโจมตีแพงแค่ไหน” ยิ่งสูงและกระจายตัวยิ่งปลอดภัย</span></li>
+    <li><span><b>สำหรับผู้ใช้</b>: ช่วงที่แรงขุดตกหนัก การยืนยันอาจช้ากว่าปกติจนกว่าจะครบรอบ ถ้ารับเงินก้อนใหญ่ให้รอการยืนยันมากขึ้น</span></li>
+  </ul>
+
+  <details class="calc"><summary><span class="calc-tag">ตัวอย่างคำนวณ</span><span class="calc-title">คำนวณการปรับความยาก จากตัวเลขจริงปี 2026</span><span class="calc-vs">บล็อกเฉลี่ย 11 นาที → <b>−9.1%</b> · แรงขุดหาย 90% → รอ <b>140 วัน</b></span><span class="calc-chev" aria-hidden="true">▾</span></summary><div class="calc-body">
+    <h4>1 · ปรับลง 9.1% (14 พ.ย. 2026)</h4><ol class="calc-steps">
+      <li>สมมติรอบนั้นบล็อกเฉลี่ย 11 นาที: <code>2,016 × 11 = 22,176 นาที</code> (ราว 15.4 วัน)</li>
+      <li>อัตราส่วน <code>20,160 ÷ 22,176 = 0.909</code> → ค่าความยากใหม่ = 90.9% ของเดิม = <code>−9.1%</code> ตรงกับที่เกิดขึ้นจริง</li>
+      <li>กลับด้าน: การปรับ +7.6% ในวันที่ 27 พ.ย. แปลว่ารอบนั้นบล็อกเฉลี่ย <code>10 ÷ 1.076 ≈ 9.3 นาที</code> เพราะเครื่องขุดกลับมาหลังจากขุดง่ายขึ้น
+        <div class="calc-why"><b>ตรวจกับตัวเลขอื่น</b>การปรับ −27.94% ในปี 2021 แปลว่าบล็อกเฉลี่ย <code>10 ÷ 0.7206 ≈ 13.9 นาที</code> และ −11.16% ในเดือน ก.พ. 2026 (141.67 T → 125.86 T) แปลว่าเฉลี่ยราว 11.3 นาที</div></li>
+    </ol>
+    <h4>2 · จากค่าความยากสู่แรงขุดทั้งโลก</h4><ol class="calc-steps">
+      <li>hash ที่ต้องลองต่อบล็อก ≈ <code>difficulty × 2³² = 145.09 × 10¹² × 4,294,967,296 ≈ 6.2 × 10²³</code> ครั้ง</li>
+      <li>ทำให้ได้ภายใน 600 วินาที: <code>6.2 × 10²³ ÷ 600 ≈ 1.04 × 10²¹</code> ครั้งต่อวินาที ≈ <b>1,039 EH/s</b></li>
+      <li>ถ้าค่าความยากยังเป็น 1 เหมือนปี 2009: <code>1.04 × 10²¹ ÷ 2³² ≈ 2.4 × 10¹¹</code> บล็อกต่อวินาที บล็อกที่มีรางวัลทั้งหมด (33 halving × 210,000 = 6.93 ล้านบล็อก) จะหมดใน <code>6.93 × 10⁶ ÷ 2.4 × 10¹¹ ≈ 29 ไมโครวินาที</code></li>
+    </ol>
+    <h4>3 · แรงขุดหาย 90% ทันทีหลังการปรับ</h4><ol class="calc-steps">
+      <li>เหลือแรงขุด 10% ค่าความยากเท่าเดิม → บล็อกละ <code>10 ÷ 0.1 = 100 นาที</code></li>
+      <li>ครบรอบใช้เวลา <code>2,016 × 100 = 201,600 นาที = 140 วัน</code></li>
+      <li>สูตรอยากลด 90% แต่ชนเพดาน ÷4 → ลดได้ 75% → บล็อกละ <code>100 × 0.25 = 25 นาที</code></li>
+      <li>รอบที่สองใช้ <code>2,016 × 25 = 50,400 นาที = 35 วัน</code> แล้วลดอีก 60% → กลับสู่ 10 นาที รวมราว <b>175 วัน</b></li>
+    </ol>
+    <div class="calc-compare"><div><h5>ของเล่น · ในเบราว์เซอร์</h5><p>0 × 4 ตัว = เฉลี่ย <strong>65,536</strong> ครั้ง<br>ใช้ไม่กี่วินาที</p></div><div><h5>Bitcoin จริง</h5><p>เฉลี่ย ≈ <strong>6.2 × 10<sup>23</sup></strong> ครั้งต่อบล็อก<br>ทั้งโลกช่วยกันราว 10 นาที</p></div></div>
+    <p class="calc-note">ข้อ 1 สมมติว่าเวลาเฉลี่ยคงที่ทั้งรอบ เพื่อให้เห็นสูตรชัด ตัวเลขการปรับจริงมาจากรายงานข่าวที่อ้างไว้ในหน้าแหล่งอ้างอิง ค่าคาดการณ์ของครั้งถัดไปยังเปลี่ยนได้จนกว่าจะถึงบล็อก 979,776</p>
+  </div></details>
+</section>
+
+<nav class="pager" aria-label="บทก่อนหน้าและบทถัดไป"><a class="pager-prev" href="10-upgrades.html"><span class="dir">← บทก่อนหน้า</span><span class="to">10 · Bitcoin อัปเกรดได้</span></a><a class="pager-next" href="12-summary.html"><span class="dir">บทถัดไป →</span><span class="to">12 · ชั้นความปลอดภัย</span></a></nav>
+</div></div></div></main><footer class="page-end"><div class="wrap"><a class="brand" href="index.html"><span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="#i-bitcoin"></use></svg></span><span>Bitcoin<b>Lab</b></span></a><a class="backtop" href="#main">กลับขึ้นด้านบน <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a></div></footer>
+<script src="assets/mining.js"></script>
+<script src="assets/site.js"></script>
+</body></html>
