@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fbfbf9"><title>08 · AI เป็นภัยแบบไหน — Bitcoin Lab</title><meta name="description" content="บทที่ 08: ภัยต่อคน ต่อโค้ด และต่องานวิจัยคณิตศาสตร์ พร้อมวิธีป้องกัน">
+<script>try{const saved=localStorage.getItem('bitcoin-lab-theme');document.documentElement.dataset.theme=(saved==='dark'||saved==='light')?saved:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}</script>
+<link rel="stylesheet" href="assets/bitcoin-lab.css">
+</head><body><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="symbols"><defs><symbol id="i-bitcoin" viewBox="0 0 24 24"><path d="m9.1 5.7 5.4 1.1c4.4.9 2.8 6.1-.6 5.4l-5.9-1.2m4.9 1c4.5.9 3.5 6.8-1.2 5.8l-6-1.2m4.8-10.1-2.2 10.5m4.1-12.6-.5 2.5m4 .6.5-2.3M9.7 17.2l-.5 2.5m3.4-1.9-.6 2.5"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5c3-1.3 6.3-1 9 1 2.7-2 6-2.3 9-1v14c-3-1.3-6.3-1-9 1-2.7-2-6-2.3-9-1zM12 6v14"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol><symbol id="i-gloss" viewBox="0 0 24 24"><path d="M4 4h13a2 2 0 0 1 2 2v15H6a2 2 0 0 1-2-2zM4 17h15M8 8h7M8 11h5"/></symbol><symbol id="i-ref" viewBox="0 0 24 24"><path d="M13 5h7v7M19.5 5.5 11 14M10 5H5v14h14v-5"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.3 14A8.5 8.5 0 0 1 10 3.7 8.5 8.5 0 1 0 20.3 14Z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2M12 20v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-6 6 6-6 6 6"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 8.5 5v10L12 22l-8.5-5V7zm0 10 8.5-5M12 12 3.5 7M12 12v10"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="8" r="4.7"/><path d="m11.5 11.5 9 9M15 15l3-3m0 6 3-3"/></symbol><symbol id="i-network" viewBox="0 0 24 24"><path d="m12 6-6 10m7-10 6 10M7 18h10"/><circle cx="12" cy="4.5" r="2.5"/><circle cx="4.5" cy="18.5" r="2.5"/><circle cx="19.5" cy="18.5" r="2.5"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01" stroke-width="3"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 7.5-2m-3.5 9v3"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="m10 3-4 18m12-18-4 18M4 9h17M3 15h17"/></symbol><symbol id="i-address" viewBox="0 0 24 24"><path d="M19 9c0 5-7 12-7 12S5 14 5 9a7 7 0 1 1 14 0Z"/><circle cx="12" cy="9" r="2.5"/></symbol><symbol id="i-stamp" viewBox="0 0 24 24"><path d="M8 13c2-2 1-4 0-6a4.2 4.2 0 1 1 8 0c-1 2-2 4 0 6l4 2v3H4v-3zm-3 8h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m12 3 10 17H2zM12 9v5m0 2v.5"/></symbol><symbol id="i-chip" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".5"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol><symbol id="i-atom" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-38 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(38 12 12)"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M19 14a7 7 0 0 1-14 0c0-4 7-12 7-12s7 8 7 12Zm-11 0a4 4 0 0 0 4 4"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol></defs></svg>
+<a href="#main" class="skip">ข้ามไปยังเนื้อหา</a>
+<header class="mast"><div class="wrap mast-inner"><a class="brand" href="index.html" aria-label="Bitcoin Lab หน้าแรก"><span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="#i-bitcoin"></use></svg></span><span>Bitcoin<b>Lab</b></span></a><div class="top-actions"><nav class="top-links" aria-label="เมนูหลัก"><a href="index.html" data-top="lesson" aria-current="true"><svg class="ico" aria-hidden="true"><use href="#i-book"></use></svg>บทเรียน</a><a href="glossary.html#glossary" data-top="glossary"><svg class="ico" aria-hidden="true"><use href="#i-gloss"></use></svg>คำศัพท์</a><a href="glossary.html#references" data-top="references"><svg class="ico" aria-hidden="true"><use href="#i-ref"></use></svg>อ้างอิง</a></nav><div class="theme-wrap"><button class="theme-btn" type="button" aria-label="สลับโหมดสี"><svg class="ico" aria-hidden="true"><use href="#i-moon"></use></svg></button></div></div></div></header>
+<main id="main"><div class="chapter-band"><div class="reader wrap"><aside class="chapter-nav" aria-label="สารบัญบทเรียน"><div class="side-head"><svg class="ico" aria-hidden="true"><use href="#i-list"></use></svg>เนื้อหาบทเรียน</div><nav class="side-links" aria-label="บทเรียนทั้ง 12 บท"><a href="index.html" class="side-link"><span class="num">01</span><span>ภาพรวม</span></a><a href="02-curve.html" class="side-link"><span class="num">02</span><span>เส้นโค้งของ Bitcoin</span></a><a href="03-point-addition.html" class="side-link"><span class="num">03</span><span>การบวกจุด</span></a><a href="04-private-to-public.html" class="side-link"><span class="num">04</span><span>จาก Private Key สู่ Public Key</span></a><a href="05-keyspace.html" class="side-link"><span class="num">05</span><span>ทำไมถึงย้อนกลับไม่ได้</span></a><a href="06-signatures.html" class="side-link"><span class="num">06</span><span>Address และ Signature</span></a><a href="07-open-design.html" class="side-link"><span class="num">07</span><span>เปิดเผยได้ ยกเว้นกุญแจ</span></a><a href="08-ai-threats.html" class="side-link" aria-current="page"><span class="num">08</span><span>AI เป็นภัยแบบไหน</span></a><a href="09-quantum-threats.html" class="side-link"><span class="num">09</span><span>Quantum เป็นภัยแบบไหน</span></a><a href="10-upgrades.html" class="side-link"><span class="num">10</span><span>Bitcoin อัปเกรดได้</span></a><a href="11-mining-difficulty.html" class="side-link"><span class="num">11</span><span>การขุดและค่าความยาก</span></a><a href="12-summary.html" class="side-link"><span class="num">12</span><span>ชั้นความปลอดภัย</span></a></nav><div class="chapter-progress"><div class="progress-caption"><span>ตำแหน่งในบทเรียน</span><span class="mono" id="current-count">08 / 12</span></div><div class="progress-track"><div class="progress-fill" style="width:67%"></div></div></div></aside><div class="reader-main"><details class="mobile-nav"><summary><svg class="ico" aria-hidden="true"><use href="#i-list"></use></svg><span class="mono" id="mob-num">08</span><span id="mob-name">AI เป็นภัยแบบไหน</span><svg class="ico" aria-hidden="true"><use href="#i-down"></use></svg></summary><nav aria-label="เลือกบทเรียน" class="mobile-links side-links"><a href="index.html" class="side-link"><span class="num">01</span><span>ภาพรวม</span></a><a href="02-curve.html" class="side-link"><span class="num">02</span><span>เส้นโค้งของ Bitcoin</span></a><a href="03-point-addition.html" class="side-link"><span class="num">03</span><span>การบวกจุด</span></a><a href="04-private-to-public.html" class="side-link"><span class="num">04</span><span>จาก Private Key สู่ Public Key</span></a><a href="05-keyspace.html" class="side-link"><span class="num">05</span><span>ทำไมถึงย้อนกลับไม่ได้</span></a><a href="06-signatures.html" class="side-link"><span class="num">06</span><span>Address และ Signature</span></a><a href="07-open-design.html" class="side-link"><span class="num">07</span><span>เปิดเผยได้ ยกเว้นกุญแจ</span></a><a href="08-ai-threats.html" class="side-link" aria-current="page"><span class="num">08</span><span>AI เป็นภัยแบบไหน</span></a><a href="09-quantum-threats.html" class="side-link"><span class="num">09</span><span>Quantum เป็นภัยแบบไหน</span></a><a href="10-upgrades.html" class="side-link"><span class="num">10</span><span>Bitcoin อัปเกรดได้</span></a><a href="11-mining-difficulty.html" class="side-link"><span class="num">11</span><span>การขุดและค่าความยาก</span></a><a href="12-summary.html" class="side-link"><span class="num">12</span><span>ชั้นความปลอดภัย</span></a><a href="glossary.html" class="side-link"><span class="num">··</span><span>คำศัพท์และแหล่งอ้างอิง</span></a></nav></details>
+<section class="lesson deep" id="ai-threats">
+  <div class="eyebrow">08 / AI THREATS</div>
+  <h2>AI เป็นภัยแบบไหน</h2>
+  <p class="lesson-intro">AI ยังแก้สมการ Q = dG ไม่ได้ แต่ทำให้การหลอกคน การหาบั๊กในซอฟต์แวร์ และแม้แต่งานวิจัยคณิตศาสตร์ เร็วและถูกลงมาก บทนี้แยกให้เห็นว่าภัยแต่ละแบบอยู่ตรงไหน หนักแค่ไหน และป้องกันอย่างไร</p>
+
+  <div class="threat-grid">
+    <div class="threat-card">
+      <div class="threat-title"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="#i-chip"></use></svg></div><div><h3>AI</h3><small>เครื่องมือที่ใช้อยู่แล้ววันนี้</small></div></div>
+      <p>ยังไม่มีวิธีที่ AI ใช้แก้ ECDLP ของ Bitcoin ได้ แต่ AI ช่วยคนร้ายหลอกเหยื่อ หาบั๊กในโค้ด และเร่งงานวิจัยหาวิธีโจมตีใหม่</p>
+      <span class="meter-label">ภัยต่อสมการ secp256k1 วันนี้</span>
+      <div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <span class="meter-status">ยังไม่มีวิธีถอดกุญแจ · แต่ภัยต่อคนสูงมาก</span>
+    </div>
+    <div class="threat-card">
+      <div class="threat-title"><div class="icon-tile hot"><svg class="ico" aria-hidden="true"><use href="#i-atom"></use></svg></div><div><h3>Quantum</h3><small>ถ้ามีเครื่องที่ใหญ่และแม่นพอ</small></div></div>
+      <p>Shor (1994) ย้อน Q = dG ได้จริงทางทฤษฎี เครื่องวันนี้ยังเล็กเกินไป แต่ตัวเลขที่ต้องใช้ลดลงเร็วมากในปี 2026</p>
+      <span class="meter-label">ภัยต่อสมการเมื่อเครื่องพร้อม</span>
+      <div class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      <span class="meter-status">ถอดกุญแจได้ทั้งหมดที่เปิด Public Key</span>
+      <a class="more" href="09-quantum-threats.html">อ่านต่อบทที่ 09 →</a>
+    </div>
+  </div>
+
+  <ul class="sub-toc" aria-label="หัวข้อในบทนี้">
+    <li><a href="#ai-map"><span>8.1</span>สามทางที่ AI แตะ Bitcoin</a></li>
+    <li><a href="#ai-math"><span>8.2</span>ทำไม AI ทาย d ไม่ได้</a></li>
+    <li><a href="#ai-people"><span>8.3</span>ภัยต่อคน</a></li>
+    <li><a href="#ai-code"><span>8.4</span>ภัยต่อโค้ดและอุปกรณ์</a></li>
+    <li><a href="#ai-research"><span>8.5</span>AI เร่งงานวิจัย</a></li>
+    <li><a href="#ai-defend"><span>8.6</span>ป้องกันอย่างไร</a></li>
+  </ul>
+
+  <h3 class="subhead" id="ai-map"><span class="sn">8.1</span>สามทางที่ AI แตะ Bitcoin</h3>
+  <div class="prose"><p>นึกถึงถังสีของเราอีกครั้ง: สูตรผสมสี (คณิตศาสตร์) เปิดเผยได้ ส่วนเลขลับ d อยู่ในมือเจ้าของ คนร้ายมีสามทางให้เลือก และ AI ช่วยแต่ละทางได้ไม่เท่ากัน เรียงจากภัยที่เกิดจริงมากที่สุดไปน้อยที่สุด:</p></div>
+  <div class="risk-ladder">
+    <div class="risk-row hot"><div><h4>① หลอกคน</h4><div class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><span class="meter-status">เกิดขึ้นแล้ว ทุกวัน</span></div><p>ให้เหยื่อพิมพ์ seed เซ็นธุรกรรม หรือโอนเงินเอง ไม่ต้องแตะคณิตศาสตร์เลย AI ทำให้ข้อความหลอกเนียนขึ้น ปลอมหน้าและเสียงได้ และส่งได้ทีละล้านข้อความ (หัวข้อ 8.3)</p></div>
+    <div class="risk-row"><div><h4>② หาบั๊กในซอฟต์แวร์และอุปกรณ์</h4><div class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div><span class="meter-status">เกิดขึ้นแล้วบางส่วน</span></div><p>กระเป๋าเงิน ตลาดซื้อขาย และ smart contract ล้วนเป็นโค้ดที่มีบั๊กได้ AI อ่านโค้ดเร็วกว่าคนมาก ทั้งฝ่ายโจมตีและฝ่ายป้องกันใช้มันอยู่ (หัวข้อ 8.4)</p></div>
+    <div class="risk-row"><div><h4>③ แก้คณิตศาสตร์ของ secp256k1</h4><div class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div><span class="meter-status">ยังไม่มีวิธี · แต่ต้องจับตา</span></div><p>AI เดา d จาก Q ตรง ๆ ไม่ได้ (หัวข้อ 8.2) แต่เริ่มช่วยนักวิจัยค้นพบอัลกอริทึมโจมตีใหม่ ๆ แล้ว ซึ่งเปลี่ยนความเร็วของวงการ (หัวข้อ 8.5)</p></div>
+  </div>
+
+  <h3 class="subhead" id="ai-math"><span class="sn">8.2</span>ทำไม AI ทาย d จาก Q ไม่ได้</h3>
+  <div class="prose">
+    <p>AI แบบ machine learning เก่งเพราะ<b>เรียนรู้รูปแบบ</b>จากตัวอย่างจำนวนมาก เช่น เห็นรูปแมวเป็นล้านรูปแล้วจำได้ว่าแมวหน้าตาอย่างไร ถ้าจะให้ AI ทาย Private Key ก็ต้องป้อนคู่ (Q, d) ให้มันเรียน แล้วหวังว่ามันจะเห็นความสัมพันธ์ระหว่าง Q กับ d</p>
+    <p>ปัญหาคือการคูณจุดถูกออกแบบมาให้ผลลัพธ์<b>ดูเหมือนสุ่ม</b> d ที่ติดกันให้จุดที่กระจัดกระจายไปทั่วกระดาน ลองดูกราฟด้านล่างจากกระดานของเล่น mod 97 แกนนอนคือ d แกนตั้งคือพิกัด x ของจุด dG แล้วกดเทียบกับฟังก์ชันที่ “มีรูปแบบ” อย่าง 5d mod 97 ซึ่ง AI เรียนได้ง่าย</p>
+  </div>
+  <div class="viz-card" id="ai-scatter-card">
+    <div class="viz-head"><span class="viz-title" id="ai-scatter-title">d กับพิกัด x ของ dG บนเส้นโค้งของเล่น</span><span class="viz-sub">78 จุด · d = 1 ถึง 78</span></div>
+    <div class="viz-tools"><div class="seg" role="group" aria-label="เลือกฟังก์ชัน"><button type="button" id="ai-mode-curve" aria-pressed="true">x ของ d × G (เส้นโค้ง)</button><button type="button" id="ai-mode-linear" aria-pressed="false">5d mod 97 (มีรูปแบบ)</button></div></div>
+    <svg class="viz-svg" id="ai-scatter" viewBox="0 0 640 280" role="img" aria-labelledby="ai-scatter-title ai-scatter-read"></svg>
+    <div class="viz-tip" id="ai-scatter-tip" aria-hidden="true"></div>
+    <div class="viz-readout" id="ai-scatter-read" aria-live="polite"></div>
+    <details class="viz-table"><summary>ดูค่าทั้งหมดเป็นตาราง</summary><div class="tbl-wrap"><table><thead><tr><th>d</th><th>d × G</th><th>5d mod 97</th></tr></thead><tbody id="ai-scatter-rows"></tbody></table></div></details>
+  </div>
+  <div class="prose">
+    <p>ฝั่ง 5d mod 97 จุดเรียงเป็นเส้นทแยงขนานกัน กฎเดียว “บวก 5 แล้ว mod 97” ทายค่าถัดไปถูกครบ 77 จาก 77 ครั้ง ฝั่งเส้นโค้ง กฎ “บวกค่าคงที่” ที่ดีที่สุดทายถูกแค่ 4 ครั้ง และไม่มีแนวไหนให้ไล่ตาม AI ที่ไม่มีรูปแบบให้เรียนจึงทำได้ดีเท่ากับการเดาสุ่ม คือถูกด้วยโอกาส 1 ใน 78 บนของเล่น และ 1 ใน ≈ 1.16 × 10⁷⁷ บน Bitcoin จริง</p>
+    <p>รูปแบบเดียวที่เห็นคือฝั่งซ้ายกับฝั่งขวาสะท้อนกันเหมือนกระจก เพราะ dG กับ (79 − d)G เป็นจุดคู่กลับกัน (−dG) ซึ่งมีพิกัด x เดียวกัน นักคณิตศาสตร์รู้จักสมมาตรนี้มานานแล้ว มันช่วยให้ Pollard’s Rho เร็วขึ้นแค่ราว √2 เท่า และไม่ได้บอกว่า d เป็นเท่าไร</p>
+    <p>ข้อนี้ไม่ได้พิสูจน์ว่าจะไม่มีวันมีทางลัด แต่ ECC ถูกเสนอตั้งแต่ปี 1985 (Koblitz และ Miller) และนักคณิตศาสตร์ทั่วโลกพยายามหาทางลัดของ ECDLP มาราว 40 ปี วิธีคลาสสิกที่ดีที่สุดยังเป็น Pollard’s Rho ที่ใช้ราว 2¹²⁸ ขั้นเหมือนในบทที่ 05</p>
+  </div>
+
+  <h3 class="subhead" id="ai-people"><span class="sn">8.3</span>ภัยต่อคน: ใหญ่ที่สุดและเกิดขึ้นแล้ว</h3>
+  <div class="prose"><p>รายงาน Crypto Crime ของ Chainalysis (ม.ค. 2026) ชี้ว่าการหลอกลวงคือช่องทางที่โตเร็วที่สุด และ AI เป็นตัวเร่งสำคัญ ตัวเลขด้านล่างเป็นข้อมูลปี 2025:</p></div>
+  <div class="fact-grid">
+    <div class="fact"><strong>$14B+</strong><span>เงินที่กลุ่มหลอกลวงได้รับบน blockchain ในปี 2025 (คาดว่าทั้งหมดอาจเกิน $17B)</span><small>Chainalysis 2026</small></div>
+    <div class="fact"><strong>+1,400%</strong><span>การหลอกแบบแอบอ้างเป็นคนอื่น (impersonation) เทียบกับปี 2024</span><small>Chainalysis 2026</small></div>
+    <div class="fact"><strong>4.5×</strong><span>รายได้เฉลี่ยต่อกลุ่มที่ซื้อเครื่องมือ AI ($3.2M) เทียบกับกลุ่มที่ไม่ใช้ ($719K)</span><small>Chainalysis 2026</small></div>
+    <div class="fact"><strong>$2,764</strong><span>เงินเฉลี่ยต่อครั้งที่เหยื่อโอน เพิ่มจาก $782 ในปี 2024</span><small>Chainalysis 2026</small></div>
+  </div>
+  <div class="prose"><p>เครื่องมือที่ขายกันในตลาดมืดมีทั้งโปรแกรมสลับหน้า (face-swap) deepfake และ LLM ที่เขียนข้อความหลอกได้ทุกภาษา ทุกแบบด้านล่างจบที่จุดเดียวกัน คือให้<b>เหยื่อเป็นคนเปิดประตูเอง</b>:</p></div>
+  <div class="pattern-grid">
+    <div class="pattern"><h4>Deepfake วิดีโอคอล</h4><p>ประชุมออนไลน์ที่ทุกคนในจอเป็นภาพปลอม ปี 2024 พนักงานบริษัท Arup ในฮ่องกงโอนเงินราว 25 ล้านดอลลาร์หลังคุยกับ “ผู้บริหาร” ที่สร้างจาก deepfake</p><span class="tell"><b>สัญญาณ:</b> สั่งโอนด่วน ขอให้เก็บเป็นความลับ ไม่ยอมให้โทรกลับ</span></div>
+    <div class="pattern"><h4>เสียงโคลนคนใกล้ตัว</h4><p>ใช้เสียงจากคลิปไม่กี่วินาทีสร้างเสียงลูก พ่อแม่ หรือหัวหน้า โทรมาขอให้โอนคริปโตหรือบอกรหัส</p><span class="tell"><b>สัญญาณ:</b> เรื่องฉุกเฉิน อารมณ์สูง เลี่ยงคำถามส่วนตัว</span></div>
+    <div class="pattern"><h4>ซัพพอร์ตและแอดมินปลอม</h4><p>บอทใน Telegram, Discord หรืออีเมลที่เขียนภาษาไทยเนียน แอบอ้างเป็นกระเป๋าเงินหรือตลาดซื้อขาย ขอ seed เพื่อ “ยืนยันบัญชี” หรือ “ย้ายเหรียญหนีควอนตัม”</p><span class="tell"><b>สัญญาณ:</b> ขอ seed หรือ Private Key = โจรเสมอ ไม่มีข้อยกเว้น</span></div>
+    <div class="pattern"><h4>หลอกลงทุนระยะยาว</h4><p>แชตสร้างความสัมพันธ์เป็นสัปดาห์ (romance / pig butchering) โดยใช้ LLM ช่วยตอบหลายร้อยเหยื่อพร้อมกัน แล้วชวนเข้าแพลตฟอร์มปลอมที่ถอนเงินไม่ได้</p><span class="tell"><b>สัญญาณ:</b> กำไรสวยเกินจริง ต้อง “จ่ายภาษี” ก่อนถอน</span></div>
+    <div class="pattern"><h4>ปลอม address (address poisoning)</h4><p>คนร้ายส่งเหรียญจำนวนน้อยจาก address ที่หัวและท้ายเหมือนของเพื่อนคุณ ให้มันโผล่ในประวัติธุรกรรม รอวันที่คุณคัดลอกผิด ลองเล่นด้านล่าง</p><span class="tell"><b>สัญญาณ:</b> ธุรกรรมเล็ก ๆ ที่คุณไม่รู้จัก</span></div>
+    <div class="pattern"><h4>แอปและส่วนขยายปลอม</h4><p>หน้าเว็บ แอป หรือ browser extension ที่หน้าตาเหมือนของจริง บางตัวแอบเปลี่ยน address ใน clipboard ตอนคุณกดวาง</p><span class="tell"><b>สัญญาณ:</b> ลิงก์จากโฆษณาหรือข้อความ ไม่ใช่จากเว็บทางการ</span></div>
+  </div>
+  <div class="viz-card" id="poison-card">
+    <div class="viz-head"><span class="viz-title">ลองจับ address ปลอม</span><span class="viz-sub">ตัวอย่างเพื่อการเรียนรู้ ไม่ใช่ address ที่ใช้งานจริง</span></div>
+    <p class="viz-sub" style="margin-top:8px">คุณจะโอนให้เพื่อนที่ address ด้านล่าง แต่ในประวัติธุรกรรมมี 4 รายการหน้าตาคล้ายกัน อันไหนตรงกับของเพื่อนจริง ๆ</p>
+    <div class="quiz-target" id="poison-target"></div>
+    <div class="quiz-opts" id="poison-opts"></div>
+    <div class="quiz-msg" id="poison-msg" aria-live="polite"></div>
+    <button type="button" class="btn-soft" id="poison-next">สุ่มชุดใหม่</button>
+  </div>
+
+  <h3 class="subhead" id="ai-code"><span class="sn">8.4</span>ภัยต่อโค้ดและอุปกรณ์: AI หาบั๊กเร็วขึ้น ทั้งสองฝ่าย</h3>
+  <div class="prose">
+    <p>คณิตศาสตร์แข็งแรงก็จริง แต่ต้องรันบนซอฟต์แวร์และฮาร์ดแวร์ที่คนเขียน บทที่ 07 เล่าถึงบั๊กตัวสุ่มของ Android ในปี 2013 ที่ทำให้กระเป๋าบางตัวใช้ค่า k ซ้ำจนถูกขโมยเหรียญ บั๊กแบบนี้แหละที่ AI ช่วยหาได้เร็วขึ้นมาก</p>
+    <p>ตัวอย่างที่วัดผลได้: ทีม Frontier Red Team ของ Anthropic (ธ.ค. 2025) สร้างชุดทดสอบ SCONE-bench จาก smart contract จริง 405 ตัวที่เคยถูกแฮ็กระหว่างปี 2020–2025 แล้วให้ AI agent ลองเจาะใน<b>สภาพแวดล้อมจำลอง</b> โมเดลชั้นนำเจาะได้ราวครึ่งหนึ่ง กับสัญญาที่เกิดหลังข้อมูลฝึกของโมเดล AI สร้างการโจมตีมูลค่าจำลองรวมราว 4.6 ล้านดอลลาร์ และเจอช่องโหว่ใหม่ที่ไม่เคยมีใครรายงาน 2 จุด โดยค่าใช้จ่ายสแกนเฉลี่ยราว 1.22 ดอลลาร์ต่อสัญญา</p>
+    <p>Bitcoin ชั้นฐานไม่มี smart contract แบบทั่วไป แต่กระเป๋าเงิน ตลาดซื้อขาย สะพานข้ามเชน และไลบรารีที่ทุกตัวพึ่งพา ล้วนเป็นโค้ด อีกด้านคืออุปกรณ์: งานวิจัย side-channel ใช้ deep learning อ่านสัญญาณเล็ก ๆ ที่รั่วออกมา เช่น เวลาที่ใช้คำนวณ หรือการใช้ไฟของชิป เพื่อเดาบิตของกุญแจ</p>
+  </div>
+  <ul class="checklist">
+    <li>ไลบรารี libsecp256k1 ที่ Bitcoin Core ใช้ เขียนแบบ constant-time (ใช้เวลาเท่ากันไม่ว่ากุญแจเป็นค่าอะไร) และผ่านการตรวจโค้ดมานานหลายปี จึงรั่วผ่านเวลาได้ยาก</li>
+    <li>ข่าวดีคือ AI ตัวเดียวกันช่วยฝ่ายป้องกันตรวจโค้ดก่อนปล่อยได้ ความเร็วที่เพิ่มขึ้นเป็นประโยชน์กับฝ่ายที่ใช้มันก่อน</li>
+    <li>สำหรับผู้ใช้: อัปเดตแอปกระเป๋าเงินและเฟิร์มแวร์ hardware wallet เสมอ เพราะแพตช์มักออกเร็วขึ้นในยุคที่บั๊กถูกพบเร็วขึ้น</li>
+  </ul>
+
+  <h3 class="subhead" id="ai-research"><span class="sn">8.5</span>AI เร่งงานวิจัยคณิตศาสตร์: ข่าวล่าสุด</h3>
+  <div class="prose">
+    <p>วันที่ 30 พฤศจิกายน 2026 Anthropic เผยแพร่งานวิจัยเชิงทฤษฎี 4 ฉบับเกี่ยวกับ lattice cryptography ซึ่งเป็นคณิตศาสตร์ที่อยู่เบื้องหลังมาตรฐาน post-quantum อย่าง ML-KEM และ ML-DSA โดยบริษัทระบุว่าผลลัพธ์ค้นพบด้วยโมเดล Claude ที่ยังไม่เปิดตัว หนึ่งในนั้นเป็นอัลกอริทึมควอนตัมที่เร็วกว่าเดิม<b>ในเชิง asymptotic</b> คือได้เปรียบเมื่อขนาดปัญหาใหญ่มาก ๆ เท่านั้น</p>
+    <p>Anthropic ระบุว่าผลนี้ไม่มีผลกระทบในโลกจริง เพราะที่ขนาดกุญแจที่ใช้งานจริง วิธีใหม่ยังช้ากว่าวิธีเดิมอย่างมาก และยังเรียก ML-KEM กับ ML-DSA ว่าเป็นอัลกอริทึมกุญแจสาธารณะที่แข็งแรงที่สุดกลุ่มหนึ่ง นักวิทยาการรหัสลับหลายคนประเมินสอดคล้องกันว่ายังห่างไกลจากการทำลายมาตรฐาน NIST ปัจจุบัน</p>
+    <p><b>เกี่ยวกับ Bitcoin อย่างไร</b> secp256k1 ไม่ใช่ lattice งานนี้จึงไม่แตะลายเซ็นของ Bitcoin วันนี้ แต่มีบทเรียนสองข้อ: (1) AI กำลังทำให้การค้นพบวิธีโจมตีใหม่เร็วขึ้น สิ่งที่เคยใช้เวลาหลายปีอาจสั้นลง (2) ตอนที่ Bitcoin เลือกลายเซ็น post-quantum (บทที่ 09–10) ควรมีทางเลือกจากคณิตศาสตร์หลายตระกูล เช่น ลายเซ็นแบบ hash-based อย่าง SLH-DSA และต้องออกแบบให้<b>เปลี่ยนได้อีก</b>ถ้าวันหนึ่งตระกูลใดตระกูลหนึ่งอ่อนลง</p>
+    <p class="disclose">หมายเหตุ: บทเรียนนี้เรียบเรียงโดย Claude ซึ่งเป็นโมเดลของ Anthropic เอง เนื้อหาหัวข้อนี้จึงอ้างอิงรายงานข่าวภายนอกเป็นหลัก ดูลิงก์ในหน้าแหล่งอ้างอิง</p>
+  </div>
+
+  <h3 class="subhead" id="ai-defend"><span class="sn">8.6</span>ป้องกันอย่างไร</h3>
+  <div class="prose"><p>เพราะภัยหลักอยู่ที่คนและอุปกรณ์ การป้องกันส่วนใหญ่จึงเป็นนิสัย ไม่ใช่คณิตศาสตร์:</p></div>
+  <ul class="checklist">
+    <li><span><b>seed phrase ไม่ออกจากกระดาษหรือแผ่นโลหะ</b> ห้ามพิมพ์ลงเว็บ แชต หรือถ่ายรูปเก็บในคลาวด์ ใครขอ seed คือโจร 100% ไม่ว่าจะอ้างเป็นใคร</span></li>
+    <li><span><b>ใช้ hardware wallet และอ่าน address บนจอของอุปกรณ์</b> ก่อนกดยืนยันทุกครั้ง เพราะมัลแวร์บนคอมพิวเตอร์เปลี่ยนสิ่งที่แสดงบนจอคอมได้ แต่เปลี่ยนจอของอุปกรณ์ไม่ได้</span></li>
+    <li><span><b>ตรวจ address ทั้งเส้น ไม่ใช่แค่หัวกับท้าย</b> และอย่าคัดลอก address จากประวัติธุรกรรม ให้ขอจากผู้รับใหม่ทุกครั้ง หรือทดลองโอนจำนวนน้อยก่อน</span></li>
+    <li><span><b>ตั้งคำลับประจำครอบครัว</b> ไว้ถามยืนยันเมื่อมีคนโทรหรือวิดีโอคอลมาขอเงิน deepfake เลียนหน้าและเสียงได้ แต่ไม่รู้คำลับ</span></li>
+    <li><span><b>ความเร่งด่วนคือสัญญาณอันตราย</b> วางสาย แล้วติดต่อกลับผ่านช่องทางที่คุณรู้จักเอง ไม่ใช่เบอร์หรือลิงก์ที่อีกฝ่ายให้มา</span></li>
+    <li><span><b>ดาวน์โหลดกระเป๋าเงินจากเว็บทางการเท่านั้น</b> พิมพ์ URL เอง อย่ากดจากโฆษณา และระวัง browser extension ที่ขอสิทธิ์อ่าน clipboard</span></li>
+    <li><span><b>เงินก้อนใหญ่ใช้ multisig</b> หรือแยกกระเป๋าใช้จ่ายรายวันออกจากกระเป๋าเงินเก็บ คนร้ายหลอกได้ทีละคน แต่ multisig ต้องหลอกหลายคนพร้อมกัน</span></li>
+  </ul>
+
+  <details class="calc"><summary><span class="calc-tag">ตัวอย่างคำนวณ</span><span class="calc-title">ทำไมคนร้ายเลือกโจมตีคน ไม่ใช่สมการ</span><span class="calc-vs">ทางคณิตศาสตร์ ≈ <b>10¹⁹ ปี</b> · ทางคน <b>1 ข้อความ</b> ก็พอ</span><span class="calc-chev" aria-hidden="true">▾</span></summary><div class="calc-body">
+    <h4>ทาง ③ · ให้ AI เดา d</h4><ol class="calc-steps">
+      <li>ไม่มีรูปแบบให้เรียน AI จึงเดาได้ดีเท่าการสุ่ม: โอกาสถูกต่อครั้ง = <code>1 ÷ n</code></li>
+      <li>ของเล่น: <code>1 ÷ 78 ≈ 1.3%</code> · ของจริง: <code>1 ÷ (1.16 × 10⁷⁷) ≈ 8.6 × 10⁻⁷⁸</code></li>
+      <li>ใช้วิธีที่ดีที่สุดแทนการเดา (Pollard’s Rho) ก็ยังต้องราว <code>2¹²⁸ ≈ 3.4 × 10³⁸</code> ขั้น ≈ 1.1 × 10¹⁹ ปีบนเครื่องที่ทำได้ 10¹² ขั้นต่อวินาที (บทที่ 05)</li>
+    </ol>
+    <h4>ทาง ① · หลอกคน (ตัวเลขสมมติเพื่อเทียบลำดับขนาด)</h4><ol class="calc-steps">
+      <li>สมมติให้ AI เขียนข้อความหลอกส่งออกไป <code>1,000,000</code> ข้อความ และมีคนหลงเชื่อ <code>1 ใน 10,000</code></li>
+      <li>ได้เหยื่อ <code>1,000,000 ÷ 10,000 = 100</code> คน</li>
+      <li>ถ้าแต่ละคนโอนเท่าค่าเฉลี่ยปี 2025 ของ Chainalysis คือ $2,764: <code>100 × 2,764 = $276,400</code></li>
+      <li>เทียบกับกลุ่มที่ไม่ใช้ AI: รายได้เฉลี่ยต่อกลุ่ม <code>$3.2M ÷ $719K ≈ 4.5</code> เท่า
+        <div class="calc-why"><b>ทำไม AI ทำให้คุ้มขึ้น</b>ข้อความเนียนขึ้น อัตราหลงเชื่อจึงสูงขึ้น และคนร้ายหนึ่งคนดูแลเหยื่อได้หลายร้อยคนพร้อมกัน ต้นทุนต่อเหยื่อจึงลดลงมาก ตรงข้ามกับทางคณิตศาสตร์ที่ AI ไม่ได้ช่วยลดจำนวนขั้นเลย</div></li>
+    </ol>
+    <div class="calc-compare"><div><h5>ทางคณิตศาสตร์</h5><p>≈ <strong>2<sup>128</sup></strong> ขั้น<br>AI ไม่ได้ช่วยให้สั้นลง</p></div><div><h5>ทางคน</h5><p><strong>0</strong> ขั้นคณิตศาสตร์<br>AI ทำให้ได้เงินมากขึ้น ≈ <strong>4.5×</strong></p></div></div>
+    <p class="calc-note">ตัวเลขทางคน (1 ล้านข้อความ, 1 ใน 10,000) เป็นสมมติฐานเพื่อเทียบลำดับขนาดเท่านั้น ส่วน $2,764 และ 4.5× มาจากรายงาน Chainalysis ปี 2026</p>
+  </div></details>
+</section>
+
+<nav class="pager" aria-label="บทก่อนหน้าและบทถัดไป"><a class="pager-prev" href="07-open-design.html"><span class="dir">← บทก่อนหน้า</span><span class="to">07 · เปิดเผยได้ ยกเว้นกุญแจ</span></a><a class="pager-next" href="09-quantum-threats.html"><span class="dir">บทถัดไป →</span><span class="to">09 · Quantum เป็นภัยแบบไหน</span></a></nav>
+</div></div></div></main><footer class="page-end"><div class="wrap"><a class="brand" href="index.html"><span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="#i-bitcoin"></use></svg></span><span>Bitcoin<b>Lab</b></span></a><a class="backtop" href="#main">กลับขึ้นด้านบน <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a></div></footer>
+<script src="assets/ai-threats.js"></script>
+<script src="assets/site.js"></script>
+</body></html>
