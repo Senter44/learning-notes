@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fbfbf9"><title>Bitcoin Lab — ความปลอดภัยของ Bitcoin ด้วย Elliptic Curve Cryptography</title><meta name="description" content="เรียนรู้ว่า Private Key สร้าง Public Key ได้อย่างไร ด้วยแผนภาพสามมิติและการทดลองบนเส้นโค้ง">
+<script>try{const saved=localStorage.getItem('bitcoin-lab-theme');document.documentElement.dataset.theme=(saved==='dark'||saved==='light')?saved:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}</script>
+<style>
+:root{color-scheme:light;--paper:#fbfbf9;--surface:#fff;--soft:#f1f2ef;--ink:#17232e;--muted:#58646d;--faint:#69757c;--line:#dbdfde;--accent:#f7931a;--accent-ink:#a54d06;--tint:#fff0dc;--navy:#101e2a;--mono:"Cascadia Code",Consolas,"SFMono-Regular","Liberation Mono",monospace;--sans:"DM Sans","Leelawadee UI","Segoe UI",Tahoma,Arial,sans-serif;--top:68px}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0f1821;--surface:#17232f;--soft:#20303b;--ink:#edf1f3;--muted:#b2bec5;--faint:#a3b0ba;--line:#344550;--accent-ink:#ffac4f;--tint:#382a1b;--navy:#0c1721}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--top) + 18px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}button,a{touch-action:manipulation}
+button{cursor:pointer}a{color:inherit;text-decoration:none}button{color:inherit}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+::selection{background:#fac77f;color:#16232c}
+.symbols{position:absolute;width:0;height:0;overflow:hidden}
+.ico{width:19px;height:19px;display:inline-block;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.skip{position:fixed;top:-80px;left:12px;z-index:100;background:var(--surface);padding:10px}.skip:focus{top:10px}
+.wrap{width:min(1280px,89.8%);margin-inline:auto}
+.mast{position:sticky;top:0;z-index:15;background:var(--surface);border-bottom:1px solid var(--line)}
+.mast-inner{height:var(--top);display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:inline-flex;align-items:center;gap:10px;font:740 24px/1 "Segoe UI",Arial,sans-serif;letter-spacing:-1.25px;white-space:nowrap}.brand b{font-weight:500;color:var(--faint)}
+.brand-mark{width:35px;height:35px;background:var(--accent);color:#fff;display:grid;place-items:center;border-radius:10px;box-shadow:inset 0 -2px 0 #c9690d42}.brand-mark .ico{width:31px;height:31px;stroke-width:2.4}
+.top-links,.top-actions{display:flex;align-items:center}.top-actions{gap:23px}.top-links{gap:25px}.top-links a,.theme-btn{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}.top-links .ico{width:16px;height:16px}.top-links a[aria-current=true]{color:var(--ink)}.top-links a[aria-current=true] .ico{color:var(--accent-ink)}
+.top-links a:hover,.side-link:hover{color:var(--accent-ink)}.theme-wrap{border-left:1px solid var(--line);padding-left:22px;display:flex;align-items:center}.theme-btn{width:34px;height:34px;justify-content:center;background:var(--surface);border:1px solid var(--line);border-radius:50%}.theme-btn:hover,.secondary:hover{background:var(--soft)}
+.hero{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(24px,4.2vw,68px);align-items:center;padding-block:clamp(38px,4vw,62px) clamp(40px,4.1vw,64px)}
+.hero-copy{padding:3px 0}.kicker,.eyebrow,.panel-tag,.mono{font-family:var(--mono)}.kicker,.eyebrow{font-size:11px;font-weight:650;letter-spacing:1.35px;line-height:1.5;text-transform:uppercase;color:var(--accent-ink);display:flex;align-items:center;gap:9px}.kicker:before,.eyebrow:before{content:"";width:24px;height:2px;background:var(--accent);flex:none}
+h1,h2,h3,p,figure,dl,dd{margin:0}h1,h2,h3{font-family:var(--sans);line-height:1.3}
+.hero h1{margin:15px 0 0;font-size:clamp(38px,4.2vw,64px);letter-spacing:-.045em;line-height:1.18;font-weight:750}
+.hero h1 .bitcoin-word{font-family:"DM Sans","Segoe UI",Arial,sans-serif;color:var(--accent);font-size:1.23em;line-height:.98;letter-spacing:-.06em;display:inline-block;padding-bottom:.09em}
+.hero-subtitle{font-size:clamp(18px,1.56vw,25px);font-weight:650;letter-spacing:-.65px;line-height:1.26;margin:11px 0 14px}
+.hero-intro,.lesson-intro{color:var(--muted);line-height:1.72;text-wrap:pretty}.hero-intro{font-size:16px}.hero-intro span{display:block}
+.hero-actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:23px}
+.cta,.secondary{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:9px 17px;border-radius:8px;border:1px solid var(--line);font-size:14px;font-weight:650;line-height:1.5;min-height:40px}.cta{background:var(--accent);border-color:var(--accent);color:#241907;box-shadow:0 1px 1px #00000008}.cta:hover{background:#ffa636}.cta .ico{width:17px}.secondary{background:var(--surface);color:var(--ink)}.meta{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}.meta .ico{width:16px}
+.scene-panel{overflow:hidden;min-width:0;position:relative;border-radius:15px;color:#ecf0f3;background:#101e2a;border:1px solid #233545;box-shadow:0 5px 15px #192d3610}
+.panel-head,.panel-foot{display:flex;align-items:center;justify-content:space-between;gap:9px}.panel-head{padding:15px 19px;border-bottom:1px solid #ffffff12;background:#14222e}.panel-tag{display:inline-flex;align-items:center;gap:10px;color:#bac5cc;font-size:10px;line-height:1.3;font-weight:600;letter-spacing:1.15px}.panel-tag b{color:#f5a23b;font-weight:650}.panel-tag i{height:12px;width:1px;display:inline-block;background:#42515c}
+.panel-info{display:flex;align-items:center;gap:7px;color:#bdc8ce;font:11px/1.2 var(--mono)}.panel-info .ico{width:14px;height:14px;color:#f5a23b}
+.panel-foot{padding:12px 18px;border-top:1px solid #ffffff18;background:#14222e}.scene-keys{display:flex;align-items:center;gap:16px}.key-label{display:flex;align-items:center;gap:6px;color:#d8dfe4;font:11px/1.4 var(--mono)}.key-label .ico{width:15px;height:15px;color:#ffac46}
+.scene-status{font:10px/1.2 var(--mono);letter-spacing:.7px;color:#b1bec6}.motion-btn{width:29px;height:25px;display:inline-grid;place-items:center;padding:0;border:1px solid #52606b;background:transparent;border-radius:5px;color:#f7f9fb}.motion-btn .ico{width:12px;height:12px}.scene-tools{display:flex;align-items:center;gap:9px}
+.chapter-band{border-top:1px solid var(--line);padding-block:clamp(30px,3.1vw,52px) 0}.reader{display:grid;grid-template-columns:clamp(197px,18.5vw,253px) minmax(0,1fr);gap:clamp(34px,4.7vw,80px);align-items:start}.reader-main{min-width:0}
+.chapter-nav{position:sticky;top:calc(var(--top) + 25px);max-height:calc(100dvh - var(--top) - 38px);overflow:auto;scrollbar-width:thin}.side-head{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;margin-bottom:14px}.side-head>.ico{width:18px;height:18px;color:var(--accent-ink)}
+.side-links{display:grid;gap:3px}.side-link{display:flex;align-items:center;gap:12px;padding:7px 10px;border-left:2px solid transparent;border-radius:0 6px 6px 0;line-height:1.5;font-size:14px;color:var(--muted)}.side-link .num{font:11px/1 var(--mono);color:var(--faint);font-variant-numeric:tabular-nums}.side-link[aria-current="location"]{background:var(--tint);border-color:var(--accent);font-weight:650;color:var(--ink)}.side-link[aria-current="location"] .num{color:var(--accent-ink)}.chapter-progress{margin:17px 3px 2px;padding:13px 2px 2px;border-top:1px solid var(--line);color:var(--faint);font-size:11px}.progress-caption{display:flex;justify-content:space-between;gap:4px;align-items:center}.progress-track{height:3px;margin-top:8px;background:var(--line);border-radius:4px;overflow:hidden}.progress-fill{height:100%;width:10%;background:var(--accent)}
+.mobile-nav{display:none}
+.lesson{padding:0 0 clamp(32px,4.5vw,62px);margin:0 0 clamp(32px,3.8vw,56px);border-bottom:1px solid var(--line);min-width:0}.lesson h2,.resource h2{font-size:clamp(28px,2.6vw,40px);letter-spacing:-.04em;margin:8px 0 7px;line-height:1.3;font-weight:700}.lesson-intro{margin-bottom:19px;font-size:16px}
+.diagram-card,.info-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.diagram-head{padding:12px 17px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--line);font-size:13px;font-weight:650}.diagram-head .ico{width:17px;color:var(--accent-ink)}
+.note{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.65}
+.flow-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding:22px 18px 20px}.flow-stages>div{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px}.flow-stages>div:not(:last-child):after{content:'→';position:absolute;top:12px;right:-17px;width:18px;color:var(--faint)}.icon-tile{display:inline-grid;place-items:center;flex:none;width:45px;height:45px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink)}.icon-tile .ico{width:24px;height:24px}.icon-tile.hot{background:var(--tint);color:var(--accent-ink);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}.flow-stages b{font-size:15px}.flow-stages small,.diagram-small{font-size:12px;color:var(--muted);line-height:1.55}.flow-stages small{max-width:165px}
+.sign-demo{padding:17px;border-top:1px solid var(--line);background:var(--soft)}.sign-line,.demo-controls,.open-label,.warn-title,.threat-title{display:flex;align-items:center;gap:10px}.sign-line{flex-wrap:wrap;justify-content:space-between}.stamp-label{display:flex;gap:10px;align-items:center;font-size:14px}.stamp-label>.ico{color:var(--accent-ink);width:25px;height:25px}.stamp-label strong{display:block}.demo-controls{flex-wrap:wrap;margin-top:12px;gap:7px}.demo-controls button{min-height:36px;padding:6px 13px;font-size:13px}.seal{border:1px solid var(--line);border-radius:5px;padding:3px 9px;font:11px/1.5 var(--mono);color:var(--muted)}.seal[data-state=valid]{background:var(--tint);color:var(--accent-ink);border-color:var(--accent)}.seal[data-state=invalid]{border-style:dashed;color:var(--ink)}
+.open-grid,.threat-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}.open-card,.threat-card{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:19px}.open-card.secret{background:var(--navy);color:#fff;border-color:#354451}.open-card.secret p{color:#d2dce1}.open-label .ico{color:var(--accent-ink)}.secret .open-label .ico{color:var(--accent)}.open-card p,.threat-card p{font-size:14px;color:var(--muted);margin-top:9px}.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}.chips span{padding:3px 8px;background:var(--soft);border:1px solid var(--line);border-radius:4px;font:12px/1.4 var(--mono)}.caution{background:var(--tint);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:12px 15px;margin-top:14px}.warn-title{font-size:14px}.warn-title .ico{width:16px;color:var(--accent-ink)}.risks{display:flex;flex-wrap:wrap;gap:3px 20px;margin-top:4px;color:var(--muted);font-size:13px}
+.threat-grid{grid-template-columns:1fr 1fr}.threat-title{align-items:center;gap:12px}.threat-card h3{font-size:22px;letter-spacing:-.04em}.threat-title small{display:block;color:var(--muted);font-size:12px}.meter-label{display:block;margin:14px 0 4px;color:var(--muted);font-size:12px}.meter{height:7px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.meter i{background:var(--line);border-radius:1px}.meter i.on{background:var(--accent)}.meter-status{display:block;font-size:12px;margin-top:5px;font-weight:650}
+.timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:21px 18px 19px}.milestone{position:relative;padding:0 10px 0 0;min-width:0}.milestone:after{content:'';position:absolute;right:0;left:0;top:36px;border-top:1px solid var(--line)}.milestone:last-child:after{display:none}.milestone i{display:block;position:relative;z-index:1;margin:9px 0 13px;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--surface)}.milestone.future i{background:var(--surface);border:2px dashed var(--accent)}.milestone .year{display:block;height:23px;font:600 18px/23px var(--mono);color:var(--accent-ink)}.milestone b{display:block;font-size:15px}.milestone span:last-child{display:block;color:var(--muted);font-size:12px;margin-top:5px}.question{display:flex;align-items:flex-start;gap:13px;margin-top:16px;font-weight:600;font-size:18px}.question .ico{color:var(--accent-ink);margin-top:4px}
+.resource{margin-bottom:39px}.resource h2{font-size:26px}.gloss-list{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.gloss-list>div{padding:11px 0;border-bottom:1px solid var(--line)}dt{font-size:15px;font-weight:650}dd{font-size:14px;color:var(--muted)}.ref-list{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.ref-list a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;font-size:13px;border-bottom:1px solid var(--line)}.ref-list .ico{width:13px;color:var(--faint)}.ref-list a:hover{color:var(--accent-ink)}
+.threat-card{display:flex;flex-direction:column}.threat-card p{flex:1}
+.hero .scene-keys{flex:1;justify-content:space-between;padding-right:clamp(12px,3vw,46px)}.key-gloss{font-family:var(--sans);color:#bdc8ce}.hero .key-label{font-size:12px}.key-gloss{font-size:12px}
+.hero-annotation{position:absolute;z-index:2;left:49%;transform:translateX(-50%);font:600 clamp(10px,1vw,14px)/1.3 var(--sans);white-space:nowrap;pointer-events:none}.hero-annotation.forward{top:32%;color:#ffbf65}.hero-annotation.reverse{bottom:2.8%;color:#b1bac2}
+@media(max-width:550px){.hero .scene-keys{padding-right:0;gap:7px}.hero .key-label,.hero .key-gloss{font-size:9px}.hero-annotation{font-size:9px}.hero .key-label{gap:3px}}
+.page-end{border-top:1px solid var(--line);margin-top:10px}.page-end>.wrap{padding:19px 0;display:flex;align-items:center;justify-content:space-between}.page-end .brand{font-size:18px}.page-end .brand-mark{width:27px;height:27px;border-radius:7px}.page-end .brand-mark .ico{width:24px;height:24px}.backtop{font-size:13px;display:flex;gap:6px;align-items:center;color:var(--muted)}
+[hidden]{display:none!important}
+@media(min-width:1550px){.hero{grid-template-columns:.83fr 1.17fr}.hero h1{font-size:68px}}
+@media(max-width:1050px){.wrap{width:92%}.hero{gap:23px}.reader{grid-template-columns:182px minmax(0,1fr);gap:29px}.side-link{font-size:13px;gap:8px}.hero h1{font-size:clamp(37px,4.5vw,48px)}.hero-intro{font-size:15px}}
+@media(max-width:780px){:root{--top:58px}html{scroll-padding-top:115px}.wrap{width:calc(100% - 36px)}.top-actions,.top-links{gap:16px}.theme-wrap{padding-left:15px}.hero{grid-template-columns:1fr;padding-block:30px;gap:24px}.hero-copy{max-width:560px}.hero h1{font-size:clamp(41px,7.2vw,52px)}.hero-intro{font-size:16px}.chapter-band{padding-top:0}.reader{display:block}.chapter-nav{display:none}.mobile-nav{display:block;position:sticky;top:var(--top);z-index:12;background:var(--paper);border-bottom:1px solid var(--line);margin:0 -18px 27px}.mobile-nav summary{list-style:none;padding:10px 18px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;cursor:pointer}.mobile-nav summary::-webkit-details-marker{display:none}.mobile-nav summary .ico{width:16px;height:16px}.mobile-nav summary .mono{color:var(--accent-ink)}.mobile-nav summary .ico:last-child{margin-left:auto}.mobile-links{background:var(--surface);position:absolute;top:100%;width:100%;border-bottom:1px solid var(--line);padding:8px 12px;box-shadow:0 8px 20px #0001;max-height:58vh;overflow:auto}.lesson h2{font-size:30px}.chapter-progress{display:none}.hero-actions{margin-top:18px}.kicker,.eyebrow{font-size:10px}.hero-subtitle{font-size:21px}.lesson{margin-bottom:34px}}
+@media(max-width:550px){.brand{font-size:21px;gap:7px}.brand-mark{width:30px;height:30px;border-radius:8px}.brand-mark .ico{width:26px;height:26px}.top-links{gap:13px}.top-links a{gap:4px;font-size:12px}.top-links a .ico{display:none}.top-actions{gap:11px}.theme-wrap{padding-left:10px}.theme-btn{width:30px;height:30px}.theme-btn .ico{width:16px;height:16px}.mast-inner{gap:5px}.hero{padding-top:28px}.hero h1{margin-top:12px}.scene-panel{border-radius:11px}.panel-head{padding:10px 12px}.panel-foot{padding:8px 11px}.panel-tag{gap:7px;font-size:8.5px}.panel-info{font-size:9px}.scene-keys{gap:13px}.key-label{font-size:9px}.scene-status{font-size:9px}.open-grid,.threat-grid{grid-template-columns:1fr}.flow-stages{grid-template-columns:repeat(2,minmax(0,1fr));gap:19px 20px}.flow-stages>div:nth-child(2):after{content:'↙';right:0;top:auto;bottom:-14px}.timeline{grid-template-columns:1fr;gap:17px}.milestone{padding-left:23px}.milestone i{position:absolute;left:0;top:3px;margin:0}.milestone:after{top:4px;left:4px;height:calc(100% + 17px);border-top:0;border-left:1px solid var(--line)}.milestone .year{font-size:16px}.milestone span:last-child{margin:1px 0 0}.gloss-list,.ref-list{grid-template-columns:1fr}.hero-intro span{display:inline}.lesson-intro{font-size:15px}.question{font-size:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+
+<style>
+.ecc-lab {
+  --lab-hot: #a34b00;
+  --lab-grid: color-mix(in srgb, var(--ink) 12%, transparent);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  overflow: hidden;
+  font-family: inherit;
+}
+html[data-theme=dark] .ecc-lab { --lab-hot: #ffb65c; }
+.ecc-lab *, .ecc-lab *::before, .ecc-lab *::after { box-sizing: border-box; }
+.ecc-bar, .ecc-controls, .ecc-readout, .ecc-manual { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+.ecc-bar { padding: 14px 20px; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.ecc-title { display: inline-flex; align-items: center; gap: 9px; font: 600 11px/1.4 ui-monospace, Consolas, monospace; letter-spacing: .07em; text-transform: uppercase; }
+.ecc-title::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.ecc-modes { display: flex; max-width: 100%; gap: 2px; padding: 3px; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; }
+.ecc-lab button { font-family: inherit; font-size: .84rem; line-height: 1.5; font-weight: 600; cursor: pointer; color: var(--ink); background: transparent; }
+.ecc-modes button { border: 0; border-radius: 7px; padding: 8px 13px; }
+.ecc-modes button[aria-pressed=true] { color: var(--lab-hot); background: var(--surface); box-shadow: 0 1px 3px #1018281f; }
+.ecc-lab :is(button,input,svg):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.ecc-chartwrap { padding: 10px 16px 2px; background: var(--surface); }
+.ecc-chart { display: block; width: 100%; height: auto; max-height: 338px; overflow: visible; aspect-ratio: 600 / 300; }
+.ecc-chart text { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.ecc-chart .ecc-coordinate { fill: var(--muted); }
+.ecc-chart .ecc-mark-text { font-size: 16px; font-weight: 700; fill: var(--ink); stroke: var(--surface); stroke-width: 4px; paint-order: stroke; stroke-linejoin: round; }
+.ecc-grid { stroke: var(--lab-grid); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ecc-axis { stroke: var(--muted); stroke-width: 1; opacity: .8; vector-effect: non-scaling-stroke; }
+.ecc-function { fill: none; stroke: var(--lab-hot); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ecc-path { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
+.ecc-focus { stroke: var(--surface); stroke-width: 2; fill: var(--accent); }
+.ecc-field { fill: var(--muted); opacity: .7; }
+.ecc-readout { padding: 12px 20px; border-top: 1px solid var(--line); font-size: .86rem; justify-content: space-between; }
+.ecc-pill { font: 600 .8rem/1.6 ui-monospace, Consolas, monospace; color: var(--lab-hot); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border-radius: 6px; padding: 3px 8px; }
+.ecc-note { color: var(--muted); }
+.ecc-controls { padding: 14px 20px; border-top: 1px solid var(--line); }
+.ecc-controls button, .ecc-manual button { border: 1px solid var(--line); background: var(--surface); border-radius: 9px; min-height: 42px; padding: 8px 15px; }
+.ecc-controls button.ecc-primary { border-color: var(--accent); background: var(--accent); color: #201405; }
+.ecc-controls button:disabled { opacity: .47; cursor: default; }
+.ecc-control-row { margin-left:auto; display:flex; flex-wrap:wrap; gap:.4rem; }
+.ecc-step { flex: 1 1 190px; min-width:0; font-size:.9rem; }
+.ecc-step strong { display:block; color: var(--lab-hot); font: 650 .72rem/1.7 ui-monospace, Consolas, monospace; letter-spacing: .07em; }
+.ecc-manual { padding: 14px 20px; border-top: 1px solid var(--line); }
+.ecc-manual label { font-size:.88rem; font-weight:600; }
+.ecc-manual input { flex:1 1 125px; min-width: 60px; accent-color: var(--accent); cursor:pointer; }
+.lesson > .ecc-mini { margin-top: 10px; }
+.ecc-mini { color: var(--muted); font-size:.82rem; line-height:1.6; }
+.ecc-tech { font-family: ui-monospace, Consolas, monospace; font-size:.87em; white-space:nowrap; }
+.ecc-chart[data-ready=true] .ecc-morph { transition: cx .64s ease, cy .64s ease, opacity .6s ease; }
+.ecc-chart[data-ready=true] .ecc-line-morph { transition: opacity .6s ease; }
+@media (max-width:520px) {
+  .ecc-bar,.ecc-controls,.ecc-readout,.ecc-manual { padding:11px 13px; }
+  .ecc-chartwrap { padding:6px 5px; }
+  .ecc-chart { aspect-ratio: 400 / 264; }
+  .ecc-control-row { margin-left:0; }
+  .ecc-bar { gap:8px; }
+  .ecc-modes button { padding: 8px 11px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .ecc-lab *, .ecc-lab *::before { transition:none!important; animation:none!important; }
+}
+</style>
+<style>
+[data-scene] {display:block;min-width:0;position:relative}
+.ecc-scene-wrap {position:relative;width:100%;overflow:hidden;line-height:0;background:#101927;isolation:isolate}
+.ecc-scene-svg {display:block;width:100%;height:auto;position:relative;z-index:0}
+.ecc-scene-wrap canvas {position:absolute;inset:0;display:block;width:100%;height:100%;z-index:1;pointer-events:none;opacity:0}
+.ecc-webgl .ecc-scene-wrap canvas {opacity:1}
+.ecc-webgl .ecc-static-subject {visibility:hidden}
+@media(max-width:520px){.ecc-qnum{font-size:24px}.ecc-qlabel{font-size:18px}.ecc-stacklabel{font-size:20px}}
+@media print{.ecc-scene-wrap canvas{display:none!important}.ecc-static-subject{visibility:visible!important}}
+</style>
+</head><body><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="symbols"><defs><symbol id="i-bitcoin" viewBox="0 0 24 24"><path d="m9.1 5.7 5.4 1.1c4.4.9 2.8 6.1-.6 5.4l-5.9-1.2m4.9 1c4.5.9 3.5 6.8-1.2 5.8l-6-1.2m4.8-10.1-2.2 10.5m4.1-12.6-.5 2.5m4 .6.5-2.3M9.7 17.2l-.5 2.5m3.4-1.9-.6 2.5"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5c3-1.3 6.3-1 9 1 2.7-2 6-2.3 9-1v14c-3-1.3-6.3-1-9 1-2.7-2-6-2.3-9-1zM12 6v14"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol><symbol id="i-gloss" viewBox="0 0 24 24"><path d="M4 4h13a2 2 0 0 1 2 2v15H6a2 2 0 0 1-2-2zM4 17h15M8 8h7M8 11h5"/></symbol><symbol id="i-ref" viewBox="0 0 24 24"><path d="M13 5h7v7M19.5 5.5 11 14M10 5H5v14h14v-5"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.3 14A8.5 8.5 0 0 1 10 3.7 8.5 8.5 0 1 0 20.3 14Z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2M12 20v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-6 6 6-6 6 6"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 8.5 5v10L12 22l-8.5-5V7zm0 10 8.5-5M12 12 3.5 7M12 12v10"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="8" r="4.7"/><path d="m11.5 11.5 9 9M15 15l3-3m0 6 3-3"/></symbol><symbol id="i-network" viewBox="0 0 24 24"><path d="m12 6-6 10m7-10 6 10M7 18h10"/><circle cx="12" cy="4.5" r="2.5"/><circle cx="4.5" cy="18.5" r="2.5"/><circle cx="19.5" cy="18.5" r="2.5"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01" stroke-width="3"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 7.5-2m-3.5 9v3"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="m10 3-4 18m12-18-4 18M4 9h17M3 15h17"/></symbol><symbol id="i-address" viewBox="0 0 24 24"><path d="M19 9c0 5-7 12-7 12S5 14 5 9a7 7 0 1 1 14 0Z"/><circle cx="12" cy="9" r="2.5"/></symbol><symbol id="i-stamp" viewBox="0 0 24 24"><path d="M8 13c2-2 1-4 0-6a4.2 4.2 0 1 1 8 0c-1 2-2 4 0 6l4 2v3H4v-3zm-3 8h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m12 3 10 17H2zM12 9v5m0 2v.5"/></symbol><symbol id="i-chip" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".5"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol><symbol id="i-atom" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-38 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(38 12 12)"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M19 14a7 7 0 0 1-14 0c0-4 7-12 7-12s7 8 7 12Zm-11 0a4 4 0 0 0 4 4"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol></defs></svg>
+<a href="#overview" class="skip">ข้ามไปยังบทเรียน</a>
+<header class="mast"><div class="wrap mast-inner"><a class="brand" href="#overview" aria-label="Bitcoin Lab หน้าแรก"><span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="#i-bitcoin"></use></svg></span><span>Bitcoin<b>Lab</b></span></a><div class="top-actions"><nav class="top-links" aria-label="เมนูหลัก"><a href="#overview" data-top="lesson" aria-current="true"><svg class="ico" aria-hidden="true"><use href="#i-book"></use></svg>บทเรียน</a><a href="#glossary" data-top="glossary"><svg class="ico" aria-hidden="true"><use href="#i-gloss"></use></svg>คำศัพท์</a><a href="#references" data-top="references"><svg class="ico" aria-hidden="true"><use href="#i-ref"></use></svg>อ้างอิง</a></nav><div class="theme-wrap"><button class="theme-btn" type="button" aria-label="สลับโหมดสี"><svg class="ico" aria-hidden="true"><use href="#i-moon"></use></svg></button></div></div></div></header>
+<main id="main"><section class="hero wrap" id="overview" aria-labelledby="hero-title"><div class="hero-copy"><div class="kicker">Interactive guide <span aria-hidden="true">/</span> Cryptography</div><h1 id="hero-title">ความปลอดภัยของ<br><span class="bitcoin-word">Bitcoin</span></h1><p class="hero-subtitle" lang="en">Elliptic Curve Cryptography</p><p class="hero-intro"><span>สร้าง Public Key จากเลขลับได้ง่าย เหมือนผสมสีตามสูตร</span> <span>แต่ถ้าเห็นเพียงสีที่ได้ การย้อนหาสูตรเดิมแทบเป็นไปไม่ได้</span></p><div class="hero-actions"><a class="cta" href="#curve">เริ่มบทเรียน <svg class="ico" aria-hidden="true"><use href="#i-arrow"></use></svg></a><span class="meta"><svg class="ico" aria-hidden="true"><use href="#i-layers"></use></svg>10 บทเรียน</span></div></div><figure class="scene-panel" aria-label="จากเลขลับไปยังกุญแจสาธารณะ"><div class="panel-head"><span class="panel-tag"><b>FIG. 01</b><i></i>ONE-WAY FUNCTION</span><span class="panel-info"><svg class="ico" aria-hidden="true"><use href="#i-cube"></use></svg> secp256k1</span></div><div data-scene="hero"><div class="ecc-scene-wrap ecc-scene-hero"><svg class="ecc-scene-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 268" role="img" aria-label="รูปกุญแจสีทองไหลตามลูกศรไปเป็นลูกทรงกลมตาข่ายของ Public Key ลูกศรย้อนกลับถูกขวาง"><defs><pattern id="ecc-hero-minorg" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#526077" stroke-opacity=".24" stroke-width=".65"/></pattern><radialGradient id="ecc-hero-amb"><stop stop-color="#e98b26" stop-opacity=".18"/><stop offset=".53" stop-color="#b9651b" stop-opacity=".075"/><stop offset="1" stop-color="#ab5516" stop-opacity="0"/></radialGradient><linearGradient id="ecc-hero-sky" x2=".78" y2="1"><stop stop-color="#121c2c"/><stop offset=".65" stop-color="#101927"/><stop offset="1" stop-color="#101924"/></linearGradient></defs><rect width="680" height="268" fill="url(#ecc-hero-sky)"/><rect width="680" height="268" fill="url(#ecc-hero-minorg)"/><ellipse cx="142" cy="137" rx="139" ry="112" fill="url(#ecc-hero-amb)"/><ellipse cx="521" cy="118" rx="142" ry="125" fill="url(#ecc-hero-amb)"/><circle cx="521" cy="117" r="78.5" fill="#341f13" fill-opacity=".58"/><circle cx="521" cy="117" r="79.2" fill="none" stroke="#e58a2e" stroke-opacity=".62" stroke-width="1.05"/><circle cx="521" cy="117" r="87" fill="none" stroke="#ae702f" stroke-opacity=".21" stroke-width=".65" stroke-dasharray="2 5"/><g fill="none" stroke="#8d775a" stroke-opacity=".48" stroke-width=".8"><path d="M67 90h6m-3-3v6m130 99h6m-3-3v6m402-119h6m-3-3v6m-162 99h6m-3-3v6"/></g><path d="M251 119H410" stroke="#b37832" stroke-width="1.65"/><path d="m399 112 12 7-12 7" fill="none" stroke="#ffb24e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M520 206v12q0 12-12 12H351m-27 0H158q-12 0-12-12v-12" fill="none" stroke="#8e8170" stroke-width="1.25" stroke-dasharray="4 5" opacity=".73"/><path d="m141 212 5-7 5 7" fill="none" stroke="#948575" stroke-width="1.45"/><circle cx="337" cy="230" r="10.5" fill="#211f21" stroke="#a27343" stroke-width="1"/><path d="m333.5 226.5 7 7m0-7-7 7" fill="none" stroke="#e0a05b" stroke-width="1.6"/><g class="ecc-static-subject"><polygon points="72.23,167.61 85.28,135.41 80.14,131.22 65.88,166.43" fill="#d68015"/><polygon points="85.28,135.41 114.15,118.06 111.7,112.27 80.14,131.22" fill="#ffae40"/><polygon points="65.88,166.43 80.14,131.22 73.84,126.85 59.58,162.05" fill="#b75d09"/><polygon points="80.14,131.22 111.7,112.27 105.4,107.89 73.84,126.85" fill="#cc7d1d"/><polygon points="82.63,195.82 72.23,167.61 65.88,166.43 77.25,197.25" fill="#b86912"/><polygon points="59.58,162.05 73.84,126.85 74.56,128.43 62.42,158.39" fill="#fff1b5"/><polygon points="114.15,118.06 141.91,125.74 142.05,120.66 111.7,112.27" fill="#ecc078"/><polygon points="73.84,126.85 105.4,107.89 101.42,112.3 74.56,128.43" fill="#ffe3a1"/><polygon points="77.25,197.25 65.88,166.43 59.58,162.05 70.95,192.88" fill="#a75105"/><polygon points="87.52,157.29 92.68,144.55 101.6,150.75 96.44,163.48" fill="#965519"/><polygon points="92.68,144.55 104.09,137.7 113.01,143.89 101.6,150.75" fill="#7c4208"/><polygon points="111.7,112.27 142.05,120.66 135.75,116.29 105.4,107.89" fill="#d88923"/><polygon points="91.63,168.44 87.52,157.29 96.44,163.48 100.55,174.63" fill="#b2691a"/><polygon points="62.42,158.39 74.56,128.43 85.23,138.46 78.25,155.69" fill="#ffd17a"/><polygon points="74.56,128.43 101.42,112.3 100.67,129.19 85.23,138.46" fill="#ffd37a"/><polygon points="104.09,137.7 115.07,140.73 123.99,146.93 113.01,143.89" fill="#a45b0a"/><polygon points="70.95,192.88 59.58,162.05 62.42,158.39 72.1,184.63" fill="#ffd377"/><polygon points="78.25,155.69 85.23,138.46 92.68,144.55 87.52,157.29" fill="#ac5d0e"/><polygon points="85.23,138.46 100.67,129.19 104.09,137.7 92.68,144.55" fill="#aa5b0a"/><polygon points="110.4,203.5 82.63,195.82 77.25,197.25 107.6,205.65" fill="#a95406"/><polygon points="102.61,171.47 91.63,168.44 100.55,174.63 111.53,177.67" fill="#ffb950"/><polygon points="105.4,107.89 135.75,116.29 127.25,119.44 101.42,112.3" fill="#ffc766"/><polygon points="72.1,184.63 62.42,158.39 78.25,155.69 83.82,170.77" fill="#ffd079"/><polygon points="83.82,170.77 78.25,155.69 87.52,157.29 91.63,168.44" fill="#c67715"/><polygon points="115.07,140.73 119.18,151.88 128.11,158.08 123.99,146.93" fill="#b46c17"/><polygon points="100.67,129.19 115.53,133.29 115.07,140.73 104.09,137.7" fill="#c27a1e"/><polygon points="141.91,125.74 152.32,153.94 153.42,151.49 142.05,120.66" fill="#b46713"/><polygon points="101.42,112.3 127.25,119.44 115.53,133.29 100.67,129.19" fill="#ffcb70"/><polygon points="139.15,153.37 133.15,137.09 125.27,131.62 131.28,147.9" fill="#a9580a"/><polygon points="114.02,164.62 102.61,171.47 111.53,177.67 122.94,170.81" fill="#ffcc80"/><polygon points="107.6,205.65 77.25,197.25 70.95,192.88 101.3,201.27" fill="#824006"/><polygon points="119.18,151.88 114.02,164.62 122.94,170.81 128.11,158.08" fill="#fac477"/><polygon points="98.67,174.88 83.82,170.77 91.63,168.44 102.61,171.47" fill="#e69a36"/><polygon points="142.05,120.66 153.42,151.49 147.12,147.11 135.75,116.29" fill="#c17416"/><polygon points="115.53,133.29 121.09,148.38 119.18,151.88 115.07,140.73" fill="#f5ad45"/><polygon points="101.3,201.27 70.95,192.88 72.1,184.63 97.93,191.77" fill="#f8ad39"/><polygon points="139.26,186.15 110.4,203.5 107.6,205.65 139.15,186.69" fill="#7a3908"/><polygon points="97.93,191.77 72.1,184.63 83.82,170.77 98.67,174.88" fill="#ffc269"/><polygon points="152.32,153.94 139.26,186.15 139.15,186.69 153.42,151.49" fill="#ad5a0a"/><polygon points="114.11,165.6 98.67,174.88 102.61,171.47 114.02,164.62" fill="#ffd783"/><polygon points="121.09,148.38 114.11,165.6 114.02,164.62 119.18,151.88" fill="#ffdb88"/><polygon points="133.15,137.09 237.52,74.37 229.64,68.91 125.27,131.62" fill="#814109"/><polygon points="127.25,119.44 136.92,145.68 121.09,148.38 115.53,133.29" fill="#ffbc55"/><polygon points="135.75,116.29 147.12,147.11 136.92,145.68 127.25,119.44" fill="#d98922"/><polygon points="190.9,122.28 139.15,153.37 131.28,147.9 183.02,116.81" fill="#814109"/><polygon points="139.15,186.69 107.6,205.65 101.3,201.27 132.85,182.32" fill="#b96608"/><polygon points="153.42,151.49 139.15,186.69 132.85,182.32 147.12,147.11" fill="#9a4d06"/><polygon points="124.78,175.64 97.93,191.77 98.67,174.88 114.11,165.6" fill="#ffb542"/><polygon points="125.27,131.62 228.77,69.44 237.05,68.65 126.53,135.05" fill="#ffe29a"/><polygon points="136.92,145.68 124.78,175.64 114.11,165.6 121.09,148.38" fill="#ffc05b"/><polygon points="132.85,182.32 101.3,201.27 97.93,191.77 124.78,175.64" fill="#d27b13"/><polygon points="147.12,147.11 132.85,182.32 124.78,175.64 136.92,145.68" fill="#f4a02b"/><polygon points="195.57,132.03 190.9,122.28 183.02,116.81 187.7,126.57" fill="#ae5e0c"/><polygon points="148.94,123.48 220.86,80.27 233.77,74.6 151.48,124.57" fill="#96520f"/><polygon points="150.55,125.06 233.72,74.56 228.24,80.05 151.4,127.37" fill="#ffd787"/><polygon points="202.59,127.82 195.57,132.03 187.7,126.57 194.71,122.35" fill="#914104"/><polygon points="204.2,120.57 202.59,127.82 194.71,122.35 196.32,115.1" fill="#a75908"/><polygon points="212.97,115.3 204.2,120.57 196.32,115.1 205.09,109.83" fill="#f4a531"/><polygon points="237.52,74.37 250.26,74.05 242.38,68.58 229.64,68.91" fill="#a9580a"/><polygon points="231.25,98.03 224.23,102.25 216.35,96.78 223.37,92.57" fill="#f1a62a"/><polygon points="216.13,123.87 212.97,115.3 205.09,109.83 208.26,118.4" fill="#843702"/><polygon points="125.27,131.62 229.64,68.91 242.38,68.58 243.72,75.11 236.53,84.66 236.74,93.96 227.97,99.23 223.37,92.57 216.35,96.78 218.78,112.08 208.26,118.4 205.09,109.83 196.32,115.1 194.71,122.35 187.7,126.57 183.02,116.81 131.28,147.9" fill="#fcac32" stroke="#ffcb69" stroke-width="0.7"/><polygon points="224.23,102.25 226.66,117.54 218.78,112.08 216.35,96.78" fill="#9b4b05"/><polygon points="235.85,104.69 231.25,98.03 223.37,92.57 227.97,99.23" fill="#733303"/><polygon points="250.26,74.05 251.59,80.57 243.72,75.11 242.38,68.58" fill="#b3630b"/><polygon points="226.66,117.54 216.13,123.87 208.26,118.4 218.78,112.08" fill="#b45d08"/><polygon points="251.59,80.57 244.4,90.13 236.53,84.66 243.72,75.11" fill="#e6a33e"/><polygon points="244.4,90.13 244.62,99.42 236.74,93.96 236.53,84.66" fill="#a65206"/><polygon points="244.62,99.42 235.85,104.69 227.97,99.23 236.74,93.96" fill="#7b3904"/><polygon points="148.94,123.48 220.86,80.27 233.77,74.6 151.48,124.57" fill="#96520f"/><polygon points="150.55,125.06 233.72,74.56 228.24,80.05 151.4,127.37" fill="#ffd787"/><polyline points="62.42,158.39 74.56,128.43 101.42,112.3" fill="none" stroke="#fff0bd" stroke-width="1.2" opacity="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="517.07,107.43 519.6,129.84" fill="none" stroke="#60371b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="517.07,107.43 538.01,113.37" fill="none" stroke="#60371b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="519.6,129.84 538.01,113.37" fill="none" stroke="#60371b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="498.01,123.9 517.07,107.43" fill="none" stroke="#60371b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="519.6,129.84 498.01,123.9" fill="none" stroke="#60371b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="530.63,90.03 517.07,107.43" fill="none" stroke="#61371b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="496.44,102.23 517.07,107.43" fill="none" stroke="#61371b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="519.6,129.84 543.72,137.06" fill="none" stroke="#61371b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="538.01,113.37 530.63,90.03" fill="none" stroke="#61371b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="538.01,113.37 543.72,137.06" fill="none" stroke="#61371b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="517.07,107.43 508.91,84.55" fill="none" stroke="#61371b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="501.33,145.06 519.6,129.84" fill="none" stroke="#61371b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="498.01,123.9 496.44,102.23" fill="none" stroke="#61371b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="524.44,153.72 519.6,129.84" fill="none" stroke="#61381b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="538.01,113.37 557.65,119.58" fill="none" stroke="#61381b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="501.33,145.06 498.01,123.9" fill="none" stroke="#61381b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="554.75,97.25 538.01,113.37" fill="none" stroke="#61381b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="508.91,84.55 530.63,90.03" fill="none" stroke="#62381b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="496.44,102.23 508.91,84.55" fill="none" stroke="#62381b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="543.72,137.06 557.65,119.58" fill="none" stroke="#62381b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="543.72,137.06 524.44,153.72" fill="none" stroke="#62381b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="554.75,97.25 530.63,90.03" fill="none" stroke="#62381b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="478.06,111.2 498.01,123.9" fill="none" stroke="#62381b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="524.44,153.72 501.33,145.06" fill="none" stroke="#62381b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="498.01,123.9 480.15,133.65" fill="none" stroke="#62381b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="496.44,102.23 478.06,111.2" fill="none" stroke="#62381b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="557.65,119.58 554.75,97.25" fill="none" stroke="#63381b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="484.8,86.87 496.44,102.23" fill="none" stroke="#63381b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="480.15,133.65 501.33,145.06" fill="none" stroke="#63381b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="530.63,90.03 522.3,69.33" fill="none" stroke="#63381b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="562.43,143.19 543.72,137.06" fill="none" stroke="#63391b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="530.63,90.03 546.49,74.1" fill="none" stroke="#63391b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="543.72,137.06 547.22,158.79" fill="none" stroke="#63391b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="508.91,84.55 484.8,86.87" fill="none" stroke="#63391b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="508.91,84.55 522.3,69.33" fill="none" stroke="#63391b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="506.15,164.07 501.33,145.06" fill="none" stroke="#64391b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="557.65,119.58 562.43,143.19" fill="none" stroke="#64391b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="480.15,133.65 478.06,111.2" fill="none" stroke="#64391b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="547.22,158.79 524.44,153.72" fill="none" stroke="#64391b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="506.15,164.07 524.44,153.72" fill="none" stroke="#64391b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="546.49,74.1 554.75,97.25" fill="none" stroke="#64391b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="497.99,69.23 508.91,84.55" fill="none" stroke="#64391b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="484.8,86.87 478.06,111.2" fill="none" stroke="#64391b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="501.33,145.06 484.99,157.53" fill="none" stroke="#64391b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="573.34,103.83 557.65,119.58" fill="none" stroke="#64391b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="557.65,119.58 574.5,125.59" fill="none" stroke="#64391b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="524.44,153.72 530,171.21" fill="none" stroke="#65391b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="554.75,97.25 573.34,103.83" fill="none" stroke="#65391b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="522.3,69.33 546.49,74.1" fill="none" stroke="#65391b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="562.43,143.19 547.22,158.79" fill="none" stroke="#65391b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="480.15,133.65 484.99,157.53" fill="none" stroke="#65391b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="568.19,83.07 554.75,97.25" fill="none" stroke="#653a1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="484.8,86.87 497.99,69.23" fill="none" stroke="#653a1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="522.3,69.33 497.99,69.23" fill="none" stroke="#653a1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="478.06,111.2 466.79,96.19" fill="none" stroke="#663a1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="478.06,111.2 462.96,120.61" fill="none" stroke="#663a1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="574.5,125.59 562.43,143.19" fill="none" stroke="#663a1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="484.99,157.53 506.15,164.07" fill="none" stroke="#663a1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="462.96,120.61 480.15,133.65" fill="none" stroke="#663a1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="547.22,158.79 530,171.21" fill="none" stroke="#663a1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="530,171.21 506.15,164.07" fill="none" stroke="#663a1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="466.79,96.19 484.8,86.87" fill="none" stroke="#663a1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="574.5,125.59 573.34,103.83" fill="none" stroke="#663a1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="546.49,74.1 568.19,83.07" fill="none" stroke="#663a1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="464.81,144.67 480.15,133.65" fill="none" stroke="#673a1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="522.3,69.33 535.6,57.75" fill="none" stroke="#673a1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="475.92,73.81 484.8,86.87" fill="none" stroke="#673a1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="546.49,74.1 535.6,57.75" fill="none" stroke="#673a1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="573.34,103.83 568.19,83.07" fill="none" stroke="#673a1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="567.42,159.77 562.43,143.19" fill="none" stroke="#673a1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="547.22,158.79 567.42,159.77" fill="none" stroke="#673b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="512.1,179.5 506.15,164.07" fill="none" stroke="#673b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="513.85,53.3 522.3,69.33" fill="none" stroke="#673b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="466.79,96.19 462.96,120.61" fill="none" stroke="#683b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="497.99,69.23 475.92,73.81" fill="none" stroke="#683b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="562.43,143.19 581.08,142.03" fill="none" stroke="#683b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="559.45,64.89 546.49,74.1" fill="none" stroke="#683b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="506.15,164.07 490.99,174.97" fill="none" stroke="#683b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="548.14,176.43 547.22,158.79" fill="none" stroke="#683b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="484.99,157.53 464.81,144.67" fill="none" stroke="#683b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="513.85,53.3 497.99,69.23" fill="none" stroke="#683b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="530,171.21 512.1,179.5" fill="none" stroke="#683b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="581.08,142.03 574.5,125.59" fill="none" stroke="#683b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="475.92,73.81 466.79,96.19" fill="none" stroke="#683b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="490.99,174.97 484.99,157.53" fill="none" stroke="#683b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="464.81,144.67 462.96,120.61" fill="none" stroke="#683b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="530,171.21 548.14,176.43" fill="none" stroke="#693b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="587.82,117.71 573.34,103.83" fill="none" stroke="#693b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="574.5,125.59 587.82,117.71" fill="none" stroke="#693b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="568.19,83.07 559.45,64.89" fill="none" stroke="#693b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="573.34,103.83 585.26,95.36" fill="none" stroke="#693b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="497.99,69.23 489.47,55.65" fill="none" stroke="#693b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="535.6,57.75 513.85,53.3" fill="none" stroke="#693b1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="484.99,157.53 472.17,166.03" fill="none" stroke="#693c1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="535.6,57.75 559.45,64.89" fill="none" stroke="#693c1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="585.26,95.36 568.19,83.07" fill="none" stroke="#6a3c1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="529.58,186.52 530,171.21" fill="none" stroke="#6a3c1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="581.08,142.03 567.42,159.77" fill="none" stroke="#6a3c1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="512.1,179.5 490.99,174.97" fill="none" stroke="#6a3c1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="548.14,176.43 567.42,159.77" fill="none" stroke="#6a3c1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="462.96,120.61 452.27,129.74" fill="none" stroke="#6a3c1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="466.79,96.19 451.46,107.21" fill="none" stroke="#6a3c1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="462.96,120.61 451.46,107.21" fill="none" stroke="#6a3c1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="458.27,82.61 466.79,96.19" fill="none" stroke="#6b3c1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="475.92,73.81 489.47,55.65" fill="none" stroke="#6b3c1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="581.08,142.03 587.82,117.71" fill="none" stroke="#6b3c1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="568.19,83.07 577.01,72.21" fill="none" stroke="#6b3c1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="472.17,166.03 464.81,144.67" fill="none" stroke="#6b3c1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="452.27,129.74 464.81,144.67" fill="none" stroke="#6b3c1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="489.47,55.65 513.85,53.3" fill="none" stroke="#6b3c1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="529.58,186.52 512.1,179.5" fill="none" stroke="#6b3c1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="535.6,57.75 547.78,50.68" fill="none" stroke="#6b3c1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="585.26,95.36 587.82,117.71" fill="none" stroke="#6b3d1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="490.99,174.97 472.17,166.03" fill="none" stroke="#6b3d1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="458.27,82.61 475.92,73.81" fill="none" stroke="#6c3d1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="548.14,176.43 529.58,186.52" fill="none" stroke="#6c3d1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="527.18,44.32 535.6,57.75" fill="none" stroke="#6c3d1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="559.45,64.89 547.78,50.68" fill="none" stroke="#6c3d1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="577.01,72.21 559.45,64.89" fill="none" stroke="#6c3d1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="470.47,64.03 475.92,73.81" fill="none" stroke="#6c3d1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="464.81,144.67 457.06,153.35" fill="none" stroke="#6c3d1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="513.85,53.3 527.18,44.32" fill="none" stroke="#6c3d1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="512.1,179.5 505.47,188.85" fill="none" stroke="#6c3d1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="567.42,159.77 583.09,156.56" fill="none" stroke="#6c3d1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="567.42,159.77 567,175.26" fill="none" stroke="#6d3d1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="585.26,95.36 577.01,72.21" fill="none" stroke="#6d3d1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="490.99,174.97 505.47,188.85" fill="none" stroke="#6d3d1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="583.09,156.56 581.08,142.03" fill="none" stroke="#6d3d1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="451.46,107.21 452.27,129.74" fill="none" stroke="#6d3d1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="593.1,133.99 581.08,142.03" fill="none" stroke="#6d3d1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="567,175.26 548.14,176.43" fill="none" stroke="#6d3d1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="506.1,43.51 513.85,53.3" fill="none" stroke="#6d3d1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="451.46,107.21 458.27,82.61" fill="none" stroke="#6d3e1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="587.82,117.71 593.1,133.99" fill="none" stroke="#6d3e1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="484.3,182.59 490.99,174.97" fill="none" stroke="#6e3e1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="489.47,55.65 470.47,64.03" fill="none" stroke="#6e3e1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="559.45,64.89 565.77,55.88" fill="none" stroke="#6e3e1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="546.41,188.25 548.14,176.43" fill="none" stroke="#6e3e1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="472.17,166.03 457.06,153.35" fill="none" stroke="#6e3e1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="587.82,117.71 596.05,109.76" fill="none" stroke="#6e3e1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="457.06,153.35 452.27,129.74" fill="none" stroke="#6e3e1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="505.47,188.85 529.58,186.52" fill="none" stroke="#6e3e1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="596.05,109.76 585.26,95.36" fill="none" stroke="#6e3e1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="527.18,44.32 547.78,50.68" fill="none" stroke="#6e3e1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="489.47,55.65 506.1,43.51" fill="none" stroke="#6e3e1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="470.47,64.03 458.27,82.61" fill="none" stroke="#6e3e1b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="472.17,166.03 484.3,182.59" fill="none" stroke="#6f3e1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="546.41,188.25 529.58,186.52" fill="none" stroke="#6f3e1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="591.65,86.24 585.26,95.36" fill="none" stroke="#6f3e1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="583.09,156.56 593.1,133.99" fill="none" stroke="#703f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="486.16,48.28 489.47,55.65" fill="none" stroke="#703f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="547.78,50.68 565.77,55.88" fill="none" stroke="#703f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="583.09,156.56 567,175.26" fill="none" stroke="#703f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="565.77,55.88 577.01,72.21" fill="none" stroke="#703f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="506.1,43.51 527.18,44.32" fill="none" stroke="#703f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="452.27,129.74 446.82,137.91" fill="none" stroke="#703f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="452.27,129.74 443.85,116.32" fill="none" stroke="#703f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="505.47,188.85 484.3,182.59" fill="none" stroke="#703f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="443.85,116.32 451.46,107.21" fill="none" stroke="#703f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="464.13,169.73 472.17,166.03" fill="none" stroke="#703f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="529.58,186.52 523.33,194.27" fill="none" stroke="#703f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="451.46,107.21 446.76,94.78" fill="none" stroke="#703f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="593.1,133.99 596.05,109.76" fill="none" stroke="#703f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="577.01,72.21 591.65,86.24" fill="none" stroke="#703f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="567,175.26 546.41,188.25" fill="none" stroke="#713f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="446.76,94.78 458.27,82.61" fill="none" stroke="#713f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="470.47,64.03 486.16,48.28" fill="none" stroke="#713f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="545.82,43.17 547.78,50.68" fill="none" stroke="#713f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="457.06,153.35 446.82,137.91" fill="none" stroke="#713f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="458.27,82.61 455.31,74.93" fill="none" stroke="#713f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="523.33,194.27 505.47,188.85" fill="none" stroke="#713f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="457.06,153.35 464.13,169.73" fill="none" stroke="#723f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="545.82,43.17 527.18,44.32" fill="none" stroke="#723f1a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="577.01,72.21 580.34,65.73" fill="none" stroke="#72401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="486.16,48.28 506.1,43.51" fill="none" stroke="#72401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="455.31,74.93 470.47,64.03" fill="none" stroke="#72401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="591.65,86.24 596.05,109.76" fill="none" stroke="#72401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="464.13,169.73 484.3,182.59" fill="none" stroke="#72401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="527.18,44.32 524.19,38.55" fill="none" stroke="#72401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="523.33,194.27 546.41,188.25" fill="none" stroke="#72401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="580.37,168.08 583.09,156.56" fill="none" stroke="#72401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="468.87,58.29 470.47,64.03" fill="none" stroke="#72401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="567,175.26 580.37,168.08" fill="none" stroke="#73401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="505.47,188.85 500.03,192.72" fill="none" stroke="#73401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="592.67,149.48 583.09,156.56" fill="none" stroke="#73401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="565.77,55.88 545.82,43.17" fill="none" stroke="#73401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="592.67,149.48 593.1,133.99" fill="none" stroke="#73401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="446.82,137.91 443.85,116.32" fill="none" stroke="#73401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="561.3,184.55 567,175.26" fill="none" stroke="#73401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="524.19,38.55 506.1,43.51" fill="none" stroke="#73401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="451.6,154.52 457.06,153.35" fill="none" stroke="#73401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="484.3,182.59 500.03,192.72" fill="none" stroke="#73401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="443.85,116.32 446.76,94.78" fill="none" stroke="#73401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="565.77,55.88 580.34,65.73" fill="none" stroke="#73401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="593.1,133.99 599.49,124.88" fill="none" stroke="#73401a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="561.3,184.55 546.41,188.25" fill="none" stroke="#74411a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="596.05,109.76 599.49,124.88" fill="none" stroke="#74411a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="446.76,94.78 455.31,74.93" fill="none" stroke="#74411a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="580.34,65.73 591.65,86.24" fill="none" stroke="#74411a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="596.05,109.76 598.57,102.37" fill="none" stroke="#74411a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="468.87,58.29 486.16,48.28" fill="none" stroke="#74411a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="506.1,43.51 499.81,40.9" fill="none" stroke="#74411a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="500.03,192.72 523.33,194.27" fill="none" stroke="#75411a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="484.3,182.59 478.78,183.77" fill="none" stroke="#75411a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="563.22,50.23 565.77,55.88" fill="none" stroke="#75411a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="524.19,38.55 545.82,43.17" fill="none" stroke="#75411a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="546.41,188.25 542.19,193.1" fill="none" stroke="#75411a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="446.82,137.91 451.6,154.52" fill="none" stroke="#75411a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="455.31,74.93 468.87,58.29" fill="none" stroke="#75411a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="598.57,102.37 591.65,86.24" fill="none" stroke="#75411a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="464.13,169.73 451.6,154.52" fill="none" stroke="#75411a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="499.81,40.9 486.16,48.28" fill="none" stroke="#76411a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="580.37,168.08 561.3,184.55" fill="none" stroke="#76411a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="580.37,168.08 592.67,149.48" fill="none" stroke="#76411a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="523.33,194.27 542.19,193.1" fill="none" stroke="#76421a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="478.78,183.77 464.13,169.73" fill="none" stroke="#76421a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="446.82,137.91 443.43,131.63" fill="none" stroke="#76421a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="545.82,43.17 563.22,50.23" fill="none" stroke="#76421a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="443.85,116.32 443.43,131.63" fill="none" stroke="#76421a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="591.65,86.24 590.4,79.48" fill="none" stroke="#76421a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="442.51,109.12 443.85,116.32" fill="none" stroke="#76421a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="599.49,124.88 592.67,149.48" fill="none" stroke="#77421a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="446.76,94.78 442.51,109.12" fill="none" stroke="#77421a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="580.34,65.73 563.22,50.23" fill="none" stroke="#77421a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="486.16,48.28 480.7,49.45" fill="none" stroke="#77421a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="524.19,38.55 499.81,40.9" fill="none" stroke="#77421a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="449.33,84.52 446.76,94.78" fill="none" stroke="#77421a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="599.49,124.88 598.57,102.37" fill="none" stroke="#77421a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="517.81,195.45 523.33,194.27" fill="none" stroke="#77421a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="500.03,192.72 478.78,183.77" fill="none" stroke="#77421a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="542.19,193.1 561.3,184.55" fill="none" stroke="#77421a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="461.66,168.27 464.13,169.73" fill="none" stroke="#78421a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="455.31,74.93 449.33,84.52" fill="none" stroke="#78421a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="580.34,65.73 590.4,79.48" fill="none" stroke="#78421a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="541.97,41.28 545.82,43.17" fill="none" stroke="#78421a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="461.63,65.92 455.31,74.93" fill="none" stroke="#78431a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="573.13,175.71 580.37,168.08" fill="none" stroke="#78431a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="480.7,49.45 468.87,58.29" fill="none" stroke="#78431a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="443.43,131.63 451.6,154.52" fill="none" stroke="#78431a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="541.97,41.28 524.19,38.55" fill="none" stroke="#78431a" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="517.81,195.45 500.03,192.72" fill="none" stroke="#cf822d" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="590.4,79.48 598.57,102.37" fill="none" stroke="#c27323" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="573.13,175.71 561.3,184.55" fill="none" stroke="#cd7f2b" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/><polyline points="468.87,58.29 461.63,65.92" fill="none" stroke="#cf822d" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="586.69,159.07 580.37,168.08" fill="none" stroke="#cf812c" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="500.03,192.72 496.18,190.83" fill="none" stroke="#bf6e20" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="451.6,154.52 461.66,168.27" fill="none" stroke="#c87a27" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="592.67,149.48 586.69,159.07" fill="none" stroke="#ce802c" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="577.87,64.27 580.34,65.73" fill="none" stroke="#c07021" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="480.7,49.45 499.81,40.9" fill="none" stroke="#bf6f21" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="563.22,50.23 541.97,41.28" fill="none" stroke="#d1842e" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="518.67,39.73 524.19,38.55" fill="none" stroke="#c77927" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="443.43,131.63 442.51,109.12" fill="none" stroke="#bf6f21" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="595.24,139.22 592.67,149.48" fill="none" stroke="#c27223" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="542.19,193.1 517.81,195.45" fill="none" stroke="#c17122" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="561.3,184.55 555.84,185.72" fill="none" stroke="#c57525" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="478.78,183.77 461.66,168.27" fill="none" stroke="#c57625" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="599.49,124.88 595.24,139.22" fill="none" stroke="#c47525" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="449.33,84.52 442.51,109.12" fill="none" stroke="#c17122" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="598.15,117.68 599.49,124.88" fill="none" stroke="#c57625" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="451.6,154.52 450.35,147.76" fill="none" stroke="#d48730" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="598.57,102.37 598.15,117.68" fill="none" stroke="#d1842e" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="478.78,183.77 496.18,190.83" fill="none" stroke="#d48730" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="598.57,102.37 595.18,96.09" fill="none" stroke="#cb7d2a" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="577.87,64.27 563.22,50.23" fill="none" stroke="#d3862f" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="499.81,40.9 518.67,39.73" fill="none" stroke="#d2852f" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="449.33,84.52 461.63,65.92" fill="none" stroke="#d58831" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="480.7,49.45 461.63,65.92" fill="none" stroke="#cc7e2a" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="555.84,185.72 542.19,193.1" fill="none" stroke="#d2862f" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="590.4,79.48 577.87,64.27" fill="none" stroke="#d68a32" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="450.35,147.76 443.43,131.63" fill="none" stroke="#d68931" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="586.69,159.07 573.13,175.71" fill="none" stroke="#c47525" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="590.4,79.48 595.18,96.09" fill="none" stroke="#d58931" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="499.81,40.9 495.59,45.75" fill="none" stroke="#c77827" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="496.18,190.83 517.81,195.45" fill="none" stroke="#c77826" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="476.23,178.12 478.78,183.77" fill="none" stroke="#cb7d2a" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="563.22,50.23 557.7,51.41" fill="none" stroke="#c57625" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="518.67,39.73 541.97,41.28" fill="none" stroke="#d2852f" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="542.19,193.1 535.9,190.49" fill="none" stroke="#c67726" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="573.13,175.71 555.84,185.72" fill="none" stroke="#c67726" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="443.43,131.63 445.95,124.24" fill="none" stroke="#c97b28" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="450.35,147.76 461.66,168.27" fill="none" stroke="#c97b28" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="595.24,139.22 586.69,159.07" fill="none" stroke="#d98d34" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="442.51,109.12 445.95,124.24" fill="none" stroke="#cb7d29" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="495.59,45.75 480.7,49.45" fill="none" stroke="#d88c33" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="442.51,109.12 448.9,100.01" fill="none" stroke="#d98e34" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="461.66,168.27 476.23,178.12" fill="none" stroke="#d58831" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="598.15,117.68 595.24,139.22" fill="none" stroke="#ca7b29" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="541.97,41.28 557.7,51.41" fill="none" stroke="#d48830" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="584.94,80.65 590.4,79.48" fill="none" stroke="#c87a28" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="535.9,190.49 517.81,195.45" fill="none" stroke="#da8e34" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="475,58.74 480.7,49.45" fill="none" stroke="#db9035" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="595.18,96.09 598.15,117.68" fill="none" stroke="#d0832e" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="448.9,100.01 449.33,84.52" fill="none" stroke="#db9035" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="496.18,190.83 476.23,178.12" fill="none" stroke="#ca7c29" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="458.91,77.44 449.33,84.52" fill="none" stroke="#c97b28" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="536.53,45.15 541.97,41.28" fill="none" stroke="#cf812c" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="461.63,65.92 475,58.74" fill="none" stroke="#d2852f" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="571.53,169.97 573.13,175.71" fill="none" stroke="#cb7d29" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="461.63,65.92 458.91,77.44" fill="none" stroke="#dd9237" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="495.59,45.75 518.67,39.73" fill="none" stroke="#cf822d" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="517.81,195.45 514.82,189.68" fill="none" stroke="#d2862f" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="557.7,51.41 577.87,64.27" fill="none" stroke="#dd9237" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="445.95,124.24 450.35,147.76" fill="none" stroke="#db9036" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="571.53,169.97 586.69,159.07" fill="none" stroke="#d78b33" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="555.84,185.72 535.9,190.49" fill="none" stroke="#cf822d" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="461.66,168.27 464.99,161.79" fill="none" stroke="#d1842e" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="514.82,189.68 496.18,190.83" fill="none" stroke="#d58931" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="577.87,64.27 584.94,80.65" fill="none" stroke="#de9338" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="536.53,45.15 518.67,39.73" fill="none" stroke="#d38630" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="586.69,159.07 583.73,151.39" fill="none" stroke="#d68a32" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="595.18,96.09 584.94,80.65" fill="none" stroke="#df9438" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="496.18,190.83 494.22,183.32" fill="none" stroke="#de9438" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="555.84,185.72 571.53,169.97" fill="none" stroke="#d88c33" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="583.73,151.39 595.24,139.22" fill="none" stroke="#ce802c" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="495.59,45.75 475,58.74" fill="none" stroke="#df9539" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="450.35,147.76 464.99,161.79" fill="none" stroke="#cf812c" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="445.95,124.24 448.9,100.01" fill="none" stroke="#d98e34" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="595.24,139.22 590.54,126.79" fill="none" stroke="#df9438" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="518.67,39.73 512.42,47.48" fill="none" stroke="#d58831" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="569.83,67.97 577.87,64.27" fill="none" stroke="#e09539" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="590.54,126.79 598.15,117.68" fill="none" stroke="#d0832e" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="557.7,51.41 536.53,45.15" fill="none" stroke="#e09639" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="598.15,117.68 589.73,104.26" fill="none" stroke="#e1973a" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="589.73,104.26 595.18,96.09" fill="none" stroke="#d58831" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="535.9,190.49 514.82,189.68" fill="none" stroke="#db9035" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="464.99,161.79 476.23,178.12" fill="none" stroke="#d38730" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="475,58.74 458.91,77.44" fill="none" stroke="#d98d34" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="476.23,178.12 494.22,183.32" fill="none" stroke="#d98d34" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="552.53,178.35 555.84,185.72" fill="none" stroke="#d98e34" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="448.9,100.01 458.91,77.44" fill="none" stroke="#e1973a" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="456.74,138.64 450.35,147.76" fill="none" stroke="#e1973a" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="512.42,47.48 495.59,45.75" fill="none" stroke="#de9338" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="557.7,51.41 569.83,67.97" fill="none" stroke="#d88c33" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="583.73,151.39 571.53,169.97" fill="none" stroke="#db9035" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="535.9,190.49 552.53,178.35" fill="none" stroke="#e3993b" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="514.82,189.68 494.22,183.32" fill="none" stroke="#d48830" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="456.74,138.64 445.95,124.24" fill="none" stroke="#d48831" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="512.42,47.48 536.53,45.15" fill="none" stroke="#e1963a" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="589.73,104.26 584.94,80.65" fill="none" stroke="#db8f35" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="445.95,124.24 454.18,116.29" fill="none" stroke="#e59c3d" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="584.94,80.65 569.83,67.97" fill="none" stroke="#d58931" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="493.86,57.57 495.59,45.75" fill="none" stroke="#d58931" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="476.23,178.12 482.55,169.11" fill="none" stroke="#da8e35" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="571.53,169.97 552.53,178.35" fill="none" stroke="#db9035" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="551.01,59.03 557.7,51.41" fill="none" stroke="#e49a3c" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="448.9,100.01 454.18,116.29" fill="none" stroke="#d58931" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="583.73,151.39 590.54,126.79" fill="none" stroke="#da8e34" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="528.15,180.7 535.9,190.49" fill="none" stroke="#de9438" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="493.86,57.57 475,58.74" fill="none" stroke="#d68a32" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="460.92,91.97 448.9,100.01" fill="none" stroke="#e69c3d" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="589.73,104.26 590.54,126.79" fill="none" stroke="#d68a32" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="458.91,77.44 460.92,91.97" fill="none" stroke="#d78b33" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="536.53,45.15 551.01,59.03" fill="none" stroke="#d98d34" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="464.99,161.79 456.74,138.64" fill="none" stroke="#e89f3f" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="475,58.74 474.58,74.23" fill="none" stroke="#e9a03f" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="458.91,77.44 474.58,74.23" fill="none" stroke="#e3993b" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="529.9,54.5 536.53,45.15" fill="none" stroke="#eaa140" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="514.82,189.68 528.15,180.7" fill="none" stroke="#e9a040" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="584.94,80.65 577.19,89.33" fill="none" stroke="#dd9237" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="566.08,160.19 571.53,169.97" fill="none" stroke="#e89f3f" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="482.55,169.11 464.99,161.79" fill="none" stroke="#e59c3d" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="494.22,183.32 482.55,169.11" fill="none" stroke="#e59b3c" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="506.4,176.25 514.82,189.68" fill="none" stroke="#da8f35" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="512.42,47.48 493.86,57.57" fill="none" stroke="#da8f35" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="566.08,160.19 583.73,151.39" fill="none" stroke="#de9438" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="569.83,67.97 551.01,59.03" fill="none" stroke="#e69c3d" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="454.18,116.29 456.74,138.64" fill="none" stroke="#e89f3f" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="506.4,176.25 494.22,183.32" fill="none" stroke="#e49a3c" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="529.9,54.5 512.42,47.48" fill="none" stroke="#dc9136" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="528.15,180.7 552.53,178.35" fill="none" stroke="#e89f3f" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="577.19,89.33 589.73,104.26" fill="none" stroke="#eca442" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="577.19,89.33 569.83,67.97" fill="none" stroke="#e8a03f" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="464.99,161.79 473.81,150.93" fill="none" stroke="#eaa140" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="454.18,116.29 460.92,91.97" fill="none" stroke="#eda543" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="552.53,178.35 566.08,160.19" fill="none" stroke="#df9438" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="575.21,137.81 583.73,151.39" fill="none" stroke="#e2983b" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="590.54,126.79 579.04,113.39" fill="none" stroke="#de9337" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="590.54,126.79 575.21,137.81" fill="none" stroke="#eda543" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="579.04,113.39 589.73,104.26" fill="none" stroke="#eca442" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="474.58,74.23 493.86,57.57" fill="none" stroke="#de9338" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="551.01,59.03 529.9,54.5" fill="none" stroke="#efa744" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="474.58,74.23 460.92,91.97" fill="none" stroke="#e69d3e" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="512,62.79 512.42,47.48" fill="none" stroke="#de9337" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="473.81,150.93 456.74,138.64" fill="none" stroke="#e59b3c" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="482.55,169.11 506.4,176.25" fill="none" stroke="#eba241" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="569.83,67.97 557.01,76.47" fill="none" stroke="#e49a3c" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="528.15,180.7 506.4,176.25" fill="none" stroke="#efa744" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="552.53,178.35 544.01,164.77" fill="none" stroke="#e79d3e" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="456.74,138.64 468.66,130.17" fill="none" stroke="#f1aa46" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="482.55,169.11 473.81,150.93" fill="none" stroke="#df9539" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="454.18,116.29 467.5,108.41" fill="none" stroke="#e79d3e" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="468.66,130.17 454.18,116.29" fill="none" stroke="#e09539" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="493.86,57.57 512,62.79" fill="none" stroke="#eda543" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="579.04,113.39 577.19,89.33" fill="none" stroke="#f1aa46" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="557.01,76.47 551.01,59.03" fill="none" stroke="#eba241" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="575.21,137.81 566.08,160.19" fill="none" stroke="#f1a945" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="460.92,91.97 467.5,108.41" fill="none" stroke="#f2ab46" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="512,62.79 529.9,54.5" fill="none" stroke="#e49a3c" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="544.01,164.77 528.15,180.7" fill="none" stroke="#f1aa46" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="577.19,89.33 557.01,76.47" fill="none" stroke="#e39a3c" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="494.78,75.21 493.86,57.57" fill="none" stroke="#e89f3f" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="551.01,59.03 535.85,69.93" fill="none" stroke="#f4ad48" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="495.51,159.9 482.55,169.11" fill="none" stroke="#e79d3e" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="460.92,91.97 479.57,90.81" fill="none" stroke="#eba241" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="566.08,160.19 544.01,164.77" fill="none" stroke="#e89f3f" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="579.04,113.39 575.21,137.81" fill="none" stroke="#e3993b" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="519.7,164.67 528.15,180.7" fill="none" stroke="#eea644" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="529.9,54.5 535.85,69.93" fill="none" stroke="#e89f3f" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="474.58,74.23 494.78,75.21" fill="none" stroke="#eea643" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="479.57,90.81 474.58,74.23" fill="none" stroke="#e59c3d" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="473.81,150.93 468.66,130.17" fill="none" stroke="#f5ae49" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="506.4,176.25 495.51,159.9" fill="none" stroke="#eba241" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="557.2,147.13 566.08,160.19" fill="none" stroke="#efa744" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="519.7,164.67 506.4,176.25" fill="none" stroke="#e59b3d" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="561.85,100.35 577.19,89.33" fill="none" stroke="#e59c3d" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="473.81,150.93 495.51,159.9" fill="none" stroke="#f7b14a" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="468.66,130.17 467.5,108.41" fill="none" stroke="#e69c3d" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="557.2,147.13 575.21,137.81" fill="none" stroke="#efa744" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="535.85,69.93 512,62.79" fill="none" stroke="#efa744" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="494.78,75.21 512,62.79" fill="none" stroke="#f3ac47" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="561.85,100.35 579.04,113.39" fill="none" stroke="#e89f3f" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="535.85,69.93 557.01,76.47" fill="none" stroke="#f8b24b" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="467.5,108.41 479.57,90.81" fill="none" stroke="#f8b24b" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="563.94,122.8 579.04,113.39" fill="none" stroke="#f9b34b" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="575.21,137.81 563.94,122.8" fill="none" stroke="#eba341" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="544.01,164.77 519.7,164.67" fill="none" stroke="#f2ab47" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="544.01,164.77 557.2,147.13" fill="none" stroke="#f5af49" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="487.25,136.75 473.81,150.93" fill="none" stroke="#e89f3f" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="557.01,76.47 561.85,100.35" fill="none" stroke="#f9b34c" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="479.57,90.81 494.78,75.21" fill="none" stroke="#f0a845" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="495.51,159.9 519.7,164.67" fill="none" stroke="#fab54d" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="468.66,130.17 487.25,136.75" fill="none" stroke="#f7b14a" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="512,62.79 517.56,80.28" fill="none" stroke="#f4ad48" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="467.5,108.41 484.35,114.42" fill="none" stroke="#e9a140" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="484.35,114.42 468.66,130.17" fill="none" stroke="#eea744" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="557.01,76.47 540.67,88.94" fill="none" stroke="#f9b34c" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="563.94,122.8 557.2,147.13" fill="none" stroke="#f5ae48" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="533.09,149.45 544.01,164.77" fill="none" stroke="#eaa241" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="487.25,136.75 495.51,159.9" fill="none" stroke="#f4ad48" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="517.56,80.28 535.85,69.93" fill="none" stroke="#f3ac47" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="517.56,80.28 494.78,75.21" fill="none" stroke="#f1aa46" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="563.94,122.8 561.85,100.35" fill="none" stroke="#eda543" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="479.57,90.81 484.35,114.42" fill="none" stroke="#f1aa46" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="535.85,69.93 540.67,88.94" fill="none" stroke="#f2aa46" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="533.09,149.45 519.7,164.67" fill="none" stroke="#efa744" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="557.2,147.13 533.09,149.45" fill="none" stroke="#feb94f" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="494.78,75.21 498.28,96.94" fill="none" stroke="#f5ae49" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="495.51,159.9 511.37,143.97" fill="none" stroke="#f1aa46" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="498.28,96.94 479.57,90.81" fill="none" stroke="#f0a845" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="519.7,164.67 511.37,143.97" fill="none" stroke="#fab44c" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="540.67,88.94 561.85,100.35" fill="none" stroke="#fab44c" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="545.56,131.77 557.2,147.13" fill="none" stroke="#eda543" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="487.25,136.75 484.35,114.42" fill="none" stroke="#f9b34c" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="545.56,131.77 563.94,122.8" fill="none" stroke="#fcb74e" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="561.85,100.35 543.99,110.1" fill="none" stroke="#eea643" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="540.67,88.94 517.56,80.28" fill="none" stroke="#fbb54d" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="543.99,110.1 563.94,122.8" fill="none" stroke="#ffba50" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="511.37,143.97 487.25,136.75" fill="none" stroke="#ffba50" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="517.56,80.28 498.28,96.94" fill="none" stroke="#fab44c" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="484.35,114.42 498.28,96.94" fill="none" stroke="#f9b34c" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="545.56,131.77 533.09,149.45" fill="none" stroke="#ffba50" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="511.37,143.97 533.09,149.45" fill="none" stroke="#ffba50" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="503.99,120.63 487.25,136.75" fill="none" stroke="#ffba50" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="540.67,88.94 543.99,110.1" fill="none" stroke="#f8b24b" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="484.35,114.42 503.99,120.63" fill="none" stroke="#f1a945" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="522.4,104.16 517.56,80.28" fill="none" stroke="#f4ad48" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="543.99,110.1 545.56,131.77" fill="none" stroke="#f8b24b" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="522.4,104.16 540.67,88.94" fill="none" stroke="#fdb74e" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="533.09,149.45 524.93,126.57" fill="none" stroke="#f1aa46" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="498.28,96.94 503.99,120.63" fill="none" stroke="#f1aa46" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="511.37,143.97 503.99,120.63" fill="none" stroke="#f5ae49" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="498.28,96.94 522.4,104.16" fill="none" stroke="#f3ac47" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="524.93,126.57 545.56,131.77" fill="none" stroke="#ffba50" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="524.93,126.57 511.37,143.97" fill="none" stroke="#ffba50" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="543.99,110.1 522.4,104.16" fill="none" stroke="#f3ac47" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="524.93,126.57 543.99,110.1" fill="none" stroke="#feb94f" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="503.99,120.63 522.4,104.16" fill="none" stroke="#ffba50" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="503.99,120.63 524.93,126.57" fill="none" stroke="#ffba50" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="522.4,104.16 524.93,126.57" fill="none" stroke="#fbb64d" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/><circle cx="494.22" cy="183.32" r="1.62" fill="#e2ac66" opacity="1"/><circle cx="573.13" cy="175.71" r="0.93" fill="#c5782c" opacity="1"/><circle cx="529.9" cy="54.5" r="1.43" fill="#db9f57" opacity="1"/><circle cx="545.56" cy="131.77" r="1.77" fill="#eab975" opacity="1"/><circle cx="595.18" cy="96.09" r="1.04" fill="#ca8135" opacity="1"/><circle cx="467.5" cy="108.41" r="1.56" fill="#e0a963" opacity="1"/><circle cx="473.81" cy="150.93" r="1.51" fill="#dea55e" opacity="1"/><circle cx="503.99" cy="120.63" r="1.81" fill="#ebbd79" opacity="1"/><circle cx="519.7" cy="164.67" r="2.28" fill="#f3ca87" opacity="1"/><circle cx="566.08" cy="160.19" r="1.44" fill="#dba058" opacity="1"/><circle cx="535.9" cy="190.49" r="1.14" fill="#ce883e" opacity="1"/><circle cx="461.66" cy="168.27" r="0.94" fill="#c6792c" opacity="1"/><circle cx="445.95" cy="124.24" r="1.4" fill="#dda25b" opacity="1"/><circle cx="579.04" cy="113.39" r="1.51" fill="#dea55e" opacity="1"/><circle cx="595.24" cy="139.22" r="1.02" fill="#c97f33" opacity="1"/><circle cx="494.78" cy="75.21" r="1.62" fill="#e3ad67" opacity="1"/><circle cx="540.67" cy="88.94" r="1.74" fill="#e8b772" opacity="1"/><circle cx="458.91" cy="77.44" r="1.19" fill="#d08c42" opacity="1"/><circle cx="569.83" cy="67.97" r="1.31" fill="#d6954d" opacity="1"/><circle cx="541.97" cy="41.28" r="0.92" fill="#c5772b" opacity="1"/><circle cx="495.59" cy="45.75" r="1.38" fill="#dca15a" opacity="1"/><circle cx="482.55" cy="169.11" r="1.89" fill="#e9b873" opacity="1"/><circle cx="495.51" cy="159.9" r="1.61" fill="#e3ad67" opacity="1"/><circle cx="506.4" cy="176.25" r="1.47" fill="#dca25a" opacity="1"/><circle cx="484.35" cy="114.42" r="1.72" fill="#e7b671" opacity="1"/><circle cx="487.25" cy="136.75" r="1.71" fill="#e7b46f" opacity="1"/><circle cx="468.66" cy="130.17" r="1.56" fill="#e1a963" opacity="1"/><circle cx="533.09" cy="149.45" r="1.74" fill="#e8b772" opacity="1"/><circle cx="511.37" cy="143.97" r="2.52" fill="#f9d593" opacity="1"/><circle cx="524.93" cy="126.57" r="1.83" fill="#ecbe7a" opacity="1"/><circle cx="528.15" cy="180.7" r="1.42" fill="#da9e56" opacity="1"/><circle cx="514.82" cy="189.68" r="1.21" fill="#d18e44" opacity="1"/><circle cx="557.2" cy="147.13" r="1.64" fill="#e4af69" opacity="1"/><circle cx="544.01" cy="164.77" r="1.58" fill="#e1aa64" opacity="1"/><circle cx="555.84" cy="185.72" r="1.04" fill="#ca8135" opacity="1"/><circle cx="552.53" cy="178.35" r="1.74" fill="#e5b16c" opacity="1"/><circle cx="571.53" cy="169.97" r="1.2" fill="#d18d43" opacity="1"/><circle cx="517.81" cy="195.45" r="0.93" fill="#c5782c" opacity="1"/><circle cx="496.18" cy="190.83" r="0.99" fill="#c87c31" opacity="1"/><circle cx="542.19" cy="193.1" r="0.83" fill="#c17023" opacity="1"/><circle cx="478.78" cy="183.77" r="0.83" fill="#c17023" opacity="1"/><circle cx="476.23" cy="178.12" r="1.11" fill="#cd863b" opacity="1"/><circle cx="451.6" cy="154.52" r="0.76" fill="#be6b1d" opacity="1"/><circle cx="464.99" cy="161.79" r="1.25" fill="#d39047" opacity="1"/><circle cx="443.43" cy="131.63" r="0.86" fill="#c27225" opacity="1"/><circle cx="450.35" cy="147.76" r="1.04" fill="#ca8135" opacity="1"/><circle cx="456.74" cy="138.64" r="1.34" fill="#d7984f" opacity="1"/><circle cx="454.18" cy="116.29" r="1.36" fill="#d89a51" opacity="1"/><circle cx="583.73" cy="151.39" r="1.62" fill="#e2ac66" opacity="1"/><circle cx="586.69" cy="159.07" r="0.98" fill="#c77c30" opacity="1"/><circle cx="563.94" cy="122.8" r="1.67" fill="#e5b26c" opacity="1"/><circle cx="575.21" cy="137.81" r="1.51" fill="#dea55e" opacity="1"/><circle cx="598.15" cy="117.68" r="1.04" fill="#ca8035" opacity="1"/><circle cx="590.54" cy="126.79" r="1.29" fill="#d5944b" opacity="1"/><circle cx="589.73" cy="104.26" r="1.29" fill="#d5944b" opacity="1"/><circle cx="522.4" cy="104.16" r="2.62" fill="#fbd998" opacity="1"/><circle cx="543.99" cy="110.1" r="1.79" fill="#eabb77" opacity="1"/><circle cx="479.57" cy="90.81" r="1.62" fill="#e3ad68" opacity="1"/><circle cx="498.28" cy="96.94" r="1.76" fill="#e9b974" opacity="1"/><circle cx="535.85" cy="69.93" r="1.62" fill="#e3ad67" opacity="1"/><circle cx="517.56" cy="80.28" r="1.72" fill="#e7b570" opacity="1"/><circle cx="512" cy="62.79" r="1.55" fill="#e0a862" opacity="1"/><circle cx="448.9" cy="100.01" r="1.49" fill="#dfa65f" opacity="1"/><circle cx="460.92" cy="91.97" r="1.4" fill="#d99c54" opacity="1"/><circle cx="442.51" cy="109.12" r="0.87" fill="#c37327" opacity="1"/><circle cx="461.63" cy="65.92" r="0.95" fill="#c6792d" opacity="1"/><circle cx="449.33" cy="84.52" r="0.91" fill="#c4762a" opacity="1"/><circle cx="563.22" cy="50.23" r="0.81" fill="#c06e21" opacity="1"/><circle cx="584.94" cy="80.65" r="1.19" fill="#d08c42" opacity="1"/><circle cx="577.87" cy="64.27" r="1.01" fill="#c97e33" opacity="1"/><circle cx="590.4" cy="79.48" r="0.87" fill="#c37326" opacity="1"/><circle cx="536.53" cy="45.15" r="1.19" fill="#d18c42" opacity="1"/><circle cx="557.7" cy="51.41" r="1.42" fill="#dda35c" opacity="1"/><circle cx="551.01" cy="59.03" r="1.39" fill="#d99c54" opacity="1"/><circle cx="512.42" cy="47.48" r="1.29" fill="#d5944b" opacity="1"/><circle cx="518.67" cy="39.73" r="1.03" fill="#c97f34" opacity="1"/><circle cx="499.81" cy="40.9" r="0.85" fill="#cf893f" opacity="1"/><circle cx="480.7" cy="49.45" r="0.91" fill="#c4762a" opacity="1"/><circle cx="598.57" cy="102.37" r="0.78" fill="#bf6c1e" opacity="1"/><circle cx="557.01" cy="76.47" r="2.16" fill="#f0c481" opacity="1"/><circle cx="577.19" cy="89.33" r="1.44" fill="#dba058" opacity="1"/><circle cx="561.85" cy="100.35" r="1.67" fill="#e5b16c" opacity="1"/><circle cx="475" cy="58.74" r="1.17" fill="#cf8a40" opacity="1"/><circle cx="493.86" cy="57.57" r="1.39" fill="#d99c54" opacity="1"/><circle cx="474.58" cy="74.23" r="1.43" fill="#db9f57" opacity="1"/><circle cx="599.49" cy="124.88" r="0.76" fill="#be6b1d" opacity="1"/><circle cx="260" cy="119" r="3.35" fill="#ffb34e" opacity="1"/><circle cx="253" cy="119" r="1.7" fill="#ffab43" opacity="0.65"/><circle cx="248" cy="119" r="0.95" fill="#ffaa44" opacity="0.4"/></g></svg><span class="hero-annotation forward">คำนวณได้ง่าย</span><span class="hero-annotation reverse">ย้อนหาเลขลับได้ยาก</span></div></div><figcaption class="panel-foot"><div class="scene-keys"><span class="key-label"><svg class="ico" aria-hidden="true"><use href="#i-key"></use></svg> Private Key <span class="key-gloss">· เลขลับ</span></span><span class="key-label"><svg class="ico" aria-hidden="true"><use href="#i-network"></use></svg> Public Key <span class="key-gloss">· จุดสาธารณะ</span></span></div><div class="scene-tools"><span class="scene-status" data-format>SVG</span><button type="button" class="motion-btn" hidden aria-label="พักภาพเคลื่อนไหว"><svg class="ico" aria-hidden="true"><use href="#i-pause"></use></svg></button></div></figcaption></figure></section>
+<div class="chapter-band"><div class="reader wrap"><aside class="chapter-nav" aria-label="สารบัญบทเรียน"><div class="side-head"><svg class="ico" aria-hidden="true"><use href="#i-list"></use></svg>เนื้อหาบทเรียน</div><nav class="side-links" aria-label="บทเรียนทั้ง 10 บท"><a href="#overview" class="side-link" aria-current="location"><span class="num">01</span><span>ภาพรวม</span></a><a href="#curve" class="side-link"><span class="num">02</span><span>เส้นโค้งของ Bitcoin</span></a><a href="#addition" class="side-link"><span class="num">03</span><span>การบวกจุด</span></a><a href="#multiply" class="side-link"><span class="num">04</span><span>จาก Private Key สู่ Public Key</span></a><a href="#keyspace" class="side-link"><span class="num">05</span><span>ทำไมถึงย้อนกลับไม่ได้</span></a><a href="#signatures" class="side-link"><span class="num">06</span><span>Address และ Signature</span></a><a href="#open-design" class="side-link"><span class="num">07</span><span>เปิดเผยได้ ยกเว้นกุญแจ</span></a><a href="#threats" class="side-link"><span class="num">08</span><span>AI กับ Quantum</span></a><a href="#upgrades" class="side-link"><span class="num">09</span><span>Bitcoin อัปเกรดได้</span></a><a href="#summary" class="side-link"><span class="num">10</span><span>ชั้นความปลอดภัย</span></a></nav><div class="chapter-progress"><div class="progress-caption"><span>ตำแหน่งในบทเรียน</span><span class="mono" id="current-count">01 / 10</span></div><div class="progress-track"><div class="progress-fill"></div></div></div></aside><div class="reader-main"><details class="mobile-nav"><summary><svg class="ico" aria-hidden="true"><use href="#i-list"></use></svg><span class="mono" id="mob-num">01</span><span id="mob-name">ภาพรวม</span><svg class="ico" aria-hidden="true"><use href="#i-down"></use></svg></summary><nav aria-label="เลือกบทเรียน" class="mobile-links side-links"><a href="#overview" class="side-link" aria-current="location"><span class="num">01</span><span>ภาพรวม</span></a><a href="#curve" class="side-link"><span class="num">02</span><span>เส้นโค้งของ Bitcoin</span></a><a href="#addition" class="side-link"><span class="num">03</span><span>การบวกจุด</span></a><a href="#multiply" class="side-link"><span class="num">04</span><span>จาก Private Key สู่ Public Key</span></a><a href="#keyspace" class="side-link"><span class="num">05</span><span>ทำไมถึงย้อนกลับไม่ได้</span></a><a href="#signatures" class="side-link"><span class="num">06</span><span>Address และ Signature</span></a><a href="#open-design" class="side-link"><span class="num">07</span><span>เปิดเผยได้ ยกเว้นกุญแจ</span></a><a href="#threats" class="side-link"><span class="num">08</span><span>AI กับ Quantum</span></a><a href="#upgrades" class="side-link"><span class="num">09</span><span>Bitcoin อัปเกรดได้</span></a><a href="#summary" class="side-link"><span class="num">10</span><span>ชั้นความปลอดภัย</span></a></nav></details>
+
+<section id="curve" class="lesson">
+  <div class="eyebrow">02 / ELLIPTIC CURVE</div>
+  <h2>จากเส้นโค้ง สู่แผนที่จุด</h2>
+  <p class="lesson-intro">กติกาผสมสีบอกว่าสีไหนเกิดขึ้นได้ เส้นโค้งก็บอกว่าจุดไหนใช้ได้<br>Bitcoin ใช้จุดบนตารางที่นับวนเมื่อถึงจำนวนเฉพาะ <i>p</i></p>
+  <div class="diagram-card ecc-lab">
+    <div class="ecc-bar">
+      <span class="ecc-title">Curve explorer</span>
+      <div class="ecc-modes" role="group" aria-label="รูปแบบของเส้นโค้ง">
+        <button type="button" id="ecc-real" aria-pressed="true">เส้นต่อเนื่อง</button>
+        <button type="button" id="ecc-mod" aria-pressed="false">จุด mod 97</button>
+      </div>
+    </div>
+    <div class="ecc-chartwrap">
+      <svg class="ecc-chart" id="ecc-curve-plot" tabindex="0" role="img" aria-label="กราฟเส้นโค้ง แตะหรือใช้ปุ่มลูกศรเพื่อสำรวจพิกัด"></svg>
+    </div>
+    <div class="ecc-readout">
+      <span class="ecc-pill" id="ecc-coord" role="status" aria-atomic="true">P = (0, 2.65)</span>
+      <span class="ecc-note" id="ecc-field-label">แตะกราฟเพื่อดูพิกัดบนเส้น</span>
+    </div>
+  </div>
+  <p class="ecc-mini">ทั้งสองภาพใช้ <span class="ecc-tech">y² = x³ + 7</span> เหมือนกัน ส่วน <b>secp256k1</b> ใช้ <span class="ecc-tech">p = 2²⁵⁶ − 2³² − 977</span></p>
+</section>
+<section id="addition" class="lesson">
+  <div class="eyebrow">03 / GROUP LAW</div>
+  <h2>ผสมสองจุด ให้ได้จุดใหม่</h2>
+  <p class="lesson-intro">เหมือนผสมสีสองสีตามสูตร เรารวมจุดสองจุดตามกติกาเดียวกันทุกครั้ง<br>ลองลากเส้นผ่านสองจุด หรือใช้เส้นสัมผัสเมื่อเลือกจุดเดิมสองครั้ง</p>
+  <div class="diagram-card ecc-lab">
+    <div class="ecc-bar">
+      <span class="ecc-title">Point addition</span>
+      <div class="ecc-modes" role="group" aria-label="วิธีบวกจุด">
+        <button type="button" id="ecc-add-mode" aria-pressed="true">สองจุด P + Q</button>
+        <button type="button" id="ecc-double-mode" aria-pressed="false">จุดเดิม 2P</button>
+      </div>
+    </div>
+    <div class="ecc-chartwrap"><svg class="ecc-chart" id="ecc-add-plot" role="img" aria-label="การบวกจุดบนเส้นโค้ง"></svg></div>
+    <div class="ecc-controls">
+      <div class="ecc-step" aria-live="polite" aria-atomic="true"><strong id="ecc-step-number">STEP 1 / 4</strong><span id="ecc-step-caption">เลือกจุด P และ Q บนเส้นโค้ง</span></div>
+      <div class="ecc-control-row">
+        <button type="button" id="ecc-reset">เริ่มใหม่</button>
+        <button type="button" class="ecc-primary" id="ecc-next">ขั้นถัดไป →</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="multiply" class="lesson">
+  <div class="eyebrow">04 / SCALAR MULTIPLICATION</div>
+  <h2>เลขลับกำหนดจุดปลายทาง</h2>
+  <p class="lesson-intro">นึกถึงสีตั้งต้น G และจำนวนครั้งที่ผสม d เมื่อบวก G ซ้ำ d ครั้ง เราได้สีปลายทาง Q<br>ใน Bitcoin จำนวนครั้งคือ <b>Private Key</b> และจุดปลายทางคือ <b>Public Key</b></p>
+  <div class="diagram-card ecc-lab">
+    <div class="ecc-bar"><span class="ecc-title">Q = d × G</span><span class="ecc-mini">ตารางสาธิต mod 97 · G = (1, 28)</span></div>
+    <div class="ecc-chartwrap"><svg class="ecc-chart" id="ecc-mult-plot" role="img" aria-label="เส้นทางการบวก G ไปยัง Public Key"></svg></div>
+    <div class="ecc-manual"><label for="ecc-secret">Private Key (d)</label><input type="range" id="ecc-secret" min="1" max="20" step="1" value="13"><output class="ecc-pill" for="ecc-secret" id="ecc-secret-val">13</output></div>
+    <div class="ecc-controls">
+      <div class="ecc-step"><strong id="ecc-mult-equation">13G = 8G + 4G + G</strong><span id="ecc-mult-status" aria-live="polite" aria-atomic="true"></span></div>
+      <div class="ecc-control-row"><button type="button" id="ecc-jumps">เดินทีละ G</button><button type="button" id="ecc-fast" class="ecc-primary">เล่น Double-and-add</button></div>
+    </div>
+  </div>
+  <p class="ecc-mini">Double-and-add ทบจำนวนเป็นสองเท่า แล้วบวกเฉพาะค่าที่ต้องใช้ เส้นประบอกลำดับการคำนวณ ตารางเล็กนี้ไล่ย้อนหาเลขลับได้ง่าย</p>
+</section>
+
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow = matchMedia('(max-width: 520px)');
+  const clipName = svg => svg.id + '-bounds';
+  const number = value => Number(value.toFixed(2));
+  function svgNode(name, attrs, parent, label) {
+    const node = document.createElementNS(svgNS, name);
+    for (const [key,value] of Object.entries(attrs || {})) node.setAttribute(key,value);
+    if (label !== undefined) node.textContent = label;
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  const realView = {xmin:-2.8,xmax:4.35,ymin:-9,ymax:9,xticks:[-2,-1,0,1,2,3,4],yticks:[-8,-4,0,4,8]};
+  const modView = {xmin:-3,xmax:99,ymin:-3,ymax:99,xticks:[0,24,48,72,96],yticks:[0,24,48,72,96]};
+  function frame(view) {
+    const width = narrow.matches ? 400 : 600, height = narrow.matches ? 264 : 300;
+    const left = 35, right = width-18, top = 17, bottom = height-30;
+    const x = n => left + (n-view.xmin)*(right-left)/(view.xmax-view.xmin);
+    const y = n => bottom - (n-view.ymin)*(bottom-top)/(view.ymax-view.ymin);
+    return {width,height,left,right,top,bottom,x,y};
+  }
+  function drawGrid(svg,view) {
+    const f = frame(view);
+    svg.setAttribute('viewBox', '0 0 '+f.width+' '+f.height);
+    const group = svgNode('g',{},svg);
+    for (const value of view.xticks) {
+      const at = f.x(value);
+      svgNode('line',{x1:at,y1:f.top,x2:at,y2:f.bottom,class:'ecc-grid'},group);
+      svgNode('text',{x:at,y:f.bottom+17,'text-anchor':'middle',class:'ecc-coordinate'},group,value);
+    }
+    for (const value of view.yticks) {
+      const at = f.y(value);
+      svgNode('line',{x1:f.left,y1:at,x2:f.right,y2:at,class:'ecc-grid'},group);
+      svgNode('text',{x:f.left-8,y:at+4,'text-anchor':'end',class:'ecc-coordinate'},group,value);
+    }
+    const axisY = f.y(0), axisX = f.x(0);
+    svgNode('line',{x1:f.left,y1:axisY,x2:f.right,y2:axisY,class:'ecc-axis'},group);
+    svgNode('line',{x1:axisX,y1:f.top,x2:axisX,y2:f.bottom,class:'ecc-axis'},group);
+    svgNode('text',{x:f.right+6,y:axisY-4,class:'ecc-coordinate'},group,'x');
+    svgNode('text',{x:axisX+6,y:f.top-3,class:'ecc-coordinate'},group,'y');
+    return group;
+  }
+  function makeClip(svg,f) {
+    const defs = svgNode('defs',{},svg);
+    const clip = svgNode('clipPath',{id:clipName(svg)},defs);
+    svgNode('rect',{x:f.left,y:f.top,width:f.right-f.left,height:f.bottom-f.top},clip);
+  }
+  function drawRealCurve(svg,f) {
+    const path = [];
+    const tip = -Math.cbrt(7);
+    for (let i=-160;i<=160;i++) {
+      const x = tip + (realView.xmax-tip)*(i/160)**2;
+      const y = Math.sign(i)*Math.sqrt(Math.max(0,x**3+7));
+      path.push((i===-160?'M':'L')+f.x(x).toFixed(2)+' '+f.y(y).toFixed(2));
+    }
+    return svgNode('path',{d:path.join(' '),class:'ecc-function','clip-path':'url(#'+clipName(svg)+')'},svg);
+  }
+  function marker(parent,f,point,label,fill,dx=10,dy=-10) {
+    const group=svgNode('g',{},parent);
+    svgNode('circle',{cx:f.x(point.x),cy:f.y(point.y),r:6,class:'ecc-focus',style:'fill:'+fill},group);
+    svgNode('text',{x:f.x(point.x)+dx,y:f.y(point.y)+dy,'text-anchor':dx<0?'end':'start',class:'ecc-mark-text'},group,label);
+    return group;
+  }
+  function animateStroke(path,duration=480) {
+    if (motionPreference.matches || !path.animate) return;
+    const length = path.getTotalLength();
+    path.animate([{strokeDasharray:length,strokeDashoffset:length},{strokeDasharray:length,strokeDashoffset:0}],{duration,easing:'ease-out'});
+  }
+  // The curve over F97 has 78 affine points and the point at infinity.
+  const p = 97, G = {x:1,y:28}, affine = [];
+  const mod = v => ((v%p)+p)%p;
+  for (let x=0;x<p;x++) {
+    for (let y=0;y<p;y++) if (mod(y*y-x*x*x-7)===0) affine.push({x,y});
+  }
+  function inverse(v) {
+    let a = mod(v), b = p, u = 1, w = 0;
+    while (b) {
+      const q = Math.floor(a/b);
+      [a,b] = [b,a-q*b];
+      [u,w] = [w,u-q*w];
+    }
+    if (a!==1) throw new Error('Undefined modular inverse');
+    return mod(u);
+  }
+  function plus(a,b) {
+    if (!a) return b;
+    if (!b) return a;
+    if (a.x===b.x && mod(a.y+b.y)===0) return null;
+    const slope = a.x===b.x ? mod(3*a.x*a.x*inverse(2*a.y)) : mod((b.y-a.y)*inverse(b.x-a.x));
+    const x = mod(slope*slope-a.x-b.x);
+    return {x,y:mod(slope*(a.x-x)-a.y)};
+  }
+  function drawField(svg,f) {
+    const group=svgNode('g',{},svg);
+    affine.forEach(a=>svgNode('circle',{cx:f.x(a.x),cy:f.y(a.y),r:2.6,class:'ecc-field'},group));
+    return group;
+  }
+  // Curve explorer. Each modular dot starts on one of the real branches.
+  const curveSvg=byId('ecc-curve-plot');
+  let fieldMode=false, curveGrid, realPath, dots=[], realHomes=[], probeGroup;
+  let probe={x:0,y:Math.sqrt(7)};
+  function placeProbe(point) {
+    probe=point;
+    probeGroup?.remove();
+    const f=frame(fieldMode?modView:realView);
+    probeGroup=marker(curveSvg,f,probe,'P','var(--accent)',f.x(probe.x)>f.right-30?-10:10,f.y(probe.y)<f.top+19?19:-10);
+    byId('ecc-coord').textContent='P = ('+number(probe.x)+', '+number(probe.y)+')';
+  }
+  function updateCurve(resetProbe) {
+    curveGrid?.remove();
+    curveGrid=drawGrid(curveSvg,fieldMode?modView:realView);
+    curveSvg.insertBefore(curveGrid,realPath);
+    realPath.style.opacity=fieldMode?0:1;
+    const f=frame(fieldMode?modView:realView);
+    dots.forEach((dot,i)=>{
+      const pt=fieldMode?affine[i]:realHomes[i];
+      dot.setAttribute('cx',f.x(pt.x)); dot.setAttribute('cy',f.y(pt.y));
+      dot.style.opacity=fieldMode?0.94:0;
+    });
+    byId('ecc-real').setAttribute('aria-pressed',!fieldMode);
+    byId('ecc-mod').setAttribute('aria-pressed',fieldMode);
+    byId('ecc-field-label').textContent=fieldMode?'แตะจุดเพื่อดูพิกัด · มี 78 จุดบนตาราง':'แตะกราฟเพื่อดูพิกัดบนเส้น';
+    placeProbe(resetProbe?(fieldMode?G:{x:0,y:Math.sqrt(7)}):probe);
+  }
+  function setupCurve() {
+    curveSvg.replaceChildren(); curveSvg.dataset.ready='false';
+    const f=frame(realView); makeClip(curveSvg,f);
+    realPath=drawRealCurve(curveSvg,f); realPath.classList.add('ecc-line-morph');
+    dots=[]; realHomes=[];
+    const group=svgNode('g',{'clip-path':'url(#'+clipName(curveSvg)+')'},curveSvg);
+    affine.forEach(pt=>{
+      const x=-Math.cbrt(7)+(realView.xmax+Math.cbrt(7))*pt.x/96;
+      realHomes.push({x,y:(pt.y>48?1:-1)*Math.sqrt(Math.max(0,x**3+7))});
+      dots.push(svgNode('circle',{r:3.2,class:'ecc-morph',fill:'var(--lab-hot)'},group));
+    });
+    updateCurve(false);
+    requestAnimationFrame(()=>{curveSvg.dataset.ready='true';});
+  }
+  function switchCurve(value) {
+    if(fieldMode===value) return;
+    fieldMode=value; updateCurve(true);
+  }
+  byId('ecc-real').addEventListener('click',()=>switchCurve(false));
+  byId('ecc-mod').addEventListener('click',()=>switchCurve(true));
+  function pointAtX(x,upper) {
+    const value=Math.max(-Math.cbrt(7), Math.min(Math.cbrt(realView.ymax**2-7),x));
+    return {x:value,y:(upper?1:-1)*Math.sqrt(Math.max(0,value**3+7))};
+  }
+  function chartPointer(event) {
+    const ctm=curveSvg.getScreenCTM();
+    if(!ctm) return;
+    const at=new DOMPoint(event.clientX,event.clientY).matrixTransform(ctm.inverse());
+    const view=fieldMode?modView:realView, f=frame(view);
+    if(fieldMode) {
+      let closest=affine[0], distance=Infinity;
+      for(const pt of affine) {
+        const d=(f.x(pt.x)-at.x)**2+(f.y(pt.y)-at.y)**2;
+        if(d<distance) { distance=d; closest=pt; }
+      }
+      placeProbe(closest);
+    } else {
+      const x=view.xmin+(at.x-f.left)*(view.xmax-view.xmin)/(f.right-f.left);
+      placeProbe(pointAtX(x,at.y<=f.y(0)));
+    }
+  }
+  curveSvg.addEventListener('pointerdown',chartPointer);
+  curveSvg.addEventListener('keydown',event=>{
+    if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(event.key)) return;
+    event.preventDefault();
+    const dir=(event.key==='ArrowRight'||event.key==='ArrowUp')?1:-1;
+    if(fieldMode) {
+      const i=affine.findIndex(pt=>pt.x===probe.x&&pt.y===probe.y);
+      placeProbe(affine[(i+dir+affine.length)%affine.length]);
+    } else {
+      const vertical=event.key==='ArrowUp'||event.key==='ArrowDown';
+      placeProbe(pointAtX(probe.x+(vertical?0:dir*.16),vertical?dir===1:probe.y>=0));
+    }
+  });
+  // Real-plane group law, with the third intersection called R before reflection.
+  const addSvg=byId('ecc-add-plot');
+  const P={x:-1,y:Math.sqrt(6)}, Q={x:2,y:-Math.sqrt(15)};
+  let stage=0,doubling=false;
+  const captions=[
+    ['เลือกจุด P และ Q บนเส้นโค้ง','ลากเส้นตรงผ่าน P และ Q','เส้นตัดโค้งอีกครั้งที่จุด R','สะท้อน R ข้ามแกน x ได้จุด P + Q'],
+    ['เลือกจุด P ซ้ำสองครั้ง','ลากเส้นสัมผัสที่ P','เส้นสัมผัสตัดโค้งอีกครั้งที่ R','สะท้อน R ข้ามแกน x ได้จุด 2P']
+  ];
+  function drawAddition(animate=false) {
+    addSvg.replaceChildren();
+    const f=frame(realView); makeClip(addSvg,f); drawGrid(addSvg,realView); drawRealCurve(addSvg,f);
+    const slope=doubling?3*P.x**2/(2*P.y):(Q.y-P.y)/(Q.x-P.x);
+    const intercept=P.y-slope*P.x;
+    const rx=slope*slope-P.x-(doubling?P.x:Q.x);
+    const R={x:rx,y:slope*rx+intercept};
+    if(stage>=1) {
+      const xa=realView.xmin, xb=realView.xmax;
+      const d='M'+f.x(xa)+' '+f.y(slope*xa+intercept)+' L'+f.x(xb)+' '+f.y(slope*xb+intercept);
+      const line=svgNode('path',{d,fill:'none',stroke:'var(--ink)','stroke-width':1.8,'clip-path':'url(#'+clipName(addSvg)+')'},addSvg);
+      if(animate&&stage===1) animateStroke(line);
+    }
+    marker(addSvg,f,P,'P','var(--ink)',-10,-8);
+    if(!doubling) marker(addSvg,f,Q,'Q','var(--ink)',-10,20);
+    if(stage>=2) marker(addSvg,f,R,'R','var(--lab-hot)',12,R.y<0?5:-10);
+    if(stage>=3) {
+      const sum={x:rx,y:-R.y};
+      const line=svgNode('path',{d:'M'+f.x(rx)+' '+f.y(R.y)+' V'+f.y(sum.y),class:'ecc-path'},addSvg);
+      const result=marker(addSvg,f,sum,doubling?'2P':'P + Q','var(--accent)',-10,sum.y<0?20:-9);
+      if(animate&&!motionPreference.matches&&result.animate) {
+        animateStroke(line);
+        result.animate([{transform:'translateY('+(f.y(R.y)-f.y(sum.y))+'px)',opacity:.3},{transform:'translateY(0)',opacity:1}],{duration:570,easing:'ease-out'});
+      }
+    }
+    const caption=captions[Number(doubling)][stage];
+    byId('ecc-step-number').textContent='STEP '+(stage+1)+' / 4';
+    byId('ecc-step-caption').textContent=caption;
+    byId('ecc-next').disabled=stage===3;
+    byId('ecc-add-mode').setAttribute('aria-pressed',!doubling);
+    byId('ecc-double-mode').setAttribute('aria-pressed',doubling);
+    addSvg.setAttribute('aria-label',caption);
+  }
+  byId('ecc-add-mode').addEventListener('click',()=>{doubling=false;stage=0;drawAddition();});
+  byId('ecc-double-mode').addEventListener('click',()=>{doubling=true;stage=0;drawAddition();});
+  byId('ecc-next').addEventListener('click',()=>{stage=Math.min(3,stage+1);drawAddition(true);});
+  byId('ecc-reset').addEventListener('click',()=>{stage=0;drawAddition();});
+
+  // A null point denotes the group identity O. It has no position on the affine chart.
+  const multSvg=byId('ecc-mult-plot'), range=byId('ecc-secret');
+  const multiples=[null];
+  for(let k=1;k<=20;k++) multiples.push(plus(multiples[k-1],G));
+  let timer, playback=null;
+  const gLabel=k=>k===1?'G':k+'G';
+  function powersFor(d) {
+    const bits=[];
+    for(let k=1;k<=d;k*=2) if((d&k)!==0) bits.unshift(k);
+    return bits;
+  }
+  function fastSteps(d) {
+    const bits=powersFor(d), steps=[{k:1,pt:G,note:'เริ่มจาก G'}];
+    let pt=G;
+    for(let k=2;k<=bits[0];k*=2) {
+      pt=plus(pt,pt);
+      steps.push({k,pt,note:gLabel(k/2)+' + '+gLabel(k/2)+' = '+gLabel(k)});
+    }
+    let k=bits[0];
+    for(const bit of bits.slice(1)) {
+      pt=plus(pt,multiples[bit]);
+      steps.push({k:k+bit,pt,note:gLabel(k)+' + '+gLabel(bit)+' = '+gLabel(k+bit)});
+      k+=bit;
+    }
+    return steps;
+  }
+  function simpleSteps(d) {
+    return Array.from({length:d},(_,i)=>({k:i+1,pt:multiples[i+1],note:'บวก G ครั้งที่ '+(i+1)+' จาก '+d}));
+  }
+  function drawMultiply(steps,index,animate=false,active=false) {
+    multSvg.replaceChildren();
+    const d=Number(range.value), f=frame(modView);
+    drawGrid(multSvg,modView); drawField(multSvg,f);
+    const shown=steps.slice(0,index+1), last=shown[shown.length-1], pt=last.pt;
+    if(shown.length>1) {
+      const dPath=shown.map((s,i)=>(i?'L':'M')+f.x(s.pt.x)+' '+f.y(s.pt.y)).join(' ');
+      svgNode('path',{d:dPath,class:'ecc-path'},multSvg);
+      for(const s of shown.slice(1,-1)) svgNode('circle',{cx:f.x(s.pt.x),cy:f.y(s.pt.y),r:3.7,fill:'var(--lab-hot)'},multSvg);
+    }
+    const firstIsEnd=last.k===1;
+    if(!firstIsEnd) marker(multSvg,f,G,'G','var(--ink)',8,18);
+    const finished=index===steps.length-1;
+    const tag=finished?(d===1?'G = Q':'Q'):(firstIsEnd?'G':gLabel(last.k));
+    const markerGroup=marker(multSvg,f,pt,tag,'var(--accent)',f.x(pt.x)>f.right-40?-10:10,f.y(pt.y)<f.top+25?20:-10);
+    if(animate&&!motionPreference.matches&&markerGroup.animate) {
+      const prev=shown.length>1?shown[shown.length-2].pt:null;
+      if(prev) {
+        const dx=f.x(prev.x)-f.x(pt.x),dy=f.y(prev.y)-f.y(pt.y);
+        markerGroup.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'translate(0,0)'}],{duration:175,easing:'ease-out'});
+      } else {
+        markerGroup.animate([{opacity:.2},{opacity:1}],{duration:175});
+      }
+    }
+    const bits=powersFor(d).map(gLabel).join(' + ');
+    byId('ecc-mult-equation').textContent=gLabel(d)+(bits!==gLabel(d)?' = '+bits:'');
+    const status=byId('ecc-mult-status');
+    // Keep automatic intermediate announcements quiet for assistive technology.
+    status.setAttribute('aria-live',active&&!finished?'off':'polite');
+    status.textContent=finished?'Q = ('+pt.x+', '+pt.y+')':last.note;
+    byId('ecc-secret-val').value=String(d);
+    multSvg.setAttribute('aria-label',finished?'Public Key ของ '+d+'G อยู่ที่ ('+pt.x+', '+pt.y+')':last.note);
+  }
+  function playMultiply(fast) {
+    clearTimeout(timer);
+    const d=Number(range.value), steps=fast?fastSteps(d):simpleSteps(d);
+    let i=motionPreference.matches?steps.length-1:0;
+    function tick() {
+      playback={steps,index:i};
+      drawMultiply(steps,i,true,true);
+      if(i+1<steps.length) { i++;timer=setTimeout(tick,fast?510:210); }
+    }
+    tick();
+  }
+  function showDestination() {
+    clearTimeout(timer);
+    const steps=fastSteps(Number(range.value));
+    playback={steps,index:steps.length-1};
+    drawMultiply(steps,steps.length-1);
+  }
+  range.addEventListener('input',()=>playMultiply(false));
+  byId('ecc-jumps').addEventListener('click',()=>playMultiply(false));
+  byId('ecc-fast').addEventListener('click',()=>playMultiply(true));
+  motionPreference.addEventListener('change',()=>{if(motionPreference.matches) showDestination();});
+  narrow.addEventListener('change',()=>{
+    setupCurve(); drawAddition();
+    if(playback) drawMultiply(playback.steps,playback.index);
+  });
+  setupCurve(); drawAddition(); showDestination();
+})();
+</script>
+
+
+<section class="lesson" id="keyspace"><div class="eyebrow">05 / THE REVERSE PROBLEM</div><h2>ทำไมถึงย้อนกลับไม่ได้</h2><p class="lesson-intro">เมื่อเห็นแค่สีที่ผสมแล้ว สูตรเดิมซ่อนอยู่ท่ามกลางตัวเลือกมหาศาล Bitcoin มี Private Key ให้เลือกราว <b>2<sup>256</sup></b> ค่า หรือประมาณ 10<sup>77</sup> ค่า</p><figure class="scene-panel" aria-label="ขนาดของตัวเลขโดยประมาณ"><div class="panel-head"><span class="panel-tag"><b>FIG. 05</b><i></i>KEY SPACE</span><span class="panel-info"><svg class="ico" aria-hidden="true"><use href="#i-cube"></use></svg> log scale</span></div><div data-scene="scale"><div class="ecc-scene-wrap ecc-scene-scale"><svg class="ecc-scene-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 255" role="img" aria-label="กราฟสเกลลอการิทึม เปรียบเทียบทรายบนชายหาดโลกประมาณ 10 ยกกำลัง 22 เม็ด คีย์ประมาณ 10 ยกกำลัง 77 ค่า และอะตอมในเอกภพที่สังเกตได้ประมาณ 10 ยกกำลัง 80 อะตอม"><defs><pattern id="ecc-scale-minorg" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#526077" stroke-opacity=".24" stroke-width=".65"/></pattern><radialGradient id="ecc-scale-amb"><stop stop-color="#e98b26" stop-opacity=".18"/><stop offset=".53" stop-color="#b9651b" stop-opacity=".075"/><stop offset="1" stop-color="#ab5516" stop-opacity="0"/></radialGradient><linearGradient id="ecc-scale-sky" x2=".78" y2="1"><stop stop-color="#121c2c"/><stop offset=".65" stop-color="#101927"/><stop offset="1" stop-color="#101924"/></linearGradient></defs><rect width="680" height="255" fill="url(#ecc-scale-sky)"/><rect width="680" height="255" fill="url(#ecc-scale-minorg)"/><ellipse cx="341" cy="128" rx="118" ry="126" fill="url(#ecc-scale-amb)"/><g stroke="#6f7c91" stroke-opacity=".31" stroke-dasharray="3 5" stroke-width=".75"><path d="M29 141H648m-619-40h619m-619-40h619"/></g><path d="M29 181H648" stroke="#66788d" stroke-width="1"/><g class="ecc-static-subject"><polygon points="147,141 161,132 161,172 147,181" fill="#35465c" stroke="#6f849e" stroke-width="0.7"/><polygon points="97,141 111,132 161,132 147,141" fill="#6f849e" stroke="#6f849e" stroke-width="0.7"/><polygon points="365,40 379,31 379,172 365,181" fill="#a55715" stroke="#ffb13e" stroke-width="0.7"/><polygon points="315,40 329,31 379,31 365,40" fill="#ffb13e" stroke="#ffb13e" stroke-width="0.7"/><polygon points="590,34 604,25 604,172 590,181" fill="#516b81" stroke="#b0c5d7" stroke-width="0.7"/><polygon points="540,34 554,25 604,25 590,34" fill="#b0c5d7" stroke="#b0c5d7" stroke-width="0.7"/><polygon points="97,141 147,141 147,181 97,181" fill="#546b86" stroke="#6f849e" stroke-width="0.8"/><polygon points="315,40 365,40 365,181 315,181" fill="#df8322" stroke="#ffb13e" stroke-width="0.8"/><polygon points="540,34 590,34 590,181 540,181" fill="#7994ab" stroke="#b0c5d7" stroke-width="0.8"/><polyline points="99,169 145,169" fill="none" stroke="#223448" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="99,157 145,157" fill="none" stroke="#223448" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="99,145 145,145" fill="none" stroke="#223448" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="317,169 363,169" fill="none" stroke="#a05a19" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="317,157 363,157" fill="none" stroke="#a05a19" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="317,145 363,145" fill="none" stroke="#a05a19" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="317,133 363,133" fill="none" stroke="#a05a19" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="317,121 363,121" fill="none" stroke="#a05a19" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="317,109 363,109" fill="none" stroke="#a05a19" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="317,97 363,97" fill="none" stroke="#a05a19" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="317,85 363,85" fill="none" stroke="#a05a19" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="317,73 363,73" fill="none" stroke="#a05a19" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="317,61 363,61" fill="none" stroke="#a05a19" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="317,49 363,49" fill="none" stroke="#a05a19" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="542,169 588,169" fill="none" stroke="#223448" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="542,157 588,157" fill="none" stroke="#223448" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="542,145 588,145" fill="none" stroke="#223448" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="542,133 588,133" fill="none" stroke="#223448" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="542,121 588,121" fill="none" stroke="#223448" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="542,109 588,109" fill="none" stroke="#223448" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="542,97 588,97" fill="none" stroke="#223448" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="542,85 588,85" fill="none" stroke="#223448" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="542,73 588,73" fill="none" stroke="#223448" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="542,61 588,61" fill="none" stroke="#223448" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="542,49 588,49" fill="none" stroke="#223448" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/><polyline points="542,37 588,37" fill="none" stroke="#223448" stroke-width="0.75" opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/></g><g text-anchor="middle" font-family="Arial, Tahoma, sans-serif"><text class="ecc-qnum" x="129" y="207" fill="#c5d1de" font-family="ui-monospace, Consolas, monospace" font-weight="700" font-size="21">≈ 10²²</text><text class="ecc-qlabel" x="129" y="230" fill="#d7e1eb" font-size="16">ทรายบนชายหาดโลก</text><text class="ecc-qnum" x="347" y="207" fill="#ffb24f" font-family="ui-monospace, Consolas, monospace" font-weight="700" font-size="21">≈ 10⁷⁷</text><text class="ecc-qlabel" x="347" y="230" fill="#d7e1eb" font-size="16">จำนวน Private Key</text><text class="ecc-qnum" x="572" y="207" fill="#c5d1de" font-family="ui-monospace, Consolas, monospace" font-weight="700" font-size="21">≈ 10⁸⁰</text><text class="ecc-qlabel" x="572" y="230" fill="#d7e1eb" font-size="16"><tspan x="565">อะตอมในเอกภพ</tspan><tspan x="565" dy="16">ที่สังเกตได้</tspan></text></g><text x="22" y="20" fill="#a6b2bf" font-family="Tahoma, sans-serif" font-size="12">ความสูงเทียบตามเลขชี้กำลัง (log₁₀)</text></svg></div></div><figcaption class="panel-foot"><div class="scene-keys"><span class="key-label">ขนาดของตัวเลขโดยประมาณ</span></div><div class="scene-tools"><span class="scene-status" data-format>SVG</span><button type="button" class="motion-btn" hidden aria-label="พักภาพเคลื่อนไหว"><svg class="ico" aria-hidden="true"><use href="#i-pause"></use></svg></button></div></figcaption></figure><p class="note">การหาเลขลับจาก Public Key เรียกว่า <strong>ECDLP</strong> วิธีที่ดีที่สุดวิธีหนึ่งบนคอมพิวเตอร์แบบดั้งเดิมคือ Pollard’s Rho ยังต้องทำงานราว <b>2<sup>128</sup></b> ขั้น ซึ่งเกินกำลังสำหรับกุญแจที่สุ่มดี</p></section><section class="lesson" id="signatures"><div class="eyebrow">06 / KEYS & SIGNATURES</div><h2>รับเงินด้วย Address จ่ายด้วย Signature</h2><p class="lesson-intro">สีที่ผสมแล้วส่งให้ใครดูก็ได้ ส่วนสูตรลับเก็บไว้กับตัว เมื่อต้องจ่ายเงิน กระเป๋าใช้ Private Key ลงนามในธุรกรรม</p><div class="diagram-card"><div class="diagram-head"><svg class="ico" aria-hidden="true"><use href="#i-address"></use></svg>เส้นทางสร้าง Address แบบ P2PKH</div><div class="flow-stages"><div><span class="icon-tile hot"><svg class="ico" aria-hidden="true"><use href="#i-key"></use></svg></span><b>Private Key</b><small>เลขลับของคุณ</small></div><div><span class="icon-tile"><svg class="ico" aria-hidden="true"><use href="#i-network"></use></svg></span><b>Public Key</b><small>จุดที่เปิดเผยได้</small></div><div><span class="icon-tile"><svg class="ico" aria-hidden="true"><use href="#i-hash"></use></svg></span><b>Hash</b><small>SHA-256 → RIPEMD-160</small></div><div><span class="icon-tile"><svg class="ico" aria-hidden="true"><use href="#i-address"></use></svg></span><b>Address</b><small>เติมเวอร์ชันและเข้ารหัส Base58Check</small></div></div><div class="sign-demo"><div class="sign-line"><div class="stamp-label"><svg class="ico" aria-hidden="true"><use href="#i-stamp"></use></svg><div><strong>ลองประทับตราธุรกรรม</strong><span id="tx-caption" class="diagram-small">จำนวน 0.01 BTC · แบบจำลอง</span></div></div><span class="seal" id="seal" role="status" aria-live="polite">ยังไม่มีลายเซ็น</span></div><div class="demo-controls"><button type="button" class="cta" id="sign-tx">ลงนามด้วย Private Key</button><button type="button" id="edit-tx" class="secondary">เปลี่ยนยอดเงิน</button></div></div></div><p class="note">ลายเซ็นเหมือนตราประทับเฉพาะใบ ทุกคนตรวจด้วย Public Key ได้ Bitcoin ใช้ ECDSA และใช้ Schnorr ตาม BIP340 ใน Taproot ตั้งแต่ปี 2021</p></section><section class="lesson" id="open-design"><div class="eyebrow">07 / OPEN DESIGN</div><h2>เปิดทุกกติกา เก็บเพียงกุญแจ</h2><p class="lesson-intro">ทุกคนรู้วิธีผสมสีได้ ปริมาณสีในสูตรของคุณยังเป็นความลับ นี่คือแนวคิดของ Kerckhoffs</p><div class="open-grid"><div class="open-card"><div class="open-label"><svg class="ico" aria-hidden="true"><use href="#i-unlock"></use></svg><strong>ทุกคนรู้ได้</strong></div><div class="chips"><span>secp256k1</span><span>G</span><span>p</span><span>n</span><span>Algorithms</span></div><p>เส้นโค้ง จุดเริ่ม ขนาดสนาม จำนวนจุดในกลุ่ม และวิธีคำนวณ</p></div><div class="open-card secret"><div class="open-label"><svg class="ico" aria-hidden="true"><use href="#i-lock"></use></svg><strong>รู้ได้เฉพาะเจ้าของ</strong></div><p><b>Private Key</b><br>ใครได้เลขลับหรือคำกู้คืนไป ก็ลงนามแทนคุณได้</p></div></div><div class="caution"><strong class="warn-title"><svg class="ico" aria-hidden="true"><use href="#i-alert"></use></svg>ความเสี่ยงที่เจอได้จริง</strong><div class="risks"><span>สุ่มกุญแจได้ไม่ดี</span><span>บั๊กในกระเป๋า</span><span>Phishing หลอกเอาคำกู้คืน</span><span>เก็บกุญแจไม่รัดกุม</span></div></div></section><section class="lesson" id="threats"><div class="eyebrow">08 / AI & QUANTUM</div><h2>AI กับ Quantum เป็นภัยแบบไหน</h2><p class="lesson-intro">AI ช่วยหาช่องโหว่รอบถังสี ส่วน Quantum ที่ใหญ่และเสถียรพออาจคำนวณย้อนจากสีไปหาสูตรได้</p><div class="threat-grid"><div class="threat-card"><div class="threat-title"><div class="icon-tile"><svg class="ico" aria-hidden="true"><use href="#i-chip"></use></svg></div><div><h3>AI</h3><small>เครื่องมือในปัจจุบัน</small></div></div><p>ยังไม่มีวิธีที่ AI ใช้แก้ ECDLP ของ Bitcoin ได้จริง แต่ AI ช่วยหาบั๊ก ทำ Phishing และสังเกตข้อมูลรั่วจากเวลาในการคำนวณได้</p><span class="meter-label">ภัยต่อสมการในวันนี้</span><div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><span class="meter-status">ยังไม่มีวิธีถอดกุญแจที่ใช้งานได้</span></div><div class="threat-card"><div class="threat-title"><div class="icon-tile hot"><svg class="ico" aria-hidden="true"><use href="#i-atom"></use></svg></div><div><h3>Quantum</h3><small>ถ้ามีเครื่องที่พร้อมในอนาคต</small></div></div><p>Shor (1994) อาจย้อน Q = dG ได้ แต่เครื่องปัจจุบันยังเล็กและมีข้อผิดพลาดสูง ส่วน Grover ลดงานค้นหาได้เพียงระดับรากที่สอง</p><span class="meter-label">ภัยต่อสมการเมื่อเครื่องพร้อม</span><div class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><span class="meter-status">สูงในทางทฤษฎีจาก Shor</span></div></div></section><section class="lesson" id="upgrades"><div class="eyebrow">09 / PROTOCOL UPGRADES</div><h2>Bitcoin เปลี่ยนกติกาได้</h2><p class="lesson-intro">หากวันหนึ่งมีวิธีแยกสีได้ เครือข่ายก็เลือกวิธีผสมใหม่ได้ แต่ผู้ใช้และผู้ตรวจสอบต้องยอมรับกติกาที่เข้ากันได้</p><div class="diagram-card timeline"><div class="milestone"><span class="year">2008</span><i></i><b>Whitepaper</b><span>Nakamoto เผยแพร่แนวคิด Bitcoin</span></div><div class="milestone"><span class="year">2021</span><i></i><b>Taproot</b><span>รองรับลายเซ็น Schnorr</span></div><div class="milestone"><span class="year">2024</span><i></i><b>มาตรฐาน NIST</b><span>FIPS 203 · ML-KEM สำหรับสร้างความลับร่วม<br>204 · ML-DSA และ 205 · SLH-DSA สำหรับลายเซ็น</span></div><div class="milestone future"><span class="year">อนาคต</span><i></i><b>Quantum-safe?</b><span>ทางเลือกที่ Bitcoin อาจนำมาใช้</span></div></div><p class="note">มาตรฐาน NIST เป็นหมุดหมายของวงการ ยังไม่ได้เปิดใช้ใน Bitcoin ลายเซ็นที่ทน Quantum มักใหญ่ขึ้น ธุรกรรมจึงใช้พื้นที่เพิ่ม และเครือข่ายต้องยอมรับกติกาใหม่ร่วมกัน</p></section><section class="lesson" id="summary"><div class="eyebrow">10 / SECURITY LAYERS</div><h2>ความปลอดภัยมีหลายชั้น</h2><p class="lesson-intro">เส้นโค้งช่วยให้ผสมสีได้ง่ายและย้อนหาสูตรได้ยาก ส่วนชั้นอื่นช่วยตรวจลายเซ็น เรียงธุรกรรม และตรวจว่าทุกคนทำตามกติกา</p><figure class="scene-panel" aria-label="หกชั้นที่ช่วยกันดูแล Bitcoin"><div class="panel-head"><span class="panel-tag"><b>FIG. 10</b><i></i>SECURITY STACK</span><span class="panel-info"><svg class="ico" aria-hidden="true"><use href="#i-cube"></use></svg> 6 layers</span></div><div data-scene="stack"><div class="ecc-scene-wrap ecc-scene-stack"><svg class="ecc-scene-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 292" role="img" aria-label="ชั้นฐานคือการดูแลกุญแจของคุณ เหนือขึ้นไปเป็น Elliptic Curve, Hash Functions, Digital Signatures, Proof of Work และ Distributed Consensus"><defs><pattern id="ecc-stack-minorg" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#526077" stroke-opacity=".24" stroke-width=".65"/></pattern><radialGradient id="ecc-stack-amb"><stop stop-color="#e98b26" stop-opacity=".18"/><stop offset=".53" stop-color="#b9651b" stop-opacity=".075"/><stop offset="1" stop-color="#ab5516" stop-opacity="0"/></radialGradient><linearGradient id="ecc-stack-sky" x2=".78" y2="1"><stop stop-color="#121c2c"/><stop offset=".65" stop-color="#101927"/><stop offset="1" stop-color="#101924"/></linearGradient></defs><rect width="680" height="292" fill="url(#ecc-stack-sky)"/><rect width="680" height="292" fill="url(#ecc-stack-minorg)"/><ellipse cx="195" cy="210" rx="153" ry="79" fill="url(#ecc-stack-amb)"/><g class="ecc-static-subject"><polygon points="86,225 187,195 298,223 196,255" fill="#e79938" stroke="#ffc373" stroke-width="0.75"/><polygon points="86,225 196,255 196,263 86,233" fill="#a6550b" stroke="#eea045" stroke-width="0.7"/><polygon points="196,255 298,223 298,231 196,263" fill="#834609" stroke="#d58a38" stroke-width="0.65"/><polygon points="86,190 187,160 298,188 196,220" fill="#3b4c63" stroke="#90a0b0" stroke-width="0.75"/><polygon points="86,190 196,220 196,228 86,198" fill="#263547" stroke="#66798c" stroke-width="0.7"/><polygon points="196,220 298,188 298,196 196,228" fill="#1b293a" stroke="#506379" stroke-width="0.65"/><polygon points="86,155 187,125 298,153 196,185" fill="#43546a" stroke="#90a0b0" stroke-width="0.75"/><polygon points="86,155 196,185 196,193 86,163" fill="#263547" stroke="#66798c" stroke-width="0.7"/><polygon points="196,185 298,153 298,161 196,193" fill="#1b293a" stroke="#506379" stroke-width="0.65"/><polygon points="86,120 187,90 298,118 196,150" fill="#4c5c72" stroke="#90a0b0" stroke-width="0.75"/><polygon points="86,120 196,150 196,158 86,128" fill="#263547" stroke="#66798c" stroke-width="0.7"/><polygon points="196,150 298,118 298,126 196,158" fill="#1b293a" stroke="#506379" stroke-width="0.65"/><polygon points="86,85 187,55 298,83 196,115" fill="#546479" stroke="#90a0b0" stroke-width="0.75"/><polygon points="86,85 196,115 196,123 86,93" fill="#263547" stroke="#66798c" stroke-width="0.7"/><polygon points="196,115 298,83 298,91 196,123" fill="#1b293a" stroke="#506379" stroke-width="0.65"/><polygon points="86,50 187,20 298,48 196,80" fill="#5c6c81" stroke="#90a0b0" stroke-width="0.75"/><polygon points="86,50 196,80 196,88 86,58" fill="#263547" stroke="#66798c" stroke-width="0.7"/><polygon points="196,80 298,48 298,56 196,88" fill="#1b293a" stroke="#506379" stroke-width="0.65"/><polyline points="110.38,225 188.15,201.9 273.62,223.46 195.08,248.1 110.38,225" fill="none" stroke="#ffca84" stroke-width="0.7" opacity="0.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="110.38,190 188.15,166.9 273.62,188.46 195.08,213.1 110.38,190" fill="none" stroke="#9bafc0" stroke-width="0.7" opacity="0.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="110.38,155 188.15,131.9 273.62,153.46 195.08,178.1 110.38,155" fill="none" stroke="#9bafc0" stroke-width="0.7" opacity="0.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="110.38,120 188.15,96.9 273.62,118.46 195.08,143.1 110.38,120" fill="none" stroke="#9bafc0" stroke-width="0.7" opacity="0.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="110.38,85 188.15,61.9 273.62,83.46 195.08,108.1 110.38,85" fill="none" stroke="#9bafc0" stroke-width="0.7" opacity="0.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="110.38,50 188.15,26.9 273.62,48.46 195.08,73.1 110.38,50" fill="none" stroke="#9bafc0" stroke-width="0.7" opacity="0.6" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M304 225h36l12-5h22" fill="none" stroke="#cd8c3d" stroke-width="1"/><circle cx="304" cy="225" r="2.4" fill="#ffb34f"/><text class="ecc-stacklabel" x="388" y="226" fill="#ffba61" font-size="19" font-weight="700" font-family="Arial, Tahoma, sans-serif">การดูแลกุญแจของคุณ</text><path d="M304 190h36l12-5h22" fill="none" stroke="#66788c" stroke-width="1"/><circle cx="304" cy="190" r="2.4" fill="#bbcad6"/><text class="ecc-stacklabel" x="388" y="191" fill="#e0e8ee" font-size="19" font-weight="500" font-family="Arial, Tahoma, sans-serif">Elliptic Curve</text><path d="M304 155h36l12-5h22" fill="none" stroke="#66788c" stroke-width="1"/><circle cx="304" cy="155" r="2.4" fill="#bbcad6"/><text class="ecc-stacklabel" x="388" y="156" fill="#e0e8ee" font-size="19" font-weight="500" font-family="Arial, Tahoma, sans-serif">Hash Functions</text><path d="M304 120h36l12-5h22" fill="none" stroke="#66788c" stroke-width="1"/><circle cx="304" cy="120" r="2.4" fill="#bbcad6"/><text class="ecc-stacklabel" x="388" y="121" fill="#e0e8ee" font-size="19" font-weight="500" font-family="Arial, Tahoma, sans-serif">Digital Signatures</text><path d="M304 85h36l12-5h22" fill="none" stroke="#66788c" stroke-width="1"/><circle cx="304" cy="85" r="2.4" fill="#bbcad6"/><text class="ecc-stacklabel" x="388" y="86" fill="#e0e8ee" font-size="19" font-weight="500" font-family="Arial, Tahoma, sans-serif">Proof of Work</text><path d="M304 50h36l12-5h22" fill="none" stroke="#66788c" stroke-width="1"/><circle cx="304" cy="50" r="2.4" fill="#bbcad6"/><text class="ecc-stacklabel" x="388" y="51" fill="#e0e8ee" font-size="19" font-weight="500" font-family="Arial, Tahoma, sans-serif">Distributed Consensus</text><text x="388" y="248" fill="#a9b4c0" font-family="Tahoma,sans-serif" font-size="14">เก็บ Private Key ให้ปลอดภัย</text></svg></div></div><figcaption class="panel-foot"><div class="scene-keys"><span class="key-label">หกชั้นที่ช่วยกันดูแล Bitcoin</span></div><div class="scene-tools"><span class="scene-status" data-format>SVG</span><button type="button" class="motion-btn" hidden aria-label="พักภาพเคลื่อนไหว"><svg class="ico" aria-hidden="true"><use href="#i-pause"></use></svg></button></div></figcaption></figure><p class="question"><svg class="ico" aria-hidden="true"><use href="#i-network"></use></svg>เมื่อคณิตศาสตร์อย่างเดียวไม่พอ เครือข่ายที่ไม่มีเจ้าของจะตกลงเปลี่ยนตัวเองได้ไหม?</p></section>
+<section id="glossary" class="resource"><div class="eyebrow">Glossary</div><h2>คำศัพท์สั้น ๆ</h2><dl class="gloss-list"><div><dt lang="en">Private Key</dt><dd>เลขลับที่เจ้าของใช้สร้างลายเซ็นเพื่ออนุมัติการจ่าย Bitcoin</dd></div><div><dt lang="en">Public Key</dt><dd>จุดบนเส้นโค้งที่คำนวณจาก Private Key ใช้ตรวจลายเซ็นได้</dd></div><div><dt lang="en">Generator Point G</dt><dd>จุดเริ่มต้นที่ทุกคนใช้เหมือนกัน เมื่อนำมาบวกซ้ำจะได้จุดอื่นในกลุ่ม</dd></div><div><dt lang="en">mod p</dt><dd>เก็บเพียงเศษจากการหารด้วย p ตัวเลขจึงวนกลับเหมือนหน้าปัดนาฬิกา</dd></div><div><dt lang="en">ECDLP</dt><dd>โจทย์หาจำนวนครั้งที่บวก G เมื่อรู้เพียงจุดเริ่มและจุดปลาย</dd></div><div><dt lang="en">Hash</dt><dd>ฟังก์ชันที่ย่อข้อมูลเป็นรหัสขนาดคงที่ ข้อมูลเปลี่ยนเพียงนิดเดียว รหัสมักเปลี่ยนไปมาก</dd></div><div><dt lang="en">Signature</dt><dd>หลักฐานดิจิทัลที่ผูกกับข้อความหนึ่งฉบับ ใช้ Public Key ตรวจได้</dd></div><div><dt lang="en">Quantum Computer</dt><dd>คอมพิวเตอร์ที่ใช้ qubit เพื่อรันวิธีคำนวณเฉพาะ เช่น อัลกอริทึมของ Shor</dd></div></dl></section>
+<section id="references" class="resource"><div class="eyebrow">References</div><h2>แหล่งอ้างอิง</h2><ul class="ref-list"><li><a href="https://bitcoin.org/bitcoin.pdf" target="_blank" rel="noopener noreferrer">Nakamoto (2008) · Bitcoin Whitepaper<svg class="ico" aria-hidden="true"><use href="#i-ref"></use></svg></a></li><li><a href="https://www.secg.org/sec1-v2.pdf" target="_blank" rel="noopener noreferrer">SEC 1 · Elliptic Curve Cryptography<svg class="ico" aria-hidden="true"><use href="#i-ref"></use></svg></a></li><li><a href="https://www.secg.org/sec2-v2.pdf" target="_blank" rel="noopener noreferrer">SEC 2 · Domain Parameters (§2.4.1)<svg class="ico" aria-hidden="true"><use href="#i-ref"></use></svg></a></li><li><a href="https://doi.org/10.1007/978-1-4757-1920-8" target="_blank" rel="noopener noreferrer">Silverman (1986) · The Arithmetic of Elliptic Curves<svg class="ico" aria-hidden="true"><use href="#i-ref"></use></svg></a></li><li><a href="https://doi.org/10.1007/978-1-4419-8592-7" target="_blank" rel="noopener noreferrer">Koblitz (1994) · A Course in Number Theory and Cryptography<svg class="ico" aria-hidden="true"><use href="#i-ref"></use></svg></a></li><li><a href="https://doi.org/10.1090/S0025-5718-1978-0491431-9" target="_blank" rel="noopener noreferrer">Pollard (1978) · Monte Carlo Methods for Index Computation<svg class="ico" aria-hidden="true"><use href="#i-ref"></use></svg></a></li><li><a href="https://doi.org/10.1109/SFCS.1994.365700" target="_blank" rel="noopener noreferrer">Shor (1994) · Algorithms for Quantum Computation<svg class="ico" aria-hidden="true"><use href="#i-ref"></use></svg></a></li><li><a href="https://bips.dev/340/" target="_blank" rel="noopener noreferrer">BIP340 · Schnorr Signatures for secp256k1<svg class="ico" aria-hidden="true"><use href="#i-ref"></use></svg></a></li><li><a href="https://bips.dev/341/" target="_blank" rel="noopener noreferrer">BIP341 · Taproot<svg class="ico" aria-hidden="true"><use href="#i-ref"></use></svg></a></li><li><a href="https://csrc.nist.gov/pubs/fips/203/final" target="_blank" rel="noopener noreferrer">NIST FIPS 203 · ML-KEM<svg class="ico" aria-hidden="true"><use href="#i-ref"></use></svg></a></li><li><a href="https://csrc.nist.gov/pubs/fips/204/final" target="_blank" rel="noopener noreferrer">NIST FIPS 204 · ML-DSA<svg class="ico" aria-hidden="true"><use href="#i-ref"></use></svg></a></li><li><a href="https://csrc.nist.gov/pubs/fips/205/final" target="_blank" rel="noopener noreferrer">NIST FIPS 205 · SLH-DSA<svg class="ico" aria-hidden="true"><use href="#i-ref"></use></svg></a></li><li><a href="https://developer.bitcoin.org/devguide/transactions.html" target="_blank" rel="noopener noreferrer">Bitcoin Developer Guide · P2PKH<svg class="ico" aria-hidden="true"><use href="#i-ref"></use></svg></a></li><li><a href="https://ccnmtl.columbia.edu/projects/mmt/frontiers/web/ch2.html" target="_blank" rel="noopener noreferrer">Columbia University · จำนวนเม็ดทรายโดยประมาณ<svg class="ico" aria-hidden="true"><use href="#i-ref"></use></svg></a></li><li><a href="https://math.ucr.edu/home/baez/games/games_14.html" target="_blank" rel="noopener noreferrer">UC Riverside · อะตอมในเอกภพที่สังเกตได้<svg class="ico" aria-hidden="true"><use href="#i-ref"></use></svg></a></li></ul></section>
+</div></div></div></main><footer class="page-end"><div class="wrap"><a class="brand" href="#overview"><span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="#i-bitcoin"></use></svg></span><span>Bitcoin<b>Lab</b></span></a><a class="backtop" href="#overview">กลับขึ้นด้านบน <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a></div></footer>
+
+
+
+
+<script>
+(function sceneRuntime(geometry) {
+  'use strict';
+  const heights = {hero:268,scale:255,stack:292};
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const states = [];
+  const addListener = (mq, fn) => mq.addEventListener ? mq.addEventListener('change',fn) : mq.addListener(fn);
+  const setMode = (s, mode, reason='') => {
+    s.host.dataset.renderMode = mode;
+    s.host.dataset.fallbackReason = reason;
+    s.host.classList.toggle('ecc-webgl', mode === 'webgl');
+  };
+  function build(s) {
+    const T = window.THREE;
+    const H = heights[s.kind];
+    const renderer = new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
+    s.renderer=renderer;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    if ('outputColorSpace' in renderer && T.SRGBColorSpace) renderer.outputColorSpace = T.SRGBColorSpace;
+    else if ('outputEncoding' in renderer && T.sRGBEncoding) renderer.outputEncoding = T.sRGBEncoding;
+    renderer.setClearColor(0x000000,0);
+    const canvas=renderer.domElement;
+    canvas.setAttribute('aria-hidden','true');
+    s.wrap.append(canvas);
+    const scene = new T.Scene();
+    const camera = new T.OrthographicCamera(0,680,0,-H,.1,2400);
+    camera.position.z=900;
+    const geometryData = geometry(s.kind);
+    const origin=[0,0,0];
+    const group = (xyz) => {
+      const g=new T.Group();
+      g.position.set(xyz[0],-xyz[1],xyz[2]);
+      scene.add(g);
+      return {g, xyz};
+    };
+    const primary=group(s.kind==='hero'?[140,138,0]:origin);
+    const sphere=s.kind==='hero'?group([521,117,0]):primary;
+    const sparks=s.kind==='hero'?group(origin):primary;
+    const groups=[...new Set([primary,sphere,sparks])];
+    for(const block of groups) Object.assign(block,{tri:[],triColor:[],strokes:[],strokeColor:[],marks:[]});
+    const vec=(p,block)=>[p[0]-block.xyz[0],block.xyz[1]-p[1],p[2]-block.xyz[2]];
+    const color=(value)=>{const c=new T.Color(value);return Number(T.REVISION)<152?c.convertSRGBToLinear():c;};
+    const pushLine=(a,b,c,block)=>{
+      const rgb=color(c);
+      block.strokes.push(...vec(a,block),...vec(b,block));
+      block.strokeColor.push(rgb.r,rgb.g,rgb.b,rgb.r,rgb.g,rgb.b);
+    };
+    for (const face of geometryData.polys) {
+      const coords=face.p.map(p=>new T.Vector2(p[0],-p[1]));
+      const tris=T.ShapeUtils.triangulateShape(coords,[]);
+      const c=color(face.fill);
+      for(const triangle of tris) for(const index of triangle){primary.tri.push(...vec(face.p[index],primary));primary.triColor.push(c.r,c.g,c.b);}
+      if(face.stroke) face.p.forEach((p,i)=>{const q=face.p[(i+1)%face.p.length];pushLine([p[0],p[1],p[2]+.25],[q[0],q[1],q[2]+.25],face.stroke,primary);});
+    }
+    geometryData.lines.forEach((ln,i)=>{
+      const block=s.kind==='hero' && i>0?sphere:primary;
+      for(let j=1;j<ln.p.length;j++) pushLine(ln.p[j-1],ln.p[j],ln.color,block);
+    });
+    geometryData.dots.forEach((point,i)=>{
+      const isSpark=s.kind==='hero' && i>=geometryData.dots.length-3;
+      const block=isSpark?sparks:sphere;
+      block.marks.push([vec(point.p,block),point.radius,point.color,point.opacity]);
+    });
+    for(const block of groups){
+      const make=(arr,carr)=>{
+        const geo=new T.BufferGeometry();
+        geo.setAttribute('position',new T.Float32BufferAttribute(arr,3));
+        geo.setAttribute('color',new T.Float32BufferAttribute(carr,3));
+        return geo;
+      };
+      if(block.tri.length){
+        block.g.add(new T.Mesh(make(block.tri,block.triColor),new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})));
+      }
+      if(block.strokes.length){
+        block.g.add(new T.LineSegments(make(block.strokes,block.strokeColor),new T.LineBasicMaterial({vertexColors:true})));
+      }
+      // Round nodes are physical discs so their size follows the diagram on mobile.
+      if(block.marks.length){
+        const verts=[],cols=[];
+        block.marks.forEach(([[x,y,z],r,c])=>{
+          const col=color(c);
+          for(let i=0;i<9;i++){
+            const a=2*Math.PI*i/9, b=2*Math.PI*(i+1)/9;
+            verts.push(x,y,z+.35,x+r*Math.cos(a),y+r*Math.sin(a),z+.35,x+r*Math.cos(b),y+r*Math.sin(b),z+.35);
+            for(let j=0;j<3;j++)cols.push(col.r,col.g,col.b);
+          }
+        });
+        block.g.add(new T.Mesh(make(verts,cols),new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
+      }
+    }
+    const resize=()=>{
+      const {width,height}=s.wrap.getBoundingClientRect();
+      if(width>0 && height>0){renderer.setSize(Math.round(width),Math.round(height),false);renderer.render(scene,camera);}
+    };
+    const pose=(t)=>{
+      if(s.kind==='hero'){
+        primary.g.rotation.y=Math.sin(t*.48)*.085;
+        primary.g.rotation.x=Math.sin(t*.42)*.035;
+        primary.g.position.y=-138+Math.sin(t*.62)*1.5;
+        sphere.g.rotation.y=Math.sin(t*.27)*.38;
+        sphere.g.rotation.z=Math.sin(t*.23)*.06;
+        sparks.g.position.x=(t*.33%1)*144;
+      } else if(s.kind==='stack'){
+        primary.g.position.y=Math.sin(t*.5)*1.4;
+      } else{
+        primary.g.position.y=Math.sin(t*.4)*.75;
+      }
+    };
+    s.draw=()=>{pose(s.elapsed);renderer.render(scene,camera);};
+    canvas.addEventListener('webglcontextlost',event=>{
+      event.preventDefault();s.lost=true;setMode(s,'svg','webgl-context-lost');s.stop();
+    });
+    canvas.addEventListener('webglcontextrestored',()=>{s.lost=false;sync(s);});
+    if('ResizeObserver' in window){const ro=new ResizeObserver(resize);ro.observe(s.wrap);s.observer=ro;}
+    else window.addEventListener('resize',resize);
+    resize();
+  }
+  function sync(s) {
+    s.stop();
+    if(reduced.matches){setMode(s,'svg','reduced-motion');return;}
+    if(s.failed || s.lost) return;
+    if(!window.THREE){setMode(s,'svg','three-unavailable');return;}
+    if(!s.visible || document.hidden) return;
+    try {
+      if(!s.draw) build(s);
+      s.draw();
+      setMode(s,'webgl');
+      if(s.host.dataset.paused==='true') return;
+      const tick=now=>{
+        if(s.last && now-s.last<32){s.frame=requestAnimationFrame(tick);return;}
+        s.elapsed+=s.last ? Math.min(.09,(now-s.last)/1000) : 0;
+        s.last=now;
+        s.draw();
+        s.frame=requestAnimationFrame(tick);
+      };
+      s.frame=requestAnimationFrame(tick);
+    } catch(err){
+      s.failed=true;s.stop();setMode(s,'svg','webgl-unavailable');
+      if(s.renderer){s.renderer.domElement.remove();s.renderer.dispose();}
+    }
+  }
+  const init=()=>{
+    document.querySelectorAll('[data-scene]').forEach(host=>{
+      const kind=host.dataset.scene, wrap=host.querySelector('.ecc-scene-wrap');
+      if(!wrap || !heights[kind]) return;
+      const s={host,kind,wrap,visible:!('IntersectionObserver' in window),frame:0,last:0,elapsed:0};
+      s.stop=()=>{cancelAnimationFrame(s.frame);s.frame=0;s.last=0;};
+      states.push(s);
+      setMode(s,'svg','awaiting-render');
+      if('IntersectionObserver' in window){
+        const io=new IntersectionObserver(entries=>{s.visible=entries[0].isIntersecting;sync(s);},{rootMargin:'120px'});
+        io.observe(host);
+      }
+      new MutationObserver(()=>sync(s)).observe(host,{attributes:true,attributeFilter:['data-paused']});
+      sync(s);
+    });
+  };
+  const syncAll=()=>states.forEach(sync);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+  document.addEventListener('load',event=>{if(event.target.tagName==='SCRIPT' && window.THREE)syncAll();},true);
+  window.addEventListener('three-ready',syncAll);
+  window.addEventListener('load',syncAll);
+  document.addEventListener('visibilitychange',syncAll);
+  addListener(reduced,syncAll);
+})(function geometry(kind, t = 0) {
+  const polys = [], lines = [], dots = [];
+  const poly = (p, fill, stroke = '', width = .7, opacity = 1) => polys.push({ p, fill, stroke, width, opacity });
+  const line = (p, color, width = 1, opacity = 1) => lines.push({ p, color, width, opacity });
+  const dot = (p, radius, color, opacity = 1) => dots.push({ p, radius, color, opacity });
+  const mix = (a, b, u) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - u) + parseInt(b.slice(i, i + 2), 16) * u).toString(16).padStart(2, '0')).join('');
+  if (kind === 'hero') {
+    const rad = Math.PI / 180;
+    const trans = ([x, y, z]) => {
+      const a = (33 + Math.sin(t * .5) * 3) * rad, b = -17 * rad, c = (-31 + Math.sin(t * .4) * 1.4) * rad;
+      const y1 = y * Math.cos(a) - z * Math.sin(a), z1 = y * Math.sin(a) + z * Math.cos(a);
+      const x1 = x * Math.cos(b) + z1 * Math.sin(b);
+      return [140 + (Math.cos(c) * x1 - Math.sin(c) * y1) * 1.07, 138 + (Math.sin(c) * x1 + Math.cos(c) * y1) * 1.07, -x * Math.sin(b) + z1 * Math.cos(b)];
+    };
+    const makeFace = (pts, col, edge = '') => poly(pts.map(trans), col, edge, .7);
+    const band = (a, b, colors) => a.forEach((p, i) => {
+      const j = (i + 1) % a.length;
+      makeFace([p, a[j], b[j], b[i]], colors[i % colors.length]);
+    });
+    const shape = [[-9,-10],[110,-10],[122,-3],[121,4],[111,9],[108,18],[98,18],[96,9],[88,9],[85,25],[73,25],[73,15],[63,15],[59,21],[51,21],[50,9],[-9,9]];
+    const bottom = shape.map(([x,y])=>[x,y,-8]), top = shape.map(([x,y])=>[x,y,7]);
+    band(bottom, top, ['#814109','#a9580a','#b3630b','#e6a33e','#a65206','#7b3904','#733303','#f1a62a','#9b4b05','#b45d08','#843702','#f4a531','#a75908','#914104','#ae5e0c']);
+    makeFace(top, '#fcac32', '#ffcb69');
+    makeFace([[-9,-10,7],[109,-10,7],[117,-6,7],[-9,-6,7]], '#ffe29a');
+    makeFace([[16,-4,7.3],[98,-4,7.3],[112,-2,7.3],[18,-1.5,7.3]], '#96520f');
+    makeFace([[17,-1.5,7.4],[112,-2,7.4],[105,.1,7.4],[17,1.2,7.4]], '#ffd787');
+    const ring = (rx, ry, z) => Array.from({length:8}, (_,i) => {
+      const ang = (i * 45 + 22.5) * rad;
+      return [-37 + rx * Math.cos(ang), ry * Math.sin(ang), z];
+    });
+    const back = ring(43,43,-9), wall = ring(47,47,-4), outside = ring(47,47,8), ridge = ring(40,40,15);
+    const insideRidge = ring(23,23,15), hole = ring(17,17,8), holeBack = ring(17,17,-9);
+    band(back,wall,['#ad5a0a','#7a3908','#a95406','#b86912','#d68015','#ffae40','#ecc078','#b46713']);
+    band(wall,outside,['#9a4d06','#b96608','#824006','#a75105','#b75d09','#cc7d1d','#d88923','#c17416']);
+    band(outside,ridge,['#f4a02b','#d27b13','#f8ad39','#ffd377','#fff1b5','#ffe3a1','#ffc766','#d98922']);
+    band(ridge,insideRidge,['#ffc05b','#ffb542','#ffc269','#ffd079','#ffd17a','#ffd37a','#ffcb70','#ffbc55']);
+    band(insideRidge,hole,['#ffdb88','#ffd783','#e69a36','#c67715','#ac5d0e','#aa5b0a','#c27a1e','#f5ad45']);
+    band(hole,holeBack,['#fac477','#ffcc80','#ffb950','#b2691a','#965519','#7c4208','#a45b0a','#b46c17']);
+    // A small glint lies on the front bevel, following the key's rotation.
+    line([trans(ridge[4]),trans(ridge[5]),trans(ridge[6])], '#fff0bd', 1.2, .9);
+    const phi = (1+Math.sqrt(5))/2;
+    const v0 = [[-1,phi,0],[1,phi,0],[-1,-phi,0],[1,-phi,0],[0,-1,phi],[0,1,phi],[0,-1,-phi],[0,1,-phi],[phi,0,-1],[phi,0,1],[-phi,0,-1],[-phi,0,1]];
+    const norm = a=>{const n=Math.hypot(...a);return a.map(x=>x/n);};
+    const vertices = v0.map(norm);
+    let faces = [[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+    for (let depth=0;depth<2;depth++) {
+      const cache=new Map();
+      const mid=(a,b)=>{const k=[Math.min(a,b),Math.max(a,b)].join(':');if(!cache.has(k)){cache.set(k,vertices.length);vertices.push(norm(vertices[a].map((x,i)=>(x+vertices[b][i])/2)));}return cache.get(k);};
+      faces=faces.flatMap(([a,b,c])=>{const d=mid(a,b),e=mid(b,c),f=mid(c,a);return [[a,d,f],[b,e,d],[c,f,e],[d,e,f]];});
+    }
+    const coordinates = vertices.map(([x,y,z])=>{
+      const a=.32 + .13 * t, b=.32, c=-.2;
+      const X=x*Math.cos(a)+z*Math.sin(a),Z=-x*Math.sin(a)+z*Math.cos(a);
+      const Y=y*Math.cos(b)-Z*Math.sin(b), ZZ=y*Math.sin(b)+Z*Math.cos(b);
+      return [521+79*(X*Math.cos(c)-Y*Math.sin(c)),117+79*(X*Math.sin(c)+Y*Math.cos(c)),ZZ*79];
+    });
+    const already = new Set();
+    const globeEdges = [];
+    faces.forEach((tri)=>tri.forEach((a,i)=>{
+      const b=tri[(i+1)%3], id=[Math.min(a,b),Math.max(a,b)].join(':');
+      if(already.has(id))return;already.add(id);
+      const p=coordinates[a],q=coordinates[b],d=(p[2]+q[2])/158;
+      const color = d>0 ? mix('#a34e0c','#ffba50', Math.min(1,.38+.60*d + .1*Math.sin((a+b)*3))) : mix('#452a1c','#985219',.32+.30*(d+1));
+      globeEdges.push({ p:[p,q],color,width:d>.01?.9:.55,opacity:1,d});
+    }));
+    globeEdges.sort((a,b)=>a.d-b.d).forEach(e=>line(e.p,e.color,e.width,e.opacity));
+    coordinates.forEach((p,i)=>{
+      if(p[2]>-6){
+        const zNorm=(p[2]+6)/85;
+        dot(p,.74+zNorm*(i%7===0?1.9:1.1), mix('#bd691b','#ffe0a0',zNorm*.72 + (i%7===0?.23:0)));
+      }
+    });
+    const delta = (t*.36)%1, px=260+delta*145;
+    dot([px,119,5],3.35,'#ffb34e');
+    dot([px-7,119,5],1.7,'#ffab43',.65);
+    dot([px-12,119,5],.95,'#ffaa44',.4);
+  } else if (kind === 'scale') {
+    [[122,40],[340,141],[565,147]].forEach(([x,height],i)=>{
+      const w=25,dx=14,dy=-9,y=181,h=height;
+      const shades=[['#6f849e','#35465c','#546b86'],['#ffb13e','#a55715','#df8322'],['#b0c5d7','#516b81','#7994ab']][i];
+      const pt=(x,y,z)=>[x,y,z];
+      poly([pt(x-w,y-h,1),pt(x+w,y-h,1),pt(x+w,y,1),pt(x-w,y,1)],shades[2],shades[0],.8);
+      poly([pt(x+w,y-h,1),pt(x+w+dx,y-h+dy,0),pt(x+w+dx,y+dy,0),pt(x+w,y,1)],shades[1],shades[0],.7);
+      poly([pt(x-w,y-h,1),pt(x-w+dx,y-h+dy,0),pt(x+w+dx,y-h+dy,0),pt(x+w,y-h,1)],shades[0],shades[0],.7);
+      for(let j=12;j<h;j+=12) line([pt(x-w+2,y-j,2),pt(x+w-2,y-j,2)],i===1?'#a05a19':'#223448',.75,.65);
+    });
+  } else {
+    const center=192, rx=106, ry=30, thickness=8;
+    for(let i=0;i<6;i++){
+      const y=225-i*35, isBase=i===0;
+      const a=[center-rx,y,1+i*20], b=[center-5,y-ry,-1+i*20],c=[center+rx,y-2,1+i*20],d=[center+4,y+ry,4+i*20],lower=p=>[p[0],p[1]+thickness,p[2]];
+      const top=isBase?'#e79938':mix('#33445b','#728195',i*.13);
+      poly([a,d,lower(d),lower(a)],isBase?'#a6550b':'#263547', isBase?'#eea045':'#66798c',.7);
+      poly([d,c,lower(c),lower(d)],isBase?'#834609':'#1b293a',isBase?'#d58a38':'#506379',.65);
+      poly([a,b,c,d],top,isBase?'#ffc373':'#90a0b0',.75);
+      const small=(f)=>[a,b,c,d,a].map(([x,Y,z])=>[center+(x-center)*f,y+(Y-y)*f,z+1]);
+      line(small(.77),isBase?'#ffca84':'#9bafc0',.7,.6);
+    }
+  }
+  return {polys, lines, dots};
+});
+</script>
+
+<script>
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  const themeButton = document.querySelector('.theme-btn');
+  const preference = matchMedia('(prefers-color-scheme:dark)');
+  const setIcon = (node,name) => node.querySelector('use').setAttribute('href','#i-'+name);
+  function applyTheme(theme) {
+    root.dataset.theme = theme;
+    const label = theme === 'light' ? 'เปลี่ยนเป็นโหมดมืด' : 'เปลี่ยนเป็นโหมดสว่าง';
+    setIcon(themeButton,theme === 'light' ? 'moon' : 'sun');
+    themeButton.setAttribute('aria-label',label);
+    themeButton.title = label;
+    document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#fbfbf9' : '#0f1821';
+  }
+  applyTheme(root.dataset.theme);
+  themeButton.addEventListener('click', () => {
+    const theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    applyTheme(theme);
+    try { localStorage.setItem('bitcoin-lab-theme',theme); } catch {}
+  });
+  preference.addEventListener('change',event => {
+    try { if (localStorage.getItem('bitcoin-lab-theme')) return; } catch {}
+    applyTheme(event.matches ? 'dark' : 'light');
+  });
+  const chapters = Array.from(document.querySelectorAll('.hero[id], .reader-main > .lesson[id]'));
+  const links = document.querySelectorAll('.side-link');
+  const mobile = document.querySelector('.mobile-nav');
+  let active = '';
+  function updateNav() {
+    const margin = parseFloat(getComputedStyle(root).scrollPaddingTop) + 12;
+    let current = chapters[0];
+    for (const chapter of chapters) {
+      if (chapter.getBoundingClientRect().top > margin) break;
+      current = chapter;
+    }
+    const resourceIds = ['references','glossary'];
+    const atBottom = Math.ceil(scrollY + innerHeight) >= root.scrollHeight - 2;
+    const linkedResource = resourceIds.find(id => location.hash === '#'+id && document.getElementById(id).getBoundingClientRect().top >= margin - 2);
+    const category = atBottom
+      ? (linkedResource || 'references')
+      : resourceIds.find(id => document.getElementById(id).getBoundingClientRect().top < margin + 2) || 'lesson';
+    document.querySelectorAll('[data-top]').forEach(link => {
+      if(link.dataset.top === category) link.setAttribute('aria-current','true');
+      else link.removeAttribute('aria-current');
+    });
+    if (current.id === active) return;
+    active = current.id;
+    let title;
+    links.forEach(link => {
+      if (link.hash === '#'+active) {
+        link.setAttribute('aria-current','location');
+        title = link.lastElementChild.textContent;
+      } else link.removeAttribute('aria-current');
+    });
+    const index = chapters.indexOf(current)+1;
+    const number = String(index).padStart(2,'0');
+    document.getElementById('mob-num').textContent = number;
+    document.getElementById('mob-name').textContent = title;
+    document.getElementById('current-count').textContent = number+' / 10';
+    document.querySelector('.progress-fill').style.width = index * 10 + '%';
+  }
+  let scheduled = false;
+  function queueNav() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => { scheduled = false; updateNav(); });
+  }
+  window.addEventListener('scroll',queueNav,{passive:true});
+  window.addEventListener('resize',queueNav);
+  window.addEventListener('hashchange',queueNav);
+  window.addEventListener('load',queueNav);
+  updateNav();
+  document.addEventListener('click',event => {
+    if (mobile.open && (!mobile.contains(event.target) || event.target.closest('.side-link'))) mobile.open = false;
+  });
+  document.addEventListener('keydown',event => {
+    if (event.key === 'Escape' && mobile.open) {
+      mobile.open = false;
+      mobile.querySelector('summary').focus();
+    }
+  });
+  const seal = document.getElementById('seal');
+  const amountCaption = document.getElementById('tx-caption');
+  let currentAmount = '0.01';
+  let signedAmount = null;
+  function showSignature() {
+    amountCaption.textContent = 'จำนวน '+currentAmount+' BTC · แบบจำลอง';
+    const state = signedAmount === null ? 'unsigned' : signedAmount === currentAmount ? 'valid' : 'invalid';
+    seal.dataset.state = state;
+    seal.textContent = {unsigned:'ยังไม่มีลายเซ็น',valid:'✓ ตรวจลายเซ็นผ่าน',invalid:'× ลายเซ็นเดิมใช้กับยอดนี้ไม่ได้'}[state];
+  }
+  document.getElementById('sign-tx').addEventListener('click',() => { signedAmount = currentAmount; showSignature(); });
+  document.getElementById('edit-tx').addEventListener('click',() => { currentAmount = currentAmount === '0.01' ? '0.02' : '0.01'; showSignature(); });
+  for (const panel of document.querySelectorAll('.scene-panel')) {
+    const scene = panel.querySelector('[data-scene]');
+    const control = panel.querySelector('.motion-btn');
+    function sync() {
+      const live = scene.dataset.renderMode === 'webgl';
+      const paused = scene.dataset.paused === 'true';
+      panel.querySelector('[data-format]').textContent = live ? '3D' : 'SVG';
+      control.hidden = !live;
+      control.setAttribute('aria-label',paused ? 'เล่นภาพเคลื่อนไหว' : 'พักภาพเคลื่อนไหว');
+      control.title = control.getAttribute('aria-label');
+      setIcon(control,paused ? 'play' : 'pause');
+    }
+    new MutationObserver(sync).observe(scene,{attributes:true,attributeFilter:['data-render-mode','data-paused']});
+    control.addEventListener('click',() => {
+      if (scene.dataset.paused === 'true') delete scene.dataset.paused;
+      else scene.dataset.paused = 'true';
+    });
+    sync();
+  }
+})();
+</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous" onload="window.dispatchEvent(new Event('three-ready'))"></script>
+</body></html>
