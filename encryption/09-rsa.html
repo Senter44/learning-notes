@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>09 · RSA — and why encoding matters — Cipher Atlas</title><meta name="description" content="Two secret primes, one public product, and an exponent that undoes another. Build RSA keys by hand, encrypt and decrypt, then break textbook RSA without factoring.">
+<script>try{const t=localStorage.getItem('cipher-atlas-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script><link rel="stylesheet" href="assets/cipher.css">
+<script src="assets/site.js" defer></script><script src="assets/ch09.js" defer></script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="mast-in">
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="side">☰ Chapters</button>
+<a class="brand" href="index.html"><i>C/A</i><span>Cipher <b>Atlas</b></span></a>
+<nav aria-label="Main"><a href="index.html">Course map</a><a href="glossary.html">Glossary &amp; formulas</a><a href="../quantum-computing/quantum-vs-encryption.html">Quantum vs encryption</a><a href="../bitcoin-ecc/index.html">Bitcoin ECC</a></nav>
+<button class="theme-btn" type="button" aria-label="Switch theme">☾</button>
+</div></header>
+<div class="layout">
+<aside class="side" id="side" aria-label="Chapters"><h2>Chapters</h2><div class="part">Foundations</div><ol><li><a href="01-keys-and-classical.html"><b>01</b><span>Keys, guesses &amp; classical ciphers</span></a></li><li><a href="02-modular-toolkit.html"><b>02</b><span>Modular arithmetic toolkit</span></a></li><li><a href="03-xor-otp-entropy.html"><b>03</b><span>XOR, one-time pad &amp; entropy</span></a></li></ol><div class="part">Symmetric encryption</div><ol><li><a href="04-inside-aes.html"><b>04</b><span>Inside AES</span></a></li><li><a href="05-chacha-and-arx.html"><b>05</b><span>ChaCha, ARX &amp; stream modes</span></a></li></ol><div class="part">Authentication</div><ol><li><a href="06-hashes.html"><b>06</b><span>Hashes &amp; collisions</span></a></li><li><a href="07-macs-and-aead.html"><b>07</b><span>MACs &amp; authenticated encryption</span></a></li><li><a href="08-hmac-kdf-passwords.html"><b>08</b><span>HMAC, KDFs &amp; passwords</span></a></li></ol><div class="part">Public-key cryptography</div><ol><li><a href="09-rsa.html" aria-current="page"><b>09</b><span>RSA</span></a></li><li><a href="10-dh-and-ecdh.html"><b>10</b><span>Diffie–Hellman &amp; ECDH</span></a></li><li><a href="11-signatures.html"><b>11</b><span>Signatures &amp; nonce reuse</span></a></li></ol><div class="part">Protocols</div><ol><li><a href="12-tls-13.html"><b>12</b><span>TLS 1.3</span></a></li></ol><div class="part">Quantum era</div><ol><li><a href="13-quantum-attacks.html"><b>13</b><span>Quantum attacks</span></a></li><li><a href="14-lwe-lattices.html"><b>14</b><span>LWE &amp; lattices</span></a></li><li><a href="15-ml-kem.html"><b>15</b><span>From LWE to ML-KEM</span></a></li><li><a href="16-hybrid-migration.html"><b>16</b><span>Hybrids &amp; migration</span></a></li></ol><h2>On this page</h2><div class="toc"></div></aside>
+<main id="main">
+<header class="hero"><div><div class="kicker">Chapter 09 · Public-key cryptography</div><h1>RSA — and why encoding matters</h1><p class="lede">Two secret primes, one public product, and an exponent that undoes another. Build RSA keys by hand, encrypt and decrypt, then break textbook RSA without factoring.</p><ul class="learn"><li>n = pq and Euler's φ</li><li>Private exponent d = e⁻¹ mod φ(n)</li><li>Encrypt / decrypt with square-and-multiply</li><li>Cube-root attack and why OAEP exists</li></ul><div class="jobs" aria-label="Which job of cryptography this chapter serves"><span class="job tool">Toolkit</span><span class="job secret">Confidentiality</span><span class="job agree on">Key establishment</span><span class="job prove on">Authentication</span></div></div><div class="hero-art"><svg viewBox="0 0 440 300" role="img" aria-label="Two secret primes 3 and 11 multiply into the public modulus 33; the exponents 3 and 7 undo each other">
+  <circle cx="70" cy="80" r="42" class="f-surface s-secret" stroke-width="3"/><text x="70" y="88" text-anchor="middle" font-size="26" font-weight="700" class="mono" style="fill:var(--secret)">p=3</text>
+  <circle cx="70" cy="200" r="42" class="f-surface s-secret" stroke-width="3"/><text x="70" y="208" text-anchor="middle" font-size="24" font-weight="700" class="mono" style="fill:var(--secret)">q=11</text>
+  <path d="M112 85 L190 135 M112 195 L190 150" class="s-ink" stroke-width="2.5"/>
+  <text x="150" y="128" class="mono muted" font-size="16">×</text>
+  <rect x="190" y="110" width="110" height="64" rx="14" class="f-surface s-public" stroke-width="3"/>
+  <text x="245" y="150" text-anchor="middle" font-size="26" font-weight="700" class="mono" style="fill:var(--public)">n=33</text>
+  <text x="245" y="196" text-anchor="middle" class="muted" font-size="13">public</text>
+  <text x="70" y="270" text-anchor="middle" class="muted" font-size="13">secret</text>
+  <path d="M320 120 q50 -60 100 0" fill="none" class="s-public flow" stroke-width="3"/><text x="370" y="72" text-anchor="middle" class="mono" font-size="15">^e=3</text>
+  <path d="M420 165 q-50 60 -100 0" fill="none" class="s-secret flow" stroke-width="3"/><text x="370" y="232" text-anchor="middle" class="mono" font-size="15">^d=7</text>
+  <text x="370" y="148" text-anchor="middle" class="mono" font-size="13">4 ⇄ 31</text>
+</svg></div></header>
+<section class="block glance" id="glance" aria-labelledby="glance-h"><span class="layer picture">At a glance</span><h2 id="glance-h">The whole chapter in one picture</h2><ol class="gl-story"><li class="gl-step public"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><path d="M12 17h.01"/></svg></span><span class="gl-n">1</span><b>The problem</b><p>Let anyone encrypt to you without sharing a secret first.</p></li><li class="gl-step secret"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><span class="gl-n">2</span><b>The key idea</b><p>Multiplying two primes is easy; factoring the product is hard.</p></li><li class="gl-step math"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5H7l5 7-5 7h10"/></svg></span><span class="gl-n">3</span><b>The formula</b><p class=gl-formula>c = m<sup>e</sup> mod n, &nbsp; m = c<sup>d</sup> mod n</p></li><li class="gl-step attack"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></span><span class="gl-n">4</span><b>Watch out</b><p>Textbook RSA is deterministic and malleable — always pad (OAEP / PSS).</p></li></ol><div class="gl-bottom"><div class="gl-stats"><div class="gl-stat"><strong>2048 bits</strong><span>a common modulus size</span></div><div class="gl-stat"><strong>65537</strong><span>the usual public exponent e</span></div><div class="gl-stat"><strong>829 bits</strong><span>largest RSA number factored in public (RSA-250, 2020)</span></div></div><div class="gl-meet"><b>Where you meet it</b><ul><li>Certificates</li><li>Code signing</li><li>Older TLS key exchange</li></ul></div></div></section>
+<section class="block" id="picture">
+  <span class="layer picture">① Picture</span>
+  <h2>A shuffle anyone can do, only you can undo</h2>
+  <div class="dg plain"><span class="dg-t">RSA is a shuffle only the key-owner can undo</span><ol class="dg-flow "><li class="k-public"><b>message m</b><span>any number 0 … n−1</span></li><li class="k-public"><b>c = m<sup>e</sup> mod n</b><span>public key: anyone can shuffle</span></li><li class="k-secret"><b>m = c<sup>d</sup> mod n</b><span>d needs the secret primes</span></li></ol><p class="dg-cap">It's a permutation: no two messages land on the same ciphertext. Pick small primes below and watch the shuffle.</p></div>
+  <figure class="viz">
+    <div class="viz-head"><h3>The RSA permutation wheel</h3><span class="tag">interactive · SVG</span></div>
+    <div class="controls">
+      <label>p <input type="number" id="rw-p" value="5"></label>
+      <label>q <input type="number" id="rw-q" value="11"></label>
+      <label>e <input type="number" id="rw-e" value="3"></label>
+      <label>message m <input type="number" id="rw-m" value="7"></label>
+    </div>
+    <svg id="rsawheel" viewBox="0 0 760 420"></svg>
+    <figcaption id="rw-cap">Each chord joins m to c = m<sup>e</sup> mod n. Orange: your message going out with e; teal: coming back with d. Every point is hit exactly once — that is why decryption is possible at all.</figcaption>
+  </figure>
+  <figure class="viz">
+    <div class="viz-head"><h3>Key generation pipeline</h3><span class="tag">diagram</span></div>
+    <svg viewBox="0 0 900 250" role="img" aria-label="Pick primes p and q, compute n and phi, choose e coprime to phi, compute d as inverse of e mod phi; publish n and e, keep d">
+      <defs><marker id="ar9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="f-ink"/></marker></defs>
+      <g font-size="14">
+      <rect x="10" y="40" width="140" height="70" rx="12" class="f-surface s-secret" stroke-width="2.5"/><text x="80" y="68" text-anchor="middle" font-weight="700">① pick primes</text><text x="80" y="92" text-anchor="middle" class="mono">p, q (secret)</text>
+      <rect x="190" y="10" width="160" height="60" rx="12" class="f-surface s-public" stroke-width="2.5"/><text x="270" y="35" text-anchor="middle" font-weight="700">② n = p·q</text><text x="270" y="56" text-anchor="middle" class="mono muted">public</text>
+      <rect x="190" y="90" width="160" height="60" rx="12" class="f-surface s-secret" stroke-width="2.5"/><text x="270" y="115" text-anchor="middle" font-weight="700">③ φ = (p−1)(q−1)</text><text x="270" y="136" text-anchor="middle" class="mono muted">secret</text>
+      <rect x="390" y="90" width="170" height="60" rx="12" class="f-surface s-public" stroke-width="2.5"/><text x="475" y="115" text-anchor="middle" font-weight="700">④ e, gcd(e, φ) = 1</text><text x="475" y="136" text-anchor="middle" class="mono muted">public (often 65537)</text>
+      <rect x="600" y="90" width="160" height="60" rx="12" class="f-surface s-secret" stroke-width="2.5"/><text x="680" y="115" text-anchor="middle" font-weight="700">⑤ d = e⁻¹ mod φ</text><text x="680" y="136" text-anchor="middle" class="mono muted">extended Euclid</text>
+      <path d="M150 65h36M150 85l36 30M350 120h36M560 120h36" class="s-ink" stroke-width="2" marker-end="url(#ar9)"/>
+      <rect x="190" y="185" width="260" height="50" rx="12" class="f-soft s-public" stroke-width="2.5"/><text x="320" y="215" text-anchor="middle" font-weight="700" style="fill:var(--public)">public key (n, e) → anyone</text>
+      <rect x="500" y="185" width="260" height="50" rx="12" class="f-soft s-secret" stroke-width="2.5"/><text x="630" y="215" text-anchor="middle" font-weight="700" style="fill:var(--secret)">private key d (+ p, q) → you</text>
+      <path d="M270 70 v115 M475 150 v35 M680 150 v35" class="s-line" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="800" y="60" class="muted" font-size="13">then throw</text><text x="800" y="78" class="muted" font-size="13">nothing away:</text><text x="800" y="96" class="muted" font-size="13">p, q speed up</text><text x="800" y="114" class="muted" font-size="13">decryption (CRT)</text>
+      </g>
+    </svg>
+    <figcaption>Everything public can be computed from p and q; the hard step for an attacker is going backwards from n to p, q — factoring.</figcaption>
+  </figure>
+</section>
+
+<section class="block" id="modulus">
+  <span class="layer mechanism">② Mechanism</span>
+  <h2>E9.1 — The public modulus</h2>
+  <div class="eq" id="e9-1">
+    <div class="eq-top"><span class="eq-id">E9.1</span><h3>Modulus from two primes</h3></div>
+    <div class="formula"><var>n</var> = <var>p</var> · <var>q</var> &nbsp;&nbsp; (<var>p</var> ≠ <var>q</var> prime)</div>
+    <div class="syms"><div><b>p, q</b>secret primes (real: ~1024 bits each)</div><div><b>n</b>public modulus; messages are numbers 0 ≤ m &lt; n</div></div>
+    <div class="examples">
+      <div class="ex a"><h4>Example A · easy</h4><p class="q">p = 3, q = 11</p><ol class="steps"><li>n = 3 · 11</li><li>= 33</li><li>messages live on a 33-clock: m ∈ {0, …, 32}</li></ol><p class="ans">n = 33</p></div>
+      <div class="ex b"><h4>Example B · change a prime</h4><p class="q">p = 5, q = 11</p><ol class="steps"><li>n = 5 · 11</li><li>= 55</li><li>m ∈ {0, …, 54}</li></ol><p class="ans">n = 55</p></div>
+      <div class="ex c"><h4>Example C · too small to hide</h4><p class="q">Someone publishes n = 15. Find p, q.</p><ol class="steps"><li>try 2: 15 = 7·2 + 1 → no</li><li>try 3: 15 = 5·3 + 0 → divides</li><li>q = 15 / 3 = 5</li><li>attacker now computes φ and d exactly like the owner</li></ol><p class="ans">Factors 3 and 5 exposed — tiny n is no secret</p></div>
+    </div>
+    <p class="why"><b>Real size:</b> trial division up to √n is hopeless for a 617-digit n; the best classical method (the general number field sieve) still needs roughly 2<sup>112</sup> work for RSA-2048. Shor's quantum algorithm would change that (ch. 13).</p>
+  </div>
+</section>
+
+<section class="block" id="exponent">
+  <span class="layer mechanism">② Mechanism</span>
+  <h2>E9.2 — The private exponent</h2>
+  <div class="eq" id="e9-2">
+    <div class="eq-top"><span class="eq-id">E9.2</span><h3>d undoes e</h3></div>
+    <div class="formula"><var>e</var> · <var>d</var> ≡ 1 &nbsp;(mod (<var>p</var>−1)(<var>q</var>−1)) &nbsp;&nbsp; i.e. &nbsp;<var>d</var> = <var>e</var><sup>−1</sup> mod φ(<var>n</var>)</div>
+    <div class="syms"><div><b>φ(n)</b>(p−1)(q−1): Euler's totient of n — secret</div><div><b>e</b>public exponent, gcd(e, φ) = 1</div><div><b>d</b>private exponent, found by extended Euclid (ch. 2, E2.2)</div></div>
+    <div class="examples">
+      <div class="ex a"><h4>Example A · easy</h4><p class="q">p = 3, q = 11, e = 3</p><ol class="steps"><li>φ = (3−1)(11−1) = 2·10 = 20</li><li>Euclid: 20 = 6·3 + 2; 3 = 1·2 + 1</li><li>1 = 3 − 2 = 3 − (20 − 6·3) = 7·3 − 20</li><li>d = 7</li><li>check: 3·7 = 21 = 20 + 1 ≡ 1 ✓</li></ol><p class="ans">d = 7</p></div>
+      <div class="ex b"><h4>Example B · bigger φ</h4><p class="q">p = 5, q = 11, e = 3</p><ol class="steps"><li>φ = 4·10 = 40</li><li>Euclid: 40 = 13·3 + 1</li><li>1 = 40 − 13·3 → x = −13</li><li>d = −13 + 40 = 27</li><li>check: 3·27 = 81 = 2·40 + 1 ≡ 1 ✓</li></ol><p class="ans">d = 27</p></div>
+      <div class="ex c"><h4>Example C · invalid e</h4><p class="q">φ = 40 but e = 10</p><ol class="steps"><li>40 = 4·10 + 0 → gcd(10, 40) = 10</li><li>10·d is always a multiple of 10</li><li>a multiple of 10 can never be 1 more than a multiple of 40</li></ol><p class="ans">No valid d — this e must be rejected at key generation</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="encrypt">
+  <span class="layer mechanism">② Mechanism</span>
+  <h2>E9.3 &amp; E9.4 — Encrypt with e, decrypt with d</h2>
+  <div class="eq" id="e9-3">
+    <div class="eq-top"><span class="eq-id">E9.3</span><h3>Encryption</h3></div>
+    <div class="formula"><var>c</var> = <var>m</var><sup><var>e</var></sup> mod <var>n</var></div>
+    <div class="syms"><div><b>m</b>message as a number, 0 ≤ m &lt; n</div><div><b>(n, e)</b>the recipient's public key</div><div><b>c</b>ciphertext</div></div>
+    <div class="examples">
+      <div class="ex a"><h4>Example A · easy</h4><p class="q">n = 33, e = 3, m = 4</p><ol class="steps"><li>4³ = 64</li><li>64 = 1·33 + 31</li></ol><p class="ans">c = 31</p></div>
+      <div class="ex b"><h4>Example B · n = 55</h4><p class="q">n = 55, e = 3, m = 7</p><ol class="steps"><li>7² = 49</li><li>7³ = 49·7 = 343</li><li>343 = 6·55 + 13</li></ol><p class="ans">c = 13</p></div>
+      <div class="ex c"><h4>Example C · the wrap never happens</h4><p class="q">n = 55, e = 3, m = 2</p><ol class="steps"><li>2³ = 8</li><li>8 &lt; 55 → "mod 55" did nothing</li><li>c = 8 is an ordinary cube</li><li>attacker: ∛8 = 2 — no factoring, no d</li></ol><p class="ans">c = 8 → m = 2 recovered by a plain cube root</p></div>
+    </div>
+  </div>
+  <div class="eq" id="e9-4">
+    <div class="eq-top"><span class="eq-id">E9.4</span><h3>Decryption</h3></div>
+    <div class="formula"><var>m</var> = <var>c</var><sup><var>d</var></sup> mod <var>n</var></div>
+    <div class="syms"><div><b>d</b>private exponent from E9.2</div><div><b>method</b>square-and-multiply (ch. 2, E2.3), reduce after every step</div></div>
+    <div class="examples">
+      <div class="ex a"><h4>Example A · easy</h4><p class="q">c = 31, d = 7, n = 33</p><ol class="steps"><li>7 = 4 + 2 + 1</li><li>31² = 961 = 29·33 + 4 → 4</li><li>31⁴ = 4² = 16</li><li>31⁷ = 31⁴·31²·31 = 16·4·31 = 1984</li><li>1984 = 60·33 + 4</li></ol><p class="ans">m = 4 ✓ (matches E9.3 A)</p></div>
+      <div class="ex b"><h4>Example B · d = 27</h4><p class="q">c = 13, d = 27, n = 55</p><ol class="steps"><li>27 = 16 + 8 + 2 + 1</li><li>13¹=13 · 13²=169→4 · 13⁴=16 · 13⁸=256→36 · 13¹⁶=1296→31</li><li>31·36 = 1116 → 1116 − 20·55 = 16</li><li>16·4 = 64 → 9</li><li>9·13 = 117 → 117 − 110 = 7</li></ol><p class="ans">m = 7 ✓</p></div>
+      <div class="ex c"><h4>Example C · correct, yet insecure</h4><p class="q">c = 8, d = 27, n = 55</p><ol class="steps"><li>8¹=8 · 8²=64→9 · 8⁴=81→26 · 8⁸=676→16 · 8¹⁶=256→36</li><li>36·16 = 576 → 26</li><li>26·9 = 234 → 14</li><li>14·8 = 112 → 2</li></ol><p class="ans">m = 2 — decryption works, but the cube-root attack already won</p></div>
+    </div>
+    <div class="dg proof"><span class="dg-t">Why c<sup>d</sup> gives m back</span><ol class="dg-derive"><li><div class="e">ed = 1 + t·φ(n)</div><div class="r">that's how d was chosen (d = e⁻¹ mod φ)</div></li><li><div class="e">c<sup>d</sup> = m<sup>ed</sup> = m · (m<sup>φ</sup>)<sup>t</sup></div><div class="r">substitute</div></li><li class="end"><div class="e">≡ m · 1<sup>t</sup> = m</div><div class="r">if gcd(m, n) = 1: Euler (E2.4) says m<sup>φ</sup> ≡ 1</div></li></ol><div class="dg-vs"><div class=""><h4><i>?</i>What if p divides m?</h4><ul><li>mod p: both sides are 0</li><li>mod q: Fermat gives m<sup>ed</sup> ≡ m</li><li>CRT (E2.5) glues the two → equal mod n</li></ul></div><div class="good"><h4><i>✓</i>Conclusion</h4><p>RSA decryption works for <b>every</b> m in 0 … n−1.</p></div></div></div>
+  </div>
+</section>
+
+<section class="block" id="bigger">
+  <span class="layer proof">③ Proof &amp; pitfalls</span>
+  <h2>Optional: a bigger key, decrypted 4× faster with CRT</h2>
+  <div class="dg secret"><span class="dg-t">The classic textbook key, start to finish</span><ol class="dg-flow "><li class="k-secret"><b>p = 61, q = 53</b><span>secret primes</span></li><li class="k-public"><b>n = 3233</b><span>public modulus</span></li><li class="k-secret"><b>φ = 60·52 = 3120</b><span>secret</span></li><li class="k-public"><b>e = 17</b><span>public exponent</span></li><li class="k-secret"><b>d = 2753</b><span>17⁻¹ mod 3120 (ch. 2, E2.2 B)</span></li><li class="k-proof"><b>65¹⁷ mod 3233 = 2790</b><span>encrypt m = 65</span></li></ol><p class="dg-cap">Decrypting directly needs 2790²⁷⁵³; the owner, who knows p and q, splits it into two small problems and glues them back with the CRT.</p></div>
+  <div class="cols">
+    <div class="card secret"><h3>Mod p = 61</h3><ol class="steps"><li>d<sub>p</sub> = d mod 60 = 2753 − 45·60 = 53</li><li>c mod 61 = 2790 − 45·61 = 45</li><li>m<sub>p</sub> = 45⁵³ mod 61 = 4</li></ol></div>
+    <div class="card secret"><h3>Mod q = 53</h3><ol class="steps"><li>d<sub>q</sub> = d mod 52 = 2753 − 52·52 = 49</li><li>c mod 53 = 2790 − 52·53 = 34</li><li>m<sub>q</sub> = 34⁴⁹ mod 53 = 12</li></ol></div>
+    <div class="card math"><h3>Glue (Garner)</h3><ol class="steps"><li>q⁻¹ mod p = 53⁻¹ mod 61 = 38 (53·38 = 2014 = 33·61 + 1)</li><li>h = 38·(4 − 12) mod 61 = −304 mod 61 = 1</li><li>m = m<sub>q</sub> + q·h = 12 + 53·1 = 65 ✓</li></ol></div>
+  </div>
+  <div class="dg attack"><span class="dg-t">Pitfall · one faulty half leaks a prime</span><ol class="dg-flow "><li class=""><b>Sign with CRT</b><span>compute the mod-p half and the mod-q half</span></li><li class="k-attack"><b>Glitch hits the mod-p half</b></li><li class="k-public"><b>Bad signature s′</b><span>right mod q, wrong mod p</span></li><li class="k-attack"><b>gcd(s′<sup>e</sup> − m, n) = q</b><span>n is factored</span></li></ol><p class="dg-cap">One faulty signature is enough (Boneh–DeMillo–Lipton).</p><div class="dg-lesson">Real code re-verifies every signature before releasing it.</div></div>
+</section>
+
+<section class="block" id="breakit">
+  <span class="layer pitfall">③ Break it</span>
+  <h2>The cube-root attack — and why real RSA pads</h2>
+  <p class="prose">Textbook RSA with e = 3 leaks any message whose cube is smaller than n: the modulus never "wraps", so an ordinary cube root undoes encryption. Here n = 59·71 = 4189 (φ = 4060, e = 3 is valid, d = 2707). Slide m and watch the attack.</p>
+  <figure class="viz">
+    <div class="viz-head"><h3>Eve takes an ordinary cube root</h3><span class="tag">interactive · experiment</span></div>
+    <div class="controls"><label>message m <input type="range" id="cr-m" min="1" max="40" value="12"> <b class="mono" id="cr-mv">12</b></label><label><input type="checkbox" id="cr-pad"> add random padding (OAEP-style)</label></div>
+    <svg id="cuberoot" viewBox="0 0 860 230"></svg>
+    <div class="out" id="cr-out"></div>
+    <figcaption>Below the red line (m³ &lt; n) the attack always works. Padding puts random bytes in the high part of the number, so m′³ wraps around n many times and the cube root gives garbage.</figcaption>
+  </figure>
+  <div class="cols">
+    <div class="card attack"><h3>Textbook RSA is deterministic</h3><p>Same m → same c. Eve can encrypt guesses ("yes", "no") with the public key and compare. It is also <b>malleable</b>: c·2<sup>e</sup> decrypts to 2m.</p></div>
+    <div class="card secret"><h3>OAEP for encryption</h3><p>Mixes the message with fresh randomness through two hash-based masks before exponentiation: ciphertexts look random, and tampering breaks a check on decryption.</p></div>
+    <div class="card proof"><h3>PSS for signatures</h3><p>Hashes the message with a random salt into a full-width encoded block, then applies d. Signing a raw short m would be as weak as Example C.</p></div>
+  </div>
+</section>
+
+<section class="block" id="zoom">
+  <span class="layer picture">④ Zoom out</span>
+  <h2>From n = 33 to RSA-2048</h2>
+  <table class="tbl"><thead><tr><th>Toy on this page</th><th>Real RSA</th><th>What changes</th></tr></thead><tbody>
+    <tr><td class="mono">p = 3, q = 11</td><td>two random 1024-bit primes (Miller–Rabin tested)</td><td>n ≈ 2<sup>2048</sup>, 617 digits</td></tr>
+    <tr><td class="mono">e = 3</td><td>e = 65537 = 2<sup>16</sup>+1</td><td>fast public operation; still needs padding</td></tr>
+    <tr><td class="mono">c = m<sup>e</sup> mod n</td><td>RSA-OAEP (encrypt), RSA-PSS (sign)</td><td>randomised encoding before the power</td></tr>
+    <tr><td class="mono">c<sup>d</sup> directly</td><td>CRT with d<sub>p</sub>, d<sub>q</sub>, blinding, constant time</td><td>~4× faster; resists timing attacks</td></tr>
+    <tr><td>trial division</td><td>number field sieve; Shor (future)</td><td>NIST plans to deprecate RSA around 2030 and disallow ~2035 (ch. 16)</td></tr>
+  </tbody></table>
+  <p class="prose">Today RSA mostly <b>signs</b> (certificates, ch. 12); key exchange moved to ECDH (ch. 10) and ML-KEM (ch. 15).</p>
+</section>
+
+<section class="block" id="check">
+  <span class="layer proof">⑤ Self-check</span>
+  <h2>Check yourself</h2>
+  <div class="check">
+    <details><summary>Calculate · p = 5, q = 7, e = 5. Find d, encrypt m = 2, decrypt.</summary><ol><li>n = 35, φ = 4·6 = 24</li><li>24 = 4·5 + 4; 5 = 1·4 + 1 → 1 = 5 − 4 = 5 − (24 − 4·5) = 5·5 − 24 → d = 5 (check 25 ≡ 1 mod 24 ✓)</li><li>c = 2⁵ = 32 mod 35 = 32</li><li>m = 32⁵ mod 35: 32 ≡ −3, (−3)⁵ = −243 = −7·35 + 2 → 2 ✓</li></ol></details>
+    <details><summary>Explain · why must e be coprime to φ(n), and why is that easy to check but φ(n) hard to find for an attacker?</summary><p>Only then does e have an inverse d (E9.2 C). The owner knows p, q so computes φ = (p−1)(q−1) instantly; an attacker who only knows n would have to factor n — knowing φ(n) is equivalent to factoring.</p></details>
+    <details><summary>Diagnose · a server encrypts the same short PIN with e = 3 to three different users' public keys (n₁, n₂, n₃). Why is that fatal even if m³ &gt; each nᵢ?</summary><p>Håstad's broadcast attack: CRT (E2.5) combines c₁, c₂, c₃ into m³ mod n₁n₂n₃, and since m &lt; every nᵢ, m³ &lt; n₁n₂n₃ — an ordinary cube root again reveals m. Randomised padding (different for each recipient) prevents it.</p></details>
+  </div>
+</section>
+<nav class="pager" aria-label="Chapter navigation"><a class="prev" href="08-hmac-kdf-passwords.html"><small>← Previous · 08</small><b>HMAC, KDFs & passwords</b></a><a class="next" href="10-dh-and-ecdh.html"><small>Next · 10 →</small><b>Diffie–Hellman & ECDH</b></a></nav>
+</main></div>
+<footer class="foot">Cipher Atlas · a self-study course in cryptography · toy numbers are for learning only — never use them for real security. Built 2026-12.</footer>
+</body></html>

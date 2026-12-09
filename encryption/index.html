@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Course map — Cipher Atlas</title><meta name="description" content="A deep, visual self-study course in cryptography.">
+<script>try{const t=localStorage.getItem('cipher-atlas-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script><link rel="stylesheet" href="assets/cipher.css">
+<script src="assets/site.js" defer></script><script src="assets/chapters.js" defer></script><script src="assets/hub.js" defer></script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="mast-in">
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="side">☰ Chapters</button>
+<a class="brand" href="index.html"><i>C/A</i><span>Cipher <b>Atlas</b></span></a>
+<nav aria-label="Main"><a href="index.html" aria-current="page">Course map</a><a href="glossary.html">Glossary &amp; formulas</a><a href="../quantum-computing/quantum-vs-encryption.html">Quantum vs encryption</a><a href="../bitcoin-ecc/index.html">Bitcoin ECC</a></nav>
+<button class="theme-btn" type="button" aria-label="Switch theme">☾</button>
+</div></header>
+<div class="layout">
+<aside class="side" id="side" aria-label="Chapters"><h2>Chapters</h2><div class="part">Foundations</div><ol><li><a href="01-keys-and-classical.html"><b>01</b><span>Keys, guesses &amp; classical ciphers</span></a></li><li><a href="02-modular-toolkit.html"><b>02</b><span>Modular arithmetic toolkit</span></a></li><li><a href="03-xor-otp-entropy.html"><b>03</b><span>XOR, one-time pad &amp; entropy</span></a></li></ol><div class="part">Symmetric encryption</div><ol><li><a href="04-inside-aes.html"><b>04</b><span>Inside AES</span></a></li><li><a href="05-chacha-and-arx.html"><b>05</b><span>ChaCha, ARX &amp; stream modes</span></a></li></ol><div class="part">Authentication</div><ol><li><a href="06-hashes.html"><b>06</b><span>Hashes &amp; collisions</span></a></li><li><a href="07-macs-and-aead.html"><b>07</b><span>MACs &amp; authenticated encryption</span></a></li><li><a href="08-hmac-kdf-passwords.html"><b>08</b><span>HMAC, KDFs &amp; passwords</span></a></li></ol><div class="part">Public-key cryptography</div><ol><li><a href="09-rsa.html"><b>09</b><span>RSA</span></a></li><li><a href="10-dh-and-ecdh.html"><b>10</b><span>Diffie–Hellman &amp; ECDH</span></a></li><li><a href="11-signatures.html"><b>11</b><span>Signatures &amp; nonce reuse</span></a></li></ol><div class="part">Protocols</div><ol><li><a href="12-tls-13.html"><b>12</b><span>TLS 1.3</span></a></li></ol><div class="part">Quantum era</div><ol><li><a href="13-quantum-attacks.html"><b>13</b><span>Quantum attacks</span></a></li><li><a href="14-lwe-lattices.html"><b>14</b><span>LWE &amp; lattices</span></a></li><li><a href="15-ml-kem.html"><b>15</b><span>From LWE to ML-KEM</span></a></li><li><a href="16-hybrid-migration.html"><b>16</b><span>Hybrids &amp; migration</span></a></li></ol><h2>On this page</h2><div class="toc"></div></aside>
+<main id="main">
+<header class="hub-hero">
+  <div class="kicker">Cipher Atlas · a deep, visual course in cryptography</div>
+  <h1>How secrets survive in public — from Caesar to ML-KEM</h1>
+  <p class="lede" style="font-size:20px;color:var(--muted);max-width:44em">16 chapters, about 55 equations, and three fully worked examples for every equation: an easy one, a changed condition, and a failure or attack. Each idea starts as a picture you can play with, then becomes arithmetic you can check by hand.</p>
+</header>
+
+<section class="block" id="jobs">
+  <span class="layer picture">① The big picture</span>
+  <h2>Cryptography does three jobs, with one toolkit</h2>
+  <figure class="viz">
+    <div class="viz-head"><h3>The course map — click a chapter</h3><span class="tag">interactive · SVG</span></div>
+    <svg id="coursemap" viewBox="0 0 1000 520" role="img" aria-label="Course map: chapters arranged in four lanes — toolkit, confidentiality, key establishment, authentication — with arrows for prerequisites"></svg>
+    <figcaption>Each lane is one job. Arrows show what a chapter builds on. Hover a chapter to light up its prerequisites; click to open it.</figcaption>
+  </figure>
+  <div class="cols">
+    <div class="card secret"><h3>Confidentiality</h3><p>Only the intended reader can read it. <i>Tools:</i> one-time pad, AES, ChaCha20, ML-KEM-derived keys.</p></div>
+    <div class="card public"><h3>Key establishment</h3><p>Two strangers end up sharing a secret key over a public network. <i>Tools:</i> Diffie–Hellman, ECDH, RSA, ML-KEM.</p></div>
+    <div class="card proof"><h3>Authentication</h3><p>The message wasn't changed, and it came from who you think. <i>Tools:</i> MACs, AEAD tags, signatures, certificates.</p></div>
+    <div class="card math"><h3>Toolkit</h3><p>Maths that all three jobs stand on: mod arithmetic, XOR, entropy, hashes, key derivation — and the quantum view of them.</p></div>
+  </div>
+</section>
+
+<section class="block" id="how">
+  <span class="layer mechanism">② How each chapter works</span>
+  <h2>See it → calculate it → break it → connect it</h2>
+  <figure class="viz">
+    <div class="viz-head"><h3>Anatomy of a chapter</h3><span class="tag">infographic</span></div>
+    <svg viewBox="0 0 1000 220" role="img" aria-label="Five steps: picture, equation cards with examples A B C, break it, zoom out, self-check">
+      <g font-size="15">
+        <rect x="10" y="40" width="175" height="120" rx="14" class="f-surface s-secret" stroke-width="2"/><text x="97" y="72" text-anchor="middle" font-weight="700" style="fill:var(--secret)">① Picture</text><text x="97" y="100" text-anchor="middle" class="muted" font-size="13">the main visual —</text><text x="97" y="120" text-anchor="middle" class="muted" font-size="13">play before reading</text>
+        <rect x="205" y="40" width="230" height="120" rx="14" class="f-surface s-math" stroke-width="2"/><text x="320" y="72" text-anchor="middle" font-weight="700" style="fill:var(--math)">② Equation cards</text>
+        <rect x="222" y="92" width="60" height="44" rx="8" fill="var(--secret-t)" stroke="var(--secret)"/><text x="252" y="120" text-anchor="middle" class="mono" font-size="13">A easy</text>
+        <rect x="290" y="92" width="60" height="44" rx="8" fill="var(--public-t)" stroke="var(--public)"/><text x="320" y="113" text-anchor="middle" class="mono" font-size="12">B</text><text x="320" y="128" text-anchor="middle" class="mono" font-size="11">changed</text>
+        <rect x="358" y="92" width="60" height="44" rx="8" fill="var(--attack-t)" stroke="var(--attack)"/><text x="388" y="113" text-anchor="middle" class="mono" font-size="12">C</text><text x="388" y="128" text-anchor="middle" class="mono" font-size="11">attack</text>
+        <rect x="455" y="40" width="175" height="120" rx="14" class="f-surface s-attack" stroke-width="2"/><text x="542" y="72" text-anchor="middle" font-weight="700" style="fill:var(--attack)">③ Break it</text><text x="542" y="100" text-anchor="middle" class="muted" font-size="13">one attacker experiment</text><text x="542" y="120" text-anchor="middle" class="muted" font-size="13">with real numbers</text>
+        <rect x="650" y="40" width="160" height="120" rx="14" class="f-surface s-public" stroke-width="2"/><text x="730" y="72" text-anchor="middle" font-weight="700" style="fill:var(--public)">④ Zoom out</text><text x="730" y="100" text-anchor="middle" class="muted" font-size="13">toy ↔ real system:</text><text x="730" y="120" text-anchor="middle" class="muted" font-size="13">what changes</text>
+        <rect x="830" y="40" width="160" height="120" rx="14" class="f-surface s-proof" stroke-width="2"/><text x="910" y="72" text-anchor="middle" font-weight="700" style="fill:var(--proof)">⑤ Self-check</text><text x="910" y="100" text-anchor="middle" class="muted" font-size="13">calculate · explain</text><text x="910" y="120" text-anchor="middle" class="muted" font-size="13">· diagnose</text>
+        <path d="M185 100h20M435 100h20M630 100h20M810 100h20" class="s-ink" stroke-width="2"/>
+      </g>
+      <text x="500" y="200" text-anchor="middle" class="muted" font-size="13">Stop after ① for intuition, after ② for mechanics, or read to ⑤ for the full depth.</text>
+    </svg>
+  </figure>
+  <div class="callout insight"><b>About the numbers</b><p>Every worked example uses numbers small enough to check on paper (mod 23, a 4-bit word, a curve over 17 points). Each chapter ends by showing exactly what the real algorithm does differently. All example results were re-computed by script. <b>Toy parameters are for learning only — never protect anything real with them.</b></p></div>
+</section>
+
+<section class="block" id="chapters">
+  <span class="layer mechanism">③ All chapters</span>
+  <h2>Sixteen chapters in five parts</h2>
+  <div id="route-list"></div>
+</section>
+
+<section class="block" id="before">
+  <span class="layer picture">④ Related explainers</span>
+  <h2>Where this course connects</h2>
+  <div class="cols">
+    <a class="card public" href="../quantum-computing/quantum-vs-encryption.html" style="text-decoration:none"><h3>Quantum vs encryption →</h3><p>The seven-link chain from qubits to a broken RSA key. Read it alongside chapter 13.</p></a>
+    <a class="card secret" href="../bitcoin-ecc/index.html" style="text-decoration:none"><h3>Bitcoin ECC (12 chapters, Thai) →</h3><p>Elliptic-curve point addition, keys and ECDSA in depth. Read it alongside chapters 10–11.</p></a>
+    <a class="card math" href="glossary.html" style="text-decoration:none"><h3>Glossary &amp; formula sheet →</h3><p>Every term, and every equation ID (E1.1 … E16.3) linked to its worked examples.</p></a>
+  </div>
+</section>
+</main></div>
+<footer class="foot">Cipher Atlas · a self-study course in cryptography · toy numbers are for learning only — never use them for real security. Built 2026-12.</footer>
+</body></html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 · XOR, the one-time pad &amp;amp; entropy — Cipher Atlas</title><meta name="description" content="The only cipher proven unbreakable is one line of XOR. Learn why it is perfect, why reusing the pad destroys it, and how to measure secrecy in bits.">
+<script>try{const t=localStorage.getItem('cipher-atlas-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script><link rel="stylesheet" href="assets/cipher.css">
+<script src="assets/site.js" defer></script><script src="assets/ch03.js" defer></script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="mast-in">
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="side">☰ Chapters</button>
+<a class="brand" href="index.html"><i>C/A</i><span>Cipher <b>Atlas</b></span></a>
+<nav aria-label="Main"><a href="index.html">Course map</a><a href="glossary.html">Glossary &amp; formulas</a><a href="../quantum-computing/quantum-vs-encryption.html">Quantum vs encryption</a><a href="../bitcoin-ecc/index.html">Bitcoin ECC</a></nav>
+<button class="theme-btn" type="button" aria-label="Switch theme">☾</button>
+</div></header>
+<div class="layout">
+<aside class="side" id="side" aria-label="Chapters"><h2>Chapters</h2><div class="part">Foundations</div><ol><li><a href="01-keys-and-classical.html"><b>01</b><span>Keys, guesses &amp; classical ciphers</span></a></li><li><a href="02-modular-toolkit.html"><b>02</b><span>Modular arithmetic toolkit</span></a></li><li><a href="03-xor-otp-entropy.html" aria-current="page"><b>03</b><span>XOR, one-time pad &amp; entropy</span></a></li></ol><div class="part">Symmetric encryption</div><ol><li><a href="04-inside-aes.html"><b>04</b><span>Inside AES</span></a></li><li><a href="05-chacha-and-arx.html"><b>05</b><span>ChaCha, ARX &amp; stream modes</span></a></li></ol><div class="part">Authentication</div><ol><li><a href="06-hashes.html"><b>06</b><span>Hashes &amp; collisions</span></a></li><li><a href="07-macs-and-aead.html"><b>07</b><span>MACs &amp; authenticated encryption</span></a></li><li><a href="08-hmac-kdf-passwords.html"><b>08</b><span>HMAC, KDFs &amp; passwords</span></a></li></ol><div class="part">Public-key cryptography</div><ol><li><a href="09-rsa.html"><b>09</b><span>RSA</span></a></li><li><a href="10-dh-and-ecdh.html"><b>10</b><span>Diffie–Hellman &amp; ECDH</span></a></li><li><a href="11-signatures.html"><b>11</b><span>Signatures &amp; nonce reuse</span></a></li></ol><div class="part">Protocols</div><ol><li><a href="12-tls-13.html"><b>12</b><span>TLS 1.3</span></a></li></ol><div class="part">Quantum era</div><ol><li><a href="13-quantum-attacks.html"><b>13</b><span>Quantum attacks</span></a></li><li><a href="14-lwe-lattices.html"><b>14</b><span>LWE &amp; lattices</span></a></li><li><a href="15-ml-kem.html"><b>15</b><span>From LWE to ML-KEM</span></a></li><li><a href="16-hybrid-migration.html"><b>16</b><span>Hybrids &amp; migration</span></a></li></ol><h2>On this page</h2><div class="toc"></div></aside>
+<main id="main">
+<header class="hero"><div><div class="kicker">Chapter 03 · Foundations</div><h1>XOR, the one-time pad &amp; entropy</h1><p class="lede">The only cipher proven unbreakable is one line of XOR. Learn why it is perfect, why reusing the pad destroys it, and how to measure secrecy in bits.</p><ul class="learn"><li>C = M ⊕ K and why XOR undoes itself</li><li>The two-time pad: C₁ ⊕ C₂ = M₁ ⊕ M₂</li><li>Shannon entropy H in bits</li><li>Password and key strength as entropy</li></ul><div class="jobs" aria-label="Which job of cryptography this chapter serves"><span class="job tool on">Toolkit</span><span class="job secret on">Confidentiality</span><span class="job agree">Key establishment</span><span class="job prove">Authentication</span></div></div><div class="hero-art"><svg viewBox="0 0 420 300" role="img" aria-label="Message bits XOR key bits gives cipher bits; XOR the key again to get the message back">
+  <g id="hero-xor"></g>
+</svg></div></header>
+<section class="block glance" id="glance" aria-labelledby="glance-h"><span class="layer picture">At a glance</span><h2 id="glance-h">The whole chapter in one picture</h2><ol class="gl-story"><li class="gl-step public"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><path d="M12 17h.01"/></svg></span><span class="gl-n">1</span><b>The problem</b><p>Can any cipher be truly unbreakable?</p></li><li class="gl-step secret"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><span class="gl-n">2</span><b>The key idea</b><p>XOR the message with a truly random key as long as the message — used once.</p></li><li class="gl-step math"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5H7l5 7-5 7h10"/></svg></span><span class="gl-n">3</span><b>The formula</b><p class=gl-formula>C = M ⊕ K</p></li><li class="gl-step attack"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></span><span class="gl-n">4</span><b>Watch out</b><p>Reuse the pad and C₁ ⊕ C₂ = M₁ ⊕ M₂: both messages leak.</p></li></ol><div class="gl-bottom"><div class="gl-stats"><div class="gl-stat"><strong>1 bit</strong><span>of entropy per fair coin flip</span></div><div class="gl-stat"><strong>|K| ≥ |M|</strong><span>perfect secrecy needs a key as long as the message</span></div><div class="gl-stat"><strong>77.5 bits</strong><span>entropy of a 6-word Diceware passphrase</span></div></div><div class="gl-meet"><b>Where you meet it</b><ul><li>Stream ciphers (ChaCha, AES-CTR)</li><li>Password-strength meters</li><li>Venona: the real two-time-pad break</li></ul></div></div></section>
+<section class="block" id="picture">
+  <span class="layer picture">① Picture</span>
+  <h2>XOR: a light switch for bits</h2>
+  <p class="sub">XOR (⊕) compares two bits: same → 0, different → 1. Think of the key bit as a switch: 1 flips the message bit, 0 leaves it. Flip twice with the same switch and you're back where you started — that is decryption.</p>
+  <div class="cols">
+    <div class="card math"><h3>The whole truth table</h3><table class="tbl" style="margin:0"><tr><th>a</th><th>b</th><th>a ⊕ b</th></tr><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td></tr></table></div>
+    <div class="card secret"><h3>Four rules worth memorising</h3><p><code>x ⊕ 0 = x</code> · <code>x ⊕ x = 0</code><br><code>x ⊕ y = y ⊕ x</code> · <code>(x ⊕ y) ⊕ z = x ⊕ (y ⊕ z)</code><br>So <code>(m ⊕ k) ⊕ k = m ⊕ (k ⊕ k) = m ⊕ 0 = m</code>.</p></div>
+    <div class="card public"><h3>XOR is addition mod 2</h3><p>Bit by bit, a ⊕ b = (a + b) mod 2 with no carry. It is the binary cousin of the Caesar shift in ch. 1 — and the "add round key" step of AES in ch. 4.</p></div>
+  </div>
+  <figure class="viz">
+    <div class="viz-head"><h3>Flip the switches</h3><span class="tag">interactive · click a key bit</span></div>
+    <svg id="xorgrid" viewBox="0 0 860 260"></svg>
+    <figcaption>Click any key bit to flip it and watch which cipher bit changes. Every cipher bit depends on exactly one message bit and one key bit — XOR alone has zero diffusion.</figcaption>
+  </figure>
+</section>
+
+<section class="block" id="otp">
+  <span class="layer mechanism">② Mechanism</span>
+  <h2>E3.1 — The one-time pad</h2>
+  <div class="eq" id="e3-1">
+    <div class="eq-top"><span class="eq-id">E3.1</span><h3>One-time pad (Vernam, 1917)</h3></div>
+    <div class="formula"><var>C</var> = <var>M</var> ⊕ <var>K</var> &nbsp;&nbsp;·&nbsp;&nbsp; <var>M</var> = <var>C</var> ⊕ <var>K</var> &nbsp;&nbsp; with |<var>K</var>| = |<var>M</var>|, <var>K</var> uniformly random, used once</div>
+    <div class="syms"><div><b>M</b>message bits</div><div><b>K</b>key (pad) bits — as long as the message</div><div><b>C</b>ciphertext bits</div><div><b>bytes</b>8 bits, written in hex: 0x48 = 0100 1000</div></div>
+    <div class="examples">
+      <div class="ex a"><h4>Example A · one byte</h4><p class="q">M = 1011 0011, K = 0110 1010</p><ol class="steps"><li>&nbsp;&nbsp;1011 0011</li><li>⊕ 0110 1010</li><li>= 1101 1001 → C</li><li>decrypt: 1101 1001 ⊕ 0110 1010 = 1011 0011 ✓</li></ol><p class="ans">C = 1101 1001 (0xD9)</p></div>
+      <div class="ex b"><h4>Example B · text</h4><p class="q">M = "HI" (ASCII 0x48 0x49), K = 0x5A 0x17</p><ol class="steps"><li>H = 0100 1000 ⊕ 5A = 0101 1010</li><li>&nbsp;&nbsp;= 0001 0010 = 0x12</li><li>I = 0100 1001 ⊕ 17 = 0001 0111</li><li>&nbsp;&nbsp;= 0101 1110 = 0x5E</li></ol><p class="ans">C = 0x12 0x5E</p></div>
+      <div class="ex c"><h4>Example C · why it is perfect</h4><p class="q">Eve holds C = 0x12 0x5E. Could it be "NO" (0x4E 0x4F)?</p><ol class="steps"><li>the key that would give NO: K′ = C ⊕ "NO"</li><li>0x12 ⊕ 0x4E = 0x5C</li><li>0x5E ⊕ 0x4F = 0x11</li><li>K′ = 0x5C 0x11 is exactly as likely as the real key</li><li>→ for every 2-letter message there is one key that explains C</li></ol><p class="ans">Seeing C leaves Eve's odds for each message exactly where they were (Shannon, 1949) — it leaks only the length</p></div>
+    </div>
+    <div class="dg proof"><span class="dg-t">Perfect secrecy, proved</span><div class="dg-vs"><div class=""><h4><i>①</i>Eve intercepts C = 10</h4><table class="tbl"><thead><tr><th>if the message was…</th><th>the key must be K = M ⊕ C</th></tr></thead><tbody><tr><td class=mono>00</td><td class=mono>10</td></tr><tr><td class=mono>01</td><td class=mono>11</td></tr><tr><td class=mono>10</td><td class=mono>00</td></tr><tr><td class=mono>11</td><td class=mono>01</td></tr></tbody></table></div><div class=""><h4><i>②</i>The argument</h4><ol class="dg-derive"><li><div class="e">Exactly one key fits each M</div><div class="r">K = M ⊕ C</div></li><li><div class="e">P(C | M) = 2<sup>−n</sup> for every M</div><div class="r">keys are uniform, so each row is equally likely</div></li><li class="end"><div class="e">Seeing C changes nothing</div><div class="r">every message is still exactly as likely as before</div></li></ol></div></div><div class="dg-chips k-attack"><span>price: truly random key</span><span>as long as all your messages</span><span>delivered in advance</span><span>never reused</span></div></div>
+  </div>
+</section>
+
+<section class="block" id="two-time-pad">
+  <span class="layer pitfall">③ Break it</span>
+  <h2>E3.2 — The two-time pad: reuse the key once, lose everything</h2>
+  <figure class="viz">
+    <div class="viz-head"><h3>Two images, one key</h3><span class="tag">interactive · canvas</span></div>
+    <div class="controls"><button class="btn" id="tt-new" type="button">New random key</button><label><input type="checkbox" id="tt-reuse" checked> reuse the same key for both</label></div>
+    <canvas id="twotime" width="1240" height="300" aria-label="Two pictures, each encrypted look like noise, but XOR of the two ciphertexts shows both pictures"></canvas>
+    <figcaption>Each ciphertext alone is pure noise. But C₁ ⊕ C₂ cancels the key and the two pictures appear on top of each other. Untick "reuse" and the leak disappears. In 1943–80 the US "Venona" project read Soviet cables this way, because pads had been reused.</figcaption>
+  </figure>
+  <div class="eq" id="e3-2">
+    <div class="eq-top"><span class="eq-id">E3.2</span><h3>Key reuse cancels the key</h3></div>
+    <div class="formula"><var>C</var><sub>1</sub> ⊕ <var>C</var><sub>2</sub> = (<var>M</var><sub>1</sub> ⊕ <var>K</var>) ⊕ (<var>M</var><sub>2</sub> ⊕ <var>K</var>) = <var>M</var><sub>1</sub> ⊕ <var>M</var><sub>2</sub></div>
+    <div class="syms"><div><b>C₁, C₂</b>two ciphertexts made with the same K</div><div><b>M₁ ⊕ M₂</b>no key left in it — pure message structure</div></div>
+    <div class="examples">
+      <div class="ex a"><h4>Example A · 4-bit numbers</h4><p class="q">M₁ = 3, M₂ = 5, K = 6 (0011, 0101, 0110)</p><ol class="steps"><li>C₁ = 0011 ⊕ 0110 = 0101 = 5</li><li>C₂ = 0101 ⊕ 0110 = 0011 = 3</li><li>C₁ ⊕ C₂ = 0101 ⊕ 0011 = 0110 = 6</li><li>M₁ ⊕ M₂ = 0011 ⊕ 0101 = 0110 = 6 ✓</li></ol><p class="ans">The key vanished: 6 = 6</p></div>
+      <div class="ex b"><h4>Example B · text</h4><p class="q">"HI" and "NO" both with K = 0x5A 0x17</p><ol class="steps"><li>C₁ = 0x12 0x5E (E3.1 B)</li><li>C₂: 0x4E ⊕ 0x5A = 0x14, 0x4F ⊕ 0x17 = 0x58</li><li>C₁ ⊕ C₂ = 0x12⊕0x14, 0x5E⊕0x58 = 0x06 0x06</li><li>"HI" ⊕ "NO" = 0x48⊕0x4E, 0x49⊕0x4F = 0x06 0x06 ✓</li></ol><p class="ans">C₁ ⊕ C₂ = M₁ ⊕ M₂ = 0x06 0x06</p></div>
+      <div class="ex c"><h4>Example C · crib-dragging attack</h4><p class="q">Eve knows C₁ ⊕ C₂ = 0x06 0x06 and guesses M₁ = "HI".</p><ol class="steps"><li>M₂ = (C₁ ⊕ C₂) ⊕ M₁</li><li>0x06 ⊕ 0x48 = 0x4E = 'N'</li><li>0x06 ⊕ 0x49 = 0x4F = 'O'</li><li>bonus: K = C₁ ⊕ M₁ = 0x12⊕0x48, 0x5E⊕0x49 = 0x5A 0x17</li></ol><p class="ans">Second message AND the key recovered from one guessed word</p></div>
+    </div>
+  </div>
+  <div class="callout warn"><b>This exact bug, today</b><p>Stream ciphers (ChaCha20, AES-CTR — ch. 5) generate a pad from a short key plus a <b>nonce</b>. Reuse the nonce and you have a two-time pad. It broke WEP Wi-Fi (24-bit IVs repeated within hours) and still appears in real products.</p></div>
+</section>
+
+<section class="block" id="entropy">
+  <span class="layer mechanism">② Mechanism</span>
+  <h2>E3.3 — Entropy: measuring a secret in bits</h2>
+  <p class="prose">"128-bit security" means an attacker faces about 2¹²⁸ equally likely possibilities. Entropy turns any probability list into that same currency of bits: how many yes/no questions, on average, you'd need to pin down the secret.</p>
+  <figure class="viz">
+    <div class="viz-head"><h3>Entropy of a three-outcome secret</h3><span class="tag">3D · drag to rotate</span></div>
+    <div class="controls"><label>p₁ <input type="range" id="en-p1" min="0" max="100" value="50"></label><label>p₂ <input type="range" id="en-p2" min="0" max="100" value="25"></label><span class="mono" id="en-out"></span></div>
+    <canvas id="entropy3d" width="1200" height="600" aria-label="Surface of entropy over all probability triples, peaking at equal thirds"></canvas>
+    <figcaption>The floor is every possible (p₁, p₂, p₃) with p₁+p₂+p₃ = 1; height is H in bits. The peak, log₂3 ≈ 1.585 bits, sits exactly at ⅓, ⅓, ⅓: <b>a secret is strongest when every value is equally likely.</b> The orange dot is your sliders.</figcaption>
+  </figure>
+  <div class="eq" id="e3-3">
+    <div class="eq-top"><span class="eq-id">E3.3</span><h3>Shannon entropy</h3></div>
+    <div class="formula"><var>H</var> = − Σ<sub><var>i</var></sub> <var>p</var><sub><var>i</var></sub> log<sub>2</sub> <var>p</var><sub><var>i</var></sub> &nbsp;bits &nbsp;&nbsp;·&nbsp;&nbsp; uniform over <var>N</var> values: <var>H</var> = log<sub>2</sub> <var>N</var></div>
+    <div class="syms"><div><b>pᵢ</b>probability of the i-th possible value</div><div><b>log₂</b>log base 2: log₂8 = 3 because 2³ = 8</div><div><b>H</b>average surprise, in bits</div></div>
+    <div class="examples">
+      <div class="ex a"><h4>Example A · uniform</h4><p class="q">A fair coin; a random 4-digit PIN.</p><ol class="steps"><li>coin: H = −(½log₂½ + ½log₂½) = −(½·(−1)·2) = 1 bit</li><li>PIN: N = 10⁴, H = log₂10⁴ = 4·log₂10</li><li>= 4 × 3.3219 = 13.29 bits</li></ol><p class="ans">1 bit · 13.29 bits</p></div>
+      <div class="ex b"><h4>Example B · biased</h4><p class="q">A coin that lands heads 90% of the time.</p><ol class="steps"><li>log₂0.9 = −0.1520, log₂0.1 = −3.3219</li><li>H = −(0.9·(−0.1520) + 0.1·(−3.3219))</li><li>= 0.1368 + 0.3322</li><li>= 0.469 bits</li></ol><p class="ans">0.469 bits — less than half a fair coin</p></div>
+      <div class="ex c"><h4>Example C · human-chosen password</h4><p class="q">8 random lowercase letters vs. "a common word + 2 digits" (10,000 words).</p><ol class="steps"><li>random: 8·log₂26 = 8 × 4.700 = 37.6 bits</li><li>word+digits: N = 10⁴·10² = 10⁶</li><li>H = log₂10⁶ = 19.9 bits</li><li>at 10¹⁰ guesses/s: 2¹⁹·⁹ ≈ 10⁶ → 0.0001 s</li></ol><p class="ans">~20 bits <i>if</i> the word and digits are picked uniformly — real people pick worse, so true guessing cost is lower still</p></div>
+    </div>
+    <div class="dg proof"><span class="dg-t">Three things to remember about entropy</span><div class="dg-cards"><div class="dg-card k-attack"><h4>Entropy ≠ guessing cost</h4><p>Equal (2<sup>H</sup> tries) only for <b>uniform</b> choices. With skewed choices the attacker tries the likeliest first and needs far fewer guesses.</p></div><div class="dg-card k-math"><h4>Why the log?</h4><p>Independent secrets multiply options: 8 × 4 = 32. The log turns that into a sum of bits: 3 + 2 = 5. So entropies add.</p></div><div class="dg-card k-secret"><h4>Where real keys come from</h4><p>✓ the operating system's random source (seeded by hardware noise)<br>✗ <code>Math.random()</code>, timestamps, user choices</p></div></div></div>
+  </div>
+</section>
+
+<section class="block" id="zoom">
+  <span class="layer picture">④ Zoom out</span>
+  <h2>From the perfect pad to practical ciphers</h2>
+  <figure class="viz">
+    <div class="viz-head"><h3>Where the one-time pad sits</h3><span class="tag">infographic</span></div>
+    <svg viewBox="0 0 900 230" role="img" aria-label="Spectrum from one-time pad (perfect, impractical) to stream ciphers (practical, computationally secure)">
+      <defs><linearGradient id="gr3" x1="0" x2="1"><stop offset="0" stop-color="var(--proof)"/><stop offset="1" stop-color="var(--secret)"/></linearGradient></defs>
+      <rect x="40" y="95" width="820" height="16" rx="8" fill="url(#gr3)"/>
+      <circle cx="70" cy="103" r="13" class="f-proof"/><circle cx="450" cy="103" r="13" class="f-secret"/><circle cx="830" cy="103" r="13" class="f-secret"/>
+      <text x="70" y="70" text-anchor="middle" font-weight="700">One-time pad</text><text x="70" y="145" text-anchor="middle" class="muted" font-size="13">key = message length</text><text x="70" y="165" text-anchor="middle" class="muted" font-size="13">perfect, unconditional</text><text x="70" y="185" text-anchor="middle" class="muted" font-size="13">hard to distribute</text>
+      <text x="450" y="70" text-anchor="middle" font-weight="700">Stream cipher (ch. 5)</text><text x="450" y="145" text-anchor="middle" class="muted" font-size="13">256-bit key + nonce</text><text x="450" y="165" text-anchor="middle" class="muted" font-size="13">→ pseudo-random pad, XOR</text><text x="450" y="185" text-anchor="middle" class="muted" font-size="13">"computationally" secure</text>
+      <text x="830" y="70" text-anchor="middle" font-weight="700">Block cipher (ch. 4)</text><text x="830" y="145" text-anchor="middle" class="muted" font-size="13">128-bit blocks</text><text x="830" y="165" text-anchor="middle" class="muted" font-size="13">key-driven shuffles</text><text x="830" y="185" text-anchor="middle" class="muted" font-size="13">used via modes</text>
+    </svg>
+    <figcaption>Modern symmetric crypto trades perfect secrecy for a short key: security then rests on "no known attack much cheaper than 2¹²⁸ steps".</figcaption>
+  </figure>
+</section>
+
+<section class="block" id="check">
+  <span class="layer proof">⑤ Self-check</span>
+  <h2>Check yourself</h2>
+  <div class="check">
+    <details><summary>Calculate · 0xA5 ⊕ 0x3C</summary><p>1010 0101 ⊕ 0011 1100 = 1001 1001 = 0x99.</p></details>
+    <details><summary>Explain · you flip bit 3 of an OTP ciphertext. What happens to the decrypted message?</summary><p>Bit 3 of the message flips, and nothing else — XOR is "malleable". An attacker who knows the message format can change "PAY 100" into "PAY 900" without the key. Secrecy is not integrity: that is why ch. 7 adds authentication tags.</p></details>
+    <details><summary>Diagnose · a password generator picks one of 2,048 words, four times. How many bits? Is it enough for an online login? For an offline hash?</summary><p>4 × log₂2048 = 4 × 11 = 44 bits. Online (rate-limited) — plenty. Offline against a fast hash at 10¹⁰/s, 2⁴³/10¹⁰ ≈ 880 s — weak, which is why ch. 8 uses slow password hashes.</p></details>
+  </div>
+</section>
+<nav class="pager" aria-label="Chapter navigation"><a class="prev" href="02-modular-toolkit.html"><small>← Previous · 02</small><b>Modular arithmetic toolkit</b></a><a class="next" href="04-inside-aes.html"><small>Next · 04 →</small><b>Inside AES</b></a></nav>
+</main></div>
+<footer class="foot">Cipher Atlas · a self-study course in cryptography · toy numbers are for learning only — never use them for real security. Built 2026-12.</footer>
+</body></html>
