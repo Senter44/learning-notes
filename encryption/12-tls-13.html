@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>12 · How TLS 1.3 composes the pieces — Cipher Atlas</title><meta name="description" content="Every https:// page runs one handshake that uses nearly every chapter so far. Follow it message by message.">
+<script>try{const t=localStorage.getItem('cipher-atlas-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script><link rel="stylesheet" href="assets/cipher.css">
+<script src="assets/site.js" defer></script><script src="assets/ch12.js" defer></script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="mast-in">
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="side">☰ Chapters</button>
+<a class="brand" href="index.html"><i>C/A</i><span>Cipher <b>Atlas</b></span></a>
+<nav aria-label="Main"><a href="index.html">Course map</a><a href="glossary.html">Glossary &amp; formulas</a><a href="../quantum-computing/quantum-vs-encryption.html">Quantum vs encryption</a><a href="../bitcoin-ecc/index.html">Bitcoin ECC</a></nav>
+<button class="theme-btn" type="button" aria-label="Switch theme">☾</button>
+</div></header>
+<div class="layout">
+<aside class="side" id="side" aria-label="Chapters"><h2>Chapters</h2><div class="part">Foundations</div><ol><li><a href="01-keys-and-classical.html"><b>01</b><span>Keys, guesses &amp; classical ciphers</span></a></li><li><a href="02-modular-toolkit.html"><b>02</b><span>Modular arithmetic toolkit</span></a></li><li><a href="03-xor-otp-entropy.html"><b>03</b><span>XOR, one-time pad &amp; entropy</span></a></li></ol><div class="part">Symmetric encryption</div><ol><li><a href="04-inside-aes.html"><b>04</b><span>Inside AES</span></a></li><li><a href="05-chacha-and-arx.html"><b>05</b><span>ChaCha, ARX &amp; stream modes</span></a></li></ol><div class="part">Authentication</div><ol><li><a href="06-hashes.html"><b>06</b><span>Hashes &amp; collisions</span></a></li><li><a href="07-macs-and-aead.html"><b>07</b><span>MACs &amp; authenticated encryption</span></a></li><li><a href="08-hmac-kdf-passwords.html"><b>08</b><span>HMAC, KDFs &amp; passwords</span></a></li></ol><div class="part">Public-key cryptography</div><ol><li><a href="09-rsa.html"><b>09</b><span>RSA</span></a></li><li><a href="10-dh-and-ecdh.html"><b>10</b><span>Diffie–Hellman &amp; ECDH</span></a></li><li><a href="11-signatures.html"><b>11</b><span>Signatures &amp; nonce reuse</span></a></li></ol><div class="part">Protocols</div><ol><li><a href="12-tls-13.html" aria-current="page"><b>12</b><span>TLS 1.3</span></a></li></ol><div class="part">Quantum era</div><ol><li><a href="13-quantum-attacks.html"><b>13</b><span>Quantum attacks</span></a></li><li><a href="14-lwe-lattices.html"><b>14</b><span>LWE &amp; lattices</span></a></li><li><a href="15-ml-kem.html"><b>15</b><span>From LWE to ML-KEM</span></a></li><li><a href="16-hybrid-migration.html"><b>16</b><span>Hybrids &amp; migration</span></a></li></ol><h2>On this page</h2><div class="toc"></div></aside>
+<main id="main">
+<header class="hero"><div><div class="kicker">Chapter 12 · Protocols</div><h1>How TLS 1.3 composes the pieces</h1><p class="lede">Every https:// page runs one handshake that uses nearly every chapter so far. Follow it message by message.</p><ul class="learn"><li>ClientHello → Finished, in one round trip</li><li>Transcript hashes bind everything said</li><li>Certificates, CertificateVerify and Finished</li><li>Per-record nonces from a sequence number</li></ul><div class="jobs" aria-label="Which job of cryptography this chapter serves"><span class="job tool">Toolkit</span><span class="job secret on">Confidentiality</span><span class="job agree on">Key establishment</span><span class="job prove on">Authentication</span></div></div><div class="hero-art"><svg viewBox="0 0 420 300" role="img" aria-label="Browser and server exchange a ClientHello and ServerHello in clear, then encrypted messages, in a single round trip">
+  <rect x="20" y="20" width="110" height="40" rx="10" fill="var(--secret-t)" class="s-secret" stroke-width="2"/><text x="75" y="46" text-anchor="middle" font-weight="700">Browser</text>
+  <rect x="290" y="20" width="110" height="40" rx="10" fill="var(--public-t)" class="s-public" stroke-width="2"/><text x="345" y="46" text-anchor="middle" font-weight="700">Server</text>
+  <path d="M75 60 V285 M345 60 V285" class="s-line" stroke-width="2" stroke-dasharray="4 5"/>
+  <path d="M75 90 L345 115" class="s-ink" stroke-width="2.5"/><text x="210" y="92" text-anchor="middle" font-size="12" class="mono">ClientHello + key_share</text>
+  <path d="M345 140 L75 165" class="s-ink" stroke-width="2.5"/><text x="210" y="140" text-anchor="middle" font-size="12" class="mono">ServerHello + key_share</text>
+  <path d="M345 178 L75 203" class="s-secret" stroke-width="3"/><text x="210" y="181" text-anchor="middle" font-size="12" class="mono" style="fill:var(--secret)">🔒 Cert · CertVerify · Finished</text>
+  <path d="M75 225 L345 250" class="s-secret" stroke-width="3"/><text x="210" y="228" text-anchor="middle" font-size="12" class="mono" style="fill:var(--secret)">🔒 Finished · data</text>
+  <text x="210" y="290" text-anchor="middle" font-size="12" class="muted">1 round trip before the first byte of data</text>
+</svg></div></header>
+<section class="block glance" id="glance" aria-labelledby="glance-h"><span class="layer picture">At a glance</span><h2 id="glance-h">The whole chapter in one picture</h2><ol class="gl-story"><li class="gl-step public"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><path d="M12 17h.01"/></svg></span><span class="gl-n">1</span><b>The problem</b><p>Connect securely to a server you've never met.</p></li><li class="gl-step secret"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><span class="gl-n">2</span><b>The key idea</b><p>Agree a key (ECDHE), prove the server (certificate + signature), confirm everything said (Finished).</p></li><li class="gl-step math"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5H7l5 7-5 7h10"/></svg></span><span class="gl-n">3</span><b>The formula</b><p class=gl-formula>keys = HKDF(ECDHE secret, transcript hash)</p></li><li class="gl-step attack"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></span><span class="gl-n">4</span><b>Watch out</b><p>Skip the certificate check and a man in the middle completes the handshake.</p></li></ol><div class="gl-bottom"><div class="gl-stats"><div class="gl-stat"><strong>1 round trip</strong><span>for a full handshake</span></div><div class="gl-stat"><strong>5</strong><span>cipher suites in TLS 1.3</span></div><div class="gl-stat"><strong>2018</strong><span>RFC 8446 published</span></div></div><div class="gl-meet"><b>Where you meet it</b><ul><li>Every https:// page</li><li>App APIs</li><li>Email between servers</li></ul></div></div></section>
+<section class="block" id="picture">
+  <span class="layer picture">① Picture</span>
+  <h2>One handshake, every chapter</h2>
+  <div class="dg plain"><span class="dg-t">TLS 1.3 = the whole course in one handshake</span><div class="dg-cards"><div class="dg-card k-public"><h4>Key agreement</h4><p>ch. 10 — today hybrid <b>X25519MLKEM768</b> (ch. 15–16)</p></div><div class="dg-card k-proof"><h4>Signature</h4><p>server proves its identity (ch. 11 / ch. 9)</p></div><div class="dg-card k-math"><h4>HKDF</h4><p>turns the shared secret into keys (ch. 8)</p></div><div class="dg-card k-proof"><h4>Transcript hash</h4><p>fingerprint of everything said (ch. 6)</p></div><div class="dg-card k-secret"><h4>AEAD</h4><p>encrypts every record (ch. 7 with ch. 4–5)</p></div></div><p class="dg-cap">Step through the handshake below and watch which keys exist and what has been proven.</p></div>
+  <figure class="viz">
+    <div class="viz-head"><h3>The TLS 1.3 handshake, step by step</h3><span class="tag">interactive · swim lanes</span></div>
+    <div class="controls"><button class="btn ghost" type="button" id="hs-prev">◀ Back</button><button class="btn" type="button" id="hs-next">Next message ▶</button><button class="btn ghost" type="button" id="hs-reset">Reset</button><span class="mono" id="hs-count"></span></div>
+    <svg id="handshake" viewBox="0 0 900 470"></svg>
+    <div class="cols" style="margin-top:6px">
+      <div class="card secret"><h3>Keys that exist now</h3><div id="hs-keys" class="mono" style="font-size:13.5px"></div></div>
+      <div class="card proof"><h3>What is proven now</h3><div id="hs-auth" style="font-size:14.5px"></div></div>
+    </div>
+    <figcaption id="hs-cap"></figcaption>
+  </figure>
+  <div class="dg proof"><span class="dg-t">The big idea: sign and MAC the whole conversation</span><ol class="dg-flow "><li class=""><b>Every message so far</b><span>ClientHello, ServerHello, Certificate, …</span></li><li class="k-proof"><b>Running hash</b><span>the <b>transcript</b></span></li><li class="k-public"><b>Server signs it</b><span>CertificateVerify</span></li><li class="k-secret"><b>Both sides MAC it</b><span>Finished</span></li></ol><div class="dg-lesson">Change any earlier message — a downgraded cipher suite, a swapped key share — and these checks fail.</div></div>
+</section>
+
+<section class="block" id="transcript">
+  <span class="layer mechanism">② Mechanism</span>
+  <h2>E12.1 — The transcript hash</h2>
+  <p class="prose">Our toy uses the ch. 6 hash H (h₀ = 0, hᵢ = 3hᵢ₋₁ + mᵢ mod 16) on "teaching tokens" — one number per handshake message. Real TLS hashes the exact encoded messages with SHA-256 or SHA-384.</p>
+  <div class="eq" id="e12-1">
+    <div class="eq-top"><span class="eq-id">E12.1</span><h3>Transcript commitment</h3></div>
+    <div class="formula"><var>h</var> = H( encode(ClientHello) ∥ encode(ServerHello) ∥ … )</div>
+    <div class="syms"><div><b>tokens</b>here 1 = ClientHello, 2 = ServerHello, 3 = EncryptedExtensions</div><div><b>order</b>matters: H is not commutative</div></div>
+    <div class="examples">
+      <div class="ex a"><h4>Example A</h4><p class="q">Transcript [1, 2, 3]</p><ol class="steps"><li>h₁ = 3·0 + 1 = 1</li><li>h₂ = 3·1 + 2 = 5</li><li>h₃ = 3·5 + 3 = 18 mod 16 = 2</li></ol><p class="ans">h = 2</p></div>
+      <div class="ex b"><h4>Example B · reordered</h4><p class="q">Transcript [1, 3, 2]</p><ol class="steps"><li>h₁ = 1</li><li>h₂ = 3·1 + 3 = 6</li><li>h₃ = 3·6 + 2 = 20 mod 16 = 4</li></ol><p class="ans">h = 4 — same messages, different order, different hash</p></div>
+      <div class="ex c"><h4>Example C · toy collision</h4><p class="q">A tampered transcript [0, 0, 2]</p><ol class="steps"><li>h₁ = 0</li><li>h₂ = 0</li><li>h₃ = 0 + 2 = 2</li></ol><p class="ans">h = 2 = Example A's hash — the toy can be fooled; SHA-256 has no known collisions, which is exactly why TLS needs it</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="finished">
+  <span class="layer mechanism">② Mechanism</span>
+  <h2>E12.2 — Finished: a MAC over everything said</h2>
+  <div class="eq" id="e12-2">
+    <div class="eq-top"><span class="eq-id">E12.2</span><h3>Finished value</h3></div>
+    <div class="formula"><var>F</var> = T(<var>K</var><sub>finished</sub>, [<var>h</var>]) &nbsp;&nbsp;— real: verify_data = HMAC(finished_key, Transcript-Hash(…))</div>
+    <div class="syms"><div><b>T</b>the ch. 8 toy HMAC: T(K, m) = H([K⊕5] ∥ H([K⊕3] ∥ m))</div><div><b>K_finished</b>derived from the handshake traffic secret with HKDF</div><div><b>h</b>transcript hash up to this point</div></div>
+    <div class="examples">
+      <div class="ex a"><h4>Example A</h4><p class="q">K_finished = 7, h = 2</p><ol class="steps"><li>K⊕3 = 0111⊕0011 = 0100 = 4</li><li>inner [4, 2]: 4 → 12 + 2 = 14</li><li>K⊕5 = 0111⊕0101 = 0010 = 2</li><li>outer [2, 14]: 2 → 6 + 14 = 20 mod 16 = 4</li></ol><p class="ans">F = 4</p></div>
+      <div class="ex b"><h4>Example B</h4><p class="q">K_finished = 7, h = 4 (reordered transcript)</p><ol class="steps"><li>inner [4, 4]: 4 → 12 + 4 = 16 mod 16 = 0</li><li>outer [2, 0]: 2 → 6 + 0 = 6</li></ol><p class="ans">F = 6</p></div>
+      <div class="ex c"><h4>Example C · tampering detected</h4><p class="q">A man-in-the-middle reorders the transcript (receiver sees B's h = 4) but forwards A's Finished = 4.</p><ol class="steps"><li>receiver computes T(7, [4]) = 6</li><li>received F = 4</li><li>4 ≠ 6 → abort the handshake</li></ol><p class="ans">Reject — the attacker can't fix F without K_finished</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="nonce">
+  <span class="layer mechanism">② Mechanism</span>
+  <h2>E12.3 — Record nonces from a counter</h2>
+  <div class="eq" id="e12-3">
+    <div class="eq-top"><span class="eq-id">E12.3</span><h3>Per-record nonce</h3></div>
+    <div class="formula"><var>N</var> = IV ⊕ encode(seq) &nbsp;&nbsp;— real: 12-byte IV ⊕ the 64-bit sequence number, left-padded with zeros</div>
+    <div class="syms"><div><b>IV</b>static, derived with HKDF per direction</div><div><b>seq</b>record counter: 0, 1, 2, … never reset within a key</div><div><b>N</b>the AEAD nonce for this record</div></div>
+    <div class="examples">
+      <div class="ex a"><h4>Example A</h4><p class="q">4-bit toy: IV = 12, seq = 0</p><ol class="steps"><li>1100 ⊕ 0000 = 1100</li></ol><p class="ans">N = 12</p></div>
+      <div class="ex b"><h4>Example B</h4><p class="q">IV = 12, seq = 1</p><ol class="steps"><li>1100 ⊕ 0001 = 1101</li></ol><p class="ans">N = 13 — every record gets a fresh nonce</p></div>
+      <div class="ex c"><h4>Example C · counter reset</h4><p class="q">A bug resets seq to 0 under the same key and IV.</p><ol class="steps"><li>1100 ⊕ 0000 = 1100</li><li>nonce 12 used twice with one key</li><li>AEAD keystream repeats → C₁ ⊕ C₂ = M₁ ⊕ M₂ (ch. 3) and the GCM tag key leaks (ch. 7)</li></ol><p class="ans">N = 12 repeats — confidentiality and integrity both fail</p></div>
+    </div>
+    <p class="why"><b>Why a counter and not random nonces?</b> Counters can't collide and need no randomness. The sequence number is never sent — both sides count — so a dropped, replayed or reordered record decrypts with the wrong nonce and fails its tag.</p>
+  </div>
+</section>
+
+<section class="block" id="schedule">
+  <span class="layer proof">③ Proof &amp; pitfalls</span>
+  <h2>The key schedule: one tree of HKDF calls</h2>
+  <figure class="viz">
+    <div class="viz-head"><h3>TLS 1.3 key schedule (simplified, no PSK)</h3><span class="tag">diagram</span></div>
+    <svg id="keytree" viewBox="0 0 900 400" role="img" aria-label="Key schedule: early secret, handshake secret from the key exchange, master secret, each split into labelled traffic secrets"></svg>
+    <figcaption>Each arrow down is HKDF-Extract (mix in new secret material); each arrow sideways is Derive-Secret = HKDF-Expand with a <b>label</b> and the <b>transcript hash</b> at that moment. That is ch. 8's E8.2/E8.3 applied over and over — and why every key depends on the whole conversation.</figcaption>
+  </figure>
+  <div class="cols">
+    <div class="card public"><h3>Forward secrecy</h3><p>Key shares are ephemeral — thrown away after the handshake. Stealing the server's long-term signing key later can't decrypt old sessions: the DH/ML-KEM secrets are gone.</p></div>
+    <div class="card proof"><h3>Who proves what</h3><p>Certificate: "this public key belongs to example.com" (signed by a CA). CertificateVerify: "I hold that key, and I saw this transcript". Finished: "we both saw the same transcript".</p></div>
+    <div class="card attack"><h3>What TLS doesn't do</h3><p>It doesn't check that the site is honest, only that it is the holder of the certificate for that name. Phishing domains with valid certificates are still phishing.</p></div>
+  </div>
+</section>
+
+<section class="block" id="break">
+  <span class="layer pitfall">③ Break it</span>
+  <h2>Reset the record counter</h2>
+  <figure class="viz">
+    <div class="viz-head"><h3>Send records — then trigger the bug</h3><span class="tag">interactive</span></div>
+    <div class="controls"><button class="btn" type="button" id="rc-send">Send record</button><button class="btn ghost" type="button" id="rc-bug" style="border-color:var(--attack);color:var(--attack)">Bug: reset seq to 0</button><button class="btn ghost" type="button" id="rc-clear">Start over</button></div>
+    <svg id="records" viewBox="0 0 900 260"></svg>
+    <figcaption>Real 12-byte IV = 1a2b3c4d5e6f708192a3b4c5 (example). Only the low bytes change with seq. A repeated nonce under the same key is flagged in red: from that moment both records' XOR is visible and a forged tag becomes possible.</figcaption>
+  </figure>
+</section>
+
+<section class="block" id="zoom">
+  <span class="layer picture">④ Zoom out</span>
+  <h2>Toy vs real TLS 1.3</h2>
+  <table class="tbl"><thead><tr><th>Toy on this page</th><th>Real TLS 1.3 (RFC 8446)</th></tr></thead><tbody>
+    <tr><td class="mono">teaching tokens 1, 2, 3</td><td>exact handshake message bytes</td></tr>
+    <tr><td class="mono">H: 4-bit toy hash</td><td>SHA-256 or SHA-384 (fixed by the cipher suite)</td></tr>
+    <tr><td class="mono">T(K_finished, [h])</td><td>HMAC(finished_key, transcript hash); finished_key = HKDF-Expand-Label(traffic secret, "finished")</td></tr>
+    <tr><td class="mono">IV ⊕ seq, 4 bits</td><td>12-byte IV ⊕ 64-bit sequence number; a new key at KeyUpdate resets seq legitimately</td></tr>
+    <tr><td class="mono">key_share</td><td>X25519, P-256, or hybrid <b>X25519MLKEM768</b> (default in major browsers since 2024–25)</td></tr>
+    <tr><td class="mono">signature</td><td>ECDSA P-256, Ed25519 or RSA-PSS; ML-DSA certificates are being trialled</td></tr>
+  </tbody></table>
+</section>
+
+<section class="block" id="check">
+  <span class="layer proof">⑤ Self-check</span>
+  <h2>Check yourself</h2>
+  <div class="check">
+    <details><summary>Calculate · toy transcript hash of [2, 1, 3]</summary><ol><li>h₁ = 2</li><li>h₂ = 3·2 + 1 = 7</li><li>h₃ = 21 + 3 = 24 mod 16 = 8</li></ol></details>
+    <details><summary>Explain · after ServerHello the messages are encrypted. Is the client talking to the real server yet?</summary><p>Not proven yet. The handshake keys come from an unauthenticated key exchange — a man in the middle could have done it. Only after Certificate + CertificateVerify (signature over the transcript) and Finished does the client know the peer holds example.com's private key and saw the same transcript.</p></details>
+    <details><summary>Diagnose · a load balancer restarts and resumes a TLS connection with the same keys but seq = 0. What breaks?</summary><p>Nonces IV ⊕ 0, IV ⊕ 1, … repeat under the same key (E12.3 C): AES-GCM then leaks M₁ ⊕ M₂ and its authentication key. Correct behaviour is a fresh handshake or KeyUpdate, which brings new keys.</p></details>
+  </div>
+</section>
+<nav class="pager" aria-label="Chapter navigation"><a class="prev" href="11-signatures.html"><small>← Previous · 11</small><b>Signatures & nonce reuse</b></a><a class="next" href="13-quantum-attacks.html"><small>Next · 13 →</small><b>Quantum attacks</b></a></nav>
+</main></div>
+<footer class="foot">Cipher Atlas · a self-study course in cryptography · toy numbers are for learning only — never use them for real security. Built 2026-12.</footer>
+</body></html>

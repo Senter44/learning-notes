@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>06 · Hashes: fingerprints, collisions &amp;amp; avalanche — Cipher Atlas</title><meta name="description" content="A hash squeezes any message into a short fingerprint. Learn the three promises it makes, why 256 bits give only 128 bits of collision safety, and how avalanche looks.">
+<script>try{const t=localStorage.getItem('cipher-atlas-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script><link rel="stylesheet" href="assets/cipher.css">
+<script src="assets/site.js" defer></script><script src="assets/ch06.js" defer></script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="mast-in">
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="side">☰ Chapters</button>
+<a class="brand" href="index.html"><i>C/A</i><span>Cipher <b>Atlas</b></span></a>
+<nav aria-label="Main"><a href="index.html">Course map</a><a href="glossary.html">Glossary &amp; formulas</a><a href="../quantum-computing/quantum-vs-encryption.html">Quantum vs encryption</a><a href="../bitcoin-ecc/index.html">Bitcoin ECC</a></nav>
+<button class="theme-btn" type="button" aria-label="Switch theme">☾</button>
+</div></header>
+<div class="layout">
+<aside class="side" id="side" aria-label="Chapters"><h2>Chapters</h2><div class="part">Foundations</div><ol><li><a href="01-keys-and-classical.html"><b>01</b><span>Keys, guesses &amp; classical ciphers</span></a></li><li><a href="02-modular-toolkit.html"><b>02</b><span>Modular arithmetic toolkit</span></a></li><li><a href="03-xor-otp-entropy.html"><b>03</b><span>XOR, one-time pad &amp; entropy</span></a></li></ol><div class="part">Symmetric encryption</div><ol><li><a href="04-inside-aes.html"><b>04</b><span>Inside AES</span></a></li><li><a href="05-chacha-and-arx.html"><b>05</b><span>ChaCha, ARX &amp; stream modes</span></a></li></ol><div class="part">Authentication</div><ol><li><a href="06-hashes.html" aria-current="page"><b>06</b><span>Hashes &amp; collisions</span></a></li><li><a href="07-macs-and-aead.html"><b>07</b><span>MACs &amp; authenticated encryption</span></a></li><li><a href="08-hmac-kdf-passwords.html"><b>08</b><span>HMAC, KDFs &amp; passwords</span></a></li></ol><div class="part">Public-key cryptography</div><ol><li><a href="09-rsa.html"><b>09</b><span>RSA</span></a></li><li><a href="10-dh-and-ecdh.html"><b>10</b><span>Diffie–Hellman &amp; ECDH</span></a></li><li><a href="11-signatures.html"><b>11</b><span>Signatures &amp; nonce reuse</span></a></li></ol><div class="part">Protocols</div><ol><li><a href="12-tls-13.html"><b>12</b><span>TLS 1.3</span></a></li></ol><div class="part">Quantum era</div><ol><li><a href="13-quantum-attacks.html"><b>13</b><span>Quantum attacks</span></a></li><li><a href="14-lwe-lattices.html"><b>14</b><span>LWE &amp; lattices</span></a></li><li><a href="15-ml-kem.html"><b>15</b><span>From LWE to ML-KEM</span></a></li><li><a href="16-hybrid-migration.html"><b>16</b><span>Hybrids &amp; migration</span></a></li></ol><h2>On this page</h2><div class="toc"></div></aside>
+<main id="main">
+<header class="hero"><div><div class="kicker">Chapter 06 · Authentication</div><h1>Hashes: fingerprints, collisions &amp; avalanche</h1><p class="lede">A hash squeezes any message into a short fingerprint. Learn the three promises it makes, why 256 bits give only 128 bits of collision safety, and how avalanche looks.</p><ul class="learn"><li>Iterated compression: hᵢ = F(hᵢ₋₁, mᵢ)</li><li>Birthday bound: collisions after ~2<sup>b/2</sup> tries</li><li>Hamming distance and avalanche</li><li>Preimage vs second-preimage vs collision</li></ul><div class="jobs" aria-label="Which job of cryptography this chapter serves"><span class="job tool on">Toolkit</span><span class="job secret">Confidentiality</span><span class="job agree">Key establishment</span><span class="job prove on">Authentication</span></div></div><div class="hero-art"><svg viewBox="0 0 440 300" role="img" aria-label="Many different messages funnel into short fixed-size fingerprints">
+  <g id="hero-hash"></g>
+</svg></div></header>
+<section class="block glance" id="glance" aria-labelledby="glance-h"><span class="layer picture">At a glance</span><h2 id="glance-h">The whole chapter in one picture</h2><ol class="gl-story"><li class="gl-step public"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><path d="M12 17h.01"/></svg></span><span class="gl-n">1</span><b>The problem</b><p>Prove data hasn't changed, using a short fingerprint.</p></li><li class="gl-step secret"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><span class="gl-n">2</span><b>The key idea</b><p>Squeeze any input through a one-way compression chain.</p></li><li class="gl-step math"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5H7l5 7-5 7h10"/></svg></span><span class="gl-n">3</span><b>The formula</b><p class=gl-formula>hᵢ = F(hᵢ₋₁, mᵢ)</p></li><li class="gl-step attack"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></span><span class="gl-n">4</span><b>Watch out</b><p>Birthday bound: a b-bit hash collides after about 2<sup>b/2</sup> tries.</p></li></ol><div class="gl-bottom"><div class="gl-stats"><div class="gl-stat"><strong>256 bits</strong><span>SHA-256 output</span></div><div class="gl-stat"><strong>2<sup>128</sup></strong><span>work to find a SHA-256 collision</span></div><div class="gl-stat"><strong>≈ 50%</strong><span>of output bits flip when one input bit changes</span></div></div><div class="gl-meet"><b>Where you meet it</b><ul><li>Git commits</li><li>Bitcoin mining</li><li>Download checksums</li></ul></div></div></section>
+<section class="block" id="picture">
+  <span class="layer picture">① Picture</span>
+  <h2>A fingerprint for any amount of data</h2>
+  <div class="dg plain"><span class="dg-t">A fingerprint for any amount of data</span><ol class="dg-flow "><li class="k-public"><b>Any message</b><span>a word, a contract, a 4 GB movie</span></li><li class="k-proof"><b>Hash H</b><span>public recipe, <b>no key</b></span></li><li class="k-secret"><b>Fixed-size fingerprint</b><span>SHA-256: 256 bits = 64 hex digits</span></li></ol><div class="dg-chips "><span>✓ anyone can compute it</span><span>✗ nobody can work backwards</span><span>✗ nobody can find two messages with the same fingerprint</span></div></div>
+  <figure class="viz">
+    <div class="viz-head"><h3>Avalanche: change one bit, half the fingerprint flips</h3><span class="tag">interactive · real SHA-256 in your browser</span></div>
+    <div class="controls"><label>message <input type="text" id="av-msg" value="abc" style="min-width:260px"></label><label>flip bit <input type="number" id="av-bit" value="0" min="0" max="7"> of the last character</label></div>
+    <svg id="av-grid" viewBox="0 0 900 330" aria-live="polite"></svg>
+    <div class="out" id="av-out"></div>
+    <figcaption>Each square is one of the 256 output bits (16 rows × 16). Red squares differ between the two fingerprints. For a good hash about 128 differ — and which ones is unpredictable.</figcaption>
+  </figure>
+  <div class="cols">
+    <div class="card proof"><h3>① Preimage resistance</h3><p>Given a fingerprint h, you can't find <i>any</i> message with H(m) = h. (One-way: protects stored passwords, commitments.)</p></div>
+    <div class="card proof"><h3>② Second-preimage resistance</h3><p>Given m, you can't find a different m′ with the same fingerprint. (Protects a file someone already signed.)</p></div>
+    <div class="card attack"><h3>③ Collision resistance</h3><p>You can't find <i>any</i> pair m ≠ m′ with H(m) = H(m′). The hardest promise to keep — the birthday paradox makes it cost only 2<sup>b/2</sup>.</p></div>
+  </div>
+  <div class="callout proof"><b>A hash is not authentication</b><p>Anyone can recompute H(m). If an attacker changes the file they can change the published hash too. To prove <i>who</i> sent it you need a key: a MAC (ch. 7) or a signature (ch. 11).</p></div>
+</section>
+
+<section class="block" id="iterated">
+  <span class="layer mechanism">② Mechanism</span>
+  <h2>E6.1 — Iterated hashing: one block at a time</h2>
+  <div class="dg plain"><span class="dg-t">Same shape, different sizes</span><div class="dg-vs"><div class=""><h4><i>■</i>Real SHA-256 (Merkle–Damgård)</h4><ul><li>message chopped into <b>512-bit</b> blocks</li><li><b>256-bit</b> chaining state h</li><li>F = 64 rounds of non-linear mixing</li></ul></div><div class="bad"><h4><i>□</i>Toy on this page (NOT secure)</h4><ul><li>blocks are nibbles <b>0–15</b></li><li><b>4-bit</b> state</li><li>F(h, m) = (3h + m) mod 16</li></ul></div></div><p class="dg-cap">A hash folds the blocks in one by one, carrying the state h forward: h₁ = F(h₀, m₁), h₂ = F(h₁, m₂), …</p></div>
+  <figure class="viz">
+    <div class="viz-head"><h3>The compression chain</h3><span class="tag">interactive · toy hash</span></div>
+    <div class="controls"><label>message blocks <input type="text" id="ch-msg" value="1, 2"></label><span class="muted">numbers 0–15, comma-separated</span></div>
+    <svg id="chain" viewBox="0 0 900 200"></svg>
+  </figure>
+  <div class="eq" id="e6-1">
+    <div class="eq-top"><span class="eq-id">E6.1</span><h3>Toy iterated hash (NOT secure)</h3></div>
+    <div class="formula"><var>h</var><sub>0</sub> = 0, &nbsp; <var>h</var><sub><var>i</var></sub> = (3·<var>h</var><sub><var>i</var>−1</sub> + <var>m</var><sub><var>i</var></sub>) mod 16, &nbsp; H(<var>m</var>) = <var>h</var><sub>last</sub></div>
+    <div class="syms"><div><b>mᵢ</b>the i-th block, a nibble 0…15</div><div><b>hᵢ</b>the chaining state after block i</div><div><b>3h + m</b>stands in for SHA-256's 64-round compression function</div></div>
+    <div class="examples">
+      <div class="ex a"><h4>Example A</h4><p class="q">H([1, 2])</p><ol class="steps"><li>h₀ = 0</li><li>h₁ = (3·0 + 1) mod 16 = 1</li><li>h₂ = (3·1 + 2) mod 16 = 5</li></ol><p class="ans">H = 5</p></div>
+      <div class="ex b"><h4>Example B · order matters</h4><p class="q">H([2, 1])</p><ol class="steps"><li>h₁ = (0 + 2) = 2</li><li>h₂ = (3·2 + 1) mod 16 = 7</li></ol><p class="ans">H = 7 — same blocks, different order, different fingerprint</p></div>
+      <div class="ex c"><h4>Example C · a collision</h4><p class="q">H([0, 5])</p><ol class="steps"><li>h₁ = (0 + 0) = 0</li><li>h₂ = (3·0 + 5) mod 16 = 5</li><li>same as H([1, 2]) = 5, but [0,5] ≠ [1,2]</li><li>found by algebra: 3·m₁ + m₂ ≡ 5 has 16 solutions</li></ol><p class="ans">H = 5 — a collision, because F is linear and tiny</p></div>
+    </div>
+    <div class="dg proof"><span class="dg-t">What real compression functions add</span><div class="dg-cards"><div class="dg-card k-secret"><h4>256-bit state</h4><p>collisions need ~2¹²⁸ work, not one line of algebra</p></div><div class="dg-card k-math"><h4>64 non-linear rounds</h4><p>no shortcut like the toy's linear 3h + m</p></div><div class="dg-card k-public"><h4>Length block</h4><p>the last block encodes the message length (“MD strengthening”)</p></div><div class="dg-card k-proof"><h4>SHA-3: a sponge</h4><p>absorbs into a 1600-bit state, squeezes output; no length-extension weakness — which SHA-256 has (why HMAC exists, ch. 8)</p></div></div></div>
+  </div>
+</section>
+
+<section class="block" id="birthday">
+  <span class="layer mechanism">② Mechanism</span>
+  <h2>E6.2 — The birthday bound</h2>
+  <p class="prose">In a room of only 23 people, there's a 50.7% chance two share a birthday — because there are 253 <i>pairs</i>. Fingerprints behave the same way: with b-bit outputs, collisions show up after about 2<sup>b/2</sup> random tries, not 2<sup>b</sup>.</p>
+  <figure class="viz">
+    <div class="viz-head"><h3>Throw messages into 16 buckets until two collide</h3><span class="tag">interactive · simulation</span></div>
+    <div class="controls"><button class="btn" id="bd-one" type="button">Throw one message</button><button class="btn ghost" id="bd-run" type="button">Run 2,000 trials</button><button class="btn ghost" id="bd-reset" type="button">Reset</button></div>
+    <svg id="buckets" viewBox="0 0 900 300"></svg>
+    <figcaption>Each bucket is one of the 16 toy-hash outputs. The orange curve is E6.2 for b = 4; the bars are how often your trials first collided on the q-th message. They agree: the median is about 5 throws, far fewer than 16.</figcaption>
+  </figure>
+  <div class="eq" id="e6-2">
+    <div class="eq-top"><span class="eq-id">E6.2</span><h3>Birthday probability for an ideal b-bit hash</h3></div>
+    <div class="formula">P(collision among <var>q</var>) = 1 − ∏<sub><var>j</var>=0</sub><sup><var>q</var>−1</sup> (1 − <var>j</var>/2<sup><var>b</var></sup>) &nbsp;&nbsp; ≈ 50% at <var>q</var> ≈ 1.18·2<sup><var>b</var>/2</sup></div>
+    <div class="syms"><div><b>b</b>output bits; 2ᵇ possible fingerprints</div><div><b>q</b>distinct messages hashed</div><div><b>1 − j/2ᵇ</b>chance message j+1 misses the j already used</div><div><b>assumes</b>an ideal hash with uniform outputs (not the toy above)</div></div>
+    <div class="examples">
+      <div class="ex a"><h4>Example A</h4><p class="q">b = 4, q = 2</p><ol class="steps"><li>product = (1 − 0/16)(1 − 1/16)</li><li>= 1 · 15/16</li><li>P = 1 − 15/16 = 1/16</li></ol><p class="ans">1/16 = 6.25%</p></div>
+      <div class="ex b"><h4>Example B</h4><p class="q">b = 4, q = 3</p><ol class="steps"><li>product = 1 · 15/16 · 14/16</li><li>= 210/256</li><li>P = 1 − 210/256 = 46/256 = 23/128</li></ol><p class="ans">23/128 ≈ 18.0%</p></div>
+      <div class="ex c"><h4>Example C · the pigeonhole</h4><p class="q">b = 2, q = 5</p><ol class="steps"><li>only 2² = 4 fingerprints exist</li><li>product = 1 · 3/4 · 2/4 · 1/4 · (1 − 4/4)</li><li>the last factor is 0 → product = 0</li><li>P = 1 − 0 = 1</li></ol><p class="ans">Certain — 5 messages can't fit into 4 fingerprints</p></div>
+    </div>
+    <div class="dg proof"><span class="dg-t">Collision security = half the output bits</span><div class="dg-bars"><div class="dg-bar k-attack"><span>MD5 (128-bit)</span><div class="track"><div class="fill" style="width:25.0%"></div></div><span class="v">2⁶⁴ in theory</span></div><div class="dg-bar k-attack"><span>SHA-1 (160-bit)</span><div class="track"><div class="fill" style="width:31.2%"></div></div><span class="v">2⁸⁰ in theory</span></div><div class="dg-bar k-secret"><span>SHA-256 collision</span><div class="track"><div class="fill" style="width:50.0%"></div></div><span class="v">2¹²⁸</span></div><div class="dg-bar k-secret"><span>SHA-256 preimage</span><div class="track"><div class="fill" style="width:100.0%"></div></div><span class="v">2²⁵⁶</span></div></div><ol class="dg-time"><li class=""><em>2004</em><b>MD5 collisions found</b><span>clever attacks beat even 2⁶⁴ — today they take seconds</span></li><li class=""><em>2017</em><b>SHA-1 “SHAttered”</b><span>a practical collision with ≈ 2⁶³ work</span></li></ol><p class="dg-cap">Bar length = log₂ of the work an attacker needs (out of 256).</p></div>
+  </div>
+</section>
+
+<section class="block" id="hamming">
+  <span class="layer mechanism">② Mechanism</span>
+  <h2>E6.3 — Measuring avalanche: Hamming distance</h2>
+  <div class="eq" id="e6-3">
+    <div class="eq-top"><span class="eq-id">E6.3</span><h3>Hamming distance</h3></div>
+    <div class="formula"><var>d</var>(<var>x</var>, <var>y</var>) = popcount(<var>x</var> ⊕ <var>y</var>) &nbsp;&nbsp; — ideal avalanche: <var>d</var> ≈ <var>b</var>/2 for a one-bit input change</div>
+    <div class="syms"><div><b>x ⊕ y</b>1 wherever the two outputs differ</div><div><b>popcount</b>count the 1 bits</div><div><b>b/2</b>each output bit should flip with probability ½</div></div>
+    <div class="examples">
+      <div class="ex a"><h4>Example A</h4><p class="q">[1, 2] → [1, 3] (one input bit flipped)</p><ol class="steps"><li>H([1,2]) = 5 = 0101</li><li>H([1,3]): h₁ = 1, h₂ = 3 + 3 = 6 = 0110</li><li>0101 ⊕ 0110 = 0011</li><li>popcount = 2</li></ol><p class="ans">d = 2 of 4 bits — looks ideal…</p></div>
+      <div class="ex b"><h4>Example B</h4><p class="q">[1, 2] → [1, 0]</p><ol class="steps"><li>H([1,0]): h₂ = 3 + 0 = 3 = 0011</li><li>0101 ⊕ 0011 = 0110</li><li>popcount = 2</li></ol><p class="ans">d = 2 of 4 — still looks ideal</p></div>
+      <div class="ex c"><h4>Example C · two good samples prove nothing</h4><p class="q">[0, 0] → [0, 1]</p><ol class="steps"><li>H([0,0]) = 0 = 0000</li><li>H([0,1]) = 1 = 0001</li><li>0000 ⊕ 0001 = 0001 → popcount 1</li><li>in fact a change in the last block always moves H by exactly that amount</li></ol><p class="ans">d = 1 — the toy has no real avalanche; you must test many inputs</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="breakit">
+  <span class="layer pitfall">③ Break it</span>
+  <h2>Build a collision on demand</h2>
+  <p class="prose">For the toy hash, collisions don't need luck. Because the last step is h = 3·h<sub>prev</sub> + m (mod 16), you can make any message hash to any target by choosing the last block: m<sub>last</sub> = (target − 3·h<sub>prev</sub>) mod 16. That is a preimage attack — the strongest kind of break.</p>
+  <figure class="viz">
+    <div class="viz-head"><h3>Forge a message with any fingerprint</h3><span class="tag">interactive</span></div>
+    <div class="controls"><label>your message prefix <input type="text" id="fg-pre" value="7, 3, 9"></label><label>target fingerprint <input type="number" id="fg-t" value="5" min="0" max="15"></label></div>
+    <div class="out" id="fg-out"></div>
+  </figure>
+  <div class="dg attack"><span class="dg-t">Real-world collisions</span><ol class="dg-time"><li class=""><em>2008</em><b>Rogue certificate authority</b><span>researchers used MD5 collisions to make a CA certificate browsers would have trusted</span></li><li class=""><em>2012</em><b>Flame malware</b><span>a similar MD5 collision faked a Microsoft code-signing certificate</span></li></ol><div class="dg-lesson">Collision resistance is what stops a signature on one document from transferring to another.</div></div>
+</section>
+
+<section class="block" id="zoom">
+  <span class="layer picture">④ Zoom out</span>
+  <h2>Toy vs real hashes</h2>
+  <table class="tbl"><thead><tr><th>On this page</th><th>Real</th><th>Status (Dec 2026)</th></tr></thead><tbody>
+    <tr><td>4-bit state, F = 3h + m</td><td>SHA-256: 256-bit state, 512-bit blocks, 64 rounds</td><td>No practical attacks; collision security 2¹²⁸</td></tr>
+    <tr><td>—</td><td>SHA-3 / SHAKE (Keccak sponge, 1600-bit state)</td><td>Standard since 2015; used inside ML-KEM and ML-DSA</td></tr>
+    <tr><td>—</td><td>MD5 (128-bit)</td><td>Broken: collisions in seconds</td></tr>
+    <tr><td>—</td><td>SHA-1 (160-bit)</td><td>Broken: practical collisions (2017), chosen-prefix (2020)</td></tr>
+    <tr><td>16 buckets</td><td>2²⁵⁶ fingerprints</td><td>Grover (ch. 13) cuts preimage search to ~2¹²⁸ — still safe</td></tr>
+  </tbody></table>
+</section>
+
+<section class="block" id="check">
+  <span class="layer proof">⑤ Self-check</span>
+  <h2>Check yourself</h2>
+  <div class="check">
+    <details><summary>Calculate · toy H([4, 4, 4])</summary><ol><li>h₁ = (0 + 4) = 4</li><li>h₂ = (12 + 4) = 16 mod 16 = 0</li><li>h₃ = (0 + 4) = 4</li><li>H = 4</li></ol></details>
+    <details><summary>Explain · why does a 256-bit hash give only "128-bit" collision security?</summary><p>By E6.2, after q tries there are about q²/2 pairs, each colliding with chance 2⁻²⁵⁶. Collisions become likely when q²/2 ≈ 2²⁵⁶, i.e. q ≈ 2¹²⁸. Preimages have no such shortcut: each try hits one specific target with chance 2⁻²⁵⁶.</p></details>
+    <details><summary>Diagnose · a site stores SHA-256(password). Attackers steal the database. Which hash property fails to protect users, and why?</summary><p>None of the three properties fails — SHA-256 is still preimage-resistant. The problem is that passwords have low entropy (ch. 3): attackers just hash billions of likely passwords per second and compare. Password storage needs a slow, salted, memory-hard function (ch. 8).</p></details>
+  </div>
+</section>
+<nav class="pager" aria-label="Chapter navigation"><a class="prev" href="05-chacha-and-arx.html"><small>← Previous · 05</small><b>ChaCha, ARX & stream modes</b></a><a class="next" href="07-macs-and-aead.html"><small>Next · 07 →</small><b>MACs & authenticated encryption</b></a></nav>
+</main></div>
+<footer class="foot">Cipher Atlas · a self-study course in cryptography · toy numbers are for learning only — never use them for real security. Built 2026-12.</footer>
+</body></html>

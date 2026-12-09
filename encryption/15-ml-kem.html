@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>15 · From noisy encryption to ML-KEM — Cipher Atlas</title><meta name="description" content="Hide a bit at 0 or q/2, add noise, and decode by rounding. That toy is the heart of ML-KEM (FIPS 203), now protecting most browser traffic.">
+<script>try{const t=localStorage.getItem('cipher-atlas-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script><link rel="stylesheet" href="assets/cipher.css">
+<script src="assets/site.js" defer></script><script src="assets/ch15.js" defer></script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="mast-in">
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="side">☰ Chapters</button>
+<a class="brand" href="index.html"><i>C/A</i><span>Cipher <b>Atlas</b></span></a>
+<nav aria-label="Main"><a href="index.html">Course map</a><a href="glossary.html">Glossary &amp; formulas</a><a href="../quantum-computing/quantum-vs-encryption.html">Quantum vs encryption</a><a href="../bitcoin-ecc/index.html">Bitcoin ECC</a></nav>
+<button class="theme-btn" type="button" aria-label="Switch theme">☾</button>
+</div></header>
+<div class="layout">
+<aside class="side" id="side" aria-label="Chapters"><h2>Chapters</h2><div class="part">Foundations</div><ol><li><a href="01-keys-and-classical.html"><b>01</b><span>Keys, guesses &amp; classical ciphers</span></a></li><li><a href="02-modular-toolkit.html"><b>02</b><span>Modular arithmetic toolkit</span></a></li><li><a href="03-xor-otp-entropy.html"><b>03</b><span>XOR, one-time pad &amp; entropy</span></a></li></ol><div class="part">Symmetric encryption</div><ol><li><a href="04-inside-aes.html"><b>04</b><span>Inside AES</span></a></li><li><a href="05-chacha-and-arx.html"><b>05</b><span>ChaCha, ARX &amp; stream modes</span></a></li></ol><div class="part">Authentication</div><ol><li><a href="06-hashes.html"><b>06</b><span>Hashes &amp; collisions</span></a></li><li><a href="07-macs-and-aead.html"><b>07</b><span>MACs &amp; authenticated encryption</span></a></li><li><a href="08-hmac-kdf-passwords.html"><b>08</b><span>HMAC, KDFs &amp; passwords</span></a></li></ol><div class="part">Public-key cryptography</div><ol><li><a href="09-rsa.html"><b>09</b><span>RSA</span></a></li><li><a href="10-dh-and-ecdh.html"><b>10</b><span>Diffie–Hellman &amp; ECDH</span></a></li><li><a href="11-signatures.html"><b>11</b><span>Signatures &amp; nonce reuse</span></a></li></ol><div class="part">Protocols</div><ol><li><a href="12-tls-13.html"><b>12</b><span>TLS 1.3</span></a></li></ol><div class="part">Quantum era</div><ol><li><a href="13-quantum-attacks.html"><b>13</b><span>Quantum attacks</span></a></li><li><a href="14-lwe-lattices.html"><b>14</b><span>LWE &amp; lattices</span></a></li><li><a href="15-ml-kem.html" aria-current="page"><b>15</b><span>From LWE to ML-KEM</span></a></li><li><a href="16-hybrid-migration.html"><b>16</b><span>Hybrids &amp; migration</span></a></li></ol><h2>On this page</h2><div class="toc"></div></aside>
+<main id="main">
+<header class="hero"><div><div class="kicker">Chapter 15 · Quantum era</div><h1>From noisy encryption to ML-KEM</h1><p class="lede">Hide a bit at 0 or q/2, add noise, and decode by rounding. That toy is the heart of ML-KEM (FIPS 203), now protecting most browser traffic.</p><ul class="learn"><li>Ciphertext u = Aᵀr + e₁</li><li>v = bᵀr + e₂ + ⌊q/2⌋·m</li><li>Decoding by nearest centre</li><li>Polynomial rings mod xⁿ + 1</li></ul><div class="jobs" aria-label="Which job of cryptography this chapter serves"><span class="job tool">Toolkit</span><span class="job secret">Confidentiality</span><span class="job agree on">Key establishment</span><span class="job prove">Authentication</span></div></div><div class="hero-art"><svg id="hero-dial" viewBox="0 0 440 300" role="img" aria-label="A circle of 17 values with two targets, 0 for bit 0 and 8 for bit 1; noisy values are rounded to the nearer target"></svg></div></header>
+<section class="block glance" id="glance" aria-labelledby="glance-h"><span class="layer picture">At a glance</span><h2 id="glance-h">The whole chapter in one picture</h2><ol class="gl-story"><li class="gl-step public"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><path d="M12 17h.01"/></svg></span><span class="gl-n">1</span><b>The problem</b><p>Share a key in a quantum-safe way.</p></li><li class="gl-step secret"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><span class="gl-n">2</span><b>The key idea</b><p>Hide a bit at 0 or q/2 inside noisy LWE, then decode by rounding.</p></li><li class="gl-step math"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5H7l5 7-5 7h10"/></svg></span><span class="gl-n">3</span><b>The formula</b><p class=gl-formula>v = b<sup>T</sup>r + e₂ + ⌊q/2⌋·m</p></li><li class="gl-step attack"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></span><span class="gl-n">4</span><b>Watch out</b><p>Total noise must stay below q/4 or decoding fails.</p></li></ol><div class="gl-bottom"><div class="gl-stats"><div class="gl-stat"><strong>1,184 B</strong><span>ML-KEM-768 public key</span></div><div class="gl-stat"><strong>1,088 B</strong><span>ciphertext</span></div><div class="gl-stat"><strong>32 B</strong><span>shared secret</span></div></div><div class="gl-meet"><b>Where you meet it</b><ul><li>Hybrid TLS in browsers</li><li>Signal PQXDH</li><li>iMessage PQ3</li></ul></div></div></section>
+<section class="block" id="picture">
+  <span class="layer picture">① Picture</span>
+  <h2>Hide a bit at noon or six o'clock</h2>
+  <div class="dg plain"><span class="dg-t">The 17-hour clock, unrolled</span><div class="dg-row"><span class="lab">decodes to</span><div class="dg-cells"><span class="k-secret">0</span><span class="k-secret">1</span><span class="k-secret">2</span><span class="k-secret">3</span><span class="k-attack">4</span><span class="k-public">5</span><span class="k-public">6</span><span class="k-public">7</span><span class="k-public">8</span><span class="k-public">9</span><span class="k-public">10</span><span class="k-public">11</span><span class="k-public">12</span><span class="k-secret">13</span><span class="k-secret">14</span><span class="k-secret">15</span><span class="k-secret">16</span></div></div><div class="dg-chips "><span>teal: closer to 0 → bit 0</span><span>amber: closer to 8 → bit 1</span><span>crimson 4: the one exact tie</span></div><ol class="dg-flow "><li class="k-public"><b>Aim</b><span>bit 0 → hour 0, bit 1 → hour 8 (half-way)</span></li><li class="k-attack"><b>Add LWE noise</b><span>the hand moves a few hours either way</span></li><li class="k-secret"><b>Receiver strips the mask</b><span>only the secret-key holder can</span></li><li class="k-ok"><b>Round</b><span>closer to 0 or to 8?</span></li></ol><p class="dg-cap">Everyone else sees a hand pointing anywhere.</p></div>
+  <figure class="viz">
+    <div class="viz-head"><h3>Encrypt and decode one bit — the decoding dial</h3><span class="tag">interactive · SVG</span></div>
+    <div class="controls">
+      <label>bit m <select id="dk-m"><option value="0">0</option><option value="1">1</option></select></label>
+      <label>r <select id="dk-r"><option value="1,0">(1, 0)</option><option value="0,1">(0, 1)</option><option value="1,1">(1, 1)</option></select></label>
+      <label>e₁ = (<input type="number" id="dk-e1a" value="0" min="-3" max="3" style="width:4em">, <input type="number" id="dk-e1b" value="0" min="-3" max="3" style="width:4em">)</label>
+      <label>e₂ <input type="range" id="dk-e2" min="-8" max="8" value="0"> <b class="mono" id="dk-e2v">0</b></label>
+    </div>
+    <svg id="dial" viewBox="0 0 880 340"></svg>
+    <div class="out" id="dk-out"></div>
+    <figcaption>Public key: A = [[2,1],[1,3]], b = (5, 6) (from ch. 14, secret s = (1, 2), error e = (1, −1)). Teal arc decodes to 0, amber arc to 1, the crimson tick at 4 is the one exact tie. Push e₂ up and watch the hand cross into the wrong arc.</figcaption>
+  </figure>
+</section>
+
+<section class="block" id="encrypt">
+  <span class="layer mechanism">② Mechanism</span>
+  <h2>E15.1 &amp; E15.2 — The two ciphertext parts</h2>
+  <p class="prose">The sender picks a small random vector r and small errors e₁, e₂, and uses the receiver's public LWE key (A, b). All arithmetic is mod 17; the bit is scaled by ⌊17/2⌋ = 8.</p>
+  <div class="eq" id="e15-1">
+    <div class="eq-top"><span class="eq-id">E15.1</span><h3>First part: u</h3></div>
+    <div class="formula"><var><b>u</b></var> = <var>A</var><sup>T</sup><var><b>r</b></var> + <var><b>e</b></var><sub>1</sub> &nbsp;(mod 17)</div>
+    <div class="syms"><div><b>Aᵀ</b>transpose: Aᵀ = [[2,1],[1,3]] (A is symmetric here)</div><div><b>r</b>sender's small random vector</div><div><b>e₁</b>small error vector</div></div>
+    <div class="examples">
+      <div class="ex a"><h4>Example A</h4><p class="q">r = (1, 0), e₁ = (0, 0)</p><ol class="steps"><li>Aᵀr = 1·(2, 1) + 0·(1, 3)</li><li>= (2, 1)</li><li>+ e₁ = (2, 1)</li></ol><p class="ans">u = (2, 1)</p></div>
+      <div class="ex b"><h4>Example B</h4><p class="q">r = (0, 1), e₁ = (0, 0)</p><ol class="steps"><li>Aᵀr = 0·(2, 1) + 1·(1, 3)</li><li>= (1, 3)</li></ol><p class="ans">u = (1, 3)</p></div>
+      <div class="ex c"><h4>Example C · extra error</h4><p class="q">r = (1, 0), e₁ = (1, 0)</p><ol class="steps"><li>Aᵀr = (2, 1)</li><li>+ (1, 0) = (3, 1)</li><li>this error will feed into decoding (E15.3 C)</li></ol><p class="ans">u = (3, 1)</p></div>
+    </div>
+  </div>
+  <div class="eq" id="e15-2">
+    <div class="eq-top"><span class="eq-id">E15.2</span><h3>Second part: v carries the bit</h3></div>
+    <div class="formula"><var>v</var> = <var><b>b</b></var><sup>T</sup><var><b>r</b></var> + <var>e</var><sub>2</sub> + 8·<var>m</var> &nbsp;(mod 17)</div>
+    <div class="syms"><div><b>b</b>public (5, 6)</div><div><b>e₂</b>small error</div><div><b>m</b>the bit, 0 or 1; 8 ≈ q/2</div></div>
+    <div class="examples">
+      <div class="ex a"><h4>Example A · m = 0</h4><p class="q">r = (1, 0), e₂ = 0</p><ol class="steps"><li>bᵀr = 5·1 + 6·0 = 5</li><li>v = 5 + 0 + 8·0</li></ol><p class="ans">v = 5</p></div>
+      <div class="ex b"><h4>Example B · m = 1</h4><p class="q">r = (0, 1), e₂ = 0</p><ol class="steps"><li>bᵀr = 5·0 + 6·1 = 6</li><li>v = 6 + 0 + 8·1 = 14</li></ol><p class="ans">v = 14</p></div>
+      <div class="ex c"><h4>Example C · too much noise</h4><p class="q">r = (1, 0), e₂ = 5, m = 0</p><ol class="steps"><li>bᵀr = 5</li><li>v = 5 + 5 + 0 = 10</li><li>e₂ = 5 is outside the safe margin</li></ol><p class="ans">v = 10</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="decode">
+  <span class="layer mechanism">② Mechanism</span>
+  <h2>E15.3 — Decode by nearest centre</h2>
+  <div class="eq" id="e15-3">
+    <div class="eq-top"><span class="eq-id">E15.3</span><h3>Decryption</h3></div>
+    <div class="formula"><var>t</var> = <var>v</var> − <var><b>s</b></var><sup>T</sup><var><b>u</b></var> &nbsp;(mod 17); &nbsp; <var>m</var> = 0 if <var>t</var> is closer to 0, 1 if closer to 8 (around the circle)</div>
+    <div class="syms"><div><b>s</b>the secret (1, 2) — only the receiver has it</div><div><b>distance</b>around the circle: d(t, c) = min(|t−c|, 17−|t−c|)</div><div><b>tie</b>t = 4 is 4 from both: rejected in this toy</div></div>
+    <div class="examples">
+      <div class="ex a"><h4>Example A</h4><p class="q">u = (2, 1), v = 5</p><ol class="steps"><li>sᵀu = 1·2 + 2·1 = 4</li><li>t = 5 − 4 = 1</li><li>d(1, 0) = 1, d(1, 8) = 7</li></ol><p class="ans">m = 0 ✓</p></div>
+      <div class="ex b"><h4>Example B</h4><p class="q">u = (1, 3), v = 14</p><ol class="steps"><li>sᵀu = 1·1 + 2·3 = 7</li><li>t = 14 − 7 = 7</li><li>d(7, 0) = 7, d(7, 8) = 1</li></ol><p class="ans">m = 1 ✓</p></div>
+      <div class="ex c"><h4>Example C · decryption failure</h4><p class="q">u = (3, 1), v = 10 (sent m = 0)</p><ol class="steps"><li>sᵀu = 1·3 + 2·1 = 5</li><li>t = 10 − 5 = 5</li><li>d(5, 0) = 5, d(5, 8) = 3</li></ol><p class="ans">decodes to 1 although m = 0</p></div>
+    </div>
+    <div class="dg proof"><span class="dg-t">Why it works — the big terms cancel</span><ol class="dg-derive"><li><div class="e">t = v − s<sup>T</sup>u</div><div class="r">what the receiver computes</div></li><li><div class="e">= (As + e)<sup>T</sup>r + e₂ + 8m − s<sup>T</sup>(A<sup>T</sup>r + e₁)</div><div class="r">substitute b = As + e and u = A<sup>T</sup>r + e₁</div></li><li><div class="e">= <s>s<sup>T</sup>A<sup>T</sup>r</s> + e<sup>T</sup>r + e₂ + 8m − <s>s<sup>T</sup>A<sup>T</sup>r</s> − s<sup>T</sup>e₁</div><div class="r">(As)<sup>T</sup>r = s<sup>T</sup>A<sup>T</sup>r, so the big terms cancel exactly</div></li><li class="end"><div class="e">= 8m + (e<sup>T</sup>r + e₂ − s<sup>T</sup>e₁)</div><div class="r">8m plus a <b>small</b> noise sum</div></li></ol><div class="dg-vs"><div class="good"><h4><i>✓</i>Example A</h4><p>noise = e<sup>T</sup>r = 1 → within ±3 → decodes correctly</p></div><div class="bad"><h4><i>✗</i>Example C</h4><p>noise = 1 + 5 − 1 = 5 → too big → decodes wrongly</p></div></div></div>
+  </div>
+</section>
+
+<section class="block" id="poly">
+  <span class="layer mechanism">② Mechanism</span>
+  <h2>E15.4 — Polynomials that wrap with a minus sign</h2>
+  <p class="prose">Real ML-KEM replaces each number by a polynomial with 256 coefficients, multiplied "mod xⁿ + 1": whenever xⁿ appears it becomes −1. One polynomial product mixes 256 numbers at once, so keys stay small. Here n = 2 and coefficients are mod 17.</p>
+  <figure class="viz">
+    <div class="viz-head"><h3>Polynomial conveyor: (a₀ + a₁x)(b₀ + b₁x) mod (x² + 1, 17)</h3><span class="tag">interactive · calculator</span></div>
+    <div class="controls"><label>a₀ <input type="number" id="pm-a0" value="1"></label><label>a₁ <input type="number" id="pm-a1" value="2"></label><label>b₀ <input type="number" id="pm-b0" value="2"></label><label>b₁ <input type="number" id="pm-b1" value="1"></label><label><input type="checkbox" id="pm-wrong"> wrong rule x² = +1</label></div>
+    <svg id="conveyor" viewBox="0 0 880 210"></svg>
+  </figure>
+  <div class="eq" id="e15-4">
+    <div class="eq-top"><span class="eq-id">E15.4</span><h3>Negacyclic product</h3></div>
+    <div class="formula">(<var>a</var><sub>0</sub> + <var>a</var><sub>1</sub><var>x</var>)(<var>b</var><sub>0</sub> + <var>b</var><sub>1</sub><var>x</var>) ≡ (<var>a</var><sub>0</sub><var>b</var><sub>0</sub> − <var>a</var><sub>1</sub><var>b</var><sub>1</sub>) + (<var>a</var><sub>0</sub><var>b</var><sub>1</sub> + <var>a</var><sub>1</sub><var>b</var><sub>0</sub>)<var>x</var> &nbsp;(mod <var>x</var><sup>2</sup> + 1, 17)</div>
+    <div class="syms"><div><b>x² + 1 = 0</b>so x² = −1 (like the imaginary unit i)</div><div><b>real</b>x²⁵⁶ = −1, coefficients mod 3329</div></div>
+    <div class="examples">
+      <div class="ex a"><h4>Example A</h4><p class="q">(1 + x)²</p><ol class="steps"><li>= 1 + 2x + x²</li><li>x² → −1: 1 + 2x − 1</li></ol><p class="ans">2x</p></div>
+      <div class="ex b"><h4>Example B</h4><p class="q">(1 + 2x)(2 + x)</p><ol class="steps"><li>= 2 + x + 4x + 2x² = 2 + 5x + 2x²</li><li>x² → −1: 2 + 5x − 2</li></ol><p class="ans">5x</p></div>
+      <div class="ex c"><h4>Example C · wrong ring</h4><p class="q">(2 + x)² with the right and the wrong rule</p><ol class="steps"><li>= 4 + 4x + x²</li><li>x² → −1: 3 + 4x ✓</li><li>x² → +1: 5 + 4x ✗ (that's mod x² − 1)</li></ol><p class="ans">3 + 4x — a sign error silently changes every result</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="mlkem">
+  <span class="layer pitfall">③ Break it / Proof &amp; pitfalls</span>
+  <h2>What ML-KEM adds around the toy</h2>
+  <div class="dg attack"><span class="dg-t">Why the toy isn't enough: decryption failures leak</span><ol class="dg-flow "><li class="k-attack"><b>Attacker crafts ciphertexts</b></li><li class=""><b>Victim decrypts</b></li><li class="k-public"><b>Fails or not?</b><span>each answer leaks a little (see Example C)</span></li><li class="k-attack"><b>Secret learned bit by bit</b></li></ol><p class="dg-cap">The toy is only “passively secure”, even at full size. ML-KEM (FIPS 203, August 2024) wraps the same core in a careful construction:</p></div>
+  <figure class="viz">
+    <div class="viz-head"><h3>ML-KEM at a glance</h3><span class="tag">diagram</span></div>
+    <svg id="mlkem-diagram" viewBox="0 0 880 330" role="img" aria-label="ML-KEM KeyGen, Encaps and Decaps boxes with the parts the toy omits highlighted"></svg>
+    <figcaption>Teal boxes = what you computed on this page. Crimson tags = what the toy omits. The Fujisaki–Okamoto (FO) transform re-encrypts during decapsulation and, if the ciphertext doesn't match, returns a pseudo-random key ("implicit rejection") so failures reveal nothing.</figcaption>
+  </figure>
+  <div class="scroll-x"><table class="tbl"><thead><tr><th>Parameter set</th><th>k (module rank)</th><th>η₁</th><th>(d<sub>u</sub>, d<sub>v</sub>)</th><th>public key</th><th>ciphertext</th><th>NIST category</th><th>failure probability</th></tr></thead><tbody>
+    <tr><td>ML-KEM-512</td><td class="mono">2</td><td class="mono">3</td><td class="mono">(10, 4)</td><td class="mono">800 B</td><td class="mono">768 B</td><td>1 (≈ AES-128)</td><td class="mono">≈ 2⁻¹³⁹</td></tr>
+    <tr><td>ML-KEM-768</td><td class="mono">3</td><td class="mono">2</td><td class="mono">(10, 4)</td><td class="mono">1,184 B</td><td class="mono">1,088 B</td><td>3 (≈ AES-192)</td><td class="mono">≈ 2⁻¹⁶⁵</td></tr>
+    <tr><td>ML-KEM-1024</td><td class="mono">4</td><td class="mono">2</td><td class="mono">(11, 5)</td><td class="mono">1,568 B</td><td class="mono">1,568 B</td><td>5 (≈ AES-256)</td><td class="mono">≈ 2⁻¹⁷⁵</td></tr>
+  </tbody></table></div>
+  <p class="prose">All sets: n = 256, q = 3329, η₂ = 2, shared secret 32 bytes. Sizes follow 384k + 32 bytes (key) and 32(d<sub>u</sub>k + d<sub>v</sub>) bytes (ciphertext). For comparison an X25519 public key is 32 bytes — post-quantum keys are ~35× bigger, but still fit in one network packet.</p>
+</section>
+
+<section class="block" id="zoom">
+  <span class="layer picture">④ Zoom out</span>
+  <h2>Toy vs ML-KEM-768</h2>
+  <table class="tbl"><thead><tr><th>On this page</th><th>ML-KEM-768</th><th>What changes</th></tr></thead><tbody>
+    <tr><td class="mono">1 bit per ciphertext</td><td class="mono">256 bits (one per coefficient)</td><td>Encodes a 32-byte seed, hashed into the shared key</td></tr>
+    <tr><td class="mono">numbers mod 17</td><td class="mono">polynomials mod (x²⁵⁶ + 1, 3329)</td><td>Multiplied fast with the NTT</td></tr>
+    <tr><td class="mono">A written out</td><td class="mono">A expanded from a 32-byte seed</td><td>Public key = seed + t, not the whole matrix</td></tr>
+    <tr><td class="mono">u, v sent in full</td><td>u, v compressed to d<sub>u</sub>, d<sub>v</sub> bits</td><td>Compression adds a little rounding noise — budgeted in the failure rate</td></tr>
+    <tr><td class="mono">failure visible</td><td>FO transform + implicit rejection</td><td>Secure against chosen-ciphertext attacks (IND-CCA2)</td></tr>
+  </tbody></table>
+</section>
+
+<section class="block" id="check">
+  <span class="layer proof">⑤ Self-check</span>
+  <h2>Check yourself</h2>
+  <div class="check">
+    <details><summary>Calculate · encrypt m = 1 with r = (1, 1), no errors, then decrypt</summary><ol><li>u = Aᵀr = (2+1, 1+3) = (3, 4)</li><li>v = 5 + 6 + 8 = 19 ≡ 2</li><li>sᵀu = 3 + 8 = 11; t = 2 − 11 = −9 ≡ 8</li><li>d(8, 0) = 8, d(8, 8) = 0 → m = 1 ✓ (noise eᵀr = 1 − 1 = 0)</li></ol></details>
+    <details><summary>Explain · why does a KEM send a random key instead of your actual message?</summary><p>The lattice core encrypts a fixed-size random seed well; that seed is hashed into a 32-byte shared key, which then drives fast symmetric AEAD (ch. 7) for the real data. Sending random keys also lets the FO transform re-derive and check everything during decapsulation.</p></details>
+    <details><summary>Diagnose · a server answers "decryption failed" vs "ok" for each ciphertext it receives. Why is that dangerous for the plain toy but not for ML-KEM?</summary><p>Failures depend on the secret-dependent noise sum eᵀr + e₂ − sᵀe₁; crafted ciphertexts plus a failure oracle reveal s piece by piece. ML-KEM never reports failure: implicit rejection returns a pseudo-random key, so the attacker learns nothing.</p></details>
+  </div>
+</section>
+<nav class="pager" aria-label="Chapter navigation"><a class="prev" href="14-lwe-lattices.html"><small>← Previous · 14</small><b>LWE & lattices</b></a><a class="next" href="16-hybrid-migration.html"><small>Next · 16 →</small><b>Hybrids & migration</b></a></nav>
+</main></div>
+<footer class="foot">Cipher Atlas · a self-study course in cryptography · toy numbers are for learning only — never use them for real security. Built 2026-12.</footer>
+</body></html>

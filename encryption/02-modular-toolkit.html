@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02 · The modular arithmetic toolkit — Cipher Atlas</title><meta name="description" content="Every public-key system is built from five tools on a clock face: remainders, inverses, fast powers, Fermat&#x27;s shortcut and the Chinese Remainder Theorem.">
+<script>try{const t=localStorage.getItem('cipher-atlas-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script><link rel="stylesheet" href="assets/cipher.css">
+<script src="assets/site.js" defer></script><script src="assets/ch02.js" defer></script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="mast-in">
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="side">☰ Chapters</button>
+<a class="brand" href="index.html"><i>C/A</i><span>Cipher <b>Atlas</b></span></a>
+<nav aria-label="Main"><a href="index.html">Course map</a><a href="glossary.html">Glossary &amp; formulas</a><a href="../quantum-computing/quantum-vs-encryption.html">Quantum vs encryption</a><a href="../bitcoin-ecc/index.html">Bitcoin ECC</a></nav>
+<button class="theme-btn" type="button" aria-label="Switch theme">☾</button>
+</div></header>
+<div class="layout">
+<aside class="side" id="side" aria-label="Chapters"><h2>Chapters</h2><div class="part">Foundations</div><ol><li><a href="01-keys-and-classical.html"><b>01</b><span>Keys, guesses &amp; classical ciphers</span></a></li><li><a href="02-modular-toolkit.html" aria-current="page"><b>02</b><span>Modular arithmetic toolkit</span></a></li><li><a href="03-xor-otp-entropy.html"><b>03</b><span>XOR, one-time pad &amp; entropy</span></a></li></ol><div class="part">Symmetric encryption</div><ol><li><a href="04-inside-aes.html"><b>04</b><span>Inside AES</span></a></li><li><a href="05-chacha-and-arx.html"><b>05</b><span>ChaCha, ARX &amp; stream modes</span></a></li></ol><div class="part">Authentication</div><ol><li><a href="06-hashes.html"><b>06</b><span>Hashes &amp; collisions</span></a></li><li><a href="07-macs-and-aead.html"><b>07</b><span>MACs &amp; authenticated encryption</span></a></li><li><a href="08-hmac-kdf-passwords.html"><b>08</b><span>HMAC, KDFs &amp; passwords</span></a></li></ol><div class="part">Public-key cryptography</div><ol><li><a href="09-rsa.html"><b>09</b><span>RSA</span></a></li><li><a href="10-dh-and-ecdh.html"><b>10</b><span>Diffie–Hellman &amp; ECDH</span></a></li><li><a href="11-signatures.html"><b>11</b><span>Signatures &amp; nonce reuse</span></a></li></ol><div class="part">Protocols</div><ol><li><a href="12-tls-13.html"><b>12</b><span>TLS 1.3</span></a></li></ol><div class="part">Quantum era</div><ol><li><a href="13-quantum-attacks.html"><b>13</b><span>Quantum attacks</span></a></li><li><a href="14-lwe-lattices.html"><b>14</b><span>LWE &amp; lattices</span></a></li><li><a href="15-ml-kem.html"><b>15</b><span>From LWE to ML-KEM</span></a></li><li><a href="16-hybrid-migration.html"><b>16</b><span>Hybrids &amp; migration</span></a></li></ol><h2>On this page</h2><div class="toc"></div></aside>
+<main id="main">
+<header class="hero"><div><div class="kicker">Chapter 02 · Foundations</div><h1>The modular arithmetic toolkit</h1><p class="lede">Every public-key system is built from five tools on a clock face: remainders, inverses, fast powers, Fermat's shortcut and the Chinese Remainder Theorem.</p><ul class="learn"><li>a = qn + r and why −7 mod 5 is 3</li><li>Extended Euclid → modular inverses (the 'division' of crypto)</li><li>Square-and-multiply: 2<sup>2048</sup>-sized powers in milliseconds</li><li>Fermat / Euler and the CRT torus</li></ul><div class="jobs" aria-label="Which job of cryptography this chapter serves"><span class="job tool on">Toolkit</span><span class="job secret">Confidentiality</span><span class="job agree">Key establishment</span><span class="job prove">Authentication</span></div></div><div class="hero-art"><svg viewBox="0 0 440 300" role="img" aria-label="A 12-hour clock: starting at 38 and adding 27 lands on 5 because 65 = 5 × 12 + 5">
+  <circle cx="140" cy="150" r="112" class="f-surface s-line" stroke-width="2"/>
+  <path d="M140 18 A132 132 0 1 1 139 18" fill="none" class="s-public flow" stroke-width="3"/>
+  <g id="hero-clock-ticks"></g>
+  <path d="M140 150 L140 62" class="s-ink" stroke-width="4" stroke-linecap="round"/>
+  <path d="M140 150 L195 118" class="s-secret" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="140" cy="150" r="7" class="f-ink"/>
+  <text x="300" y="100" class="mono" font-size="15">38 + 27 = 65</text>
+  <text x="300" y="128" class="mono muted" font-size="15">65 = 5·12 + 5</text>
+  <text x="300" y="172" class="mono" font-size="30" font-weight="700" style="fill:var(--secret)">≡ 5</text>
+  <text x="300" y="198" class="muted" font-size="14">(mod 12)</text>
+</svg></div></header>
+<section class="block glance" id="glance" aria-labelledby="glance-h"><span class="layer picture">At a glance</span><h2 id="glance-h">The whole chapter in one picture</h2><ol class="gl-story"><li class="gl-step public"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><path d="M12 17h.01"/></svg></span><span class="gl-n">1</span><b>The problem</b><p>Crypto needs arithmetic that wraps around and can be undone.</p></li><li class="gl-step secret"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><span class="gl-n">2</span><b>The key idea</b><p>Work on a clock: keep only the remainder mod n.</p></li><li class="gl-step math"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5H7l5 7-5 7h10"/></svg></span><span class="gl-n">3</span><b>The formula</b><p class=gl-formula>a · a<sup>−1</sup> ≡ 1 (mod n)</p></li><li class="gl-step attack"><span class="gl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></span><span class="gl-n">4</span><b>Watch out</b><p>Division only works when gcd(a, n) = 1.</p></li></ol><div class="gl-bottom"><div class="gl-stats"><div class="gl-stat"><strong>≤ 4,096</strong><span>multiplications for a 2048-bit power (square-and-multiply)</span></div><div class="gl-stat"><strong>gcd = 1</strong><span>the condition for an inverse to exist</span></div><div class="gl-stat"><strong>a<sup>p−1</sup> ≡ 1</strong><span>Fermat's shortcut for prime p</span></div></div><div class="gl-meet"><b>Where you meet it</b><ul><li>RSA</li><li>Diffie–Hellman</li><li>Elliptic curves</li><li>ML-KEM (mod 3329)</li></ul></div></div></section>
+<section class="block" id="picture">
+  <span class="layer picture">① Picture</span>
+  <h2>Numbers that wrap around</h2>
+  <p class="sub">On a clock, 13 o'clock is 1 o'clock. Modular arithmetic is just that: count as usual, but whenever you pass <i>n</i>, you start again from 0. All of public-key cryptography happens on such a clock — only the clock has 600 digits.</p>
+  <figure class="viz">
+    <div class="viz-head"><h3>The modular clock</h3><span class="tag">interactive · SVG</span></div>
+    <div class="controls">
+      <label>start a <input type="number" id="clk-a" value="38"></label>
+      <label>add b <input type="number" id="clk-b" value="27"></label>
+      <label>modulus n <input type="number" id="clk-n" value="12" min="2" max="40"></label>
+      <button class="btn" id="clk-go" type="button">Walk around ▶</button>
+    </div>
+    <svg id="clock" viewBox="0 0 640 330" aria-live="polite"></svg>
+    <figcaption id="clk-cap">The orange trail is every step of the walk; the number of full laps is the quotient q, where you stop is the remainder r.</figcaption>
+  </figure>
+  <div class="cols">
+    <div class="card math"><h3>Congruent = same clock position</h3><p><code>a ≡ b (mod n)</code> means <i>n</i> divides <code>a − b</code>. So 38 ≡ 2 ≡ 14 ≡ −10 (mod 12): all land on the same mark.</p></div>
+    <div class="card secret"><h3>Why crypto loves clocks</h3><p>Going forward (multiply, power) is easy. Going backward (which exponent got me here?) gets lost in the laps — that lost information is where security comes from.</p></div>
+    <div class="card public"><h3>Five tools on this page</h3><p>E2.1 remainder · E2.2 inverse · E2.3 fast power · E2.4 Fermat/Euler · E2.5 CRT. Every later chapter (RSA, DH, ECC, ML-KEM) uses them.</p></div>
+  </div>
+</section>
+
+<section class="block" id="remainder">
+  <span class="layer mechanism">② Mechanism</span>
+  <h2>E2.1 — Division with remainder</h2>
+  <div class="eq" id="e2-1">
+    <div class="eq-top"><span class="eq-id">E2.1</span><h3>The remainder (the "mod" operation)</h3></div>
+    <div class="formula"><var>a</var> = <var>q</var>·<var>n</var> + <var>r</var>, &nbsp; 0 ≤ <var>r</var> &lt; <var>n</var> &nbsp; ⟹ &nbsp; <var>a</var> mod <var>n</var> = <var>r</var></div>
+    <div class="syms"><div><b>a</b>any whole number (may be negative)</div><div><b>n</b>the modulus — size of the clock</div><div><b>q</b>quotient — number of full laps (may be negative)</div><div><b>r</b>remainder — where you land, always 0…n−1</div></div>
+    <div class="examples">
+      <div class="ex a"><h4>Example A · easy</h4><p class="q">17 mod 5 = ?</p><ol class="steps"><li>How many full 5s fit in 17? q = ⌊17/5⌋ = 3</li><li>3·5 = 15</li><li>r = 17 − 15 = 2</li><li>check: 17 = 3·5 + 2 ✓</li></ol><p class="ans">17 mod 5 = 2</p></div>
+      <div class="ex b"><h4>Example B · negative number</h4><p class="q">−7 mod 5 = ?</p><ol class="steps"><li>r must be 0…4, so take q = ⌊−7/5⌋ = ⌊−1.4⌋ = −2</li><li>q·n = −2·5 = −10</li><li>r = −7 − (−10) = 3</li><li>check: −7 = −2·5 + 3 ✓ <em>(walk 7 steps backwards from 0 on a 5-clock: 4,3,2,1,0,4,3)</em></li></ol><p class="ans">−7 mod 5 = 3</p></div>
+      <div class="ex c"><h4>Example C · the programmer's trap</h4><p class="q">JavaScript, C and Java say <code>-7 % 5</code> is −2. Why is that wrong for crypto?</p><ol class="steps"><li>Those languages truncate: q = trunc(−1.4) = −1</li><li>r = −7 − (−1·5) = −2 — outside 0…4</li><li>A key or index of −2 breaks table look-ups and comparisons</li><li>fix: r = ((a % n) + n) % n = ((−2)+5) % 5 = 3</li></ol><p class="ans">Always normalise: crypto code that forgets this has shipped real bugs</p></div>
+    </div>
+    <p class="why"><b>Rules you may use freely:</b> (a + b) mod n = ((a mod n) + (b mod n)) mod n, and the same for − and ×. That is why you can reduce after every step and never let numbers grow — the trick behind E2.3.</p>
+  </div>
+</section>
+
+<section class="block" id="inverse">
+  <span class="layer mechanism">② Mechanism</span>
+  <h2>E2.2 — Division on a clock: the modular inverse</h2>
+  <p class="prose">There is no "÷" on a clock. Instead, to divide by <i>a</i> you multiply by its <b>inverse</b> a⁻¹: the number that brings <i>a</i> back to 1. It exists only when gcd(a, n) = 1. The <b>extended Euclidean algorithm</b> finds it.</p>
+  <figure class="viz">
+    <div class="viz-head"><h3>Who has an inverse? The multiplication table mod n</h3><span class="tag">interactive · SVG heatmap</span></div>
+    <div class="controls"><label>n <input type="number" id="tbl-n" value="10" min="3" max="26"></label><span class="muted">Click a row: every cell holding <b>1</b> is a ⟨a, a⁻¹⟩ pair. Rows with no 1 share a factor with n.</span></div>
+    <svg id="multable" viewBox="0 0 620 420"></svg>
+    <figcaption id="tbl-cap"></figcaption>
+  </figure>
+  <div class="eq" id="e2-2">
+    <div class="eq-top"><span class="eq-id">E2.2</span><h3>Extended Euclid → inverse</h3></div>
+    <div class="formula"><var>a</var>·<var>x</var> + <var>n</var>·<var>y</var> = gcd(<var>a</var>, <var>n</var>) &nbsp;; &nbsp; if gcd = 1 then <var>a</var><sup>−1</sup> ≡ <var>x</var> (mod <var>n</var>)</div>
+    <div class="syms"><div><b>gcd</b>greatest common divisor, found by repeated remainders</div><div><b>x, y</b>whole numbers (Bézout coefficients), found by back-substitution</div><div><b>a⁻¹</b>the number with a·a⁻¹ ≡ 1 (mod n)</div></div>
+    <p class="why"><b>How Euclid runs:</b> gcd(a, n) = gcd(n, a mod n) — keep replacing the pair by (smaller, remainder) until the remainder is 0. Then walk the equations backwards to write 1 as a mix of a and n.</p>
+    <div class="examples">
+      <div class="ex a"><h4>Example A · easy</h4><p class="q">Find 3⁻¹ mod 11.</p><ol class="steps"><li>11 = 3·3 + 2</li><li>3 = 1·2 + 1 &nbsp;<em>(remainder 1 → gcd = 1, inverse exists)</em></li><li>back: 1 = 3 − 1·2</li><li>&nbsp;&nbsp;= 3 − (11 − 3·3)</li><li>&nbsp;&nbsp;= 4·3 − 1·11</li><li>so x = 4 &nbsp;check: 3·4 = 12 = 11 + 1 ✓</li></ol><p class="ans">3⁻¹ ≡ 4 (mod 11)</p></div>
+      <div class="ex b"><h4>Example B · RSA-sized step</h4><p class="q">Find 17⁻¹ mod 3120 (this is RSA's private key d in ch. 9).</p><ol class="steps"><li>3120 = 183·17 + 9</li><li>17 = 1·9 + 8</li><li>9 = 1·8 + 1 &nbsp;<em>(gcd = 1)</em></li><li>1 = 9 − 8</li><li>&nbsp;&nbsp;= 9 − (17 − 9) = 2·9 − 17</li><li>&nbsp;&nbsp;= 2(3120 − 183·17) − 17</li><li>&nbsp;&nbsp;= 2·3120 − 367·17</li><li>x = −367 ≡ −367 + 3120 = 2753</li><li>check: 17·2753 = 46801 = 15·3120 + 1 ✓</li></ol><p class="ans">17⁻¹ ≡ 2753 (mod 3120)</p></div>
+      <div class="ex c"><h4>Example C · no inverse</h4><p class="q">Find 6⁻¹ mod 15.</p><ol class="steps"><li>15 = 2·6 + 3</li><li>6 = 2·3 + 0 → gcd = 3, not 1</li><li>multiples of 6 mod 15: 6, 12, 3, 9, 0, 6, … — never 1</li><li>reason: 6x − 15y is always a multiple of 3, so it can't equal 1</li></ol><p class="ans">No inverse — that's why RSA needs gcd(e, φ) = 1</p></div>
+    </div>
+  </div>
+  <figure class="viz">
+    <div class="viz-head"><h3>Euclid ledger — try your own</h3><span class="tag">calculator</span></div>
+    <div class="controls"><label>a <input type="number" id="eu-a" value="17"></label><label>n <input type="number" id="eu-n" value="3120"></label><button class="btn" id="eu-go" type="button">Run extended Euclid</button></div>
+    <div class="out" id="eu-out"></div>
+  </figure>
+</section>
+
+<section class="block" id="fastpow">
+  <span class="layer mechanism">② Mechanism</span>
+  <h2>E2.3 — Fast powers: square-and-multiply</h2>
+  <p class="prose">RSA and Diffie–Hellman compute things like g<sup>a</sup> mod p where <i>a</i> has 600+ digits. Multiplying g by itself <i>a</i> times would outlast the universe. Instead, read the exponent in binary: each bit costs one squaring, and each <b>1</b> bit one extra multiply.</p>
+  <div class="eq" id="e2-3">
+    <div class="eq-top"><span class="eq-id">E2.3</span><h3>Square-and-multiply</h3></div>
+    <div class="formula"><var>e</var> = Σ <var>b</var><sub><var>i</var></sub>2<sup><var>i</var></sup> &nbsp;⟹&nbsp; <var>g</var><sup><var>e</var></sup> mod <var>n</var> = ∏<sub><var>b</var><sub><var>i</var></sub>=1</sub> ( <var>g</var><sup>2<sup><var>i</var></sup></sup> mod <var>n</var> ) &nbsp;mod <var>n</var></div>
+    <div class="syms"><div><b>bᵢ</b>the binary digits of the exponent e</div><div><b>g^(2ⁱ)</b>made by squaring the previous one: g, g², g⁴, g⁸ …</div><div><b>cost</b>about log₂e squarings + (number of 1 bits) multiplies</div></div>
+    <div class="examples">
+      <div class="ex a"><h4>Example A · easy</h4><p class="q">5¹³ mod 23</p><ol class="steps"><li>13 = 8 + 4 + 1 = 1101₂</li><li>5¹ = 5</li><li>5² = 25 ≡ 2</li><li>5⁴ = 2² = 4</li><li>5⁸ = 4² = 16</li><li>5¹³ = 5⁸·5⁴·5¹ = 16·4·5 = 320</li><li>320 = 13·23 + 21</li></ol><p class="ans">5¹³ ≡ 21 (mod 23) — 3 squarings + 2 multiplies, not 12</p></div>
+      <div class="ex b"><h4>Example B · huge exponent</h4><p class="q">7¹²⁸ mod 13</p><ol class="steps"><li>128 = 2⁷ → only squarings</li><li>7² = 49 ≡ 10</li><li>7⁴ ≡ 10² = 100 ≡ 9</li><li>7⁸ ≡ 9² = 81 ≡ 3</li><li>7¹⁶ ≡ 3² = 9</li><li>7³² ≡ 81 ≡ 3</li><li>7⁶⁴ ≡ 9</li><li>7¹²⁸ ≡ 3</li></ol><p class="ans">7¹²⁸ ≡ 3 (mod 13) — 7 squarings instead of 127 multiplies</p></div>
+      <div class="ex c"><h4>Example C · reduce-late failure</h4><p class="q">Compute 3²⁰⁰ mod 7 with ordinary floating-point: <code>Math.pow(3,200) % 7</code></p><ol class="steps"><li>3²⁰⁰ has 96 digits; a double keeps only ~16 of them</li><li>the low digits — the only ones that matter for "mod 7" — are lost</li><li>JavaScript prints 6</li><li>correct: 200 = 6·33 + 2 and 3⁶ ≡ 1 (E2.4), so 3²⁰⁰ ≡ 3² = 9 ≡ 2</li></ol><p class="ans">Float says 6, truth is 2: reduce after every step (or use BigInt)</p></div>
+    </div>
+  </div>
+  <figure class="viz">
+    <div class="viz-head"><h3>The square-and-multiply ladder</h3><span class="tag">interactive · step through</span></div>
+    <div class="controls"><label>g <input type="number" id="sm-g" value="5"></label><label>e <input type="number" id="sm-e" value="13"></label><label>n <input type="number" id="sm-n" value="23"></label><button class="btn" id="sm-go" type="button">Build ladder</button></div>
+    <svg id="ladder" viewBox="0 0 640 260"></svg>
+    <figcaption>Each rung is one squaring. Green rungs are the 1-bits of e: their values get multiplied into the answer.</figcaption>
+  </figure>
+  <div class="dg attack"><span class="dg-t">Break it · timing leak</span><div class="dg-vs"><div class="bad"><h4><i>✗</i>Naive square-and-multiply</h4><div class="dg-row"><span class="lab">exponent bits</span><div class="dg-cells"><span class="k-attack">1<small>S+M</small></span><span class="">0<small>S</small></span><span class="k-attack">1<small>S+M</small></span><span class="k-attack">1<small>S+M</small></span></div></div><p>Extra multiply only on 1-bits → slow/fast steps spell out the secret exponent 1011.</p></div><div class="good"><h4><i>✓</i>Montgomery ladder</h4><div class="dg-row"><span class="lab">exponent bits</span><div class="dg-cells"><span class="k-ok">?<small>S+M</small></span><span class="k-ok">?<small>S+M</small></span><span class="k-ok">?<small>S+M</small></span><span class="k-ok">?<small>S+M</small></span></div></div><p>Same work for every bit → timing reveals nothing. Real libraries do this.</p></div></div><p class="dg-cap">S = square, M = multiply. Ch. 11 shows another implementation leak: reusing a signature nonce.</p></div>
+</section>
+
+<section class="block" id="fermat">
+  <span class="layer proof">③ Proof &amp; pitfalls</span>
+  <h2>E2.4 — Fermat &amp; Euler: powers go in circles</h2>
+  <figure class="viz">
+    <div class="viz-head"><h3>Powers of a mod p form a cycle</h3><span class="tag">interactive · SVG orbit</span></div>
+    <div class="controls"><label>a <input type="number" id="cy-a" value="3"></label><label>p <input type="number" id="cy-p" value="7"></label><button class="btn ghost" id="cy-go" type="button">Draw cycle</button></div>
+    <svg id="cycle" viewBox="0 0 640 300"></svg>
+    <figcaption id="cy-cap"></figcaption>
+  </figure>
+  <div class="eq" id="e2-4">
+    <div class="eq-top"><span class="eq-id">E2.4</span><h3>Fermat's little theorem &amp; Euler's theorem</h3></div>
+    <div class="formula"><var>a</var><sup><var>p</var>−1</sup> ≡ 1 (mod <var>p</var>) &nbsp;&nbsp;·&nbsp;&nbsp; <var>a</var><sup>φ(<var>n</var>)</sup> ≡ 1 (mod <var>n</var>) when gcd(<var>a</var>,<var>n</var>) = 1</div>
+    <div class="syms"><div><b>p</b>a prime; a not a multiple of p</div><div><b>φ(n)</b>how many of 1…n share no factor with n; φ(pq) = (p−1)(q−1)</div><div><b>use</b>shrink huge exponents: work with e mod φ(n)</div></div>
+    <div class="examples">
+      <div class="ex a"><h4>Example A · Fermat</h4><p class="q">Check 2¹⁰ mod 11.</p><ol class="steps"><li>p = 11 is prime, so predict 2¹⁰ ≡ 1</li><li>2⁵ = 32 = 2·11 + 10 ≡ 10 ≡ −1</li><li>2¹⁰ = (2⁵)² ≡ (−1)² = 1 ✓</li></ol><p class="ans">2¹⁰ ≡ 1 (mod 11)</p></div>
+      <div class="ex b"><h4>Example B · Euler (composite n)</h4><p class="q">φ(10) and 3^φ(10) mod 10.</p><ol class="steps"><li>numbers 1…10 sharing no factor with 10: 1, 3, 7, 9</li><li>φ(10) = 4 &nbsp;(also = (2−1)(5−1))</li><li>3⁴ = 81 = 8·10 + 1</li><li>so 3⁴ ≡ 1 (mod 10) ✓ <em>— and 3¹⁰³ ≡ 3¹⁰³ ᵐᵒᵈ ⁴ = 3³ = 27 ≡ 7</em></li></ol><p class="ans">φ(10) = 4, 3⁴ ≡ 1 (mod 10)</p></div>
+      <div class="ex c"><h4>Example C · primality test &amp; its liar</h4><p class="q">Is 15 prime? Is 561?</p><ol class="steps"><li>if 15 were prime, 2¹⁴ ≡ 1 (mod 15)</li><li>2⁴ = 16 ≡ 1 → 2¹⁴ = 2¹²·2² ≡ 1·4 = 4 ≠ 1</li><li>⇒ 15 is certainly composite</li><li>but 2⁵⁶⁰ ≡ 1 (mod 561) although 561 = 3·11·17</li></ol><p class="ans">Fermat can prove "composite" but can be fooled into "prime" (Carmichael numbers) — real key generation uses Miller–Rabin</p></div>
+    </div>
+    <div class="dg proof"><span class="dg-t">Why it is true · proof in four lines</span><div class="dg-row"><span class="lab">1 … 4</span><div class="dg-cells"><span class="">1</span><span class="">2</span><span class="">3</span><span class="">4</span></div></div><div class="dg-row"><span class="lab">× 2 mod 5</span><div class="dg-cells"><span class="k-secret">2</span><span class="k-secret">4</span><span class="k-secret">1</span><span class="k-secret">3</span></div></div><ol class="dg-derive"><li><div class="e">List 1, 2, …, p−1</div><div class="r">start with every non-zero remainder</div></li><li><div class="e">Multiply each by a (mod p)</div><div class="r">a has an inverse, so no two products collide — it's the <b>same list, shuffled</b> (above: p = 5, a = 2)</div></li><li><div class="e">a<sup>p−1</sup> · (p−1)! ≡ (p−1)!</div><div class="r">multiply all the entries of both lists together</div></li><li class="end"><div class="e">a<sup>p−1</sup> ≡ 1 (mod p)</div><div class="r">cancel (p−1)! — it has an inverse too</div></li></ol><div class="dg-chips k-proof"><span>Euler: same trick with the φ(n) numbers coprime to n</span><span>Main step of RSA's correctness proof (ch. 9)</span><span>Messages sharing a factor with n: check mod p and mod q, glue with CRT</span><span>φ(pq) = (p−1)(q−1) needs p ≠ q</span></div></div>
+  </div>
+</section>
+
+<section class="block" id="crt">
+  <span class="layer proof">③ Proof &amp; pitfalls</span>
+  <h2>E2.5 — The Chinese Remainder Theorem</h2>
+  <div class="dg secret"><span class="dg-t">CRT as a map: every pair of remainders is one number</span><table class="dg-grid"><tr><th></th><th>mod 5 = 0</th><th>mod 5 = 1</th><th>mod 5 = 2</th><th>mod 5 = 3</th><th>mod 5 = 4</th></tr><tr><th>mod 3 = 0</th><td>0</td><td>6</td><td>12</td><td>3</td><td>9</td></tr><tr><th>mod 3 = 1</th><td>10</td><td>1</td><td>7</td><td>13</td><td>4</td></tr><tr><th>mod 3 = 2</th><td>5</td><td>11</td><td>2</td><td class=hi>8</td><td>14</td></tr></table><p class="dg-cap">Row = remainder mod 3, column = remainder mod 5. All 15 cells hold different numbers 0–14, so the pair pins the number down mod 15 — e.g. (2 mod 3, 3 mod 5) → 8. The 3D donut below walks through the same 15 cells. It works because 3 and 5 share no factor.</p></div>
+  <figure class="viz">
+    <div class="viz-head"><h3>ℤ₁₅ wound onto a ℤ₃ × ℤ₅ torus</h3><span class="tag">3D · drag to rotate</span></div>
+    <div class="controls"><label>small loop m₁ <select id="tor-a"><option>3</option><option>4</option><option>2</option></select></label><label>big loop m₂ <select id="tor-b"><option>5</option><option>6</option><option>7</option></select></label><span class="muted" id="tor-cap"></span></div>
+    <canvas id="torus" width="1200" height="620" aria-label="Rotatable torus showing numbers placed by their two remainders"></canvas>
+    <figcaption>Each dot is x placed at (x mod m₁, x mod m₂). Try 4 × 6: they share the factor 2, so the path closes after 12 steps and misses half the spots. The coprime formula below no longer works: a pair like (1 mod 4, 2 mod 6) has no solution, while a compatible pair like (1 mod 4, 1 mod 6) still has one, 1 mod 12.</figcaption>
+  </figure>
+  <div class="eq" id="e2-5">
+    <div class="eq-top"><span class="eq-id">E2.5</span><h3>Chinese Remainder Theorem</h3></div>
+    <div class="formula"><var>x</var> ≡ <var>r</var><sub>1</sub> (mod <var>m</var><sub>1</sub>), <var>x</var> ≡ <var>r</var><sub>2</sub> (mod <var>m</var><sub>2</sub>), gcd(<var>m</var><sub>1</sub>,<var>m</var><sub>2</sub>)=1 &nbsp;⟹&nbsp; <var>x</var> = <var>r</var><sub>1</sub> + <var>m</var><sub>1</sub>·[ (<var>r</var><sub>2</sub> − <var>r</var><sub>1</sub>)·<var>m</var><sub>1</sub><sup>−1</sup> mod <var>m</var><sub>2</sub> ] &nbsp;(mod <var>m</var><sub>1</sub><var>m</var><sub>2</sub>)</div>
+    <div class="syms"><div><b>rᵢ</b>the known remainders</div><div><b>mᵢ</b>coprime moduli</div><div><b>m₁⁻¹</b>inverse of m₁ mod m₂ (E2.2)</div></div>
+    <div class="examples">
+      <div class="ex a"><h4>Example A · easy</h4><p class="q">x ≡ 2 (mod 3), x ≡ 3 (mod 5)</p><ol class="steps"><li>m₁⁻¹ = 3⁻¹ mod 5 = 2 &nbsp;(3·2 = 6 ≡ 1)</li><li>t = (3 − 2)·2 mod 5 = 2</li><li>x = 2 + 3·2 = 8</li><li>check: 8 mod 3 = 2 ✓, 8 mod 5 = 3 ✓</li></ol><p class="ans">x = 8 (mod 15)</p></div>
+      <div class="ex b"><h4>Example B · three congruences</h4><p class="q">x ≡ 2 (3), x ≡ 3 (5), x ≡ 2 (7)</p><ol class="steps"><li>first two give x ≡ 8 (mod 15) — Example A</li><li>now x ≡ 8 (15), x ≡ 2 (7)</li><li>15⁻¹ mod 7: 15 ≡ 1, so inverse = 1</li><li>t = (2 − 8)·1 mod 7 = −6 mod 7 = 1</li><li>x = 8 + 15·1 = 23</li><li>check: 23 = 7·3+2 ✓, 23 mod 5 = 3 ✓, 23 mod 3 = 2 ✓</li></ol><p class="ans">x = 23 (mod 105) — Sunzi's 3rd-century puzzle</p></div>
+      <div class="ex c"><h4>Example C · moduli share a factor</h4><p class="q">x ≡ 1 (mod 4), x ≡ 2 (mod 6)</p><ol class="steps"><li>gcd(4, 6) = 2 → 4⁻¹ mod 6 does not exist</li><li>x ≡ 1 (mod 4) ⇒ x is odd</li><li>x ≡ 2 (mod 6) ⇒ x is even</li><li>contradiction: no x at all (check 0…11 — none works)</li></ol><p class="ans">No solution — the torus path never reaches that spot</p></div>
+    </div>
+    <p class="why"><b>Where you'll meet it:</b> RSA decryption is about 4× faster done separately mod p and mod q, then glued with CRT (ch. 9). The same structure is also an attack surface: a single computing fault in one half leaks a prime factor (Boneh–DeMillo–Lipton, 1997).</p>
+  </div>
+</section>
+
+<section class="block" id="zoom">
+  <span class="layer picture">④ Zoom out</span>
+  <h2>From toy clocks to real ones</h2>
+  <div class="zoom" id="zoom-bars"></div>
+  <table class="tbl"><thead><tr><th>Toy on this page</th><th>Real system</th><th>What changes</th></tr></thead><tbody>
+    <tr><td class="mono">mod 23, mod 3120</td><td>RSA-2048: n ≈ 2<sup>2048</sup> (617 digits)</td><td>Same arithmetic, done by big-integer libraries in constant time</td></tr>
+    <tr><td class="mono">5¹³ — 4 bits</td><td>exponents of 2048 bits</td><td>~2048 squarings: still milliseconds</td></tr>
+    <tr><td class="mono">Fermat test</td><td>Miller–Rabin, 40+ rounds</td><td>Probability of a fake prime &lt; 2<sup>−80</sup></td></tr>
+  </tbody></table>
+</section>
+
+<section class="block" id="check">
+  <span class="layer proof">⑤ Self-check</span>
+  <h2>Check yourself</h2>
+  <div class="check">
+    <details><summary>Calculate · 7⁻¹ mod 40</summary><ol><li>40 = 5·7 + 5; 7 = 1·5 + 2; 5 = 2·2 + 1</li><li>1 = 5 − 2·2 = 5 − 2(7 − 5) = 3·5 − 2·7 = 3(40 − 5·7) − 2·7 = 3·40 − 17·7</li><li>x = −17 ≡ 23. Check: 7·23 = 161 = 4·40 + 1 ✓</li></ol></details>
+    <details><summary>Explain · why does RSA require gcd(e, φ(n)) = 1?</summary><p>Because the private exponent d is e⁻¹ mod φ(n) (E2.2). If e shared a factor with φ(n) the inverse would not exist (Example C) and no d could undo encryption.</p></details>
+    <details><summary>Diagnose · a student computes 5¹⁰⁰ mod 11 as <code>Math.pow(5,100) % 11</code> and gets 10. What went wrong, and what is the right answer?</summary><p>5¹⁰⁰ has 70 digits; a float keeps ~16 significant digits, so the low digits are garbage (E2.3 C). Use Fermat: 5¹⁰ ≡ 1 (mod 11), so 5¹⁰⁰ = (5¹⁰)¹⁰ ≡ 1. (Powers of 2 happen to be exact in floating point, which is why they make a bad test case.)</p></details>
+  </div>
+</section>
+<nav class="pager" aria-label="Chapter navigation"><a class="prev" href="01-keys-and-classical.html"><small>← Previous · 01</small><b>Keys, guesses & classical ciphers</b></a><a class="next" href="03-xor-otp-entropy.html"><small>Next · 03 →</small><b>XOR, one-time pad & entropy</b></a></nav>
+</main></div>
+<footer class="foot">Cipher Atlas · a self-study course in cryptography · toy numbers are for learning only — never use them for real security. Built 2026-12.</footer>
+</body></html>
