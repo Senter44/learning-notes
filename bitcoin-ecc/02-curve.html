@@ -35,7 +35,28 @@
 <li>จุดแฝด <code>(1, 69)</code>: <code>69² = 4,761 = 49 × 97 + 8 ≡ 8</code> <span class="ok">✓ ก็อยู่บนเส้น</span> เพราะ 69 = 97 − 28 คือ “−28” บนนาฬิกา 97 ช่อง เหมือนสมมาตรบน–ล่างของเส้นจริง</li>
 <li><code>(2, 10)</code>: ซ้าย <code>100 = 97 + 3 ≡ 3</code> · ขวา <code>2³ + 7 = 15</code> → 3 ≠ 15 <span class="no">✗ ไม่อยู่บนเส้น</span> ที่จริงลอง y ครบ 0–96 ก็ไม่มีตัวไหนให้ y² ≡ 15 เลย x = 2 จึงไม่มีจุด (ต่างจากเส้นจริงที่มี)</li>
 <li>นับทั้งกระดาน: 39 ค่า x มีจุด ค่าละ 2 จุด (y กับ 97 − y) = <b>78 จุด</b> บวกจุดอนันต์ O ที่ทำหน้าที่เป็น “ศูนย์” ของการบวก = <b>79 จุด</b>
-<div class="calc-why"><b>ทำไม 79 สำคัญ</b>79 เป็นจำนวนเฉพาะ ทำให้ทุกจุดยกเว้น O ใช้เป็นจุดตั้งต้นแล้วบวกซ้ำวนได้ครบทุกจุด ไม่มีวงย่อยให้ติดอยู่ secp256k1 ก็เลือกให้จำนวนจุด n เป็นจำนวนเฉพาะเช่นกัน</div></li></ol><div class="calc-compare"><div><h5>ของเล่น · mod 97</h5><p>p = 97<br>มี <strong>78</strong> จุด + จุดอนันต์ O = <strong>79</strong> จุด</p></div><div><h5>Bitcoin จริง · secp256k1</h5><p>p = 2<sup>256</sup> − 2<sup>32</sup> − 977<br>มีจุดราว <strong>1.16 × 10<sup>77</sup></strong> จุด (ค่า n เป็นจำนวนเฉพาะ)</p></div></div><p class="calc-note">“mod 97” คือนาฬิกาที่มี 97 ช่อง เลขเกินก็วนกลับมาเริ่มใหม่ ทุกคนคำนวณได้ผลตรงกันทุกหลัก ไม่มีการปัดเศษ</p></div></details></section>
+<div class="calc-why"><b>ทำไม 79 สำคัญ</b>79 เป็นจำนวนเฉพาะ ทำให้ทุกจุดยกเว้น O ใช้เป็นจุดตั้งต้นแล้วบวกซ้ำวนได้ครบทุกจุด ไม่มีวงย่อยให้ติดอยู่ secp256k1 ก็เลือกให้จำนวนจุด n เป็นจำนวนเฉพาะเช่นกัน</div></li></ol><div class="calc-compare"><div><h5>ของเล่น · mod 97</h5><p>p = 97<br>มี <strong>78</strong> จุด + จุดอนันต์ O = <strong>79</strong> จุด</p></div><div><h5>Bitcoin จริง · secp256k1</h5><p>p = 2<sup>256</sup> − 2<sup>32</sup> − 977<br>มีจุดราว <strong>1.16 × 10<sup>77</sup></strong> จุด (ค่า n เป็นจำนวนเฉพาะ)</p></div></div><p class="calc-note">“mod 97” คือนาฬิกาที่มี 97 ช่อง เลขเกินก็วนกลับมาเริ่มใหม่ ทุกคนคำนวณได้ผลตรงกันทุกหลัก ไม่มีการปัดเศษ</p></div></details>
+<details class="calc"><summary><span class="calc-tag">ตัวอย่างคำนวณ</span><span class="calc-title">x ไหนมีจุด: ทดสอบด้วยการยกกำลัง</span><span class="calc-vs">x = 1 → 8⁴⁸ ≡ <b>1</b> มีจุด · x = 0 → 7⁴⁸ ≡ <b>96</b> ไม่มีจุด · Bitcoin หา y จาก x ด้วยการยกกำลังครั้งเดียว</span><span class="calc-chev" aria-hidden="true">▾</span></summary><div class="calc-body">
+<h4>1 · เกณฑ์ของ Euler บนนาฬิกา 97 ช่อง</h4><ol class="calc-steps">
+<li>x จะมีจุดก็ต่อเมื่อ <code>v = x³ + 7</code> เป็น “กำลังสอง” ของเลขสักตัว ทางลัดคือยกกำลัง <code>(97 − 1) ÷ 2 = 48</code>: ได้ 1 → มีรากที่สอง (มีจุด) · ได้ 96 ซึ่งคือ −1 → ไม่มี</li>
+<li>x = 1: <code>v = 8</code> → <code>8⁴⁸ ≡ 1</code> <span class="ok">✓ มีจุด</span> คือ y = 28 หรือ 69 ตามตัวอย่างด้านบน</li>
+<li>x = 0: <code>v = 7</code> → <code>7⁴⁸ ≡ 96</code> ✗ · x = 2: <code>v = 15</code> → <code>15⁴⁸ ≡ 96</code> ✗ ตรงกับที่ลอง y ครบ 97 ค่าแล้วไม่เจอ</li>
+<li>x = 5: <code>v = 125 + 7 = 132 ≡ 35</code> → <code>35⁴⁸ ≡ 1</code> <span class="ok">✓</span> → y = 36 หรือ 61 (ตรวจ: <code>36² = 1,296 = 13 × 97 + 35</code>)
+<div class="calc-why"><b>ทำไมได้แค่ 1 หรือ −1</b>ยกกำลังสองของคำตอบได้ <code>v⁹⁶ ≡ 1</code> เสมอ (ทฤษฎีบทเล็กของ Fermat) เลขที่ยกกำลังสองแล้วได้ 1 บนนาฬิกาจำนวนเฉพาะมีแค่ 1 กับ −1</div></li>
+</ol>
+<h4>2 · Bitcoin หา y จาก x ได้ (เบื้องหลัง Public Key แบบย่อ 33 ไบต์)</h4><ol class="calc-steps">
+<li>p ของ secp256k1 หารด้วย 4 เหลือเศษ 3 จึงหารากได้ด้วยสูตรเดียว: <code>y = (x³ + 7)<sup>(p + 1)/4</sup> mod p</code></li>
+<li>ใส่ <code>G.x = 79BE667E…16F81798</code> → ได้ <code>483ADA77…FB10D4B8</code> ตรงกับ G.y ทุกหลัก <span class="ok">✓</span> และเป็นเลขคู่ Public Key แบบย่อของ G จึงขึ้นต้นด้วย 02 (บทที่ 06)</li>
+<li>97 หารด้วย 4 เหลือเศษ 1 สูตรนี้จึงใช้กับกระดานของเล่นไม่ได้ ต้องไล่หาแบบข้อ 1</li>
+</ol>
+<h4>3 · จำนวนจุดอยู่ในช่วงที่คาดได้ (ทฤษฎีบทของ Hasse)</h4><ol class="calc-steps">
+<li>จำนวนจุดทั้งหมดอยู่ในช่วง <code>p + 1 ± 2√p</code></li>
+<li>ของเล่น: <code>98 ± 19.7</code> → 78.3 ถึง 117.7 → นับได้ 79 จุด <span class="ok">✓</span></li>
+<li>ของจริง: n ต่างจาก p + 1 ราว <code>4.3 × 10³⁸</code> ไม่เกินขอบ <code>2√p ≈ 6.8 × 10³⁸</code> เมื่อเทียบกับขนาด 1.16 × 10⁷⁷ ก็แทบเท่ากัน จึงพูดได้ว่า n ≈ p ≈ 2²⁵⁶</li>
+</ol>
+<div class="calc-compare"><div><h5>ของเล่น · mod 97</h5><p>หา y ด้วยการไล่<br>ลองได้ถึง <strong>97</strong> ค่า</p></div><div><h5>Bitcoin จริง · secp256k1</h5><p>หา y ด้วยการยกกำลัง<br><strong>ครั้งเดียว</strong></p></div></div>
+<p class="calc-note">การยกกำลังเลขชี้ยาว 256 บิตทำด้วย square-and-multiply ซึ่งเป็นแนวคิดเดียวกับ double-and-add ในบทที่ 04 จึงเสร็จในเสี้ยววินาที</p>
+</div></details></section>
 <nav class="pager" aria-label="บทก่อนหน้าและบทถัดไป"><a class="pager-prev" href="index.html"><span class="dir">← บทก่อนหน้า</span><span class="to">01 · ภาพรวม</span></a><a class="pager-next" href="03-point-addition.html"><span class="dir">บทถัดไป →</span><span class="to">03 · การบวกจุด</span></a></nav>
 </div></div></div></main><footer class="page-end"><div class="wrap"><a class="brand" href="index.html"><span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="#i-bitcoin"></use></svg></span><span>Bitcoin<b>Lab</b></span></a><a class="backtop" href="#main">กลับขึ้นด้านบน <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a></div></footer>
 <script src="assets/ecc-demos.js"></script>

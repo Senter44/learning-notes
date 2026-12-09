@@ -13,7 +13,22 @@
 <li>ผล: q = 10% รอ 1 บล็อก ≈ <b>20.5%</b> · รอ 6 บล็อก ≈ <b>0.0243%</b> (ราว 1 ใน 4,100) · q = 30% รอ 6 ≈ 13.2% · q = 45% ≈ 76.6% แรงขุดจึงต้องกระจายตัว</li></ol>
 <h4>เทียบแรงที่ต้องใช้ในแต่ละชั้น</h4><ol class="calc-steps"><li>Elliptic Curve: ≈ 2¹²⁸ ขั้น (Pollard’s Rho · บทที่ 05)</li>
 <li>Hash SHA-256: หาสองข้อความที่ hash ชนกัน ≈ <code>√(2²⁵⁶) = 2¹²⁸</code> ครั้ง (birthday paradox เหมือนบทที่ 05)</li>
-<li>การดูแลกุญแจของคุณ: รูปถ่าย seed ที่หลุดจากคลาวด์ 1 รูป → ไม่ต้องคำนวณเลย</li></ol><div class="calc-compare"><div><h5>ของเล่น · mod 97</h5><p>กระดานของเล่น<br>ทุกชั้นแกะได้ทันที</p></div><div><h5>Bitcoin จริง · secp256k1</h5><p>คณิตศาสตร์ ≈ <strong>2<sup>128</sup></strong> ขั้น<br>seed หลุด = <strong>0</strong> ขั้น</p></div></div><p class="calc-note">ความปลอดภัยรวมเท่ากับชั้นที่อ่อนที่สุด และชั้นที่อ่อนที่สุดมักเป็นชั้นล่างสุด: วิธีที่เราเก็บกุญแจ</p></div></details></section>
+<li>การดูแลกุญแจของคุณ: รูปถ่าย seed ที่หลุดจากคลาวด์ 1 รูป → ไม่ต้องคำนวณเลย</li></ol><div class="calc-compare"><div><h5>ของเล่น · mod 97</h5><p>กระดานของเล่น<br>ทุกชั้นแกะได้ทันที</p></div><div><h5>Bitcoin จริง · secp256k1</h5><p>คณิตศาสตร์ ≈ <strong>2<sup>128</sup></strong> ขั้น<br>seed หลุด = <strong>0</strong> ขั้น</p></div></div><p class="calc-note">ความปลอดภัยรวมเท่ากับชั้นที่อ่อนที่สุด และชั้นที่อ่อนที่สุดมักเป็นชั้นล่างสุด: วิธีที่เราเก็บกุญแจ</p></div></details>
+<details class="calc"><summary><span class="calc-tag">ตัวอย่างคำนวณ</span><span class="calc-title">ต้องรอกี่บล็อกถึงจะพอ</span><span class="calc-vs">ผู้โจมตีมีแรงขุด 10% รอ <b>5</b> บล็อก · 30% รอ <b>24</b> · 45% รอ <b>340</b> (ให้โอกาสต่ำกว่า 0.1%)</span><span class="calc-chev" aria-hidden="true">▾</span></summary><div class="calc-body">
+<h4>1 · หา z ที่ทำให้โอกาสไล่ทันต่ำกว่า 0.1% (สูตรเดียวกับกล่องด้านบน)</h4><ol class="calc-steps">
+<li>q = 10% → z = 5 (P ≈ 0.091%) ≈ 50 นาที</li>
+<li>q = 15% → 8 · q = 20% → 11 · q = 25% → 15 บล็อก (≈ 2.5 ชั่วโมง)</li>
+<li>q = 30% → 24 (≈ 4 ชั่วโมง) · q = 35% → 41 · q = 40% → 89 (≈ 15 ชั่วโมง) · q = 45% → 340 (≈ 2.4 วัน)
+<div class="calc-why"><b>ทำไมพุ่งขึ้นเร็วเมื่อใกล้ 50%</b>q ÷ p เข้าใกล้ 1 การตามหลังกี่บล็อกก็ยังมีลุ้นไล่ทัน และถ้า q ถึง 50% รอเท่าไรก็ไม่พอ เพราะผู้โจมตีขุดได้เร็วเท่าหรือเร็วกว่าคนสุจริต</div></li>
+<li>ตัวเลขชุดนี้ตรงกับตารางในหัวข้อ 11 ของ whitepaper (Nakamoto 2008)</li>
+</ol>
+<h4>2 · ใช้ตัวเลขนี้อย่างไร</h4><ol class="calc-steps">
+<li>6 บล็อก (≈ 1 ชั่วโมง) ที่ร้านค้านิยมใช้ พอสำหรับผู้โจมตีราว 10% (≈ 0.024% ตามกล่องด้านบน)</li>
+<li>ยอดเงินสูง หรือห่วงว่าแรงขุดกระจุกตัว ให้รอมากขึ้น เช่น ห่วงผู้โจมตี 25% รอ 15 บล็อก ≈ 2.5 ชั่วโมง</li>
+</ol>
+<div class="calc-compare"><div><h5>ผู้โจมตี 10%</h5><p>รอ <strong>5</strong> บล็อก<br>≈ 50 นาที</p></div><div><h5>ผู้โจมตี 40%</h5><p>รอ <strong>89</strong> บล็อก<br>≈ 15 ชั่วโมง</p></div></div>
+<p class="calc-note">ใช้แบบจำลองเดียวกับ whitepaper และเวลาเฉลี่ยบล็อกละ 10 นาที ชั้นอื่น ๆ เช่นการเก็บกุญแจยังต้องดูแลแยกกัน</p>
+</div></details></section>
 <nav class="pager" aria-label="บทก่อนหน้าและบทถัดไป"><a class="pager-prev" href="11-mining-difficulty.html"><span class="dir">← บทก่อนหน้า</span><span class="to">11 · การขุดและค่าความยาก</span></a><a class="pager-next" href="glossary.html"><span class="dir">บทถัดไป →</span><span class="to">คำศัพท์และแหล่งอ้างอิง</span></a></nav>
 </div></div></div></main><footer class="page-end"><div class="wrap"><a class="brand" href="index.html"><span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="#i-bitcoin"></use></svg></span><span>Bitcoin<b>Lab</b></span></a><a class="backtop" href="#main">กลับขึ้นด้านบน <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a></div></footer>
 <script src="assets/scenes.js"></script>

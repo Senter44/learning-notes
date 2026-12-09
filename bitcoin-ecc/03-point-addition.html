@@ -47,7 +47,27 @@
 <li><code>λ = 53 × 42 = 2,226 = 22 × 97 + 92 ≡ 92</code></li>
 <li><code>x₃ = 92² − 1 − 68</code>: <code>92² = 8,464 ≡ 25</code> → <code>25 − 69 = −44</code> → บวก 97 → <b>53</b></li>
 <li><code>y₃ = 92 × (1 − 53) − 28 = −4,784 − 28 = −4,812</code> → บวก 50 × 97 → <b>38</b> → <b>3G = (53, 38)</b></li>
-<li>ตรวจ: <code>38² = 1,444 ≡ 86</code> และ <code>53³ + 7 = 148,884 ≡ 86</code> <span class="ok">✓ อยู่บนเส้น</span></li></ol><div class="calc-compare"><div><h5>ของเล่น · mod 97</h5><p>ตัวเลขไม่เกิน 96<br>ทุกขั้นเป็น<strong>จำนวนเต็ม</strong> · หาตัวผกผันด้วย Euclid 4–6 รอบ</p></div><div><h5>Bitcoin จริง · secp256k1</h5><p>สูตรเดียวกันทุกตัว<br>แต่ตัวเลขยาว <strong>256 บิต</strong> (≈ 78 หลัก)</p></div></div><p class="calc-note">เหมือนผสมสีสองกระป๋องด้วยกติกาตายตัว: ใครผสมก็ได้สีเดียวกันเสมอ ลองกด “จุดเดิม 2P” ด้านบนเพื่อดูเส้นสัมผัส และ “สองจุด P + Q” เพื่อดูเส้นตรง</p></div></details></section>
+<li>ตรวจ: <code>38² = 1,444 ≡ 86</code> และ <code>53³ + 7 = 148,884 ≡ 86</code> <span class="ok">✓ อยู่บนเส้น</span></li></ol><div class="calc-compare"><div><h5>ของเล่น · mod 97</h5><p>ตัวเลขไม่เกิน 96<br>ทุกขั้นเป็น<strong>จำนวนเต็ม</strong> · หาตัวผกผันด้วย Euclid 4–6 รอบ</p></div><div><h5>Bitcoin จริง · secp256k1</h5><p>สูตรเดียวกันทุกตัว<br>แต่ตัวเลขยาว <strong>256 บิต</strong> (≈ 78 หลัก)</p></div></div><p class="calc-note">เหมือนผสมสีสองกระป๋องด้วยกติกาตายตัว: ใครผสมก็ได้สีเดียวกันเสมอ ลองกด “จุดเดิม 2P” ด้านบนเพื่อดูเส้นสัมผัส และ “สองจุด P + Q” เพื่อดูเส้นตรง</p></div></details>
+<details class="calc"><summary><span class="calc-tag">ตัวอย่างคำนวณ</span><span class="calc-title">สลับการจัดกลุ่มแล้วผลเท่าเดิม และจุดอนันต์ O</span><span class="calc-vs">(G + 2G) + 4G = G + (2G + 4G) = <b>(12, 38)</b> · G + (−G) = <b>O</b></span><span class="calc-chev" aria-hidden="true">▾</span></summary><div class="calc-body">
+<h4>1 · ทางที่ 1: (G + 2G) + 4G = 3G + 4G</h4><ol class="calc-steps">
+<li>3G = (53, 38) และ 4G = (67, 19) จากบทที่ 04</li>
+<li><code>λ = (19 − 38) ÷ (67 − 53) = −19 ÷ 14</code> → −19 ≡ 78 และ <code>1 ÷ 14 ≡ 7</code> (14 × 7 = 98 ≡ 1) → <code>λ = 78 × 7 = 546 ≡ 61</code></li>
+<li><code>x₃ = 61² − 53 − 67</code>: 3,721 ≡ 35 → 35 − 120 = −85 → บวก 97 → 12</li>
+<li><code>y₃ = 61 × (53 − 12) − 38 = 2,463 ≡ 38</code> → <code>(12, 38)</code></li>
+</ol>
+<h4>2 · ทางที่ 2: G + (2G + 4G) = G + 6G</h4><ol class="calc-steps">
+<li>2G + 4G: <code>λ = (19 − 81) ÷ (67 − 68) = −62 ÷ −1 = 62</code> → 6G = (23, 90)</li>
+<li>G + 6G: <code>λ = (90 − 28) ÷ (23 − 1) = 62 ÷ 22</code> → <code>1 ÷ 22 ≡ 75</code> (22 × 75 = 1,650 = 17 × 97 + 1) → <code>λ = 62 × 75 = 4,650 ≡ 91</code></li>
+<li><code>x₃ = 91² − 1 − 23</code>: 8,281 ≡ 36 → 12 · <code>y₃ = 91 × (1 − 12) − 28 = −1,029</code> → บวก 11 × 97 → 38 → <code>(12, 38)</code> <span class="ok">✓ เท่ากับทางที่ 1</span>
+<div class="calc-why"><b>ทำไมสำคัญ</b>double-and-add ในบทที่ 04 แยก d เป็นชิ้นแล้วบวกตามลำดับที่สะดวก ถ้าการจัดกลุ่มเปลี่ยนผล กระเป๋าแต่ละตัวจะได้ Public Key ไม่ตรงกัน การสะท้อนในขั้นที่ ④ คือสิ่งที่ทำให้ผลตรงกันเสมอ</div></li>
+</ol>
+<h4>3 · จุดอนันต์ O</h4><ol class="calc-steps">
+<li>G + (−G) = (1, 28) + (1, 69): x เท่ากัน เส้นตรงจึงตั้งฉาก ในสูตร λ ต้องหารด้วย <code>1 − 1 = 0</code> ซึ่งทำไม่ได้ ผลคือ O ซึ่งทำหน้าที่เป็นศูนย์</li>
+<li>จุดที่ y = 0 จะได้ 2P = O (เส้นสัมผัสตั้งฉาก) แต่กระดานนี้ไม่มีเลย เพราะ <code>x³ + 7 ≡ 0</code> ไม่มีคำตอบ ตรงกับที่ 79 เป็นจำนวนเฉพาะ จึงไม่มีจุดไหนวนกลับใน 2 ขั้น</li>
+</ol>
+<div class="calc-compare"><div><h5>ทางที่ 1 · (G + 2G) + 4G</h5><p>ได้ <strong>(12, 38)</strong></p></div><div><h5>ทางที่ 2 · G + (2G + 4G)</h5><p>ได้ <strong>(12, 38)</strong></p></div></div>
+<p class="calc-note">ใช้สูตรเดียวกับตัวอย่างด้านบนทุกขั้น ทั้งสองทางคือ 7G ซึ่งตรงกับตารางในบทที่ 04</p>
+</div></details></section>
 <nav class="pager" aria-label="บทก่อนหน้าและบทถัดไป"><a class="pager-prev" href="02-curve.html"><span class="dir">← บทก่อนหน้า</span><span class="to">02 · เส้นโค้งของ Bitcoin</span></a><a class="pager-next" href="04-private-to-public.html"><span class="dir">บทถัดไป →</span><span class="to">04 · จาก Private Key สู่ Public Key</span></a></nav>
 </div></div></div></main><footer class="page-end"><div class="wrap"><a class="brand" href="index.html"><span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="#i-bitcoin"></use></svg></span><span>Bitcoin<b>Lab</b></span></a><a class="backtop" href="#main">กลับขึ้นด้านบน <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a></div></footer>
 <script src="assets/ecc-demos.js"></script>
