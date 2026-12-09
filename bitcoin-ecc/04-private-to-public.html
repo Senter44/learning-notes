@@ -27,7 +27,26 @@
 <div class="calc-why"><b>ทำไม 8G + 4G = 12G</b>การบวกจุดสลับลำดับและจัดกลุ่มได้เหมือนบวกเลขธรรมดา 8G คือบวก G แปดครั้ง 4G คือบวกอีกสี่ครั้ง รวมเป็นสิบสองครั้ง จะคำนวณตามลำดับไหนก็ได้ผลเดียวกัน</div></li></ol>
 <h4>4 · เทียบกับเดินทีละ G: จุดกระโดดไปไหนบ้าง</h4><ul class="calc-chips"><li><b>1G</b> (1, 28)</li><li><b>2G</b> (68, 81)</li><li><b>3G</b> (53, 38)</li><li><b>4G</b> (67, 19)</li><li><b>5G</b> (20, 76)</li><li><b>6G</b> (23, 90)</li><li><b>7G</b> (12, 38)</li><li><b>8G</b> (72, 75)</li><li><b>9G</b> (96, 43)</li><li><b>10G</b> (32, 59)</li><li><b>11G</b> (65, 5)</li><li><b>12G</b> (33, 32)</li><li><b>13G</b> (13, 19)</li></ul><p class="calc-intro">d เพิ่มทีละ 1 แต่ x กระโดดขึ้นลงไปทั่ว (1 → 68 → 53 → 67 → 20 …) ไม่มีแนวโน้มให้ใช้เดาย้อนกลับ</p>
 <h4>5 · นับวนที่ n = 79</h4><ol class="calc-steps"><li><code>78G = (1, 69)</code> ซึ่งคือ −G (จุดแฝดของ G) → <code>79G = G + (−G) = O</code> และ <code>80G = G</code> วนกลับมาที่เดิม</li>
-<li>Private Key ของเล่นจึงมีได้แค่ 1 ถึง 78 · ของจริงคือ 1 ถึง n − 1</li></ol><div class="calc-compare"><div><h5>ของเล่น · mod 97</h5><p>บวกทีละ G: <strong>12</strong> ครั้ง<br>double-and-add: <strong>5</strong> ครั้ง</p></div><div><h5>Bitcoin จริง · secp256k1</h5><p>บวกทีละ G: ≈ <strong>10<sup>77</sup></strong> ครั้ง<br>double-and-add: ≤ <strong>510</strong> ครั้ง (เฉลี่ย ≈ 383)</p></div></div><p class="calc-note">d ของจริงยาว 256 หลักฐานสอง → ทบไม่เกิน 255 ครั้ง + บวกเฉพาะหลักที่เป็น 1 (เฉลี่ยราวครึ่ง ≈ 128 ครั้ง) ≈ 383 ขั้น จำนวนขั้นโตตามจำนวนหลักของ d ไม่ใช่ตามขนาดของ d กระเป๋าเงินจึงสร้าง Public Key ได้ในเสี้ยววินาที</p></div></details></section>
+<li>Private Key ของเล่นจึงมีได้แค่ 1 ถึง 78 · ของจริงคือ 1 ถึง n − 1</li></ol><div class="calc-compare"><div><h5>ของเล่น · mod 97</h5><p>บวกทีละ G: <strong>12</strong> ครั้ง<br>double-and-add: <strong>5</strong> ครั้ง</p></div><div><h5>Bitcoin จริง · secp256k1</h5><p>บวกทีละ G: ≈ <strong>10<sup>77</sup></strong> ครั้ง<br>double-and-add: ≤ <strong>510</strong> ครั้ง (เฉลี่ย ≈ 383)</p></div></div><p class="calc-note">d ของจริงยาว 256 หลักฐานสอง → ทบไม่เกิน 255 ครั้ง + บวกเฉพาะหลักที่เป็น 1 (เฉลี่ยราวครึ่ง ≈ 128 ครั้ง) ≈ 383 ขั้น จำนวนขั้นโตตามจำนวนหลักของ d ไม่ใช่ตามขนาดของ d กระเป๋าเงินจึงสร้าง Public Key ได้ในเสี้ยววินาที</p></div></details>
+<details class="calc"><summary><span class="calc-tag">ตัวอย่างคำนวณ</span><span class="calc-title">บวก Public Key กันได้ โดยไม่ต้องรู้ Private Key</span><span class="calc-vs">5G + 8G = <b>13G</b> · Q + 3G = <b>16G</b> · 66G มี x เดียวกับ 13G</span><span class="calc-chev" aria-hidden="true">▾</span></summary><div class="calc-body">
+<h4>1 · สองกุญแจรวมเป็นกุญแจเดียว</h4><ol class="calc-steps">
+<li>A มี d = 5 → 5G = (20, 76) · B มี d = 8 → 8G = (72, 75) ต่างคนต่างเปิดเผยแค่ Public Key</li>
+<li>ใครก็บวก 5G + 8G ได้: <code>λ = (75 − 76) ÷ (72 − 20) = −1 ÷ 52</code> → <code>1 ÷ 52 ≡ 28</code> (52 × 28 = 1,456 ≡ 1) → <code>λ = 96 × 28 = 2,688 ≡ 69</code></li>
+<li><code>x = 69² − 20 − 72</code>: 4,761 ≡ 8 → −84 → 13 · <code>y = 69 × (20 − 13) − 76 = 407 ≡ 19</code> → <code>(13, 19) = 13G</code> <span class="ok">✓</span>
+<div class="calc-why"><b>กุญแจที่ไม่มีใครถือคนเดียว</b>Private Key ของกุญแจรวมคือ 5 + 8 = 13 ซึ่งไม่มีใครรู้คนเดียว ต้องร่วมมือกันจึงจะเซ็นได้ นี่คือแนวคิดของ MuSig2 ที่ใช้กับ Taproot ให้ลายเซ็นหลายคนดูเหมือนลายเซ็นเดียว</div></li>
+</ol>
+<h4>2 · ปรับกุญแจด้วยเลขที่เปิดเผย (tweak)</h4><ol class="calc-steps">
+<li>Q = 13G บวกด้วย 3G (t = 3 เปิดเผยได้): <code>λ = (38 − 19) ÷ (53 − 13) = 19 ÷ 40</code> → <code>1 ÷ 40 ≡ 17</code> → <code>λ = 19 × 17 = 323 ≡ 32</code> → ได้ <code>16G = (85, 5)</code></li>
+<li>เจ้าของรู้ d จึงได้กุญแจใหม่ <code>13 + 3 = 16</code> ทันที คนอื่นเห็น Q′ = 16G แต่ยังไม่รู้ 16
+<div class="calc-why"><b>ใช้ที่ไหน</b>Taproot ซ่อนสคริปต์สำรองไว้ใน t แบบนี้ และกระเป๋าแบบ HD (BIP32) สร้าง Public Key ลูกจำนวนมากจาก Public Key แม่ด้วยหลักเดียวกัน</div></li>
+</ol>
+<h4>3 · d กับ n − d</h4><ol class="calc-steps">
+<li><code>79 − 13 = 66</code> → 66G = (13, 78) x เดียวกับ 13G = (13, 19) ส่วน y กลับด้าน (78 = 97 − 19)</li>
+<li>เพราะ 66G = −13G Public Key แบบย่อจึงเก็บแค่ x แล้วบอกด้วย 02 หรือ 03 ว่า y เป็นเลขคู่หรือคี่ (บทที่ 06)</li>
+</ol>
+<div class="calc-compare"><div><h5>รู้แค่ Public Key</h5><p>บวกกัน และ tweak ได้<br>แต่<strong>เซ็นไม่ได้</strong></p></div><div><h5>รู้ Private Key</h5><p>เซ็นได้ · กุญแจรวมต้องใช้<br><strong>ทุกคนร่วมกัน</strong></p></div></div>
+<p class="calc-note">MuSig2 จริงคูณกุญแจแต่ละดอกด้วยค่าจาก hash ก่อนบวก เพื่อกันการโกงแบบ rogue-key ตัวอย่างนี้ตัดส่วนนั้นออกเพื่อให้เห็นแกนของความคิด</p>
+</div></details></section>
 <nav class="pager" aria-label="บทก่อนหน้าและบทถัดไป"><a class="pager-prev" href="03-point-addition.html"><span class="dir">← บทก่อนหน้า</span><span class="to">03 · การบวกจุด</span></a><a class="pager-next" href="05-keyspace.html"><span class="dir">บทถัดไป →</span><span class="to">05 · ทำไมถึงย้อนกลับไม่ได้</span></a></nav>
 </div></div></div></main><footer class="page-end"><div class="wrap"><a class="brand" href="index.html"><span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="#i-bitcoin"></use></svg></span><span>Bitcoin<b>Lab</b></span></a><a class="backtop" href="#main">กลับขึ้นด้านบน <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a></div></footer>
 <script src="assets/ecc-demos.js"></script>

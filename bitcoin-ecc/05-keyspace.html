@@ -15,7 +15,24 @@
 <li>จำนวนขั้นเฉลี่ย ≈ <code>√(πn ÷ 4)</code>: ของเล่น <code>√(π × 79 ÷ 4) = √62 ≈ 7.9</code> ≈ 8 ขั้น · Bitcoin <code>√(π × 1.16 × 10⁷⁷ ÷ 4) ≈ 3.0 × 10³⁸</code> ใกล้เคียง 2¹²⁸ ≈ 3.4 × 10³⁸ จึงเรียกว่าความปลอดภัยระดับ 128 บิต</li></ol>
 <h4>ถ้าลองกับ Bitcoin จะใช้เวลาเท่าไร</h4><ol class="calc-steps"><li>สมมติเครื่องเร็วมาก 10¹² ขั้นต่อวินาที: <code>3.4 × 10³⁸ ÷ 10¹² = 3.4 × 10²⁶</code> วินาที</li>
 <li>1 ปีมี 31,557,600 วินาที → ≈ <b>1.1 × 10¹⁹ ปี</b></li>
-<li>อายุเอกภพราว 1.38 × 10¹⁰ ปี → นานราว <b>780 ล้านเท่า</b>ของอายุเอกภพ ต่อให้มีเครื่องแบบนี้พันล้านเครื่องก็ยังใช้ราว 1.1 × 10¹⁰ ปี</li></ol><div class="calc-compare"><div><h5>ของเล่น · mod 97</h5><p>n = 79<br>Pollard’s Rho ≈ <strong>8</strong> ขั้น</p></div><div><h5>Bitcoin จริง · secp256k1</h5><p>n ≈ 2<sup>256</sup><br>Pollard’s Rho ≈ <strong>2<sup>128</sup></strong> ขั้น ≈ <strong>10<sup>19</sup> ปี</strong></p></div></div><p class="calc-note">วิธีคิดเหมือนกันทุกตัว กระดานเล็กแกะได้ในพริบตา ความปลอดภัยของ Bitcoin จึงมาจาก “ขนาด” ของตัวเลขล้วน ๆ</p></div></details></section>
+<li>อายุเอกภพราว 1.38 × 10¹⁰ ปี → นานราว <b>780 ล้านเท่า</b>ของอายุเอกภพ ต่อให้มีเครื่องแบบนี้พันล้านเครื่องก็ยังใช้ราว 1.1 × 10¹⁰ ปี</li></ol><div class="calc-compare"><div><h5>ของเล่น · mod 97</h5><p>n = 79<br>Pollard’s Rho ≈ <strong>8</strong> ขั้น</p></div><div><h5>Bitcoin จริง · secp256k1</h5><p>n ≈ 2<sup>256</sup><br>Pollard’s Rho ≈ <strong>2<sup>128</sup></strong> ขั้น ≈ <strong>10<sup>19</sup> ปี</strong></p></div></div><p class="calc-note">วิธีคิดเหมือนกันทุกตัว กระดานเล็กแกะได้ในพริบตา ความปลอดภัยของ Bitcoin จึงมาจาก “ขนาด” ของตัวเลขล้วน ๆ</p></div></details>
+<details class="calc"><summary><span class="calc-tag">ตัวอย่างคำนวณ</span><span class="calc-title">ใช้แรงขุดทั้งโลก และโอกาสสุ่มได้กุญแจซ้ำกับคนอื่น</span><span class="calc-vs">แรงขุดทั้งโลกยังใช้ ≈ <b>1.0 × 10¹⁰ ปี</b> · กุญแจ 10¹⁵ ดอก ชนกัน ≈ <b>4 × 10⁻⁴⁸</b></span><span class="calc-chev" aria-hidden="true">▾</span></summary><div class="calc-body">
+<h4>1 · ถ้ายกแรงขุดของ Bitcoin มาแก้ ECDLP</h4><ol class="calc-steps">
+<li>เครือข่ายขุดทำ hash ได้ราว <code>1.04 × 10²¹</code> ครั้งต่อวินาที (บทที่ 11) สมมติใจดีว่า 1 hash เท่ากับ Rho 1 ขั้น (ที่จริงเครื่องขุด ASIC บวกจุดบนเส้นโค้งไม่ได้เลย)</li>
+<li><code>3.4 × 10³⁸ ÷ 1.04 × 10²¹ ≈ 3.3 × 10¹⁷</code> วินาที ≈ <code>1.04 × 10¹⁰</code> ปี ≈ 75% ของอายุเอกภพ</li>
+</ol>
+<h4>2 · ทำไมกุญแจยาว 256 บิต จึงได้ความปลอดภัยแค่ 128 บิต</h4><ol class="calc-steps">
+<li>Rho ใช้ราว √n ขั้น ถ้ากุญแจยาวแค่ 128 บิต งานจะเหลือ <code>2⁶⁴ ≈ 1.8 × 10¹⁹</code> ขั้น</li>
+<li>ที่ 10¹² ขั้นต่อวินาที ≈ 213 วัน · ด้วยแรงระดับเครือข่ายขุด ≈ 0.02 วินาที
+<div class="calc-why"><b>ครึ่งหนึ่งหายไปกับ birthday paradox</b>การหาคู่ชนกันใช้แค่ราวรากที่สองของจำนวนช่อง ความปลอดภัยจึงเท่ากับครึ่งหนึ่งของความยาวกุญแจ อยากได้ 128 บิตต้องใช้กุญแจ 256 บิต</div></li>
+</ol>
+<h4>3 · สองคนสุ่มได้กุญแจเดียวกันไหม</h4><ol class="calc-steps">
+<li>โอกาสที่กุญแจ k ดอกมีคู่ซ้ำกันอย่างน้อยหนึ่งคู่ ≈ <code>k² ÷ 2n</code> (birthday paradox เดิม)</li>
+<li>k = 10¹⁵: <code>10³⁰ ÷ 2.32 × 10⁷⁷ ≈ 4.3 × 10⁻⁴⁸</code> · k = 10¹⁸: ≈ 4.3 × 10⁻⁴²</li>
+</ol>
+<div class="calc-compare"><div><h5>กุญแจ 128 บิต</h5><p>Rho ≈ <strong>2<sup>64</sup></strong> ขั้น<br>≈ 213 วันที่ 10<sup>12</sup> ขั้นต่อวินาที</p></div><div><h5>กุญแจ 256 บิต</h5><p>Rho ≈ <strong>2<sup>128</sup></strong> ขั้น<br>≈ 10<sup>19</sup> ปี</p></div></div>
+<p class="calc-note">10¹⁵ และ 10¹⁸ ดอกเป็นจำนวนสมมติที่ใหญ่มาก ตัวเลขทั้งหมดใช้ได้เมื่อกุญแจสุ่มมาดีเท่านั้น (บทที่ 07)</p>
+</div></details></section>
 <nav class="pager" aria-label="บทก่อนหน้าและบทถัดไป"><a class="pager-prev" href="04-private-to-public.html"><span class="dir">← บทก่อนหน้า</span><span class="to">04 · จาก Private Key สู่ Public Key</span></a><a class="pager-next" href="06-signatures.html"><span class="dir">บทถัดไป →</span><span class="to">06 · Address และ Signature</span></a></nav>
 </div></div></div></main><footer class="page-end"><div class="wrap"><a class="brand" href="index.html"><span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="#i-bitcoin"></use></svg></span><span>Bitcoin<b>Lab</b></span></a><a class="backtop" href="#main">กลับขึ้นด้านบน <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a></div></footer>
 <script src="assets/scenes.js"></script>

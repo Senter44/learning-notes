@@ -21,7 +21,22 @@
 <li>ถ้ามีคนแก้ข้อความจน e กลายเป็น 21: <code>R + 21Q = 7G + 273G = 280G ≡ 43G = (56, 21)</code> ≠ (36, 54) <span class="no">✗ ไม่ผ่าน</span></li></ol>
 <h4>4 · ทำไม k ต้องสุ่มใหม่ทุกครั้งและห้ามหลุด</h4><ol class="calc-steps"><li>ถ้าคนร้ายรู้ k = 7: จาก <code>s = k + e·d</code> → <code>d = (s − k) ÷ e = (30 − 7) ÷ 20 (mod 79)</code></li>
 <li>ตัวผกผันของ 20 คือ 4 (<code>20 × 4 = 80 = 79 + 1</code>) → <code>d = 23 × 4 = 92 ≡ 13</code> <span class="no">ได้ Private Key ทันที</span></li>
-<li>ใช้ k ซ้ำกับสองข้อความก็อันตรายเท่ากัน: <code>s₁ − s₂ = (e₁ − e₂)·d</code> → หา d ได้ BIP340 จึงสร้าง k จาก d ข้อความ และค่าสุ่มเสริมผ่าน hash ไม่พึ่งตัวสุ่มอย่างเดียว</li></ol><div class="calc-compare"><div><h5>ของเล่น · mod 97</h5><p>ลายเซ็น = <strong>(12, 38)</strong> กับ <strong>30</strong><br>เลขเล็ก เดา d ได้ทันที</p></div><div><h5>Bitcoin จริง · secp256k1</h5><p>ลายเซ็น Schnorr <strong>64 ไบต์</strong> (R.x 32 + s 32)<br>ECDSA แบบ DER ราว 71–72 ไบต์</p></div></div><p class="calc-note">เหมือนตราประทับ: ทุกคนตรวจรอยตราได้ แต่ไม่มีใครสร้างตราจากรอยได้ ของจริง (BIP340) ใช้ tagged hash และ x-only key เพิ่มเติม ตัวอย่างนี้ย่อไว้เพื่อการเรียนรู้</p></div></details></section>
+<li>ใช้ k ซ้ำกับสองข้อความก็อันตรายเท่ากัน: <code>s₁ − s₂ = (e₁ − e₂)·d</code> → หา d ได้ BIP340 จึงสร้าง k จาก d ข้อความ และค่าสุ่มเสริมผ่าน hash ไม่พึ่งตัวสุ่มอย่างเดียว</li></ol><div class="calc-compare"><div><h5>ของเล่น · mod 97</h5><p>ลายเซ็น = <strong>(12, 38)</strong> กับ <strong>30</strong><br>เลขเล็ก เดา d ได้ทันที</p></div><div><h5>Bitcoin จริง · secp256k1</h5><p>ลายเซ็น Schnorr <strong>64 ไบต์</strong> (R.x 32 + s 32)<br>ECDSA แบบ DER ราว 71–72 ไบต์</p></div></div><p class="calc-note">เหมือนตราประทับ: ทุกคนตรวจรอยตราได้ แต่ไม่มีใครสร้างตราจากรอยได้ ของจริง (BIP340) ใช้ tagged hash และ x-only key เพิ่มเติม ตัวอย่างนี้ย่อไว้เพื่อการเรียนรู้</p></div></details>
+<details class="calc"><summary><span class="calc-tag">ตัวอย่างคำนวณ</span><span class="calc-title">นับไบต์ และ checksum จับพิมพ์ผิดได้แค่ไหน</span><span class="calc-vs">Public Key 65 → 33 → <b>20</b> ไบต์ · พิมพ์ผิดแบบสุ่มหลุด checksum ≈ <b>1 ใน 4.3 พันล้าน</b></span><span class="calc-chev" aria-hidden="true">▾</span></summary><div class="calc-body">
+<h4>1 · จาก Public Key สู่ Address</h4><ol class="calc-steps">
+<li>แบบเต็ม: <code>04 + x 32 + y 32 = 65</code> ไบต์ · แบบย่อ: <code>02/03 + x 32 = 33</code> ไบต์ (y คำนวณกลับได้ ดูบทที่ 02) · HASH160: <code>20</code> ไบต์</li>
+<li>P2PKH: <code>เวอร์ชัน 1 + HASH160 20 + checksum 4 = 25</code> ไบต์ = 200 บิต Base58 ให้ตัวละ <code>log₂58 ≈ 5.86</code> บิต → <code>200 ÷ 5.86 ≈ 34.1</code> → 34 ตัวอักษร ตรงกับ <code>1BgGZ9tc…26SAMH</code></li>
+<li>Base58 คือ <code>10 + 26 + 26 − 4 = 58</code> ตัว: ตัด 0, O, I และ l ที่อ่านสับสนง่าย</li>
+<li>bech32: <code>bc + 1 + q + (160 ÷ 5 = 32 ตัว) + checksum 6 ตัว = 42</code> ตัวอักษร ตรงกับ <code>bc1qw508…v8f3t4</code></li>
+</ol>
+<h4>2 · checksum จับพิมพ์ผิดได้แค่ไหน</h4><ol class="calc-steps">
+<li>Base58Check: checksum 4 ไบต์ = 32 บิต ถ้าพิมพ์ผิดแบบสุ่ม โอกาสที่ checksum บังเอิญผ่าน = <code>1 ÷ 2³² ≈ 2.3 × 10⁻¹⁰</code> หรือราว 1 ใน 4.3 พันล้าน</li>
+<li>bech32: checksum 6 ตัว × 5 บิต = 30 บิต รับประกันจับได้ทุกครั้งที่ผิดไม่เกิน 4 ตัวอักษร ถ้าผิดมากกว่านั้นหลุดได้ราว 1 ใน 10⁹
+<div class="calc-why"><b>checksum กันมือพลาด ไม่ได้กันโจร</b>address ปลอมของคนร้ายสร้างจากกุญแจจริง checksum จึงถูกต้องเสมอ ถ้าคัดลอก address ผิดตัวมา กระเป๋าก็ไม่เตือน ต้องตรวจทั้งเส้นเอง (บทที่ 08)</div></li>
+</ol>
+<div class="calc-compare"><div><h5>Base58Check · P2PKH</h5><p>34 ตัวอักษร<br>หลุด ≈ <strong>1 ใน 4.3 × 10<sup>9</sup></strong></p></div><div><h5>bech32 · P2WPKH</h5><p>42 ตัวอักษร<br>ผิด ≤ 4 ตัว จับได้ <strong>100%</strong></p></div></div>
+<p class="calc-note">ตัวเลขของ bech32 มาจาก BIP173 ส่วน 1 ใน 2³² ของ Base58Check คิดจากการพิมพ์ผิดแบบสุ่ม</p>
+</div></details></section>
 <nav class="pager" aria-label="บทก่อนหน้าและบทถัดไป"><a class="pager-prev" href="05-keyspace.html"><span class="dir">← บทก่อนหน้า</span><span class="to">05 · ทำไมถึงย้อนกลับไม่ได้</span></a><a class="pager-next" href="07-open-design.html"><span class="dir">บทถัดไป →</span><span class="to">07 · เปิดเผยได้ ยกเว้นกุญแจ</span></a></nav>
 </div></div></div></main><footer class="page-end"><div class="wrap"><a class="brand" href="index.html"><span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="#i-bitcoin"></use></svg></span><span>Bitcoin<b>Lab</b></span></a><a class="backtop" href="#main">กลับขึ้นด้านบน <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a></div></footer>
 <script src="assets/site.js"></script>

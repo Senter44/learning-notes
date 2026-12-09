@@ -14,7 +14,24 @@
 <li>เครื่องที่ตรวจได้ 10 ล้านค่าต่อวินาที: <code>4.29 × 10⁹ ÷ 10⁷ ≈ 429</code> วินาที ≈ <b>7 นาที</b></li>
 <li>40 บิต: <code>2⁴⁰ ≈ 1.1 × 10¹²</code> ค่า → ≈ 110,000 วินาที ≈ <b>31 ชั่วโมง</b></li>
 <li>สุ่มครบ 256 บิต: ต้องใช้ Pollard’s Rho ราว 2¹²⁸ ขั้น ≈ <b>10¹⁹ ปี</b> (บทที่ 05)
-<div class="calc-why"><b>เคยเกิดขึ้นจริง</b>ปี 2013 บั๊กในตัวสุ่มของ Android ทำให้กระเป๋า Bitcoin บางตัวใช้ k ซ้ำ จนเหรียญถูกขโมย · “brain wallet” ที่ใช้วลีที่คนคิดเองมาทำกุญแจ ถูกไล่เดาจนเงินหายไปจำนวนมาก</div></li></ol><div class="calc-compare"><div><h5>ของเล่น · mod 97</h5><p>เปิดเผย p, G, n<br>ความลับ: d = <strong>13</strong></p></div><div><h5>Bitcoin จริง · secp256k1</h5><p>คณิตศาสตร์: ≈ <strong>10<sup>19</sup> ปี</strong><br>สุ่มพลาด 32 บิต: ≈ <strong>7 นาที</strong></p></div></div><p class="calc-note">สูตรผสมสีพิมพ์แจกได้ ความปลอดภัยอยู่ที่ว่าเลขลับสุ่มมาดีพอและเก็บไว้ดีพอ ส่วนที่พังจริงมักเป็นการสุ่มและการเก็บกุญแจ</p></div></details></section>
+<div class="calc-why"><b>เคยเกิดขึ้นจริง</b>ปี 2013 บั๊กในตัวสุ่มของ Android ทำให้กระเป๋า Bitcoin บางตัวใช้ k ซ้ำ จนเหรียญถูกขโมย · “brain wallet” ที่ใช้วลีที่คนคิดเองมาทำกุญแจ ถูกไล่เดาจนเงินหายไปจำนวนมาก</div></li></ol><div class="calc-compare"><div><h5>ของเล่น · mod 97</h5><p>เปิดเผย p, G, n<br>ความลับ: d = <strong>13</strong></p></div><div><h5>Bitcoin จริง · secp256k1</h5><p>คณิตศาสตร์: ≈ <strong>10<sup>19</sup> ปี</strong><br>สุ่มพลาด 32 บิต: ≈ <strong>7 นาที</strong></p></div></div><p class="calc-note">สูตรผสมสีพิมพ์แจกได้ ความปลอดภัยอยู่ที่ว่าเลขลับสุ่มมาดีพอและเก็บไว้ดีพอ ส่วนที่พังจริงมักเป็นการสุ่มและการเก็บกุญแจ</p></div></details>
+<details class="calc"><summary><span class="calc-tag">ตัวอย่างคำนวณ</span><span class="calc-title">สุ่มเองให้พอ: ทอยลูกเต๋ากี่ครั้ง และทำไมวลีที่คิดเองไม่พอ</span><span class="calc-vs">128 บิต = ทอยลูกเต๋า <b>50</b> ครั้ง · วลีดัง 1 ล้านวลี ไล่เดาครบใน <b>0.1 วินาที</b></span><span class="calc-chev" aria-hidden="true">▾</span></summary><div class="calc-body">
+<h4>1 · สุ่มด้วยมือ</h4><ol class="calc-steps">
+<li>ลูกเต๋า 1 ครั้งให้ <code>log₂6 ≈ 2.585</code> บิต → 128 บิตต้องทอย <code>128 ÷ 2.585 ≈ 49.5</code> → 50 ครั้ง · 256 บิต ≈ 99.03 → 100 ครั้ง</li>
+<li>เหรียญที่เที่ยงตรง: 1 บิตต่อครั้ง → 128 ครั้ง</li>
+<li>เหรียญเอียง 60/40 ให้แค่ <code>−(0.6 log₂0.6 + 0.4 log₂0.4) ≈ 0.971</code> บิตต่อครั้ง → โยน 128 ครั้งได้แค่ราว 124 บิต ต้องโยนราว 132 ครั้ง
+<div class="calc-why"><b>ความสุ่มวัดเป็นบิต</b>ทุกบิตที่หายไปทำให้งานของคนร้ายลดลงครึ่งหนึ่ง (กล่องด้านบน: 32 บิตแกะได้ใน 7 นาที)</div></li>
+</ol>
+<h4>2 · brain wallet: วลีที่คนคิดเอง</h4><ol class="calc-steps">
+<li>4 คำจากคำที่ใช้บ่อย 10,000 คำ: <code>10,000⁴ = 10¹⁶ ≈ 2⁵³</code> แบบ</li>
+<li>ที่ 10 ล้านครั้งต่อวินาที (เท่ากล่องด้านบน): <code>10¹⁶ ÷ 10⁷ = 10⁹</code> วินาที ≈ 31.7 ปี แต่ใช้ 1,000 เครื่องเหลือ ≈ 11.6 วัน</li>
+<li>คำคม ชื่อเพลง หรือประโยคดังที่คนร้ายรวบรวมไว้ 1 ล้านวลี: <code>10⁶ ÷ 10⁷ = 0.1</code> วินาที</li>
+<li>seed 12 คำที่กระเป๋าสุ่มให้: <code>2¹²⁸</code> ชุด (บทที่ 08)
+<div class="calc-why"><b>คนเลือกไม่สุ่ม</b>53 บิตในข้อ 1 เป็นกรณีที่ดีที่สุด คนมักเลือกคำที่คุ้นและเรียงตามไวยากรณ์ จำนวนที่คนร้ายต้องลองจริงจึงน้อยกว่านั้นมาก</div></li>
+</ol>
+<div class="calc-compare"><div><h5>วลีดังที่คนคิดเอง</h5><p>ไล่ครบใน <strong>0.1 วินาที</strong></p></div><div><h5>seed 12 คำที่สุ่มจริง</h5><p><strong>2<sup>128</sup></strong> ชุด</p></div></div>
+<p class="calc-note">ความเร็ว 10 ล้านครั้งต่อวินาที 10,000 คำ และ 1 ล้านวลีเป็นตัวเลขสมมติเพื่อเทียบลำดับขนาด</p>
+</div></details></section>
 <nav class="pager" aria-label="บทก่อนหน้าและบทถัดไป"><a class="pager-prev" href="06-signatures.html"><span class="dir">← บทก่อนหน้า</span><span class="to">06 · Address และ Signature</span></a><a class="pager-next" href="08-ai-threats.html"><span class="dir">บทถัดไป →</span><span class="to">08 · AI เป็นภัยแบบไหน</span></a></nav>
 </div></div></div></main><footer class="page-end"><div class="wrap"><a class="brand" href="index.html"><span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="#i-bitcoin"></use></svg></span><span>Bitcoin<b>Lab</b></span></a><a class="backtop" href="#main">กลับขึ้นด้านบน <svg class="ico" aria-hidden="true"><use href="#i-up"></use></svg></a></div></footer>
 <script src="assets/site.js"></script>
