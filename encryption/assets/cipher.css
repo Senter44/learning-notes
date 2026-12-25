@@ -308,3 +308,20 @@ a.exref{color:var(--public);font-weight:600;text-decoration-style:dotted}
 .deeper-empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 .deeper-empty p{margin:0 auto;max-width:34em;font-size:15px}
 @media (max-width:640px){.ch-tabs{width:100%}.ch-tabs a{flex:1 1 auto;justify-content:center;padding:8px 8px;font-size:14px}}
+
+/* ---------- See it in 3D (scene3d.js builds the s3-* parts) ---------- */
+.scene3d{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 22px 44px -34px #0008}
+.scene3d canvas{display:block;width:100%;cursor:grab;touch-action:pan-y;background:radial-gradient(ellipse at 50% 35%,var(--surface),var(--soft))}
+.scene3d canvas:active{cursor:grabbing}
+.scene3d canvas:focus-visible,.scene3d button:focus-visible{outline:3px solid var(--proof);outline-offset:-3px}
+.s3-caption{margin:0;padding:16px 20px 6px;min-height:3.4em;font:600 clamp(18px,2.1vw,23px)/1.35 var(--serif);text-align:center;text-wrap:balance}
+.s3-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px 16px 18px}
+.s3-controls button{font:600 15px var(--sans);min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.s3-controls button:hover:not(:disabled){border-color:var(--secret)}
+.s3-controls button:disabled{opacity:.4;cursor:default}
+.s3-controls .s3-next{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.s3-dots{display:flex;gap:2px;align-items:center}
+.s3-controls .s3-dots button{min-height:44px;width:32px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;font-size:0;line-height:0}
+.s3-dots button:before{content:"";width:12px;height:12px;border-radius:50%;background:var(--line)}
+.s3-dots button[aria-current]:before{background:var(--secret);transform:scale(1.25)}
+.s3-hint{font-size:14px;color:var(--muted);text-align:center;margin:10px 0 0}
